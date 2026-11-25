@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Miya’s little corner of the web: things to make, things to watch, and room to take it slow.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://zhnyr.dev/">
+  <meta property="og:title" content="Miya’s little corner">
+  <meta property="og:description" content="Small things grow at their own pace.">
+  <title>Miya’s little corner · zhnyr.dev</title>
+  <link rel="icon" type="image/svg+xml" href="/miya-cat.svg">
+  <script>
+    try {
+      const saved = localStorage.getItem('miya-theme');
+      if (saved === 'dark' || saved === 'light') document.documentElement.dataset.theme = saved;
+    } catch {}
+  </script>
+  <style>
+    :root, :root[data-theme="light"] {
+      color-scheme: light;
+      --desk: #f9eaed; --paper: #fff9f4; --ink: #392433; --muted: #684952;
+      --accent: #963d62; --edge: #dfabbc; --wash: #f6dce6; --shadow: #74385826;
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --desk: #221920; --paper: #30232c; --ink: #fff0f1; --muted: #d6b3bb;
+      --accent: #ffaecb; --edge: #785268; --wash: #493040; --shadow: #100a0f8a;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme]) {
+        color-scheme: dark;
+        --desk: #221920; --paper: #30232c; --ink: #fff0f1; --muted: #d6b3bb;
+        --accent: #ffaecb; --edge: #785268; --wash: #493040; --shadow: #100a0f8a;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100dvh; color: var(--ink);
+      padding: clamp(14px, 4vw, 48px);
+      display: grid; align-items: center;
+      background-color: var(--desk);
+      background-image: radial-gradient(var(--edge) .7px, transparent .9px);
+      background-size: 16px 16px;
+      font: 16px/1.55 "Trebuchet MS", Verdana, sans-serif;
+    }
+    .letter {
+      width: min(100%, 980px); margin: auto; background: var(--paper);
+      border: 1px solid var(--edge); box-shadow: 7px 9px 0 var(--shadow);
+    }
+    .top, footer {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px 20px;
+      padding: 12px clamp(17px, 4vw, 44px); color: var(--muted);
+    }
+    .top { border-bottom: 1px solid var(--edge); }
+    .top p, footer p { margin: 0; }
+    .imprint { color: var(--accent); font-weight: bold; }
+    .wordmark { margin-inline-start: .44rem; font-weight: bold; color: var(--ink); }
+    .small-type { font: 700 .72rem/1.35 "Courier New", monospace; letter-spacing: .13em; text-transform: uppercase; }
+    button { font: inherit; color: inherit; cursor: pointer; }
+    button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+    .theme {
+      min-height: 44px; min-width: 44px; padding: 0 .7rem; border: 1px solid var(--edge);
+      background: transparent; color: var(--ink); white-space: nowrap;
+    }
+    .theme:hover { background: var(--wash); }
+    .intro {
+      display: grid; grid-template-columns: minmax(0, 1.95fr) minmax(0, 1fr); align-items: center;
+      gap: clamp(16px, 5vw, 64px); padding: clamp(26px, 6vw, 76px) clamp(17px, 4vw, 44px);
+    }
+    .kicker { margin: 0 0 .75rem; color: var(--accent); }
+    h1 {
+      margin: 0; max-width: 12ch; text-wrap: balance;
+      font: 400 clamp(2.35rem, 5.75vw, 5rem)/.98 Georgia, serif; letter-spacing: -.065em;
+    }
+    h1 em { color: var(--accent); font-weight: 400; }
+    .welcome { margin: 1rem 0 0; max-width: 39ch; color: var(--muted); text-wrap: pretty; }
+    .postmark { text-align: center; min-width: 0; align-self: center; }
+    .boop {
+      display: grid; justify-items: center; width: min(100%, 238px); margin: 0 auto; padding: 14px 10px 9px;
+      background-color: var(--wash); border: 1px dashed var(--accent); color: var(--accent);
+      transform: rotate(3deg); transition: transform .22s ease, box-shadow .22s ease;
+    }
+    .boop:hover { transform: rotate(0deg) translateY(-3px); box-shadow: 4px 5px 0 var(--shadow); }
+    .boop img { width: min(76%, 150px); height: auto; aspect-ratio: 200 / 215; display: block; }
+    .boop .small-type { margin-block: 4px 0; }
+    .reply { min-height: 1.55rem; margin: 12px 0 0; color: var(--accent); font-weight: 700; }
+    .shelf {
+      margin: 0 clamp(17px, 4vw, 44px); padding: 15px 0 17px;
+      display: grid; grid-template-columns: auto repeat(3, minmax(0, 1fr));
+      column-gap: clamp(10px, 2.2vw, 26px); row-gap: 11px; align-items: baseline;
+      border-top: 1px solid var(--edge); border-bottom: 1px solid var(--edge);
+    }
+    .shelf h2 { margin: 0; color: var(--accent); }
+    .shelf p { margin: 0; color: var(--muted); font-size: .92rem; }
+    .shelf p span { display: block; color: var(--ink); font-weight: 700; }
+    footer { padding-block: 18px; font-size: .83rem; }
+    footer a { color: var(--accent); }
+    @media (max-width: 620px) {
+      .intro { grid-template-columns: 1fr; gap: 25px; }
+      .boop { width: min(72%, 185px); }
+      .shelf { grid-template-columns: 1fr; }
+      .shelf p span { display: inline; margin-inline-end: .4rem; }
+      footer { flex-wrap: wrap; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .boop, .boop:hover { transform: none; transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="letter">
+    <header class="top" id="top">
+      <p><span class="imprint" aria-hidden="true">✿</span><span class="wordmark">Miya’s little corner</span></p>
+      <button class="theme small-type" id="theme" type="button" hidden>Switch theme</button>
+    </header>
+    <main>
+      <section class="intro" aria-labelledby="welcome">
+        <div>
+          <p class="kicker small-type">a little corner of the web</p>
+          <h1 id="welcome">Small things grow <em>at their own pace.</em></h1>
+          <p class="welcome">A home for little projects, anime nights, and whatever looks fun next. Come in, get comfy, and stay for a while.</p>
+        </div>
+        <div class="postmark">
+          <button class="boop" id="boop" type="button" aria-label="Boop Miya’s cat mascot">
+            <img src="/miya-cat.svg" width="200" height="215" alt="">
+            <span class="small-type" aria-hidden="true">tap for a boop ♡</span>
+          </button>
+          <p class="reply" id="reply" role="status"></p>
+        </div>
+      </section>
+      <section class="shelf" aria-labelledby="shelf-title">
+        <h2 class="small-type" id="shelf-title">On the shelf</h2>
+        <p><span>To make</span> small web things</p>
+        <p><span>To watch</span> one more episode</p>
+        <p><span>To play</span> something with friends</p>
+      </section>
+    </main>
+    <footer>
+      <p>Made cozy, one little thing at a time.</p>
+      <p><a href="#top">zhnyr.dev</a></p>
+    </footer>
+  </div>
+  <script>
+    const root = document.documentElement;
+    const preference = matchMedia('(prefers-color-scheme: dark)');
+    const toggle = document.getElementById('theme');
+    const actual = () => root.dataset.theme || (preference.matches ? 'dark' : 'light');
+    const label = () => { toggle.textContent = actual() === 'dark' ? '☼ Light mode' : '☾ Dark mode'; };
+    toggle.hidden = false;
+    toggle.addEventListener('click', () => {
+      root.dataset.theme = actual() === 'dark' ? 'light' : 'dark';
+      try { localStorage.setItem('miya-theme', root.dataset.theme); } catch {}
+      label();
+    });
+    preference.addEventListener('change', label);
+    label();
+    const replies = ['nya~', 'a little boop for you, too ♡', 'one more episode?', 'mrrp!'];
+    let boops = 0;
+    document.getElementById('boop').addEventListener('click', () => {
+      document.getElementById('reply').textContent = replies[boops++ % replies.length];
+    });
+  </script>
+</body>
+</html>
