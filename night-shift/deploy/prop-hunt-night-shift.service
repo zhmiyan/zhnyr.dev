@@ -1,0 +1,29 @@
+[Unit]
+Description=Prop Hunt: Night Shift two-player shop
+After=network.target
+
+[Service]
+Type=simple
+DynamicUser=yes
+WorkingDirectory=/opt/prop-hunt-night-shift/current
+ExecStart=/usr/local/bin/node server/main.js
+Environment=NODE_ENV=production
+Environment=PORT=17931
+Environment=PUBLIC_ORIGIN=https://zhnyr.dev
+Restart=on-failure
+RestartSec=3s
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+UMask=0077
+MemoryMax=256M
+CPUQuota=80%
+TasksMax=40
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,39 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { makeServer } from "../server/app.js";
+import { once } from "node:events";
+test("the lobby and both role screens are served with local module imports", async (t) => {
+  const app = makeServer({ origin: "http://night.test" });
+  app.http.listen(0, "127.0.0.1");
+  await once(app.http, "listening");
+  t.after(() => app.stop());
+  const base = `http://127.0.0.1:${app.http.address().port}/`;
+  const page = await fetch(base);
+  assert.equal(page.status, 200, "lobby exists");
+  const html = await page.text();
+  for (const id of [
+    "create",
+    "join",
+    "code",
+    "hunt",
+    "stock",
+    "result",
+    "again",
+  ])
+    assert.ok(html.includes(`id="${id}"`));
+  const seen = new Set();
+  async function module(path) {
+    if (seen.has(path)) return;
+    seen.add(path);
+    const res = await fetch(base + path);
+    assert.equal(res.status, 200, `served ${path}`);
+    const src = await res.text();
+    for (const m of src.matchAll(
+      /(?:from\s+|import\(\s*)['"](\.\.?\/[^'"]+)['"]/g,
+    ))
+      await module(new URL(m[1], base + path).pathname.slice(1));
+  }
+  for (const path of ["app.js", "controls.js", "scene.js", "shop.js"])
+    await module(path);
+  assert.equal((await fetch(base + "style.css")).status, 200);
+});

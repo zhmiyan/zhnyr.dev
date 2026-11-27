@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#112a29" />
+    <meta
+      name="description"
+      content="A two-player hide-and-seek shift in a tiny midnight shop."
+    />
+    <title>Prop Hunt: Night Shift · Nite Mart</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./style.css" />
+    <script type="module" src="./app.js"></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <b class="wordmark">NITE<span>✳</span>MART</b
+        ><span class="kicker">AFTER-HOURS ARCADE</span
+        ><button class="quiet" id="leave" hidden>Leave room</button>
+      </header>
+      <section id="lobby" class="ticket">
+        <div class="stripe"></div>
+        <div class="ticket-body">
+          <p class="eyebrow">TWO-PLAYER PROP HUNT &nbsp; / &nbsp; STORE 01</p>
+          <h1>Night <i>Shift.</i></h1>
+          <p class="lede">One of the groceries is lying.</p>
+          <p>
+            Be the prop or walk the shop. The hunter has 60 seconds and three
+            foam darts. Every 20 seconds, the prop meows.
+          </p>
+          <div class="actions">
+            <button id="create" class="primary">Create a room ↗</button>
+            <form id="join">
+              <label for="code">Have a room code?</label>
+              <div class="inline">
+                <input
+                  id="code"
+                  autocomplete="off"
+                  autocapitalize="characters"
+                  spellcheck="false"
+                  maxlength="8"
+                  minlength="8"
+                  required
+                  placeholder="Room code"
+                  aria-label="Room code"
+                /><button>Join</button>
+              </div>
+            </form>
+          </div>
+        </div>
+        <footer class="tear">
+          1 SHOP &nbsp;·&nbsp; 2 PLAYERS &nbsp;·&nbsp; NO ACCOUNT
+        </footer>
+      </section>
+      <section id="waiting" class="ticket" hidden>
+        <div class="stripe"></div>
+        <div class="ticket-body">
+          <p class="eyebrow">STAFF ENTRANCE / 1 OF 2</p>
+          <h2>One seat open.</h2>
+          <p>
+            Send your friend this room code or the invite link. The first shift
+            starts when they join.
+          </p>
+          <strong class="bigcode" id="room-code"></strong
+          ><button id="copy" class="primary">Copy invite link</button>
+        </div>
+      </section>
+      <section id="shift" hidden>
+        <div class="hud">
+          <div><small id="round"></small><b id="role"></b></div>
+          <div><small>TIME</small><b id="time"></b></div>
+          <div><small>FOAM DARTS</small><b id="darts"></b></div>
+          <button id="sound" class="quiet" aria-pressed="false">
+            Sound on
+          </button>
+        </div>
+        <section id="stock" class="panel" hidden>
+          <p class="eyebrow">PRIVATE / STOCK LEDGER</p>
+          <h2 id="stock-title">Choose a disguise</h2>
+          <p id="stock-help"></p>
+          <div class="inventory">
+            <div id="shelves"></div>
+            <aside>
+              <canvas
+                id="map"
+                width="300"
+                height="300"
+                aria-label="Overhead shop map: hunter and current disguise"
+              ></canvas>
+              <p id="where"></p>
+            </aside>
+          </div>
+          <button id="lock" class="primary">Lock in &amp; start hunt</button>
+        </section>
+        <section id="shutter" class="panel" hidden>
+          <p class="eyebrow">STAFF ONLY</p>
+          <h2>Shutters down.</h2>
+          <p>
+            Your friend is picking a disguise. When the shutters lift, look for
+            an item that wobbles or listen for a meow.
+          </p>
+        </section>
+        <section id="hunt" hidden>
+          <div
+            id="stage"
+            tabindex="0"
+            aria-label="First-person shop. WASD moves, arrow keys look, space tags at the crosshair."
+          >
+            <span id="reticle" aria-hidden="true">+</span
+            ><output id="stage-note" aria-live="polite"></output>
+          </div>
+          <div class="controls">
+            <p>
+              WASD: walk · drag or arrow keys: look · tap a prop or press Space:
+              tag
+            </p>
+            <div id="touchpad" aria-label="Movement">
+              <button data-key="KeyA" aria-label="Walk left">◀</button
+              ><button data-key="KeyW" aria-label="Walk forward">▲</button
+              ><button data-key="KeyS" aria-label="Walk backward">▼</button
+              ><button data-key="KeyD" aria-label="Walk right">▶</button>
+            </div>
+          </div>
+        </section>
+        <p id="hint" role="status"></p>
+        <section id="result" class="panel" hidden>
+          <p class="eyebrow">END OF SHIFT / RECEIPT</p>
+          <h2 id="verdict"></h2>
+          <p id="reveal"></p>
+          <button id="again" class="primary">
+            Swap roles &amp; play again
+          </button>
+        </section>
+      </section>
+      <p id="notice" role="status" aria-live="polite"></p>
+      <noscript>Turn on JavaScript to play Night Shift.</noscript>
+    </main>
+  </body>
+</html>

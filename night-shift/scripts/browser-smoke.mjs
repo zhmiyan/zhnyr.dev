@@ -1,0 +1,152 @@
+// Optional end-to-end check against your own running instance, not part of production.
+import assert from "node:assert/strict";
+import { mkdir } from "node:fs/promises";
+import { chromium } from "playwright";
+import { PerspectiveCamera, Vector3 } from "three";
+import { SHOP, byId } from "../core/shop.js";
+const base = new URL(process.env.BASE || "http://127.0.0.1:17931/").href;
+const out = process.env.QA_OUTPUT;
+if (out) await mkdir(out, { recursive: true });
+const browser = await chromium.launch({
+  args: [
+    "--enable-unsafe-swiftshader",
+    "--use-gl=angle",
+    "--use-angle=swiftshader",
+    "--disable-dev-shm-usage",
+  ],
+});
+try {
+  const mobile = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+  });
+  const desktop = await browser.newContext({
+    viewport: { width: 1120, height: 800 },
+  });
+  const a = await mobile.newPage(),
+    b = await desktop.newPage();
+  const errors = [],
+    latest = new Map();
+  for (const p of [a, b]) {
+    p.setDefaultTimeout(10000);
+    p.on("pageerror", (e) => errors.push(e.message));
+    p.on("console", (m) => {
+      if (m.type() === "error") errors.push(m.text());
+    });
+    p.on("websocket", (ws) =>
+      ws.on("framereceived", (m) => {
+        const s = JSON.parse(m.payload.toString());
+        if (s.phase) latest.set(p, s);
+      }),
+    );
+  }
+  const capture = async (p, name) => {
+    if (out) await p.screenshot({ path: `${out}/${name}.png` });
+  };
+  await a.goto(base);
+  await capture(a, "lobby");
+  assert.ok(await a.locator("#create").isVisible());
+  await a.locator("#create").tap();
+  await a.locator("#room-code").waitFor();
+  const invite = a.url();
+  assert.match(new URL(invite).hash, /^#[A-Z2-9]{8}$/);
+  await b.goto(invite);
+  assert.equal(
+    await b.locator("#code").inputValue(),
+    new URL(invite).hash.slice(1),
+  );
+  await b.locator("#join button").click();
+  await a.locator('[data-prop="B2"]').tap();
+  await a.waitForFunction(
+    () =>
+      document
+        .querySelector('[data-prop="B2"]')
+        .getAttribute("aria-pressed") === "true",
+  );
+  const legendFits = await a.locator("#where").evaluate((node) => {
+    const container = node.closest("#stock").getBoundingClientRect(),
+      r = node.getBoundingClientRect();
+    return {
+      fits: r.right <= container.right - 4 && r.width >= 105,
+      width: r.width,
+      right: r.right,
+      edge: container.right,
+    };
+  });
+  assert.ok(
+    legendFits.fits,
+    "mobile stock legend stays inside the ticket: " +
+      JSON.stringify(legendFits),
+  );
+  await capture(a, "stock");
+  await a.locator("#lock").tap();
+  await b.locator("#hunt canvas").waitFor({ state: "visible" });
+  await b.locator("#stage").focus();
+  await b.keyboard.down("w");
+  await b.waitForTimeout(280);
+  await b.keyboard.up("w");
+  await b.waitForTimeout(330);
+  assert.ok(
+    latest.get(b).position.z < SHOP.spawn.z - 0.1,
+    "hunter actually walked",
+  );
+  await capture(b, "shop");
+  const rect = await b.locator("#stage canvas").boundingBox(),
+    camera = new PerspectiveCamera(66, rect.width / rect.height, 0.06, 35);
+  const { x, z } = latest.get(b).position;
+  camera.position.set(x, SHOP.eye, z);
+  camera.rotation.set(-0.095, 0, 0, "YXZ");
+  camera.updateMatrixWorld();
+  const p = byId("B2"),
+    point = new Vector3(p.x, p.base + p.h / 2, p.z).project(camera);
+  await b.mouse.click(
+    rect.x + (rect.width * (1 + point.x)) / 2,
+    rect.y + (rect.height * (1 - point.y)) / 2,
+  );
+  await b.waitForFunction(
+    () => document.querySelector("#verdict").textContent === "Prop spotted!",
+  );
+  assert.match(await a.locator("#reveal").innerText(), /B2/);
+  await Promise.all([a.locator("#again").tap(), b.locator("#again").click()]);
+  await a.waitForFunction(
+    () => document.querySelector("#role").textContent === "Hunter",
+  );
+  await b.locator('[data-prop="A1"]').click();
+  await b.locator("#lock").click();
+  await a.locator("#hunt canvas").waitFor({ state: "visible" });
+  assert.ok(await a.locator("#touchpad").isVisible());
+  assert.ok(
+    await a.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+    "no mobile overflow",
+  );
+  if (process.env.LONG_QA === "1") {
+    await a.waitForFunction(
+      () => document.querySelector("#hint").textContent.includes("Noodle bar"),
+      null,
+      { timeout: 26000 },
+    );
+  }
+  await capture(a, "mobile-shop");
+  await b.locator("#leave").click();
+  await a.locator("#waiting").waitFor();
+  await a.locator("#leave").tap();
+  assert.deepEqual(errors, []);
+  console.log(
+    JSON.stringify({
+      base,
+      created: true,
+      inviteJoined: true,
+      walked: true,
+      tagged: "B2",
+      rolesSwapped: true,
+      mobileControls: true,
+      meowCaption:
+        process.env.LONG_QA === "1" ? "observed" : "covered by unit test",
+      disconnectHandled: true,
+      consoleErrors: errors,
+    }),
+  );
+} finally {
+  await browser.close();
+}
