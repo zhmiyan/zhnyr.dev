@@ -1,5 +1,5 @@
 import { newShift, tick, choose } from "../game/shift.js";
-import { classes, roleId } from "../game/loadout.js";
+import { classes, roleId, upgrades } from "../game/loadout.js";
 import { guide } from "../game/guide.js";
 import { route, gate, dist, limit } from "../game/station.js";
 import { controls } from "./input.js";
@@ -157,8 +157,7 @@ function sheet(m) {
     resume: m === "paused",
     restart: ["paused", "won", "lost"].includes(m),
     menu: ["paused", "won", "lost"].includes(m),
-    stride: m === "choice",
-    sweep: m === "choice",
+    tools: m === "choice",
   }))
     show(id, yes);
   prefs();
@@ -244,10 +243,19 @@ function flipPause() {
   return false;
 }
 $("pause").onclick = flipPause;
-for (const id of ["stride", "sweep"])
-  $(id).onclick = () => {
+for (const [id, tool] of Object.entries(upgrades)) {
+  const b = document.createElement("button"),
+    d = document.createElement("small");
+  b.id = id;
+  b.className = "option";
+  b.textContent = tool.title + " ";
+  d.textContent = tool.detail;
+  b.append(d);
+  b.onclick = () => {
     if (choose(s, id)) playing();
   };
+  $("tools").append(b);
+}
 function pin(id, v) {
   const e = $(id),
     w = innerWidth,

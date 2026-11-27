@@ -1,7 +1,7 @@
-import { route, edge, emitter, gate, dist, limit, forks } from "./station.js";
+import { route, edge, emitter, gate, dist, limit } from "./station.js";
 import { catchBand } from "./pulse.js";
 import { swat, moths } from "./moths.js";
-import { outfit } from "./loadout.js";
+import { outfit, equip } from "./loadout.js";
 export function newShift({ role = "keeper" } = {}) {
   return {
     phase: "play",
@@ -30,12 +30,13 @@ export function newShift({ role = "keeper" } = {}) {
     caught: 0,
     swats: 0,
     kit: null,
+    gear: [],
     train: 0,
     events: [],
   };
 }
 export function choose(s, id) {
-  if (s.phase !== "choice" || !Object.hasOwn(forks, id)) return false;
+  if (s.phase !== "choice" || !equip(s, id)) return false;
   s.kit = id;
   s.phase = "play";
   s.events.push("equip");
@@ -78,7 +79,7 @@ export function tick(s, i = {}, dt = 1 / 60) {
       p.fz = z / Math.min(1, len);
     }
     p.dash = 0.22;
-    p.cool = s.kit === "stride" ? p.stats.cool * 0.5 : p.stats.cool;
+    p.cool = p.stats.cool;
     s.events.push("dash");
   }
   const fast = p.dash > 0;

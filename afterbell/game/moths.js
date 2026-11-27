@@ -87,7 +87,7 @@ export function swat(s, pressed, dt) {
       const x = e.x - p.x,
         z = e.z - p.z,
         d = Math.hypot(x, z),
-        reach = s.kit === "sweep" ? p.stats.reach + 1.35 : p.stats.reach;
+        reach = p.stats.reach;
       if (d > reach || (d > 0.6 && (x * p.sx + z * p.sz) / d < -0.12)) continue;
       e.hp--;
       s.effects.push({ id: ++s.serial, x: e.x, z: e.z, life: 0.32 });

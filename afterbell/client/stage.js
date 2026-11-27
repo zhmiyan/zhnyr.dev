@@ -133,7 +133,7 @@ export function makeStage(host) {
       0,
       Math.atan2(-p.sz || 0, p.sx || 1) - 1.35,
     );
-    slash.scale.setScalar(s.kit === "sweep" ? 1.65 : 1);
+    slash.scale.setScalar(p.stats.reach / 2.1);
     place.clock.rotation.y = reduced ? 0 : t * 0.9;
     place.halo.scale.setScalar(0.95 + 0.09 * Math.sin(t * 3));
     place.lamps.forEach(({ lamp, circle }, i) => {

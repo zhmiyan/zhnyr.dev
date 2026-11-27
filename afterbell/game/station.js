@@ -28,9 +28,5 @@ export const route = Object.freeze([
     mark: "III",
   },
 ]);
-export const forks = {
-  stride: { title: "Spring heels", detail: "Dash recharges twice as fast." },
-  sweep: { title: "Choir fork", detail: "A wider swing reaches more moths." },
-};
 export const limit = (v, l, h) => Math.max(l, Math.min(h, v));
 export const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);

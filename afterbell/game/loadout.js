@@ -29,3 +29,51 @@ export function outfit(role) {
   const stats = { ...standard, ...classes[id].stats };
   return { role: id, stats, hp: stats.maxHp };
 }
+
+export const upgrades = {
+  stride: {
+    title: "Spring heels",
+    detail: "Dash recharges twice as fast.",
+    price: 4,
+    apply: (p) => (p.stats.cool *= 0.5),
+  },
+  sweep: {
+    title: "Choir fork",
+    detail: "Add 1.35 m to swing reach.",
+    price: 4,
+    apply: (p) => (p.stats.reach += 1.35),
+  },
+  tempo: {
+    title: "Ratchet grip",
+    detail: "Swing again 28% sooner.",
+    price: 3,
+    apply: (p) => (p.stats.recovery *= 0.72),
+  },
+  lining: {
+    title: "Padded coat",
+    detail: "Gain and refill two extra hearts.",
+    price: 3,
+    apply: (p) => {
+      p.stats.maxHp += 2;
+      p.hp += 2;
+    },
+  },
+  boots: {
+    title: "Express soles",
+    detail: "Walk 22% faster.",
+    price: 3,
+    apply: (p) => (p.stats.speed *= 1.22),
+  },
+  ward: {
+    title: "Safety whistle",
+    detail: "A hit grants two seconds of protection.",
+    price: 2,
+    apply: (p) => (p.stats.guard = 2),
+  },
+};
+export function equip(s, id, players = [s.p]) {
+  if (!Object.hasOwn(upgrades, id) || s.gear.includes(id)) return false;
+  s.gear.push(id);
+  for (const p of players) upgrades[id].apply(p);
+  return true;
+}

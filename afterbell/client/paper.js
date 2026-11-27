@@ -68,8 +68,7 @@ export function paperStage(host) {
     }
     oval(s.p.x, s.p.z, 0.48, "#aeedd0");
     text(s.p.x, s.p.z + 0.19, "▲", "#173e49", 0.6);
-    if (s.p.swing)
-      oval(s.p.x, s.p.z, s.kit === "sweep" ? 2.5 : 1.55, "#a7edcc", true);
+    if (s.p.swing) oval(s.p.x, s.p.z, s.p.stats.reach * 0.75, "#a7edcc", true);
     if (s.note) text(s.p.x + 0.53, s.p.z, "♫", "#ffd074", 0.75, 0.65);
     if (s.lit === 3)
       text((1 - s.train) * 12, -5.6, "▰  LAST TRAM  ▰", "#ffe0a4", 0.7);
