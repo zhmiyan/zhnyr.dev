@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#163b35" />
+    <meta
+      name="description"
+      content="Flick a crimped soda cap across a café table. Play solo, or challenge a public table of friends."
+    />
+    <title>Bottle Cap Cup · Coaster Club</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./style.css" />
+    <script type="module" src="./main.js"></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <b class="brand"><span aria-hidden="true">✹</span> COASTER CLUB</b
+        ><span class="edition">TABLETOP SERIES / 01</span
+        ><button class="plain" id="leave" hidden>Leave table</button>
+      </header>
+      <div class="cabinet">
+        <section class="playarea" aria-label="Café tabletop">
+          <div class="board-head">
+            <b id="layout-name">House Blend</b
+            ><span id="board-mode">PRACTICE TABLE</span>
+          </div>
+          <div
+            id="board"
+            tabindex="0"
+            aria-label="Bottle cap tabletop. Drag backwards and release to flick. You can also use the direction, power and Flick controls."
+          >
+            <canvas id="wood" aria-hidden="true"></canvas
+            ><canvas id="metal" aria-hidden="true"></canvas
+            ><canvas id="marks" aria-hidden="true"></canvas>
+          </div>
+          <div class="legend">
+            <span>Coaster rings</span><b>1 <i>outer</i></b
+            ><b>3 <i>inner</i></b
+            ><b>5 <i>centre</i></b>
+          </div>
+        </section>
+        <aside class="paper">
+          <div class="stripe"></div>
+          <div class="paper-in">
+            <section id="lobby">
+              <p class="kicker">THE CAFÉ TABLETOP CLASSIC</p>
+              <h1>Bottle<br /><em>Cap</em> Cup.</h1>
+              <p class="lead">One coaster. Three flicks.</p>
+              <p>
+                Slide a soda cap through the café clutter. Land on the rings, or
+                bank off the rails for a better angle.
+              </p>
+              <div class="menu">
+                <button id="solo" class="primary">
+                  Play solo <span aria-hidden="true">↗</span></button
+                ><button id="create">Create party table</button>
+              </div>
+              <h2 class="sub">Open party tables</h2>
+              <p id="room-note" class="small" role="status">
+                Checking for open seats…
+              </p>
+              <ul id="tables" class="rows" aria-label="Open party tables"></ul>
+            </section>
+            <section id="waiting" hidden>
+              <p class="kicker">PUBLIC TABLE / 2–4 PLAYERS</p>
+              <h2 id="table-name"></h2>
+              <p id="seat-note"></p>
+              <ol id="seated" class="rows"></ol>
+              <button id="start" class="primary">Start match</button>
+              <p class="small" id="wait-help"></p>
+            </section>
+            <section id="game" hidden>
+              <p id="eyebrow" class="kicker"></p>
+              <h2 id="turn-title" aria-live="polite"></h2>
+              <p id="instruction"></p>
+              <div id="turn-tools">
+                <label for="angle"
+                  >Direction <output id="angle-out">0°</output></label
+                ><input
+                  id="angle"
+                  type="range"
+                  min="-180"
+                  max="180"
+                  value="0"
+                  step="1"
+                /><label for="power"
+                  >Power <output id="power-out">65%</output></label
+                ><input
+                  id="power"
+                  type="range"
+                  min="5"
+                  max="100"
+                  value="65"
+                  step="1"
+                />
+                <div class="buttons">
+                  <button id="launch" class="primary">Flick cap</button
+                  ><button id="hold" hidden>Hold position</button>
+                </div>
+              </div>
+              <p id="clock" class="small"></p>
+              <h2 class="sub">Score slip</h2>
+              <ol id="scores" class="rows"></ol>
+            </section>
+            <section id="result" hidden>
+              <p class="kicker">FINAL RECEIPT</p>
+              <h2 id="verdict"></h2>
+              <p id="summary"></p>
+              <ol id="final-scores" class="rows"></ol>
+              <p class="small" id="best"></p>
+              <button class="primary" id="again">Next table</button>
+            </section>
+            <p id="notice" role="status" aria-live="polite"></p>
+          </div>
+          <footer>
+            <span>BREWED FOR SHORT BREAKS</span
+            ><button id="sound" class="plain" aria-pressed="true">
+              Sound on
+            </button>
+          </footer>
+        </aside>
+      </div>
+      <noscript>Enable JavaScript to play Bottle Cap Cup.</noscript>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,27 @@
+[Unit]
+Description=Bottle Cap Cup tabletop arcade
+After=network.target
+[Service]
+Type=simple
+DynamicUser=yes
+WorkingDirectory=/opt/bottle-cap-cup/current
+ExecStart=/usr/local/bin/node server/main.js
+Environment=NODE_ENV=production
+Environment=PORT=17941
+Environment=PUBLIC_ORIGIN=https://zhnyr.dev
+Restart=on-failure
+RestartSec=3s
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectHome=true
+ProtectSystem=strict
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+UMask=0077
+MemoryMax=256M
+CPUQuota=80%
+TasksMax=48
+[Install]
+WantedBy=multi-user.target

@@ -6,6 +6,7 @@ source for the little pages on [zhnyr.dev](https://zhnyr.dev), served by nginx o
 |---|---|
 | [`homepage/`](homepage/) | **[zhnyr.dev](https://zhnyr.dev/)** — Miya’s little corner, with the original cat mascot, a light/dark switch, and a boop button. |
 | [`night-shift/`](night-shift/) | **[Prop Hunt: Night Shift](https://zhnyr.dev/night-shift/)** — a two-player browser game in a midnight convenience store. |
+| [`bottle-cap-cup/`](bottle-cap-cup/) | **[Bottle Cap Cup](https://zhnyr.dev/bottle-cap-cup/)** — solo coaster challenges and public two-to-four-player café tables. |
 | [`fable-5-1/`](fable-5-1/) | Archived showcase source. The former live path and its assets are retired. |
 
 ## homepage
