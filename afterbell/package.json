@@ -6,7 +6,8 @@
   "scripts": {
     "test": "node --test tests/*.test.js",
     "build": "node scripts/build.mjs",
-    "test:browser": "node scripts/playtest.mjs"
+    "test:browser": "node scripts/playtest.mjs",
+    "test:crew": "node scripts/crew-check.mjs"
   },
   "dependencies": {
     "three": "0.187.0",

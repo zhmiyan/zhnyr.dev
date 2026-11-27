@@ -37,9 +37,19 @@ function store(k, v) {
   } catch {}
 }
 for (const l of Object.values(lines)) $("line").add(new Option(l.name, l.id));
+for (const l of Object.values(lines)) {
+  const stop = document.createElement("li");
+  stop.dataset.stop = l.id;
+  stop.textContent = l.name;
+  $("itinerary").append(stop);
+}
 function lineLabel() {
   const l = stationFor($("line").value);
   set("line-hint", l.brief);
+  for (const el of $("itinerary").children) {
+    if (el.dataset.stop === l.id) el.setAttribute("aria-current", "step");
+    else el.removeAttribute("aria-current");
+  }
   try {
     best =
       Number(
@@ -531,6 +541,7 @@ function exitToMenu(note = "") {
   localPause = false;
   s = null;
   delete $("depot").dataset.room;
+  lineLabel();
   sheet("menu");
   if (note) set("guide-copy", note);
 }

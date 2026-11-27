@@ -217,6 +217,22 @@ try {
   await win(p);
   await snap(p, "arrival");
   assert.match(await p.locator("#record").innerText(), /Best/);
+  if (process.env.FULL_LINE === "1") {
+    for (const id of ["exchange", "glassroof"]) {
+      await p.locator("#next").click();
+      await p.locator("#hud").waitFor();
+      assert.equal(await p.locator("#line").inputValue(), id);
+      await win(p);
+      await p
+        .getByRole("heading", { name: "All aboard!", exact: true })
+        .waitFor();
+      assert.match(await p.locator("#record").innerText(), /Best/);
+    }
+    assert.ok(
+      !(await p.locator("#next").isVisible()),
+      "terminus has no phantom next level",
+    );
+  }
   await p.reload();
   assert.match(await p.locator("#record").innerText(), /Best/);
   await c.close();
@@ -320,6 +336,7 @@ try {
       touch:
         "simultaneous movement and swing, caught and delivered a note, picked a kit, rotated and resumed",
       fallback: "without WebGL: start, pause, restart",
+      stationsCompleted: process.env.FULL_LINE === "1" ? 3 : 1,
       pageErrors: errors,
     }),
   );
