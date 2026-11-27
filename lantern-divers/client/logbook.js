@@ -10,8 +10,8 @@ export function logbook({ stage, clearInput }) {
     toggle.setAttribute("aria-expanded", String(el.open));
     full.hidden = !(document.fullscreenEnabled && root.requestFullscreen);
     full.textContent = document.fullscreenElement
-      ? "Show browser bars"
-      : "Hide browser bars";
+      ? "Exit fullscreen"
+      : "Fullscreen";
   }
   function open(workshop = false) {
     if (el.open || !document.body.classList.contains("dive")) return;

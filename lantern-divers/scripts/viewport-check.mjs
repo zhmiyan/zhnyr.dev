@@ -79,7 +79,17 @@ export async function leaveWithFullscreen(p) {
   await openLog(p);
   const native = await p.locator("#native-full").isVisible();
   if (native) {
-    await p.locator("#native-full").click();
+    const button = p.locator("#native-full");
+    assert.equal(await button.innerText(), "Fullscreen");
+    await button.click();
+    await p.waitForFunction(() => !!document.fullscreenElement);
+    const exit = p.getByRole("button", {
+      name: "Exit fullscreen",
+      exact: true,
+    });
+    await exit.click();
+    await p.waitForFunction(() => !document.fullscreenElement);
+    await p.getByRole("button", { name: "Fullscreen", exact: true }).click();
     await p.waitForFunction(() => !!document.fullscreenElement);
   }
   await p.locator("#leave").click();
