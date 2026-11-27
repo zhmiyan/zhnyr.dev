@@ -20,6 +20,10 @@
 ## How to revise this plan
 These are acceptance checks, not a fixed design contract. If a mechanic is awkward or costly, keep the player outcome, record the reason and change its implementation before marking it done. Each feature gets its own commit, not one mega-commit at the end.
 
+## Open playtest reports
+
+- [ ] **Blue crystals:** a player reported seeing blue crystals they could not collect. Identify the object in a separate playthrough before changing pickup rules. Not investigated as part of the fare-shop fix.
+
 ## Beyond this release (not prerequisites)
 - Playtest class balance with friends before adding a fourth class.
 - Measure frame time, bandwidth and concurrent crews under load before promising more seats or servers.
