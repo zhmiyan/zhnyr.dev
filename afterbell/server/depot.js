@@ -162,6 +162,16 @@ export function makeDepot({ origin = "", fallback } = {}) {
         return;
       }
       if (!m || typeof m !== "object" || Array.isArray(m)) return;
+      // Only scalar catalogue IDs cross the wire; all resulting game values come from the host catalogue.
+      if (
+        typeof m.type !== "string" ||
+        ["role", "line", "id"].some(
+          (k) =>
+            m[k] !== undefined &&
+            (typeof m[k] !== "string" || m[k].length > 32),
+        )
+      )
+        return;
       const r = c.room;
       const fail = (text) => send(c, { type: "notice", text });
       if (!r) {
