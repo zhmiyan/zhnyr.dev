@@ -60,7 +60,9 @@ export function makeServer({ origin }) {
             : path.endsWith(".css")
               ? "text/css"
               : "text/javascript",
-        "Cache-Control": "no-cache",
+        // Preserve the first-party-only HTML at the proxy; other assets can still be compressed.
+        "Cache-Control":
+          path === "/" ? "public, no-cache, no-transform" : "no-cache",
       });
       res.end(req.method === "HEAD" ? undefined : files.get(path));
     } catch {

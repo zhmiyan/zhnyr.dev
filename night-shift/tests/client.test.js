@@ -10,6 +10,11 @@ test("the lobby and both role screens are served with local module imports", asy
   const base = `http://127.0.0.1:${app.http.address().port}/`;
   const page = await fetch(base);
   assert.equal(page.status, 200, "lobby exists");
+  assert.match(
+    page.headers.get("cache-control"),
+    /\bno-transform\b/,
+    "the edge must not inject third-party scripts into the game lobby",
+  );
   const html = await page.text();
   for (const id of [
     "create",
