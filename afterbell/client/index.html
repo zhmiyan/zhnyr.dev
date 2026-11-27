@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#162d35" />
+    <meta
+      name="description"
+      content="A tiny 3D night shift. Catch a sound wave, wake three bells, and bring the last tram home."
+    />
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./style.css" />
+    <title>Afterbell · The Last Tram</title>
+  </head>
+  <body>
+    <main id="field" aria-label="Afterbell, a solo 3D action game">
+      <div id="world"></div>
+      <div id="cover" aria-hidden="true"></div>
+      <div id="marks" hidden aria-hidden="true">
+        <span id="keeper" class="marker"></span
+        ><span id="beacon" class="marker"></span>
+      </div>
+      <section id="hud" hidden aria-label="Night shift">
+        <div class="ticket">
+          <b id="count">0 / 3 bells</b
+          ><span id="hearts" aria-label="4 hearts">♥♥♥♥</span>
+        </div>
+        <button id="pause" aria-label="Pause game">Ⅱ <span>Pause</span></button>
+        <div class="task">
+          <span class="route-id">MOTHLINE · 03</span
+          ><strong id="goal" aria-live="polite">Dash through a gold ring</strong
+          ><small id="detail"></small>
+        </div>
+        <div id="keys">
+          WASD / ↑↓←→ move &nbsp;·&nbsp; Space dash &nbsp;·&nbsp; J or click
+          swing
+        </div>
+        <div id="touch">
+          <div id="stick" aria-label="Move joystick"><i></i></div>
+          <div class="verbs">
+            <button id="swat" aria-label="Swing tuning fork">Swing</button
+            ><button id="dash" aria-label="Dash through ring">Dash</button>
+          </div>
+        </div>
+      </section>
+      <section id="sheet" aria-labelledby="title">
+        <div class="placard">
+          <div class="line">
+            <span>◆ &nbsp; MOTHLINE TRANSIT</span><span>03 / NIGHT</span>
+          </div>
+          <p id="eyebrow">PLATFORM KEEPER · SOLO</p>
+          <h1 id="title">Afterbell</h1>
+          <h2 id="subtitle">The last tram</h2>
+          <p id="story">
+            The night tram has lost its way. Dash through a gold sound wave to
+            catch its note. Carry notes to three station bells to call it home.
+          </p>
+          <p id="guide-copy">
+            Move with WASD or the arrows. Space to dash. Hold J or click to
+            swing at moths.
+          </p>
+          <div id="actions">
+            <button id="start" class="primary">
+              Start shift <span aria-hidden="true">→</span></button
+            ><button id="resume" class="primary" hidden>Resume</button
+            ><button id="stride" class="option" hidden>
+              Spring heels <small>Dash recharges twice as fast.</small></button
+            ><button id="sweep" class="option" hidden>
+              Choir fork
+              <small>A wider swing reaches more moths.</small></button
+            ><button id="restart" hidden>Restart shift</button
+            ><button id="menu" hidden>Main menu</button>
+          </div>
+          <div class="prefs">
+            <button id="sound" aria-pressed="true">Sound: on</button
+            ><button id="full" hidden>Fullscreen</button
+            ><small id="record"></small>
+          </div>
+        </div>
+      </section>
+      <div id="announce" role="status" class="sr-only"></div>
+      <noscript>This game needs JavaScript.</noscript>
+    </main>
+    <script type="module" src="./game.js"></script>
+  </body>
+</html>

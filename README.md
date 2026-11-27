@@ -8,6 +8,7 @@ source for the little pages on [zhnyr.dev](https://zhnyr.dev), served by nginx o
 | [`night-shift/`](night-shift/) | **[Prop Hunt: Night Shift](https://zhnyr.dev/night-shift/)** — a two-player browser game in a midnight convenience store. |
 | [`bottle-cap-cup/`](bottle-cap-cup/) | **[Bottle Cap Cup](https://zhnyr.dev/bottle-cap-cup/)** — solo coaster challenges and public two-to-four-player café tables. |
 | [`lantern-divers/`](lantern-divers/) | **[Lantern Divers](https://zhnyr.dev/lantern-divers/)** — a third-person 3D diving RPG with persistent journals and public crews. |
+| [`afterbell/`](afterbell/) | **[Afterbell: The Last Tram](https://zhnyr.dev/afterbell/)** — dash through sound waves to wake three station bells in an original solo 3D action game. |
 | [`fable-5-1/`](fable-5-1/) | Archived showcase source. The former live path and its assets are retired. |
 
 ## homepage

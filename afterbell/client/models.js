@@ -1,0 +1,208 @@
+import * as T from "three";
+// Geometry and palette for a brass-and-enamel night railway. No external art or textures.
+const geo = {
+  box: new T.BoxGeometry(1, 1, 1),
+  drum: new T.CylinderGeometry(0.5, 0.5, 1, 12),
+  bell: new T.CylinderGeometry(0.21, 0.5, 1, 12),
+  cone: new T.ConeGeometry(0.5, 1, 5),
+  orb: new T.IcosahedronGeometry(0.5, 1),
+  gem: new T.OctahedronGeometry(0.5),
+};
+const materials = new Map();
+export const palette = {
+  coal: 0x183039,
+  deep: 0x24414b,
+  tile: 0x47666d,
+  teal: 0x208d87,
+  mint: 0x9df5ce,
+  gold: 0xffce66,
+  cream: 0xffe8ba,
+  amber: 0xb56a36,
+  ink: 0x332841,
+  coral: 0xf78858,
+};
+export function mat(c, glow = false) {
+  const id = String(c) + glow;
+  if (!materials.has(id))
+    materials.set(
+      id,
+      glow
+        ? new T.MeshBasicMaterial({ color: c, side: T.DoubleSide })
+        : new T.MeshLambertMaterial({ color: c, flatShading: true }),
+    );
+  return materials.get(id);
+}
+export function part(g, k, c, x, y, z, w, h, d, lit = false) {
+  const o = new T.Mesh(geo[k], mat(c, lit));
+  o.position.set(x, y, z);
+  o.scale.set(w, h, d);
+  g.add(o);
+  return o;
+}
+// Static pieces use instancing: hundreds of windows and sleepers do not mean hundreds of draws.
+export function batch(scene) {
+  const buckets = new Map(),
+    dummy = new T.Object3D();
+  function add(k, c, x, y, z, w, h, d, rz = 0, lit = false) {
+    dummy.position.set(x, y, z);
+    dummy.scale.set(w, h, d);
+    dummy.rotation.set(0, 0, rz);
+    dummy.updateMatrix();
+    const key = k + ":" + c + ":" + lit;
+    let row = buckets.get(key);
+    if (!row) {
+      row = { k, m: mat(c, lit), items: [] };
+      buckets.set(key, row);
+    }
+    row.items.push(dummy.matrix.clone());
+  }
+  function finish() {
+    for (const b of buckets.values()) {
+      const m = new T.InstancedMesh(geo[b.k], b.m, b.items.length);
+      b.items.forEach((v, i) => m.setMatrixAt(i, v));
+      scene.add(m);
+    }
+  }
+  return { add, finish };
+}
+export function label(
+  parent,
+  text,
+  x,
+  y,
+  z,
+  w,
+  h,
+  bg = "#1c4447",
+  fg = "#ffdfa0",
+) {
+  const c = document.createElement("canvas");
+  c.width = 512;
+  c.height = 100;
+  const a = c.getContext("2d");
+  a.fillStyle = bg;
+  a.fillRect(0, 0, 512, 100);
+  a.strokeStyle = fg;
+  a.lineWidth = 4;
+  a.strokeRect(6, 6, 500, 88);
+  a.fillStyle = fg;
+  a.font = "bold 52px Georgia,serif";
+  a.textAlign = "center";
+  a.textBaseline = "middle";
+  a.fillText(text, 256, 52, 475);
+  const tex = new T.CanvasTexture(c);
+  tex.colorSpace = T.SRGBColorSpace;
+  const sign = new T.Mesh(
+    new T.PlaneGeometry(w, h),
+    new T.MeshBasicMaterial({ map: tex, side: T.DoubleSide }),
+  );
+  sign.position.set(x, y, z);
+  parent.add(sign);
+  return sign;
+}
+export function makeKeeper() {
+  const g = new T.Group(),
+    body = new T.Group();
+  g.add(body);
+  const p = (...a) => part(body, ...a),
+    C = palette;
+  const feet = [-1, 1].map((a) =>
+    p("box", C.coal, 0.135 * a, 0.14, 0.06, 0.2, 0.28, 0.3),
+  );
+  p("bell", C.teal, 0, 0.55, 0, 0.77, 0.67, 0.63);
+  p("box", C.amber, -0.26, 0.5, -0.13, 0.28, 0.31, 0.25);
+  p("drum", C.gold, 0, 0.8, 0, 0.5, 0.12, 0.47);
+  p("orb", C.cream, 0, 1.11, 0.02, 0.72, 0.62, 0.64);
+  for (const side of [-1, 1]) {
+    const ear = p("cone", C.amber, side * 0.226, 1.42, 0, 0.26, 0.3, 0.25);
+    ear.rotation.z = -side * 0.2;
+    p("orb", C.coal, side * 0.133, 1.14, 0.303, 0.052, 0.08, 0.04);
+  }
+  p("gem", C.coral, 0, 1.035, 0.326, 0.1, 0.07, 0.05);
+  p("drum", C.deep, 0, 1.35, -0.01, 0.65, 0.1, 0.55);
+  p("box", C.deep, 0, 1.32, 0.239, 0.54, 0.065, 0.23);
+  p("gem", C.gold, 0, 1.36, 0.285, 0.12, 0.12, 0.035, true);
+  const arm = new T.Group();
+  body.add(arm);
+  arm.position.set(0.32, 0.74, 0.03);
+  part(arm, "box", C.teal, 0, -0.13, 0, 0.23, 0.38, 0.23);
+  part(arm, "box", C.cream, 0, -0.28, 0.07, 0.16, 0.16, 0.2);
+  const fork = new T.Group();
+  arm.add(fork);
+  fork.position.set(0, -0.18, 0.2);
+  fork.rotation.x = 0.75;
+  part(fork, "box", C.amber, 0, 0.28, 0, 0.09, 0.6, 0.1);
+  part(fork, "box", C.gold, 0, 0.57, 0, 0.36, 0.08, 0.1);
+  for (const a of [-1, 1])
+    part(fork, "box", C.gold, 0.14 * a, 0.78, 0, 0.07, 0.42, 0.09, true);
+  p("box", C.teal, -0.31, 0.61, 0.045, 0.23, 0.37, 0.23).rotation.z = -0.22;
+  const tail = p("orb", C.amber, 0, 0.52, -0.34, 0.17, 0.21, 0.65);
+  tail.rotation.x = -0.47;
+  const note = p("gem", C.gold, -0.55, 1.18, 0.08, 0.29, 0.44, 0.29, true);
+  return { g, body, arm, feet, note, tail };
+}
+export function makeMoth() {
+  const g = new T.Group(),
+    body = new T.Group();
+  g.add(body);
+  part(body, "orb", palette.ink, 0, 0, 0, 0.38, 0.52, 0.62);
+  part(body, "gem", 0xff9879, 0, 0.04, 0.24, 0.21, 0.2, 0.16, true);
+  const wings = [-1, 1].map((sign) => {
+    const pivot = new T.Group();
+    body.add(pivot);
+    part(
+      pivot,
+      "gem",
+      0x77638e,
+      sign * 0.36,
+      0.09,
+      -0.05,
+      0.77,
+      0.49,
+      0.4,
+    ).rotation.z = sign * 0.36;
+    part(
+      pivot,
+      "gem",
+      0xffb993,
+      sign * 0.43,
+      0.12,
+      0.065,
+      0.18,
+      0.17,
+      0.13,
+      true,
+    );
+    part(pivot, "gem", 0x55445f, sign * 0.27, -0.11, -0.18, 0.55, 0.34, 0.39);
+    return pivot;
+  });
+  const tell = hoop(palette.coral, 0.08, 0.97);
+  g.add(tell);
+  return { g, body, wings, tell };
+}
+export function hoop(c, width = 0.055, inner = 1, end = 2 * Math.PI) {
+  const o = new T.Mesh(
+    new T.RingGeometry(inner - width, inner, 80, 1, 0, end),
+    mat(c, true),
+  );
+  o.rotation.x = -Math.PI / 2;
+  return o;
+}
+export function makeTram() {
+  const g = new T.Group(),
+    p = (...a) => part(g, ...a),
+    c = palette;
+  p("box", c.coal, 0, 0.43, 0, 7.6, 0.5, 1.6);
+  p("box", 0xc96337, 0, 1.1, 0, 7.8, 1.15, 1.8);
+  p("box", c.cream, 0, 1.79, 0, 7.82, 0.78, 1.78);
+  p("box", 0x286e67, 0, 2.23, 0, 8.0, 0.23, 1.95);
+  for (let x = -3.1; x <= 3.1; x += 0.78)
+    p("box", 0xf7ba64, x, 1.78, 0.908, 0.59, 0.5, 0.035, true);
+  p("box", c.teal, 0, 1.1, 0.94, 1.04, 1.7, 0.05);
+  p("box", c.ink, 0, 1.1, 0.98, 0.05, 1.6, 0.03);
+  p("box", c.gold, 0, 0.72, 0.93, 7.8, 0.07, 0.04, true);
+  for (const x of [-3.94, 3.94])
+    p("orb", c.gold, x, 0.99, 0.45, 0.2, 0.23, 0.23, true);
+  label(g, "LAST SERVICE", 0, 2.1, 0.985, 1.92, 0.29);
+  return g;
+}

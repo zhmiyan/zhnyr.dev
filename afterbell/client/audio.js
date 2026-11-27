@@ -1,0 +1,56 @@
+// A small original station chime. No samples or background tracks to fetch.
+export function stationAudio() {
+  let ctx,
+    on = true;
+  function wake() {
+    if (!on) return;
+    try {
+      ctx ??= new (window.AudioContext || window.webkitAudioContext)();
+      if (ctx.state === "suspended") ctx.resume().catch(() => {});
+    } catch {}
+  }
+  function tone(f, start, len, volume = 0.07, shape = "sine", to = f) {
+    if (!on || !ctx || ctx.state !== "running") return;
+    const t = ctx.currentTime + start,
+      o = ctx.createOscillator(),
+      g = ctx.createGain();
+    o.type = shape;
+    o.frequency.setValueAtTime(f, t);
+    o.frequency.exponentialRampToValueAtTime(Math.max(20, to), t + len);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(volume, t + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+    o.connect(g).connect(ctx.destination);
+    o.start(t);
+    o.stop(t + len + 0.01);
+    o.onended = () => {
+      o.disconnect();
+      g.disconnect();
+    };
+  }
+  return {
+    wake,
+    enable(v) {
+      on = !!v;
+      if (v) wake();
+    },
+    play(id, lit) {
+      if (id === "pulse") tone(196, 0, 0.42, 0.036);
+      if (id === "dash") tone(190, 0, 0.14, 0.045, "triangle", 480);
+      if (id === "catch") {
+        tone(587, 0, 0.24);
+        tone(880, 0.1, 0.37);
+      }
+      if (id === "swat") tone(290, 0, 0.13, 0.035, "triangle", 110);
+      if (id === "swing") tone(145, 0, 0.09, 0.021, "triangle", 290);
+      if (id === "hurt") tone(136, 0, 0.34, 0.07, "triangle", 66);
+      if (id === "bell") {
+        const f = [330, 415, 494][Math.max(0, lit - 1)] || 330;
+        [1, 1.5, 2].forEach((k, i) => tone(f * k, i * 0.12, 0.62, 0.06));
+      }
+      if (id === "tram" || id === "win") {
+        [392, 494, 587, 784].forEach((f, i) => tone(f, i * 0.14, 0.6, 0.06));
+      }
+    },
+  };
+}

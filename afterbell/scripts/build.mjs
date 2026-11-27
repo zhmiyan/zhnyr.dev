@@ -1,0 +1,60 @@
+import { readFile, writeFile, mkdir, rm, copyFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
+import path from "node:path";
+import { createHash } from "node:crypto";
+// Deliberate public allowlist. Neither tests nor project/server tools become web-accessible.
+const root = fileURLToPath(new URL("..", import.meta.url)),
+  out = path.join(root, "dist");
+const groups = {
+  game: ["station.js", "pulse.js", "moths.js", "shift.js", "guide.js"],
+  client: [
+    "style.css",
+    "main.js",
+    "input.js",
+    "audio.js",
+    "models.js",
+    "platform.js",
+    "stage.js",
+    "paper.js",
+    "platform.webp",
+  ],
+  vendor: ["three.module.js", "three.core.js", "LICENSE"],
+};
+const files = new Map();
+for (const [folder, list] of Object.entries(groups)) {
+  for (const name of list) {
+    const rel = folder + "/" + name;
+    let src =
+      folder === "vendor"
+        ? "node_modules/three/" + (name === "LICENSE" ? "" : "build/") + name
+        : rel;
+    let data = await readFile(path.join(root, src));
+    if (folder === "client" && name.endsWith(".js"))
+      data = Buffer.from(
+        data
+          .toString()
+          .replaceAll(
+            /from (['"])three\1/g,
+            'from "../vendor/three.module.js"',
+          ),
+      );
+    files.set(rel, data);
+  }
+}
+const h = createHash("sha256");
+for (const [path, data] of files) h.update(path + "\0").update(data);
+const prefix = "v-" + h.digest("hex").slice(0, 16);
+await rm(out, { recursive: true, force: true });
+for (const [f, b] of files) {
+  const dest = path.join(out, prefix, f);
+  await mkdir(path.dirname(dest), { recursive: true });
+  await writeFile(dest, b);
+}
+const html = await readFile(path.join(root, "client/index.html"), "utf8");
+await writeFile(
+  path.join(out, "index.html"),
+  html
+    .replace("./style.css", "./" + prefix + "/client/style.css")
+    .replace("./game.js", "./" + prefix + "/client/main.js"),
+);
+console.log(prefix + " / " + files.size + " public files");

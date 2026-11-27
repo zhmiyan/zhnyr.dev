@@ -1,0 +1,129 @@
+import * as T from "three";
+import { batch, palette as C, part, hoop, label, mat } from "./models.js";
+import { route } from "../game/station.js";
+export function station(scene) {
+  const B = batch(scene),
+    a = B.add,
+    box = (...q) => a("box", ...q);
+  box(0x233f4d, 0, -2.0, -1, 120, 0.16, 95);
+  for (let n = 0; n < 93; n++) {
+    const x = ((n * 37) % 105) - 52,
+      z = ((n * 23) % 65) - 37;
+    box(
+      n % 3 === 0 ? 0x52747c : 0x365964,
+      x,
+      -1.9,
+      z,
+      0.28 + (n % 6) * 0.41,
+      0.012,
+      0.035,
+      0,
+      true,
+    );
+  }
+  for (let row = 0; row < 2; row++)
+    for (let i = 0; i < 25; i++) {
+      const x = i * 3.05 - 35.5,
+        z = -13 - row * 6 - ((i * 17) % 9) * 0.26,
+        h = 2.8 + ((i * 17 + row * 3) % 11) * 0.62,
+        c = row ? 0x39505f : i % 3 === 0 ? 0x3a5863 : 0x465767;
+      box(c, x, h / 2 - 1.7, z, 2.45, h, 2.7);
+      box(row ? 0x374857 : 0x536777, x, h - 1.6, z, 2.6, 0.18, 2.8);
+      if (i % 3 === 0) box(c, x + 0.45, h - 1.14, z, 0.67, 0.98, 0.75);
+      for (let j = 0; j < 3; j++)
+        for (let k = 0; k < Math.floor(h / 0.93); k++) {
+          if ((i * 9 + j * 3 + k * 7 + row) % 7 > 2) continue;
+          box(
+            k % 3 === 0 ? 0xffc382 : 0xb6d4b6,
+            x - 0.76 + j * 0.74,
+            -1 + k * 0.91,
+            z + 1.366,
+            0.27,
+            0.36,
+            0.035,
+            0,
+            true,
+          );
+        }
+    }
+  for (const x of [-16, -9, -4, 3, 9, 16])
+    box(C.deep, x, -1.05, 0, 0.8, 2.2, 8);
+  box(C.coal, 0, -0.63, 0, 19, 0.92, 10.8);
+  box(0x8b694e, 0, -0.23, 0, 19, 0.12, 10.8);
+  box(C.tile, 0, -0.09, 0, 19, 0.18, 10.8);
+  for (let z = -5; z <= 5; z += 1.05) {
+    box(0x364e55, 0, 0.012, z, 18.95, 0.012, 0.024);
+    for (let x = -9 + (Math.round((z + 5) * 10) % 2) * 0.8; x < 9; x += 1.8)
+      box(0x39535b, x, 0.012, z + 0.51, 0.026, 0.012, 1);
+  }
+  for (const z of [-4.98, 5]) {
+    box(C.amber, 0, 0.025, z, 18.9, 0.03, 0.28);
+    for (let x = -9.2; x < 9.4; x += 0.49)
+      box(C.cream, x, 0.05, z, 0.27, 0.014, 0.08);
+  }
+  for (let x = -34; x < 35; x += 0.72)
+    box(0x526160, x, -0.64, -6.37, 0.29, 0.28, 2.25);
+  for (const z of [-7.04, -5.7]) box(0xb3b6a2, 0, -0.44, z, 75, 0.18, 0.1);
+  for (let x = -29; x <= 29; x += 6) {
+    box(C.deep, x, -1.3, -6.4, 0.85, 1.7, 2.8);
+  }
+  for (const x of [-9.15, 9.15]) {
+    for (const z of [-4.65, 0.12, 4.55]) {
+      box(C.coal, x, 0.65, z, 0.105, 1.3, 0.11);
+      a("orb", C.gold, x, 1.32, z, 0.16, 0.16, 0.16, 0, true);
+    }
+    box(C.deep, x, 0.84, 0, 0.075, 0.055, 9.3);
+    box(C.deep, x, 0.46, 0, 0.05, 0.04, 9.3);
+  }
+  for (const x of [-8.35, 8.35]) {
+    box(C.deep, x, 1.65, -4.62, 0.16, 3.3, 0.2);
+    box(C.cream, x, 3.23, -4.62, 1.0, 0.12, 0.15);
+    for (const j of [-0.38, 0.38])
+      a("orb", C.gold, x + j, 3.02, -4.62, 0.26, 0.35, 0.29, 0, true);
+  }
+  for (const x of [-6, 6]) {
+    box(C.deep, x, 2.3, -8.1, 0.23, 5.0, 0.26);
+    box(0x8d9479, x, 4.46, -7.08, 0.15, 0.12, 2.3);
+  }
+  box(0x697774, 0, 4.46, -6.3, 45, 0.045, 0.035);
+  // Station furniture sits beyond the playable rail line, not in the keeper's path.
+  for (const x of [-7.1, 6.45]) {
+    box(C.coal, x, 0.29, -7.9, 2.7, 0.14, 0.62);
+    box(0x986d4f, x, 0.67, -8.18, 2.7, 0.46, 0.12);
+    for (const j of [-0.88, 0.88])
+      box(C.deep, x + j, 0, -7.88, 0.12, 0.56, 0.45);
+  }
+  box(C.deep, -3.75, 2.1, -8.28, 0.15, 4.05, 0.16);
+  box(C.deep, -0.6, 2.1, -8.28, 0.15, 4.05, 0.16);
+  box(C.teal, -2.17, 3.7, -8.28, 3.68, 1.0, 0.25);
+  label(scene, "MOTHLINE  •  03", -2.17, 3.7, -8.13, 3.5, 0.78);
+  const lamps = [];
+  for (const [i, b] of route.entries()) {
+    const { x, z } = b;
+    a("drum", C.coal, x, 0.075, z, 1.8, 0.15, 1.8);
+    a("drum", C.amber, x, 0.16, z, 1.48, 0.1, 1.48);
+    for (const side of [-1, 1])
+      box(C.deep, x + side * 0.48, 0.66, z, 0.095, 1.01, 0.13);
+    box(C.deep, x, 1.16, z, 1.12, 0.12, 0.16);
+    a("bell", C.amber, x, 0.77, z, 0.57, 0.58, 0.57);
+    a("orb", C.cream, x, 0.46, z, 0.15, 0.17, 0.15);
+    label(scene, b.mark, x, 1.3, z + 0.1, 0.46, 0.3);
+    const lamp = part(scene, "gem", C.gold, x, 1.58, z, 0.29, 0.38, 0.29, true),
+      circle = hoop(C.gold, 0.063);
+    circle.position.set(x, 0.23, z);
+    scene.add(circle);
+    lamps.push({ lamp, circle });
+  }
+  const clock = new T.Group();
+  scene.add(clock);
+  a("drum", C.deep, 0, 0.11, 0, 1.78, 0.22, 1.78);
+  a("drum", C.teal, 0, 0.29, 0, 1.38, 0.18, 1.38);
+  a("bell", C.amber, 0, 0.68, 0, 1.1, 0.82, 1.1);
+  a("orb", C.cream, 0, 0.38, 0, 0.24, 0.24, 0.24);
+  part(clock, "gem", C.gold, 0, 1.28, 0, 0.4, 0.55, 0.4, true);
+  const halo = hoop(C.gold, 0.055, 0.75);
+  halo.position.y = 0.27;
+  scene.add(halo);
+  B.finish();
+  return { lamps, clock, halo };
+}

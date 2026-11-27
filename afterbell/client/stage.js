@@ -1,0 +1,192 @@
+import * as T from "three";
+import { station } from "./platform.js";
+import {
+  makeKeeper,
+  makeMoth,
+  makeTram,
+  hoop,
+  part,
+  mat,
+  palette as C,
+} from "./models.js";
+import { limit } from "../game/station.js";
+export function makeStage(host) {
+  const scene = new T.Scene(),
+    camera = new T.OrthographicCamera(-10, 10, 7, -7, 0.1, 125),
+    renderer = new T.WebGLRenderer({
+      antialias: true,
+      powerPreference: "low-power",
+      alpha: false,
+    });
+  host.replaceChildren(renderer.domElement);
+  renderer.setClearColor(0x586c80);
+  scene.fog = new T.FogExp2(0x657989, 0.033);
+  scene.add(new T.HemisphereLight(0xffe4ba, 0x739ba3, 2.0));
+  const sun = new T.DirectionalLight(0xffddaa, 2.15);
+  sun.position.set(-7, 14, 9);
+  scene.add(sun);
+  const place = station(scene),
+    cat = makeKeeper(),
+    tram = makeTram();
+  scene.add(cat.g, tram);
+  const foot = part(scene, "drum", 0x354e50, 0, 0.027, 0, 0.88, 0.024, 0.59);
+  const mark = hoop(C.mint, 0.095, 0.61);
+  mark.position.y = 0.07;
+  scene.add(mark);
+  const slash = hoop(C.mint, 0.16, 1.7, 2.7);
+  scene.add(slash);
+  const wavePool = Array.from({ length: 5 }, () => {
+    const o = hoop(C.gold, 0.047);
+    scene.add(o);
+    return o;
+  });
+  const mothPool = Array.from({ length: 6 }, () => {
+    const m = makeMoth();
+    scene.add(m.g);
+    return m;
+  });
+  const sparks = Array.from({ length: 7 }, () => {
+    const m = hoop(C.mint, 0.11);
+    scene.add(m);
+    return m;
+  });
+  let W = 1,
+    H = 1,
+    span = 20,
+    offset = 0,
+    tracked = 0,
+    lastX = 0,
+    lastZ = 0,
+    steps = 0,
+    slow = 0,
+    density = Math.min(1.4, devicePixelRatio || 1);
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function resize() {
+    W = Math.max(1, host.clientWidth);
+    H = Math.max(1, host.clientHeight);
+    const aspect = W / H;
+    span = aspect < 0.85 ? 14.4 : Math.max(21.1, aspect * 10.8);
+    const hh = span / aspect / 2;
+    camera.left = -span / 2;
+    camera.right = span / 2;
+    camera.top = hh;
+    camera.bottom = -hh;
+    camera.updateProjectionMatrix();
+    renderer.setPixelRatio(density);
+    renderer.setSize(W, H, false);
+  }
+  function project(x, z, y = 0) {
+    const v = vec.set(x, y, z).project(camera);
+    return { x: ((v.x + 1) * W) / 2, y: ((1 - v.y) * H) / 2 };
+  }
+  const vec = new T.Vector3();
+  const observer = new ResizeObserver(resize);
+  observer.observe(host);
+  resize();
+  function render(s, elapsed = 0) {
+    const p = s.p,
+      t = s.clock;
+    if (elapsed > 65 && elapsed < 450) slow++;
+    else if (elapsed > 0) slow = Math.max(0, slow - 1);
+    if (slow > 10 && density > 0.71) {
+      density = Math.max(0.7, density - 0.22);
+      slow = 0;
+      resize();
+    }
+    tracked +=
+      Math.min(1, elapsed * 0.009) * (limit(p.x * 0.69, -3.9, 3.9) - tracked);
+    offset = W / H < 0.85 ? tracked : 0;
+    const focus = W / H < 0.85 ? 0.35 : -0.35;
+    camera.position.set(offset, 12.4, 15 + focus);
+    camera.lookAt(offset, 0, focus);
+    camera.updateMatrixWorld();
+    const walk = Math.hypot(p.x - lastX, p.z - lastZ);
+    lastX = p.x;
+    lastZ = p.z;
+    steps += Math.min(0.2, walk) * 3.4;
+    cat.g.position.set(p.x, 0, p.z);
+    cat.g.rotation.y = Math.atan2(p.fx, p.fz);
+    cat.body.position.y = walk > 0.001 ? Math.abs(Math.sin(steps)) * 0.07 : 0;
+    cat.body.rotation.x = p.dash ? 0.31 : 0;
+    cat.body.visible = !(p.guard > 0 && Math.floor(p.guard * 10) % 2);
+    cat.feet.forEach(
+      (f, i) => (f.position.z = 0.05 + (i ? 1 : -1) * Math.sin(steps) * 0.12),
+    );
+    cat.arm.rotation.x = p.swing
+      ? -Math.sin((p.swing / 0.34) * Math.PI) * 1.4
+      : -0.12;
+    cat.arm.rotation.z = p.swing
+      ? -0.65 * Math.cos((p.swing / 0.34) * Math.PI)
+      : 0;
+    cat.note.visible = s.note;
+    cat.note.rotation.y = t * 3;
+    cat.note.position.y = 1.18 + 0.1 * Math.sin(t * 5);
+    foot.position.set(p.x, 0.03, p.z);
+    mark.position.set(p.x, 0.054, p.z);
+    mark.scale.setScalar(p.dash ? 1.3 : 1);
+    slash.visible = p.swing > 0.025 && p.swing < 0.252;
+    slash.position.set(p.x, 0.43, p.z);
+    slash.rotation.set(
+      -Math.PI / 2,
+      0,
+      Math.atan2(-p.sz || 0, p.sx || 1) - 1.35,
+    );
+    slash.scale.setScalar(s.kit === "sweep" ? 1.65 : 1);
+    place.clock.rotation.y = reduced ? 0 : t * 0.9;
+    place.halo.scale.setScalar(0.95 + 0.09 * Math.sin(t * 3));
+    place.lamps.forEach(({ lamp, circle }, i) => {
+      const wanted = i === s.lit && s.note;
+      lamp.material = mat(
+        i < s.lit ? C.mint : wanted ? C.gold : C.tile,
+        i < s.lit || wanted,
+      );
+      lamp.rotation.y = t * 0.8;
+      circle.material = mat(
+        i < s.lit ? C.mint : i === s.lit ? C.gold : C.tile,
+        i <= s.lit,
+      );
+      circle.visible = i < s.lit || wanted;
+      circle.scale.setScalar(
+        i === s.lit && s.note ? 1.18 + 0.11 * Math.sin(t * 5) : 1,
+      );
+    });
+    for (const [i, o] of wavePool.entries()) {
+      const r = s.rings[i];
+      o.visible = !!r;
+      if (r) {
+        o.position.y = 0.107;
+        o.scale.setScalar(r.r);
+        o.material = mat(r.spent ? 0x93b9a1 : C.gold, true);
+      }
+    }
+    for (const [i, m] of mothPool.entries()) {
+      const e = s.enemies[i];
+      m.g.visible = !!e;
+      if (!e) continue;
+      const warn = e.mode === "warn";
+      m.g.position.set(e.x, 0.06, e.z);
+      m.body.position.y = 0.59 + (reduced ? 0 : 0.1 * Math.sin(t * 6 + i));
+      m.body.rotation.y = Math.atan2(p.x - e.x, p.z - e.z);
+      m.body.scale.setScalar(e.kind === "velvet" ? 1.4 : 1);
+      m.wings.forEach(
+        (w, j) =>
+          (w.rotation.z =
+            (j ? 1 : -1) * (0.28 + 0.57 * Math.sin(t * (warn ? 19 : 12) + i))),
+      );
+      m.tell.visible = warn || e.mode === "lunge";
+      m.tell.scale.setScalar(warn ? 1.1 - e.t * 0.48 : 0.9);
+    }
+    for (const [i, o] of sparks.entries()) {
+      const e = s.effects[i];
+      o.visible = !!e;
+      if (e) {
+        o.position.set(e.x, 0.3, e.z);
+        o.scale.setScalar(1.4 * (1 - e.life / 0.33) + 0.2);
+      }
+    }
+    tram.visible = s.lit === 3;
+    tram.position.set((1 - s.train) ** 2 * 20, 0.06, -6.37);
+    renderer.render(scene, camera);
+  }
+  return { render, project, mode: "3D" };
+}

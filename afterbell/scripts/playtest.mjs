@@ -1,0 +1,279 @@
+// Browser checks only: screen cues, real controls, public page. No game-state injection or debug switches.
+import { chromium } from "playwright";
+import assert from "node:assert/strict";
+import { createServer } from "node:http";
+import { readFile, mkdir } from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+const root = fileURLToPath(new URL("../dist/", import.meta.url)),
+  shots = process.env.SHOTS,
+  live = process.env.BASE;
+let server = null,
+  base = live;
+const errors = [];
+if (shots) await mkdir(shots, { recursive: true });
+if (!base) {
+  const types = {
+    ".js": "text/javascript",
+    ".html": "text/html",
+    ".css": "text/css",
+    ".webp": "image/webp",
+  };
+  server = createServer(async (req, res) => {
+    const url = new URL(req.url, "http://localhost");
+    let n = url.pathname;
+    if (n === "/") n = "/index.html";
+    if (!/^\/[a-zA-Z0-9_./-]+$/.test(n) || n.includes(".."))
+      return res.writeHead(404).end();
+    try {
+      const data = await readFile(path.join(root, n));
+      res.setHeader("Content-Type", types[path.extname(n)] || "text/plain");
+      res.end(data);
+    } catch {
+      res.writeHead(404).end();
+    }
+  });
+  await new Promise((ok) => server.listen(0, "127.0.0.1", ok));
+  base = "http://127.0.0.1:" + server.address().port + "/";
+}
+const browser = await chromium.launch({
+  args: [
+    "--use-angle=swiftshader",
+    "--enable-unsafe-swiftshader",
+    "--disable-dev-shm-usage",
+  ],
+});
+const delay = (v) => new Promise((ok) => setTimeout(ok, v));
+async function newPage(w, h, touch = false, flat = false) {
+  const c = await browser.newContext({
+    viewport: { width: w, height: h },
+    isMobile: touch,
+    hasTouch: touch,
+  });
+  if (flat)
+    await c.addInitScript(() => {
+      const old = HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext = function (n, ...rest) {
+        if (n === "webgl2" || n === "webgl") return null;
+        return old.call(this, n, ...rest);
+      };
+    });
+  const p = await c.newPage();
+  p.setDefaultTimeout(9000);
+  p.on("pageerror", (e) => errors.push(e.message));
+  p.on("response", (r) => {
+    if (r.status() >= 400 && r.url().startsWith(base))
+      errors.push("HTTP " + r.status() + " " + r.url());
+  });
+  await p.goto(base, { waitUntil: "networkidle" });
+  return [p, c];
+}
+const vis = (p, id) => p.locator("#" + id).isVisible(),
+  snap = async (p, n) => {
+    if (shots) await p.screenshot({ path: path.join(shots, n + ".png") });
+  };
+async function launch(p, touch = false, flat = false) {
+  await p.locator("#start")[touch ? "tap" : "click"]();
+  await p
+    .locator(
+      `#world canvas[aria-label="${flat ? "Illustrated" : "3D"} tram platform"]`,
+    )
+    .waitFor();
+  await p.locator("#hud").waitFor();
+  assert.equal(
+    await p.evaluate(() => {
+      const c = document.querySelector("canvas").getBoundingClientRect();
+      return (
+        Math.abs(c.width - innerWidth) + Math.abs(c.height - innerHeight) < 3 &&
+        document.documentElement.scrollHeight <= innerHeight + 1
+      );
+    }),
+    true,
+  );
+}
+const position = (p) =>
+  p.evaluate(() => {
+    function v(id) {
+      let r = document.getElementById(id).getBoundingClientRect();
+      return [r.x + r.width / 2, r.y + r.height];
+    }
+    return {
+      me: v("keeper"),
+      go: v("beacon"),
+      task: document.getElementById("goal").textContent,
+      mode: document.getElementById("sheet").hidden
+        ? "play"
+        : document.getElementById("title").textContent,
+      lit: document.getElementById("count").textContent,
+    };
+  });
+async function win(p) {
+  const buttons = new Set();
+  const key = async (k, on) => {
+    if (on && !buttons.has(k)) {
+      await p.keyboard.down(k);
+      buttons.add(k);
+    } else if (!on && buttons.has(k)) {
+      await p.keyboard.up(k);
+      buttons.delete(k);
+    }
+  };
+  const release = async () => {
+    for (const k of [...buttons]) await key(k, false);
+  };
+  let chose = false;
+  const until = Date.now() + 76000;
+  try {
+    while (Date.now() < until) {
+      const v = await position(p);
+      if (v.mode === "All aboard!") return;
+      if (v.mode === "Keeper’s kit") {
+        await release();
+        if (!chose) await snap(p, "kit");
+        chose = true;
+        await p.locator("#stride").click();
+        continue;
+      }
+      assert.equal(v.mode, "play", "unexpected " + JSON.stringify(v));
+      const dx = v.go[0] - v.me[0],
+        dz = v.go[1] - v.me[1],
+        carry = /Carry|Board/.test(v.task),
+        timing = /Dash now/.test(v.task);
+      await key("j", true);
+      for (const [k, val] of [
+        ["a", dx < -8],
+        ["d", dx > 8],
+        ["w", dz < -7],
+        ["s", dz > 7],
+      ])
+        await key(k, (carry || timing) && val);
+      if (timing) await p.keyboard.press("Space");
+      await delay(55);
+    }
+    throw Error("No boarding: " + JSON.stringify(await position(p)));
+  } finally {
+    await release();
+  }
+}
+try {
+  const [p, c] = await newPage(940, 620);
+  await snap(p, "menu");
+  await launch(p);
+  await snap(p, "shift");
+  await p.keyboard.press("Escape");
+  await p.getByRole("heading", { name: "Paused", exact: true }).waitFor();
+  const before = await position(p);
+  await delay(300);
+  assert.deepEqual((await position(p)).me, before.me);
+  const full = p.getByRole("button", { name: "Fullscreen", exact: true });
+  if (await full.isVisible()) {
+    await full.click();
+    await p
+      .getByRole("button", { name: "Exit fullscreen", exact: true })
+      .click();
+  }
+  await p.locator("#resume").click();
+  await win(p);
+  await snap(p, "arrival");
+  assert.match(await p.locator("#record").innerText(), /Best/);
+  await p.reload();
+  assert.match(await p.locator("#record").innerText(), /Best/);
+  await c.close();
+  const [ph, pc] = await newPage(390, 844, true);
+  await launch(ph, true);
+  const cd = await pc.newCDPSession(ph);
+  const bbox = async (id) => {
+    const r = await ph.locator("#" + id).boundingBox();
+    assert.ok(r);
+    return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+  };
+  const a = await bbox("stick"),
+    v = await bbox("swat"),
+    de = await bbox("dash");
+  const points = (...arr) =>
+    arr.map(([id, x, y]) => ({ id, x, y, radiusX: 4, radiusY: 4 }));
+  const send = (type, touchPoints) =>
+    cd.send("Input.dispatchTouchEvent", { type, touchPoints });
+  const at = (await position(ph)).me;
+  await send("touchStart", points([1, a.x, a.y], [2, v.x, v.y]));
+  await send("touchMove", points([1, a.x + 29, a.y], [2, v.x, v.y]));
+  await ph.waitForFunction((x) => {
+    let r = document.querySelector("#keeper").getBoundingClientRect();
+    return r.x + r.width / 2 > x + 8;
+  }, at[0]);
+  await send("touchEnd", []);
+  await ph.waitForFunction(() =>
+    document.querySelector("#goal").textContent.includes("Dash now"),
+  ); // If the previous walk faced outwards, aim the first dash toward the emitter.
+  let caught = false;
+  for (let attempt = 0; attempt < 4 && !caught; attempt++) {
+    const vpos = await position(ph);
+    const dx = vpos.go[0] - vpos.me[0],
+      dz = (vpos.go[1] - vpos.me[1]) * 1.5,
+      mag = Math.hypot(dx, dz) || 1;
+    await send("touchStart", points([1, a.x, a.y]));
+    await send(
+      "touchMove",
+      points([1, a.x + (30 * dx) / mag, a.y + (30 * dz) / mag]),
+    );
+    await send(
+      "touchStart",
+      points(
+        [1, a.x + (30 * dx) / mag, a.y + (30 * dz) / mag],
+        [2, de.x, de.y],
+      ),
+    );
+    await delay(110);
+    await send("touchEnd", []);
+    await delay(130);
+    caught = /Carry/.test((await position(ph)).task);
+    if (!caught)
+      await ph.waitForFunction(() =>
+        document.querySelector("#goal").textContent.includes("Dash now"),
+      );
+  }
+  assert.ok(caught, "caught a real sound wave using the stick and Dash");
+  await snap(ph, "phone");
+  await send("touchStart", points([1, a.x, a.y]));
+  const deadline = Date.now() + 10000;
+  while (Date.now() < deadline && (await position(ph)).mode === "play") {
+    const vp = await position(ph),
+      x = vp.go[0] - vp.me[0],
+      z = (vp.go[1] - vp.me[1]) * 1.5,
+      mag = Math.hypot(x, z) || 1;
+    await send(
+      "touchMove",
+      points([1, a.x + (31 * x) / mag, a.y + (31 * z) / mag]),
+    );
+    await delay(75);
+  }
+  await send("touchEnd", []);
+  await ph.locator("#sweep").tap();
+  assert.match(await ph.locator("#count").innerText(), /1 \/ 3/);
+  await ph.setViewportSize({ width: 844, height: 390 });
+  await ph.locator("#pause").tap();
+  await ph.locator("#resume").tap();
+  await snap(ph, "landscape");
+  assert.ok(await ph.locator("#dash").isVisible());
+  await pc.close();
+  const [flat, fc] = await newPage(760, 550, false, true);
+  await launch(flat, false, true);
+  await flat.keyboard.press("Escape");
+  await flat.locator("#restart").click();
+  await flat.locator("#hud").waitFor();
+  await fc.close();
+  assert.deepEqual(errors, []);
+  console.log(
+    JSON.stringify({
+      base,
+      desktop: "three bells, upgrade, tram boarded, best survives reload",
+      touch:
+        "simultaneous movement and swing, caught and delivered a note, picked a kit, rotated and resumed",
+      fallback: "without WebGL: start, pause, restart",
+      pageErrors: errors,
+    }),
+  );
+} finally {
+  await browser.close();
+  if (server) await new Promise((ok) => server.close(ok));
+}
