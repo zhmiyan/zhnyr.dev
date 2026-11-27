@@ -1,0 +1,35 @@
+import { dist } from "./station.js";
+export function dropLoot(s, enemy) {
+  const rare = enemy.kind === "velvet";
+  s.drops.push({
+    id: ++s.serial,
+    x: enemy.x,
+    z: enemy.z,
+    kind: "fare",
+    value: rare ? 2 : 1,
+  });
+  if (rare)
+    s.drops.push({
+      id: ++s.serial,
+      x: enemy.x + 0.27,
+      z: enemy.z - 0.2,
+      kind: "repair",
+      value: 1,
+    });
+  if (s.drops.length > 20) s.drops.splice(0, s.drops.length - 20);
+}
+export function collect(s, players = [s.p]) {
+  s.drops = s.drops.filter((d) => {
+    const p = players.find(
+      (p) =>
+        p.hp > 0 &&
+        dist(p, d) <= p.stats.pickup &&
+        (d.kind !== "repair" || p.hp < p.stats.maxHp),
+    );
+    if (!p) return true;
+    if (d.kind === "fare") s.fares += d.value;
+    else p.hp = Math.min(p.stats.maxHp, p.hp + d.value);
+    s.events.push(d.kind);
+    return false;
+  });
+}

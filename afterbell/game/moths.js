@@ -1,4 +1,5 @@
 import { dist, limit, edge } from "./station.js";
+import { dropLoot } from "./fares.js";
 const arrivals = [
   [-8.3, -2],
   [8.35, 2.3],
@@ -96,7 +97,10 @@ export function swat(s, pressed, dt) {
         e.z += (z / (d || 1)) * 0.65;
         e.mode = "rest";
         e.t = 0.55;
-      } else s.swats++;
+      } else {
+        s.swats++;
+        dropLoot(s, e);
+      }
       s.events.push("swat");
     }
     s.enemies = s.enemies.filter((e) => e.hp > 0);

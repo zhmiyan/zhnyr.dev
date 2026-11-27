@@ -2,6 +2,7 @@ import { route, edge, emitter, gate, dist, limit } from "./station.js";
 import { catchBand } from "./pulse.js";
 import { swat, moths } from "./moths.js";
 import { outfit, equip } from "./loadout.js";
+import { collect } from "./fares.js";
 export function newShift({ role = "keeper" } = {}) {
   return {
     phase: "play",
@@ -18,6 +19,8 @@ export function newShift({ role = "keeper" } = {}) {
       rest: 0,
     },
     serial: 0,
+    fares: 0,
+    drops: [],
     rings: [],
     enemies: [],
     effects: [],
@@ -47,6 +50,7 @@ function delivery(s) {
   if (!bell || !s.note || dist(s.p, bell) > 1.15) return;
   s.note = false;
   s.lit++;
+  s.fares += 2;
   s.p.hp = Math.min(s.p.stats.maxHp, s.p.hp + 1);
   s.enemies.length = 0;
   s.rings.length = 0;
@@ -125,6 +129,7 @@ export function tick(s, i = {}, dt = 1 / 60) {
   if (s.phase !== "play") return;
   swat(s, Boolean(i.swing), dt);
   moths(s, dt);
+  collect(s);
   s.effects = s.effects.filter((e) => (e.life -= dt) > 0);
   if (p.hp <= 0) {
     s.phase = "lost";

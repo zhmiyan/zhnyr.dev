@@ -268,6 +268,7 @@ function pin(id, v) {
 function paint() {
   const g = guide(s),
     b = route[s.lit];
+  set("fares", s.fares + " fares");
   set("count", `${s.lit} / 3 bells`);
   set("hearts", "♥".repeat(s.p.hp) + "♡".repeat(s.p.stats.maxHp - s.p.hp));
   $("hearts").setAttribute("aria-label", s.p.hp + " hearts");

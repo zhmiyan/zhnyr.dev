@@ -46,6 +46,9 @@ export function makeStage(host) {
     scene.add(m.g);
     return m;
   });
+  const tokens = Array.from({ length: 20 }, () =>
+    part(scene, "gem", C.gold, 0, 0.33, 0, 0.28, 0.39, 0.28, true),
+  );
   const sparks = Array.from({ length: 7 }, () => {
     const m = hoop(C.mint, 0.11);
     scene.add(m);
@@ -184,6 +187,19 @@ export function makeStage(host) {
       if (e) {
         o.position.set(e.x, 0.3, e.z);
         o.scale.setScalar(1.4 * (1 - e.life / 0.33) + 0.2);
+      }
+    }
+    for (const [i, o] of tokens.entries()) {
+      const d = s.drops[i];
+      o.visible = !!d;
+      if (d) {
+        o.position.set(
+          d.x,
+          0.37 + (reduced ? 0 : 0.07 * Math.sin(t * 4 + i)),
+          d.z,
+        );
+        o.rotation.y = t * 2;
+        o.material = mat(d.kind === "repair" ? C.mint : C.gold, true);
       }
     }
     tram.visible = s.lit === 3;

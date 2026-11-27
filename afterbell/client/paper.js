@@ -62,6 +62,14 @@ export function paperStage(host) {
     text(0, 0.16, "♪", "#17333b", 0.64);
     for (const r of s.rings)
       oval(0, 0, r.r, r.spent ? "#8baaa1" : "#ffd272", true);
+    for (const d of s.drops)
+      text(
+        d.x,
+        d.z,
+        d.kind === "fare" ? "◆" : "+",
+        d.kind === "fare" ? "#ffcd7e" : "#acffd2",
+        0.5,
+      );
     for (const e of s.enemies) {
       if (e.mode === "warn") oval(e.x, e.z, 0.8, "#ff977b", true);
       text(e.x, e.z, "◆", "#ffac9e", 0.85);
