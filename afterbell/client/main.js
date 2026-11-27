@@ -1,5 +1,5 @@
 import { online } from "./online.js";
-import { buy, leaveShop } from "../game/fares.js";
+import { buy, canBuy, canAffordAnother, leaveShop } from "../game/fares.js";
 import { newShift, tick, choose } from "../game/shift.js";
 import { classes, roleId, upgrades } from "../game/loadout.js";
 import { guide } from "../game/guide.js";
@@ -234,6 +234,7 @@ function sheet(m) {
       ["lobby", "paused", "won", "lost"].includes(m) ||
       (!!crew && ["shop", "choice"].includes(m)),
     tools: m === "choice" || m === "shop",
+    checkout: m === "shop",
     "leave-shop": m === "shop" && (!crew || isHost()),
   }))
     show(id, yes);
@@ -354,7 +355,8 @@ $("next").onclick = () => {
 };
 $("menu").onclick = () => exitToMenu();
 $("resume").onclick = () => playing();
-function flipPause() {
+function flipPause(code) {
+  if (mode === "shop" && code === "Escape") return continueShift();
   if (active()) {
     if (crew) {
       net.neutral();
@@ -370,15 +372,31 @@ function flipPause() {
   return false;
 }
 $("pause").onclick = flipPause;
-function displayTools(m) {
-  if (m === "shop") set("guide-copy", s.fares + " fares available");
+function displayTools(m, receipt = null) {
+  if (m === "shop") {
+    const balance = `${s.fares} ${s.fares === 1 ? "fare" : "fares"}`;
+    set("guide-copy", balance + " available");
+    const equipped =
+      receipt && Object.hasOwn(upgrades, receipt)
+        ? upgrades[receipt].title + " equipped. "
+        : "";
+    set(
+      "shop-status",
+      equipped +
+        (crew && !isHost()
+          ? "Waiting for the host to continue."
+          : receipt
+            ? balance + " left."
+            : "No purchase required."),
+    );
+  }
   if (crew && !isHost())
     set("guide-copy", "Waiting for the host · " + s.fares + " shared fares");
   for (const [id, t] of Object.entries(upgrades)) {
     const b = $(id),
       owned = s.gear.includes(id);
     b.disabled =
-      (!!crew && !isHost()) || owned || (m === "shop" && s.fares < t.price);
+      (!!crew && !isHost()) || (m === "shop" ? !canBuy(s, id) : owned);
     b.querySelector("small").textContent =
       (m === "shop" ? (owned ? "Owned · " : t.price + " fares · ") : "") +
       t.detail;
@@ -397,17 +415,28 @@ for (const [id, t] of Object.entries(upgrades)) {
       return;
     }
     if (mode === "choice" && choose(s, id)) playing();
-    else if (mode === "shop" && buy(s, id)) displayTools("shop");
+    else if (mode === "shop" && buy(s, id)) afterPurchase(id);
   };
   $("tools").append(b);
 }
-$("leave-shop").onclick = () => {
-  if (crew) {
-    if (isHost()) net.send({ type: "continue" });
+// In a crew the server still owns both transactions; only a confirmed purchase can advance the host.
+function continueShift() {
+  if (mode !== "shop" || s?.phase !== "shop") return false;
+  if (crew) return isHost() && net.send({ type: "continue" });
+  if (!leaveShop(s)) return false;
+  playing();
+  return true;
+}
+function afterPurchase(id) {
+  displayTools("shop", id);
+  if (crew && !isHost()) return;
+  if (!canAffordAnother(s)) {
+    continueShift();
     return;
   }
-  if (leaveShop(s)) playing();
-};
+  $("leave-shop").focus({ preventScroll: true });
+}
+$("leave-shop").onclick = continueShift;
 function pin(id, v) {
   const e = $(id),
     w = innerWidth,
@@ -599,8 +628,10 @@ async function receive(m) {
       view.render(s, 0);
       sheet(s.phase);
     } else if (mode === "choice" || mode === "shop") {
-      displayTools(mode);
       show("leave-shop", mode === "shop" && isHost());
+      if (mode === "shop" && m.events?.includes("purchase") && s === m.state)
+        afterPurchase(s.gear.at(-1));
+      else displayTools(mode);
     }
   }
 }

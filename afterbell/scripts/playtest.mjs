@@ -152,7 +152,8 @@ async function win(p) {
   const release = async () => {
     for (const k of [...buttons]) await key(k, false);
   };
-  let chose = false;
+  let chose = false,
+    paid = false;
   const until = Date.now() + 76000;
   try {
     while (Date.now() < until) {
@@ -160,9 +161,46 @@ async function win(p) {
       if (v.mode === "All aboard!") return;
       if (v.mode === "Fare shop") {
         await release();
+        assert.match(await p.locator("#guide-copy").innerText(), /4 fares/);
+        const size = p.viewportSize();
+        await p.setViewportSize({ width: 844, height: 390 });
+        await p.waitForFunction(() => innerHeight === 390);
+        const reachable = await p.locator("#leave-shop").evaluate((button) => {
+          const b = button.getBoundingClientRect();
+          return (
+            b.top >= 0 &&
+            b.bottom <= innerHeight &&
+            button.contains(
+              document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2),
+            )
+          );
+        });
+        assert.ok(
+          reachable,
+          "Continue shift is on screen without scrolling the catalogue",
+        );
         await p.locator("#tempo").click();
-        assert.ok(await p.locator("#tempo").isDisabled());
-        await p.locator("#leave-shop").click();
+        // A locator can silently scroll to a hidden exit. Check what a player actually sees before any further click.
+        const probe = await p.evaluate(() => {
+          const el = document.querySelector("#leave-shop"),
+            box = el.getBoundingClientRect();
+          return {
+            inShop: !document.querySelector("#sheet").hidden,
+            available: document.querySelectorAll("#tools button:enabled")
+              .length,
+            leaveBottom: Math.round(box.bottom),
+            viewport: innerHeight,
+          };
+        });
+        assert.ok(
+          !probe.inShop,
+          "confirmed last affordable purchase must resume without another click: " +
+            JSON.stringify(probe),
+        );
+        await p.locator("#hud").waitFor();
+        assert.match(await p.locator("#fares").innerText(), /^1 fare/);
+        paid = true;
+        await p.setViewportSize(size);
         continue;
       }
       if (v.mode === "Keeper’s kit") {
@@ -180,7 +218,7 @@ async function win(p) {
         dz = v.go[1] - v.me[1],
         carry = /Carry|Board/.test(v.task),
         timing = /Dash now/.test(v.task);
-      await key("j", true);
+      await key("j", paid);
       for (const [k, val] of [
         ["a", dx < -8],
         ["d", dx > 8],

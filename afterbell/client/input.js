@@ -38,7 +38,7 @@ export function controls({
   window.addEventListener("keydown", (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     if ((e.code === "Escape" || e.code === "KeyP") && !e.repeat) {
-      if (pause()) e.preventDefault();
+      if (pause(e.code)) e.preventDefault();
       return;
     }
     if (!active()) return;

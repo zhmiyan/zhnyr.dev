@@ -524,6 +524,25 @@ h2 {
 #sheet {
   overscroll-behavior: contain;
 }
+/* Keep the exit in reach even when the fare catalogue is taller than the phone. */
+#checkout:not([hidden]) {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  padding: 0.55rem 0.25rem max(0.55rem, env(safe-area-inset-bottom));
+  border-top: 1px solid #83ab9c;
+  background: var(--ink);
+}
+#shop-status {
+  font-size: 0.82rem;
+}
+#leave-shop {
+  flex: none;
+}
 #depot {
   margin-top: 0.55rem;
 }

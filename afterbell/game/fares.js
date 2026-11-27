@@ -35,14 +35,19 @@ export function collect(s, players = [s.p]) {
 }
 
 import { upgrades, equip } from "./loadout.js";
+export function canBuy(s, id) {
+  return (
+    s.phase === "shop" &&
+    Object.hasOwn(upgrades, id) &&
+    !s.gear.includes(id) &&
+    s.fares >= upgrades[id].price
+  );
+}
+export function canAffordAnother(s) {
+  return Object.keys(upgrades).some((id) => canBuy(s, id));
+}
 export function buy(s, id, players = s.crew?.map((a) => a.p) ?? [s.p]) {
-  if (
-    s.phase !== "shop" ||
-    !Object.hasOwn(upgrades, id) ||
-    s.fares < upgrades[id].price ||
-    !equip(s, id, players)
-  )
-    return false;
+  if (!canBuy(s, id) || !equip(s, id, players)) return false;
   s.fares -= upgrades[id].price;
   s.events.push("purchase");
   return true;

@@ -86,7 +86,7 @@ async function driver(p) {
         };
       });
     },
-    async steer(v) {
+    async steer(v, allowSwat) {
       if (v.mode !== "play") {
         await this.stop();
         return;
@@ -94,7 +94,7 @@ async function driver(p) {
       const move = /Carry|Board|Dash now|Stand by/.test(v.task),
         dx = v.goal[0] - v.me[0],
         dz = v.goal[1] - v.me[1];
-      await key("j", true);
+      await key("j", allowSwat);
       for (const [k, w] of [
         ["a", dx < -7],
         ["d", dx > 7],
@@ -139,7 +139,7 @@ try {
       !last.some((v) => v.mode === "Shift over"),
       "crew wiped: " + JSON.stringify(last),
     );
-    await Promise.all(actors.map((a, i) => a.steer(last[i])));
+    await Promise.all(actors.map((a, i) => a.steer(last[i], paid)));
     if (last.every((v) => v.mode === "Keeper’s kit") && !free) {
       assert.ok(await guest.locator("#sweep").isDisabled());
       await host.locator("#sweep").click();
@@ -147,11 +147,14 @@ try {
     }
     if (last.every((v) => v.mode === "Fare shop") && !paid) {
       assert.ok(await guest.locator("#tempo").isDisabled());
+      assert.match(await host.locator("#guide-copy").innerText(), /4 fares/);
+      assert.ok(!(await guest.locator("#leave-shop").isVisible()));
       await host.locator("#tempo").click();
-      await host.waitForFunction(
-        () => document.querySelector("#tempo").disabled,
-      );
-      await host.locator("#leave-shop").click();
+      for (const page of [host, guest]) {
+        await page.locator("#hud").waitFor();
+        assert.match(await page.locator("#fares").innerText(), /^1 fare/);
+      }
+
       paid = true;
     }
     await delay(55);

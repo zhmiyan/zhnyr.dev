@@ -17,3 +17,17 @@ test("kiosk purchases require the right phase and price; repeat purchase cannot 
   assert.equal(s.fares, 1);
   assert.ok(store.leaveShop(s));
 });
+test("the shop can continue a shift when only owned or unaffordable tools remain, not after every purchase", () => {
+  const s = newShift();
+  s.phase = "shop";
+  s.fares = 5;
+  assert.equal(store.buy(s, "tempo"), true); // two fares left: exactly enough for Safety whistle
+  assert.equal(typeof store.canAffordAnother, "function");
+  assert.equal(store.canAffordAnother(s), true);
+  assert.equal(store.buy(s, "ward"), true);
+  assert.equal(store.canAffordAnother(s), false);
+  s.fares = 2;
+  assert.equal(store.canAffordAnother(s), false, "the two-fare tool is owned");
+  assert.equal(store.buy(s, "ward"), false);
+  assert.equal(s.fares, 2);
+});
