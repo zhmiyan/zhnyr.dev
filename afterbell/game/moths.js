@@ -8,11 +8,11 @@ const arrivals = [
   [7.9, -3.7],
   [-6.6, 3.8],
 ];
-export function moths(s, dt) {
+export function moths(s, dt, players = [s.p]) {
   s.spawn -= dt;
   if (s.spawn <= 0) {
     const [x, z] = arrivals[s.number++ % arrivals.length];
-    if (s.enemies.length < 3 + s.lit)
+    if (s.enemies.length < Math.min(9, 2 + players.length + s.lit))
       s.enemies.push({
         id: ++s.serial,
         x,
@@ -28,9 +28,15 @@ export function moths(s, dt) {
   }
   for (const e of s.enemies) {
     e.t -= dt;
-    let d = dist(e, s.p);
-    let dx = (s.p.x - e.x) / (d || 1),
-      dz = (s.p.z - e.z) / (d || 1);
+    const target = players.reduce(
+      (best, p) =>
+        p.hp > 0 && (!best || dist(p, e) < dist(best, e)) ? p : best,
+      null,
+    );
+    if (!target) continue;
+    let d = dist(e, target);
+    let dx = (target.x - e.x) / (d || 1),
+      dz = (target.z - e.z) / (d || 1);
     if (e.mode === "drift") {
       if (d < 1.55) {
         e.mode = "warn";
@@ -49,10 +55,12 @@ export function moths(s, dt) {
     } else if (e.mode === "lunge") {
       e.x += e.aimX * 5.8 * dt;
       e.z += e.aimZ * 5.8 * dt;
-      if (dist(s.p, e) < 0.84 && s.p.guard <= 0 && s.p.dash <= 0) {
-        s.p.hp = Math.max(0, s.p.hp - 1);
-        s.p.guard = s.p.stats.guard;
-        s.events.push("hurt");
+      for (const p of players) {
+        if (p.hp > 0 && dist(p, e) < 0.84 && p.guard <= 0 && p.dash <= 0) {
+          p.hp = Math.max(0, p.hp - 1);
+          p.guard = p.stats.guard;
+          s.events.push("hurt");
+        }
       }
       if (e.t <= 0) {
         e.mode = "rest";
@@ -63,8 +71,7 @@ export function moths(s, dt) {
     e.z = limit(e.z, -edge.z, edge.z);
   }
 }
-export function swat(s, pressed, dt) {
-  const p = s.p;
+export function swat(s, pressed, dt, p = s.p) {
   p.rest = Math.max(0, p.rest - dt);
   if (pressed && p.rest <= 0 && !p.dash) {
     p.swing = 0.34;

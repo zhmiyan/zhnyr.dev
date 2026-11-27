@@ -3,23 +3,26 @@ import { catchBand } from "./pulse.js";
 import { swat, moths } from "./moths.js";
 import { outfit, equip } from "./loadout.js";
 import { collect } from "./fares.js";
+function makeKeeperState(role) {
+  return {
+    x: 0,
+    z: 3.3,
+    fx: 0,
+    fz: -1,
+    ...outfit(role),
+    dash: 0,
+    cool: 0,
+    guard: 0,
+    swing: 0,
+    rest: 0,
+  };
+}
 export function newShift({ role = "keeper", line = "mothline" } = {}) {
   return {
     phase: "play",
     line: stationFor(line).id,
     beat: 0,
-    p: {
-      x: 0,
-      z: 3.3,
-      fx: 0,
-      fz: -1,
-      ...outfit(role),
-      dash: 0,
-      cool: 0,
-      guard: 0,
-      swing: 0,
-      rest: 0,
-    },
+    p: makeKeeperState(role),
     serial: 0,
     fares: 0,
     drops: [],
@@ -47,14 +50,14 @@ export function choose(s, id) {
   s.events.push("equip");
   return true;
 }
-function delivery(s) {
+function delivery(s, a) {
   const { route } = stationFor(s.line);
   const bell = route[s.lit];
-  if (!bell || !s.note || dist(s.p, bell) > 1.15) return;
-  s.note = false;
+  if (!bell || !a.note || dist(a.p, bell) > 1.15) return;
+  a.note = false;
   s.lit++;
   s.fares += 2;
-  s.p.hp = Math.min(s.p.stats.maxHp, s.p.hp + 1);
+  a.p.hp = Math.min(a.p.stats.maxHp, a.p.hp + 1);
   s.enemies.length = 0;
   s.rings.length = 0;
   s.nextRing = 0.65;
@@ -67,12 +70,9 @@ function delivery(s) {
     s.events.push("tram");
   }
 }
-export function tick(s, i = {}, dt = 1 / 60) {
-  if (!["play", "boarding"].includes(s.phase)) return;
-  const p = s.p;
-  s.clock += dt;
-  const was = { x: p.x, z: p.z },
-    level = stationFor(s.line);
+// Both runtimes use exactly one world step per tick, regardless of crew size.
+function walk(s, p, i, dt) {
+  const was = { x: p.x, z: p.z };
   let x = Number(i.x) || 0,
     z = Number(i.z) || 0;
   const len = Math.hypot(x, z);
@@ -101,9 +101,33 @@ export function tick(s, i = {}, dt = 1 / 60) {
   p.x = limit(p.x + dt * mx, -edge.x, edge.x);
   p.z = limit(p.z + dt * mz, -edge.z, edge.z);
   p.dash = Math.max(0, p.dash - dt);
+  return { was, fast };
+}
+function advance(s, actors, inputs, dt) {
+  if (!["play", "boarding"].includes(s.phase)) return;
+  s.clock += dt;
+  const level = stationFor(s.line),
+    live = actors.filter((a) => a.p.hp > 0);
+  if (!live.length) {
+    s.phase = "lost";
+    s.events.push("lose");
+    return;
+  }
+  const motions = live.map((a) => walk(s, a.p, inputs[a.slot] || {}, dt));
+  for (const a of actors) {
+    if (a.p.hp > 0) continue;
+    a.note = false;
+    a.help = live.some((b) => dist(b.p, a.p) < 1.4) ? (a.help || 0) + dt : 0;
+    if (a.help >= 0.85) {
+      a.help = 0;
+      a.p.hp = Math.min(2, a.p.stats.maxHp);
+      a.p.guard = 2;
+      s.events.push("revive");
+    }
+  }
   if (s.phase === "boarding") {
     s.train = Math.min(1, s.train + dt / 0.95);
-    if (s.train === 1 && dist(p, gate) < 1.15) {
+    if (s.train === 1 && live.every((a) => dist(a.p, gate) < 1.15)) {
       s.phase = "won";
       s.events.push("win");
     }
@@ -124,26 +148,76 @@ export function tick(s, i = {}, dt = 1 / 60) {
     const prev = r.r;
     const source = r.x === undefined ? level.sources[0] : r;
     r.r += dt * (level.speed + s.lit * 0.28);
-    if (
-      !r.spent &&
-      !s.note &&
-      catchBand(dist(was, source), dist(p, source), prev, r.r, fast)
-    ) {
-      r.spent = true;
-      s.note = true;
-      s.caught++;
-      s.events.push("catch");
+    for (let k = 0; k < live.length && !r.spent; k++) {
+      const a = live[k],
+        m = motions[k];
+      if (
+        !a.note &&
+        catchBand(dist(m.was, source), dist(a.p, source), prev, r.r, m.fast)
+      ) {
+        a.note = true;
+        r.spent = true;
+        s.caught++;
+        s.events.push("catch");
+      }
     }
   }
   s.rings = s.rings.filter((r) => r.r < 15);
-  delivery(s);
+  for (const a of live) {
+    const n = s.lit;
+    delivery(s, a);
+    if (s.lit !== n) break;
+  }
   if (s.phase !== "play") return;
-  swat(s, Boolean(i.swing), dt);
-  moths(s, dt);
-  collect(s);
+  const bodies = live.map((a) => a.p);
+  for (const a of live) swat(s, !!inputs[a.slot]?.swing, dt, a.p);
+  moths(s, dt, bodies);
+  collect(s, bodies);
   s.effects = s.effects.filter((e) => (e.life -= dt) > 0);
-  if (p.hp <= 0) {
+  if (bodies.every((p) => p.hp <= 0)) {
     s.phase = "lost";
     s.events.push("lose");
   }
+}
+export function tick(s, i = {}, dt = 1 / 60) {
+  const actor = { p: s.p, note: s.note, slot: 0 };
+  advance(s, [actor], { 0: i }, dt);
+  s.note = actor.note;
+}
+export function newCrew(line, seats) {
+  const s = newShift({ line });
+  const starts = [
+    [-0.8, 3.3],
+    [0.8, 3.3],
+    [-1.5, 2.6],
+    [1.5, 2.6],
+  ];
+  if (seats.length < 1 || seats.length > starts.length)
+    throw Error("Crew size");
+  s.crew = seats.map(({ slot, role }, i) => ({
+    slot,
+    note: false,
+    help: 0,
+    p: { ...makeKeeperState(role), x: starts[i][0], z: starts[i][1] },
+  }));
+  s.p = s.crew[0].p;
+  return s;
+}
+export function tickCrew(s, inputs = {}, dt = 1 / 60) {
+  advance(s, s.crew, inputs, dt);
+}
+export function seatView(s, slot) {
+  const a = s.crew.find((v) => v.slot === slot);
+  if (!a) return null;
+  const { crew, p: ignored, note: oldNote, ...shared } = s;
+  return {
+    ...shared,
+    events: [],
+    p: a.p,
+    note: a.note,
+    peers: crew
+      .filter((v) => v !== a)
+      .map((v) => ({ slot: v.slot, p: v.p, note: v.note })),
+    you: slot,
+  };
 }

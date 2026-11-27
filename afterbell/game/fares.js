@@ -35,7 +35,7 @@ export function collect(s, players = [s.p]) {
 }
 
 import { upgrades, equip } from "./loadout.js";
-export function buy(s, id, players = [s.p]) {
+export function buy(s, id, players = s.crew?.map((a) => a.p) ?? [s.p]) {
   if (
     s.phase !== "shop" ||
     !Object.hasOwn(upgrades, id) ||

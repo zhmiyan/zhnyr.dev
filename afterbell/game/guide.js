@@ -1,6 +1,19 @@
 import { stationFor, gate, dist } from "./station.js";
 export function guide(s) {
   const level = stationFor(s.line);
+  if (s.p.hp === 0)
+    return {
+      text: "Down · a teammate can revive you",
+      target: s.p,
+      timing: false,
+    };
+  const down = s.peers?.find((a) => a.p.hp === 0);
+  if (down)
+    return {
+      text: "Stand by keeper " + down.slot + " to revive",
+      target: down.p,
+      timing: false,
+    };
   if (s.phase === "boarding" || s.lit >= level.route.length)
     return { text: "Board the last tram", target: gate, timing: false };
   const b = level.route[s.lit];

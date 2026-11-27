@@ -32,6 +32,12 @@ export function makeStage(host) {
   const cat = makeKeeper(),
     tram = makeTram();
   scene.add(cat.g, tram);
+  const peers = Array.from({ length: 3 }, () => {
+    const k = makeKeeper(),
+      ring = hoop(C.mint, 0.065, 0.64);
+    scene.add(k.g, ring);
+    return { k, ring };
+  });
   const foot = part(scene, "drum", 0x354e50, 0, 0.027, 0, 0.88, 0.024, 0.59);
   const mark = hoop(C.mint, 0.095, 0.61);
   mark.position.y = 0.07;
@@ -43,7 +49,7 @@ export function makeStage(host) {
     scene.add(o);
     return o;
   });
-  const mothPool = Array.from({ length: 6 }, () => {
+  const mothPool = Array.from({ length: 9 }, () => {
     const m = makeMoth();
     scene.add(m.g);
     return m;
@@ -147,6 +153,19 @@ export function makeStage(host) {
     cat.note.visible = s.note;
     cat.note.rotation.y = t * 3;
     cat.note.position.y = 1.18 + 0.1 * Math.sin(t * 5);
+    for (const [i, { k, ring }] of peers.entries()) {
+      const a = s.peers?.[i];
+      k.g.visible = ring.visible = !!a;
+      if (!a) continue;
+      const b = a.p;
+      k.g.position.set(b.x, 0, b.z);
+      k.g.rotation.y = Math.atan2(b.fx, b.fz);
+      k.body.rotation.z = b.hp > 0 ? 0 : 1.4;
+      k.arm.rotation.x = b.swing ? -1.1 : 0;
+      k.note.visible = a.note;
+      ring.position.set(b.x, 0.065, b.z);
+      ring.material = mat(b.hp > 0 ? classes[b.role].color : C.coral, true);
+    }
     foot.position.set(p.x, 0.03, p.z);
     mark.material = mat(classes[p.role].color, true);
     mark.position.set(p.x, 0.054, p.z);

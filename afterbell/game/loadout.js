@@ -71,7 +71,7 @@ export const upgrades = {
     apply: (p) => (p.stats.guard = 2),
   },
 };
-export function equip(s, id, players = [s.p]) {
+export function equip(s, id, players = s.crew?.map((a) => a.p) ?? [s.p]) {
   if (!Object.hasOwn(upgrades, id) || s.gear.includes(id)) return false;
   s.gear.push(id);
   for (const p of players) upgrades[id].apply(p);

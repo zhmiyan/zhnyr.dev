@@ -78,6 +78,10 @@ export function paperStage(host) {
       if (e.mode === "warn") oval(e.x, e.z, 0.8, "#ff977b", true);
       text(e.x, e.z, "◆", "#ffac9e", 0.85);
     }
+    for (const a of s.peers ?? []) {
+      oval(a.p.x, a.p.z, 0.44, a.p.hp ? "#f9be82" : "#e59291");
+      text(a.p.x, a.p.z + 0.14, a.note ? "♫" : String(a.slot), "#183740", 0.44);
+    }
     oval(s.p.x, s.p.z, 0.48, "#aeedd0");
     text(s.p.x, s.p.z + 0.19, "▲", "#173e49", 0.6);
     if (s.p.swing) oval(s.p.x, s.p.z, s.p.stats.reach * 0.75, "#a7edcc", true);
