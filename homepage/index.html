@@ -95,6 +95,10 @@
     .shelf h2 { margin: 0; color: var(--accent); }
     .shelf p { margin: 0; color: var(--muted); font-size: .92rem; }
     .shelf p span { display: block; color: var(--ink); font-weight: 700; }
+    .shelf a { color: var(--accent); text-underline-offset: .18em; }
+    @media (pointer: coarse) {
+      .shelf a { display: inline-flex; align-items: center; min-height: 44px; }
+    }
     footer { padding-block: 18px; font-size: .83rem; }
     footer a { color: var(--accent); }
     @media (max-width: 620px) {
@@ -134,7 +138,7 @@
         <h2 class="small-type" id="shelf-title">On the shelf</h2>
         <p><span>To make</span> small web things</p>
         <p><span>To watch</span> one more episode</p>
-        <p><span>To play</span> something with friends</p>
+        <p><span>To play</span> <a href="/night-shift/">Prop Hunt: Night Shift</a></p>
       </section>
     </main>
     <footer>
