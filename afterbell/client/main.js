@@ -2,7 +2,7 @@ import { buy, leaveShop } from "../game/fares.js";
 import { newShift, tick, choose } from "../game/shift.js";
 import { classes, roleId, upgrades } from "../game/loadout.js";
 import { guide } from "../game/guide.js";
-import { route, gate, dist, limit } from "../game/station.js";
+import { lines, stationFor, nextLine, limit } from "../game/station.js";
 import { controls } from "./input.js";
 import { stationAudio } from "./audio.js";
 import { paperStage } from "./paper.js";
@@ -31,6 +31,24 @@ function store(k, v) {
     localStorage.setItem("afterbell:" + k, v);
   } catch {}
 }
+for (const l of Object.values(lines)) $("line").add(new Option(l.name, l.id));
+function lineLabel() {
+  const l = stationFor($("line").value);
+  set("line-hint", l.brief);
+  try {
+    best =
+      Number(
+        localStorage.getItem(
+          "afterbell:best" + (l.id === "mothline" ? "" : ":" + l.id),
+        ),
+      ) || 0;
+  } catch {
+    best = 0;
+  }
+  prefs();
+}
+$("line").onchange = lineLabel;
+lineLabel();
 for (const [id, r] of Object.entries(classes))
   $("role").add(new Option(r.name, id));
 try {
@@ -148,7 +166,12 @@ function sheet(m) {
   show("marks", false);
   $("hud").classList.remove("timing");
   const [eye, title, sub, story] = titleCopy[m];
-  set("eyebrow", eye);
+  set(
+    "eyebrow",
+    m === "choice"
+      ? stationFor(s.line).route[0].name.toUpperCase() + " IS AWAKE"
+      : eye,
+  );
   set("title", title);
   set("subtitle", sub);
   set("story", story);
@@ -161,6 +184,7 @@ function sheet(m) {
   set("guide-copy", extra);
   for (const [id, yes] of Object.entries({
     start: menu,
+    next: m === "won" && !!nextLine(s?.line),
     resume: m === "paused",
     restart: ["paused", "won", "lost"].includes(m),
     menu: ["paused", "won", "lost"].includes(m),
@@ -229,7 +253,7 @@ async function start() {
           );
         });
     }
-    s = newShift({ role: $("role").value });
+    s = newShift({ role: $("role").value, line: $("line").value });
     playing();
     set(
       "announce",
@@ -246,6 +270,13 @@ async function start() {
   }
 }
 $("start").onclick = $("restart").onclick = start;
+$("next").onclick = () => {
+  const id = nextLine(s?.line);
+  if (s?.phase !== "won" || !id) return;
+  $("line").value = id;
+  lineLabel();
+  start();
+};
 $("menu").onclick = () => sheet("menu");
 $("resume").onclick = () => playing();
 function flipPause() {
@@ -298,7 +329,8 @@ function pin(id, v) {
 }
 function paint() {
   const g = guide(s),
-    b = route[s.lit];
+    b = stationFor(s.line).route[s.lit];
+  set("line-label", stationFor(s.line).name.toUpperCase());
   set("fares", s.fares + " fares");
   set("count", `${s.lit} / 3 bells`);
   set("hearts", "♥".repeat(s.p.hp) + "♡".repeat(s.p.stats.maxHp - s.p.hp));
@@ -347,7 +379,7 @@ function frame(now) {
   if (!["play", "boarding"].includes(s.phase)) {
     if (s.phase === "won" && (!best || s.clock < best)) {
       best = s.clock;
-      store("best", best);
+      store("best" + (s.line === "mothline" ? "" : ":" + s.line), best);
     }
     sheet(s.phase);
     return;

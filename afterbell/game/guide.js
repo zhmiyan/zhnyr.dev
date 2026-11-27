@@ -1,17 +1,27 @@
-import { route, gate, emitter, dist } from "./station.js";
+import { stationFor, gate, dist } from "./station.js";
 export function guide(s) {
-  if (s.phase === "boarding" || s.lit >= route.length)
+  const level = stationFor(s.line);
+  if (s.phase === "boarding" || s.lit >= level.route.length)
     return { text: "Board the last tram", target: gate, timing: false };
-  const b = route[s.lit];
+  const b = level.route[s.lit];
   if (s.note)
     return { text: "Carry the note to " + b.name, target: b, timing: false };
-  const d = dist(s.p, emitter);
-  const timing =
-    s.rings.some((r) => !r.spent && r.r >= d - 1.3 && r.r <= d + 0.5) &&
-    s.p.cool < 0.05;
+  let best = Infinity,
+    target = level.sources[s.beat % level.sources.length] ?? level.sources[0],
+    timing = false;
+  for (const r of s.rings) {
+    if (r.spent) continue;
+    const src = r.x === undefined ? level.sources[0] : r;
+    const gap = dist(s.p, src) - r.r;
+    if (gap >= -0.5 && gap < best) {
+      best = gap;
+      target = src;
+      timing = gap <= 1.3 && s.p.cool < 0.05;
+    }
+  }
   return {
     text: timing ? "Dash now · catch the note" : "Dash through a gold ring",
-    target: emitter,
+    target,
     timing,
   };
 }

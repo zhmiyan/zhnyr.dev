@@ -30,7 +30,7 @@
         </div>
         <button id="pause" aria-label="Pause game">Ⅱ <span>Pause</span></button>
         <div class="task">
-          <span class="route-id">MOTHLINE · 03</span
+          <span class="route-id" id="line-label">MOTHLINE · 03</span
           ><strong id="goal" aria-live="polite">Dash through a gold ring</strong
           ><small id="detail"></small>
         </div>
@@ -63,7 +63,10 @@
             swing at moths.
           </p>
           <div id="setup">
-            <label for="role">Keeper class</label>
+            <label for="line">Station</label
+            ><select id="line"></select
+            ><small id="line-hint"></small
+            ><label for="role">Keeper class</label>
             <select id="role"></select
             ><small id="role-hint"></small>
           </div>
@@ -73,6 +76,7 @@
             ><button id="resume" class="primary" hidden>Resume</button
             ><span id="tools" class="offers" hidden></span
             ><button id="leave-shop" hidden>Leave shop</button
+            ><button id="next" class="primary" hidden>Next station</button
             ><button id="restart" hidden>Restart shift</button
             ><button id="menu" hidden>Main menu</button>
           </div>

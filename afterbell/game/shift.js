@@ -1,11 +1,13 @@
-import { route, edge, emitter, gate, dist, limit } from "./station.js";
+import { stationFor, edge, gate, dist, limit } from "./station.js";
 import { catchBand } from "./pulse.js";
 import { swat, moths } from "./moths.js";
 import { outfit, equip } from "./loadout.js";
 import { collect } from "./fares.js";
-export function newShift({ role = "keeper" } = {}) {
+export function newShift({ role = "keeper", line = "mothline" } = {}) {
   return {
     phase: "play",
+    line: stationFor(line).id,
+    beat: 0,
     p: {
       x: 0,
       z: 3.3,
@@ -46,6 +48,7 @@ export function choose(s, id) {
   return true;
 }
 function delivery(s) {
+  const { route } = stationFor(s.line);
   const bell = route[s.lit];
   if (!bell || !s.note || dist(s.p, bell) > 1.15) return;
   s.note = false;
@@ -68,7 +71,8 @@ export function tick(s, i = {}, dt = 1 / 60) {
   if (!["play", "boarding"].includes(s.phase)) return;
   const p = s.p;
   s.clock += dt;
-  const was = dist(p, emitter);
+  const was = { x: p.x, z: p.z },
+    level = stationFor(s.line);
   let x = Number(i.x) || 0,
     z = Number(i.z) || 0;
   const len = Math.hypot(x, z);
@@ -107,17 +111,23 @@ export function tick(s, i = {}, dt = 1 / 60) {
   }
   s.nextRing -= dt;
   if (s.nextRing <= 0) {
-    s.rings.push({ id: ++s.serial, r: 0.18, spent: false });
-    s.nextRing += Math.max(2.15, 3.05 - 0.19 * s.lit);
+    const source = level.sources[s.beat % level.sources.length];
+    s.rings.push({ id: ++s.serial, ...source, r: 0.18, spent: false });
+    s.nextRing += Math.max(
+      0.85,
+      level.beats[s.beat % level.beats.length] - 0.15 * s.lit,
+    );
+    s.beat++;
     s.events.push("pulse");
   }
   for (const r of s.rings) {
     const prev = r.r;
-    r.r += dt * (2.9 + s.lit * 0.28);
+    const source = r.x === undefined ? level.sources[0] : r;
+    r.r += dt * (level.speed + s.lit * 0.28);
     if (
       !r.spent &&
       !s.note &&
-      catchBand(was, dist(p, emitter), prev, r.r, fast)
+      catchBand(dist(was, source), dist(p, source), prev, r.r, fast)
     ) {
       r.spent = true;
       s.note = true;
@@ -125,7 +135,7 @@ export function tick(s, i = {}, dt = 1 / 60) {
       s.events.push("catch");
     }
   }
-  s.rings = s.rings.filter((r) => r.r < 10.8);
+  s.rings = s.rings.filter((r) => r.r < 15);
   delivery(s);
   if (s.phase !== "play") return;
   swat(s, Boolean(i.swing), dt);

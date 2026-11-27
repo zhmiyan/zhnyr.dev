@@ -10,7 +10,7 @@ import {
   palette as C,
 } from "./models.js";
 import { classes } from "../game/loadout.js";
-import { limit } from "../game/station.js";
+import { limit, stationFor } from "../game/station.js";
 export function makeStage(host) {
   const scene = new T.Scene(),
     camera = new T.OrthographicCamera(-10, 10, 7, -7, 0.1, 125),
@@ -26,8 +26,10 @@ export function makeStage(host) {
   const sun = new T.DirectionalLight(0xffddaa, 2.15);
   sun.position.set(-7, 14, 9);
   scene.add(sun);
-  const place = station(scene),
-    cat = makeKeeper(),
+  let environment = null,
+    place = null,
+    levelId = null;
+  const cat = makeKeeper(),
     tram = makeTram();
   scene.add(cat.g, tram);
   const foot = part(scene, "drum", 0x354e50, 0, 0.027, 0, 0.88, 0.024, 0.59);
@@ -88,6 +90,26 @@ export function makeStage(host) {
   observer.observe(host);
   resize();
   function render(s, elapsed = 0) {
+    if (levelId !== s.line) {
+      if (environment) {
+        scene.remove(environment);
+        environment.traverse((o) => {
+          if (o.isInstancedMesh) o.dispose();
+          if (o.material?.map) {
+            o.material.map.dispose();
+            o.geometry.dispose();
+            o.material.dispose();
+          } else if (o.geometry?.type === "RingGeometry") o.geometry.dispose();
+        });
+      }
+      const level = stationFor(s.line);
+      environment = new T.Group();
+      scene.add(environment);
+      place = station(environment, level);
+      renderer.setClearColor(level.sky);
+      scene.fog.color.setHex(level.sky);
+      levelId = s.line;
+    }
     const p = s.p,
       t = s.clock;
     if (elapsed > 65 && elapsed < 450) slow++;
@@ -137,8 +159,10 @@ export function makeStage(host) {
       Math.atan2(-p.sz || 0, p.sx || 1) - 1.35,
     );
     slash.scale.setScalar(p.stats.reach / 2.1);
-    place.clock.rotation.y = reduced ? 0 : t * 0.9;
-    place.halo.scale.setScalar(0.95 + 0.09 * Math.sin(t * 3));
+    for (const { clock, halo } of place.clocks) {
+      clock.rotation.y = reduced ? 0 : t * 0.9;
+      halo.scale.setScalar(0.95 + 0.09 * Math.sin(t * 3));
+    }
     place.lamps.forEach(({ lamp, circle }, i) => {
       const wanted = i === s.lit && s.note;
       lamp.material = mat(
@@ -159,7 +183,7 @@ export function makeStage(host) {
       const r = s.rings[i];
       o.visible = !!r;
       if (r) {
-        o.position.y = 0.107;
+        o.position.set(r.x ?? 0, 0.107, r.z ?? 0);
         o.scale.setScalar(r.r);
         o.material = mat(r.spent ? 0x93b9a1 : C.gold, true);
       }
@@ -202,7 +226,7 @@ export function makeStage(host) {
         o.material = mat(d.kind === "repair" ? C.mint : C.gold, true);
       }
     }
-    tram.visible = s.lit === 3;
+    tram.visible = s.lit === stationFor(s.line).route.length;
     tram.position.set((1 - s.train) ** 2 * 20, 0.06, -6.37);
     renderer.render(scene, camera);
   }

@@ -1,7 +1,8 @@
 import * as T from "three";
 import { batch, palette as C, part, hoop, label, mat } from "./models.js";
-import { route } from "../game/station.js";
-export function station(scene) {
+import { stationFor } from "../game/station.js";
+export function station(scene, level = stationFor()) {
+  const { route } = level;
   const B = batch(scene),
     a = B.add,
     box = (...q) => a("box", ...q);
@@ -50,7 +51,7 @@ export function station(scene) {
     box(C.deep, x, -1.05, 0, 0.8, 2.2, 8);
   box(C.coal, 0, -0.63, 0, 19, 0.92, 10.8);
   box(0x8b694e, 0, -0.23, 0, 19, 0.12, 10.8);
-  box(C.tile, 0, -0.09, 0, 19, 0.18, 10.8);
+  box(level.floor, 0, -0.09, 0, 19, 0.18, 10.8);
   for (let z = -5; z <= 5; z += 1.05) {
     box(0x364e55, 0, 0.012, z, 18.95, 0.012, 0.024);
     for (let x = -9 + (Math.round((z + 5) * 10) % 2) * 0.8; x < 9; x += 1.8)
@@ -96,7 +97,7 @@ export function station(scene) {
   box(C.deep, -3.75, 2.1, -8.28, 0.15, 4.05, 0.16);
   box(C.deep, -0.6, 2.1, -8.28, 0.15, 4.05, 0.16);
   box(C.teal, -2.17, 3.7, -8.28, 3.68, 1.0, 0.25);
-  label(scene, "MOTHLINE  •  03", -2.17, 3.7, -8.13, 3.5, 0.78);
+  label(scene, level.sign, -2.17, 3.7, -8.13, 3.5, 0.78);
   const lamps = [];
   for (const [i, b] of route.entries()) {
     const { x, z } = b;
@@ -114,16 +115,36 @@ export function station(scene) {
     scene.add(circle);
     lamps.push({ lamp, circle });
   }
-  const clock = new T.Group();
-  scene.add(clock);
-  a("drum", C.deep, 0, 0.11, 0, 1.78, 0.22, 1.78);
-  a("drum", C.teal, 0, 0.29, 0, 1.38, 0.18, 1.38);
-  a("bell", C.amber, 0, 0.68, 0, 1.1, 0.82, 1.1);
-  a("orb", C.cream, 0, 0.38, 0, 0.24, 0.24, 0.24);
-  part(clock, "gem", C.gold, 0, 1.28, 0, 0.4, 0.55, 0.4, true);
-  const halo = hoop(C.gold, 0.055, 0.75);
-  halo.position.y = 0.27;
-  scene.add(halo);
+  const clocks = level.sources.map(({ x, z }) => {
+    const clock = new T.Group();
+    clock.position.set(x, 0, z);
+    scene.add(clock);
+    a("drum", C.deep, x, 0.11, z, 1.78, 0.22, 1.78);
+    a("drum", C.teal, x, 0.29, z, 1.38, 0.18, 1.38);
+    a("bell", C.amber, x, 0.68, z, 1.1, 0.82, 1.1);
+    part(clock, "gem", C.gold, 0, 1.28, 0, 0.4, 0.55, 0.4, true);
+    const halo = hoop(C.gold, 0.055, 0.75);
+    halo.position.set(x, 0.27, z);
+    scene.add(halo);
+    return { clock, halo };
+  });
+  if (level.id === "exchange") {
+    for (const x of [-5, 5]) {
+      box(C.deep, x, 1.6, -8.5, 0.22, 3.2, 0.22);
+      box(0xb87b6d, x, 3.1, -8.3, 3.4, 0.22, 1.5);
+      label(scene, "TICKET HALL", x, 2.75, -7.9, 2.8, 0.44);
+    }
+  }
+  if (level.id === "glassroof") {
+    for (let x = -8; x < 9; x += 2) {
+      for (const side of [-1, 1]) {
+        box(C.teal, x, 1.15, -8.5 + side * 0.9, 0.09, 2.3, 0.09);
+        a("cone", 0x66a782, x + 0.4, 1, -8.6, 0.82, 1.7, 0.82);
+      }
+      box(C.cream, x, 2.38, -8.5, 0.11, 0.1, 2.2);
+    }
+    box(C.teal, 0, 2.52, -8.5, 17, 0.13, 0.11);
+  }
   B.finish();
-  return { lamps, clock, halo };
+  return { lamps, clocks };
 }

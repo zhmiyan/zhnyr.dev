@@ -1,5 +1,5 @@
 // The same shift is playable without WebGL; only projection and paint change.
-import { route, edge } from "../game/station.js";
+import { stationFor } from "../game/station.js";
 export function paperStage(host) {
   const c = document.createElement("canvas");
   host.replaceChildren(c);
@@ -39,11 +39,13 @@ export function paperStage(host) {
     g.fillText(s, a.x, a.y);
   }
   function render(s) {
+    const level = stationFor(s.line),
+      route = level.route;
     g.fillStyle = "#182f3d";
     g.fillRect(0, 0, w, h);
     const a = project(-9.5, -5.4),
       b = project(9.5, 5.4);
-    g.fillStyle = "#47666d";
+    g.fillStyle = "#" + level.floor.toString(16).padStart(6, "0");
     g.fillRect(a.x, a.y, b.x - a.x, b.y - a.y);
     g.strokeStyle = "#daa873";
     g.lineWidth = 2;
@@ -58,10 +60,12 @@ export function paperStage(host) {
       oval(b.x, b.z, 0.84, i < s.lit ? "#95edc6" : "#b78856");
       text(b.x, b.z + 0.22, b.mark, "#122f37", 0.5);
     }
-    oval(0, 0, 0.68, "#e2ac61");
-    text(0, 0.16, "♪", "#17333b", 0.64);
+    for (const e of level.sources) {
+      oval(e.x, e.z, 0.68, "#e2ac61");
+      text(e.x, e.z + 0.16, "♪", "#17333b", 0.64);
+    }
     for (const r of s.rings)
-      oval(0, 0, r.r, r.spent ? "#8baaa1" : "#ffd272", true);
+      oval(r.x ?? 0, r.z ?? 0, r.r, r.spent ? "#8baaa1" : "#ffd272", true);
     for (const d of s.drops)
       text(
         d.x,
@@ -78,7 +82,7 @@ export function paperStage(host) {
     text(s.p.x, s.p.z + 0.19, "▲", "#173e49", 0.6);
     if (s.p.swing) oval(s.p.x, s.p.z, s.p.stats.reach * 0.75, "#a7edcc", true);
     if (s.note) text(s.p.x + 0.53, s.p.z, "♫", "#ffd074", 0.75, 0.65);
-    if (s.lit === 3)
+    if (s.lit === route.length)
       text((1 - s.train) * 12, -5.6, "▰  LAST TRAM  ▰", "#ffe0a4", 0.7);
   }
   return { render, project, mode: "paper" };
