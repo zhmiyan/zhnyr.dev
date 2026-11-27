@@ -1,0 +1,15 @@
+# Night Line release notes for operators
+
+## Two independent pieces
+
+The solo game is a static entry under `/var/www/zhnyr.dev/afterbell/` pointing to an immutable, content-hashed asset directory. Install the new directory before atomically replacing `index.html`; retain previous directories for open tabs. Home remains `/afterbell/` in the existing “To play” shelf. No DNS or tunnel change.
+
+The new loopback-only `afterbell-crew.service` uses `/opt/afterbell-crew/current`, Node, the `game/` and `server/` directories and the pinned production `ws` dependency. Install the supplied unit from a clean revision. The existing game nginx snippet gains exact `/afterbell/socket`, `/afterbell/crews` and `/afterbell/health` routes. For first install, save the existing entry and snippet, start the depot and check its loopback health, validate/reload nginx, verify the public route, then switch the entry. Staging or release checks never reuse a player's waiting crew.
+
+**Rollback:** restore the previous entry first; keep all referenced asset versions. Restore the saved Afterbell snippet, validate nginx and gracefully reload. When updating an already-running depot, drain rooms before a restart; they are intentionally in memory. A first-release rollback can stop the new depot once the routes and clients no longer use it. Solo needs no socket or account.
+
+## Capacity and verification
+
+Four seats per crew. The initial admission limits are 12 rooms and 48 connections across the depot, not a measured concurrency promise. The room clock runs at a fixed step; clients receive bounded snapshots and render locally. Held input expires, idle rooms have a lifetime and a slow connection is dropped rather than letting writes queue without bound. The service has explicit memory and CPU limits.
+
+`npm test` checks role trade-offs, kit changes, collectible drops, kiosk affordability/ownership, station rhythms, crew movement and revival, and four real socket clients including public-room removal on full/launch and host departure. `FULL_LINE=1 npm run test:browser` walks all three solo stations; the touch path catches and delivers a note and chooses gear, then rotates and resumes. `npm run test:crew` boards the same tram with two independent browsers, chooses and buys shared gear, starts the next station and leaves in host-handoff order. A four-client test is not a sustained multi-crew load test; touch emulation is not a physical-phone benchmark.
