@@ -33,25 +33,14 @@
             Be the prop or walk the shop. The hunter has 60 seconds and three
             foam darts. Every 20 seconds, the prop meows.
           </p>
-          <div class="actions">
-            <button id="create" class="primary">Create a room ↗</button>
-            <form id="join">
-              <label for="code">Have a room code?</label>
-              <div class="inline">
-                <input
-                  id="code"
-                  autocomplete="off"
-                  autocapitalize="characters"
-                  spellcheck="false"
-                  maxlength="8"
-                  minlength="8"
-                  required
-                  placeholder="Room code"
-                  aria-label="Room code"
-                /><button>Join</button>
-              </div>
-            </form>
-          </div>
+          <section id="open-rooms" aria-labelledby="rooms-heading">
+            <div class="lobby-head">
+              <h2 id="rooms-heading">Open rooms</h2>
+              <button id="create" class="primary">Create room</button>
+            </div>
+            <p id="room-status" role="status">Looking for open seats…</p>
+            <ul id="room-list" aria-label="Joinable rooms"></ul>
+          </section>
         </div>
         <footer class="tear">
           1 SHOP &nbsp;·&nbsp; 2 PLAYERS &nbsp;·&nbsp; NO ACCOUNT
@@ -61,13 +50,11 @@
         <div class="stripe"></div>
         <div class="ticket-body">
           <p class="eyebrow">STAFF ENTRANCE / 1 OF 2</p>
-          <h2>One seat open.</h2>
+          <h2 id="room-name">Waiting room</h2>
           <p>
-            Send your friend this room code or the invite link. The first shift
-            starts when they join.
+            One seat open. Anyone on the game page can join this room. The shift
+            starts when the second player arrives.
           </p>
-          <strong class="bigcode" id="room-code"></strong
-          ><button id="copy" class="primary">Copy invite link</button>
         </div>
       </section>
       <section id="shift" hidden>
@@ -101,8 +88,8 @@
           <p class="eyebrow">STAFF ONLY</p>
           <h2>Shutters down.</h2>
           <p>
-            Your friend is picking a disguise. When the shutters lift, look for
-            an item that wobbles or listen for a meow.
+            The other player is picking a disguise. When the shutters lift, look
+            for an item that wobbles or listen for a meow.
           </p>
         </section>
         <section id="hunt" hidden>

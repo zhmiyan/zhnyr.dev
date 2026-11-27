@@ -6,7 +6,7 @@ import { makeServer } from "../server/app.js";
 
 // An actual HTTP listener and two independent clients, no mocked room events.
 test(
-  "two sockets share a code, play a shift, swap, and release a seat",
+  "public rooms: discovery, contested seat, role swap, reopening and cleanup",
   { timeout: 8000 },
   async (t) => {
     assert.equal(typeof makeServer, "function", "game transport exists");
@@ -41,15 +41,47 @@ test(
         w.on("message", listen);
       });
     const send = (w, m) => w.send(JSON.stringify(m));
+    const directory = async () => {
+      const response = await fetch(base + "/rooms");
+      assert.equal(
+        response.status,
+        200,
+        "a visitor can list rooms without an invite",
+      );
+      assert.match(response.headers.get("cache-control"), /no-store/);
+      return (await response.json()).rooms;
+    };
+    assert.deepEqual(await directory(), []);
     const a = await client(),
-      b = await client();
+      contenders = [await client(), await client()];
     const wait = next(a, (m) => m.phase === "waiting");
     send(a, { type: "create" });
-    const { code } = await wait;
-    assert.match(code, /^[A-Z2-9]{8}$/);
-    const joined = next(b, (m) => m.phase === "hide");
-    send(b, { type: "join", code });
-    assert.equal((await joined).role, "hunter");
+    const host = await wait;
+    const rows = await directory();
+    assert.equal(rows.length, 1);
+    const [row] = rows;
+    assert.ok(row.id);
+    assert.match(row.name, /^Till \d+$/);
+    assert.deepEqual(row, {
+      id: host.id,
+      name: host.name,
+      players: 1,
+      capacity: 2,
+    });
+    const decisions = await Promise.all(
+      contenders.map((w) => {
+        const decision = next(
+          w,
+          (m) => m.phase === "hide" || typeof m.error === "string",
+        );
+        send(w, { type: "join", id: row.id });
+        return decision;
+      }),
+    );
+    assert.equal(decisions.filter((d) => d.role === "hunter").length, 1);
+    assert.equal(decisions.filter((d) => d.error).length, 1);
+    const b = contenders[decisions.findIndex((d) => d.role === "hunter")];
+    assert.deepEqual(await directory(), [], "full rooms are not advertised");
     const hunt = next(b, (m) => m.phase === "hunt");
     send(a, { type: "choose", id: "B2" });
     send(a, { type: "lock" });
@@ -65,5 +97,20 @@ test(
     const alone = next(a, (m) => m.phase === "waiting");
     b.close();
     assert.equal((await alone).players, 1);
+    assert.deepEqual(await directory(), [row]);
+    const other = contenders.find((w) => w !== b);
+    const waiting = next(other, (m) => m.phase === "waiting");
+    send(other, { type: "create" });
+    await waiting;
+    const both = await directory();
+    assert.equal(both.length, 2);
+    assert.equal(new Set(both.map((r) => r.name)).size, 2);
+    const closed = once(a, "close");
+    a.close();
+    await closed;
+    assert.deepEqual(
+      (await directory()).map((r) => r.id),
+      [both[1].id],
+    );
   },
 );

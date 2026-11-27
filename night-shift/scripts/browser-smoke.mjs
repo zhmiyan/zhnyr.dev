@@ -25,10 +25,11 @@ try {
     viewport: { width: 1120, height: 800 },
   });
   const a = await mobile.newPage(),
-    b = await desktop.newPage();
+    b = await desktop.newPage(),
+    visitor = await (await browser.newContext()).newPage();
   const errors = [],
     latest = new Map();
-  for (const p of [a, b]) {
+  for (const p of [a, b, visitor]) {
     p.setDefaultTimeout(10000);
     p.on("pageerror", (e) => errors.push(e.message));
     p.on("console", (m) => {
@@ -44,19 +45,28 @@ try {
   const capture = async (p, name) => {
     if (out) await p.screenshot({ path: `${out}/${name}.png` });
   };
-  await a.goto(base);
+  await Promise.all([
+    a.goto(base),
+    b.goto(base),
+    visitor.goto(new URL("#ABCDEFGH", base).href),
+  ]);
+  await b.getByRole("heading", { name: "Open rooms" }).waitFor();
+  await visitor.waitForFunction(() => location.hash === "");
+  assert.equal(await b.locator("input").count(), 0, "no code entry");
   await capture(a, "lobby");
-  assert.ok(await a.locator("#create").isVisible());
   await a.locator("#create").tap();
-  await a.locator("#room-code").waitFor();
-  const invite = a.url();
-  assert.match(new URL(invite).hash, /^#[A-Z2-9]{8}$/);
-  await b.goto(invite);
-  assert.equal(
-    await b.locator("#code").inputValue(),
-    new URL(invite).hash.slice(1),
-  );
-  await b.locator("#join button").click();
+  await a.locator("#room-name").waitFor();
+  const name = await a.locator("#room-name").innerText();
+  assert.match(name, /^Till \d+$/);
+  assert.equal(new URL(a.url()).hash, "");
+  const joinOn = (page) =>
+    page.getByRole("button", { name: `Join ${name}`, exact: true });
+  await Promise.all([joinOn(b).waitFor(), joinOn(visitor).waitFor()]);
+  // Select only the seat the test itself created, even on a busy public server.
+  assert.equal(await joinOn(b).getAttribute("data-room-id"), latest.get(a).id);
+  await capture(b, "directory");
+  await joinOn(b).click();
+  await joinOn(visitor).waitFor({ state: "detached" });
   await a.locator('[data-prop="B2"]').tap();
   await a.waitForFunction(
     () =>
@@ -130,13 +140,18 @@ try {
   await capture(a, "mobile-shop");
   await b.locator("#leave").click();
   await a.locator("#waiting").waitFor();
+  await joinOn(visitor).waitFor();
   await a.locator("#leave").tap();
+  await joinOn(visitor).waitFor({ state: "detached" });
   assert.deepEqual(errors, []);
   console.log(
     JSON.stringify({
       base,
       created: true,
-      inviteJoined: true,
+      publicListJoined: true,
+      fullRoomHidden: true,
+      seatRelisted: true,
+      emptyRoomRemoved: true,
       walked: true,
       tagged: "B2",
       rolesSwapped: true,

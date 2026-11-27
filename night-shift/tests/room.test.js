@@ -3,9 +3,9 @@ import assert from "node:assert/strict";
 import { PROPS, SHOP } from "../core/shop.js";
 import { Room } from "../core/room.js";
 
-test("a private shift needs two players; only the hider sees their disguise", () => {
+test("a shift needs two players; only the hider sees their disguise", () => {
   assert.equal(typeof Room, "function", "the round model exists");
-  const r = new Room("SHOPTEST");
+  const r = new Room("SHOPTEST", "Till 01");
   r.join("a", 1000);
   assert.equal(r.view("a", 1000).phase, "waiting");
   r.join("b", 1000);
@@ -18,7 +18,7 @@ test("a private shift needs two players; only the hider sees their disguise", ()
 });
 
 const pair = () => {
-  const r = new Room("SHOPTEST");
+  const r = new Room("SHOPTEST", "Till 01");
   r.join("a", 0);
   r.join("b", 0);
   return r;
@@ -93,7 +93,8 @@ test("disguise hops have a tell and cooldown; leaving restores an empty waiting 
   assert.equal(r.view("b", 1300).wobble, null);
   r.leave("b");
   assert.deepEqual(r.view("a", 1500), {
-    code: "SHOPTEST",
+    id: "SHOPTEST",
+    name: "Till 01",
     round: 0,
     phase: "waiting",
     players: 1,

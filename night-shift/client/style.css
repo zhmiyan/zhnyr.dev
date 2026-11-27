@@ -37,7 +37,6 @@ main {
 }
 header,
 .hud,
-.inline,
 .controls {
   display: flex;
   align-items: center;
@@ -61,9 +60,7 @@ header {
 .kicker,
 .eyebrow,
 small,
-.tear,
-.bigcode,
-label {
+.tear {
   font: 700 0.72rem/1.5 var(--mono);
   letter-spacing: 0.1em;
 }
@@ -124,17 +121,45 @@ h2 {
   font-size: 1.35rem;
   font-weight: bold;
 }
-.actions {
-  display: flex;
-  align-items: flex-end;
-  flex-wrap: wrap;
-  gap: 16px 32px;
+#open-rooms {
   border-top: 1px dashed #839585;
   margin-top: 24px;
-  padding-top: 20px;
+  padding-top: 18px;
 }
-button,
-input {
+.lobby-head,
+#room-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.lobby-head h2 {
+  font-size: 1.8rem;
+  letter-spacing: -0.035em;
+  margin: 0;
+}
+#room-status {
+  font-size: 0.9rem;
+  color: #486051;
+  margin: 8px 0;
+}
+#room-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+#room-list li {
+  padding: 9px 0;
+  border-top: 1px solid #a6b3a1;
+}
+#room-list strong {
+  margin-right: auto;
+}
+#room-list small {
+  color: #486051;
+  white-space: nowrap;
+}
+button {
   font: inherit;
 }
 button {
@@ -148,7 +173,6 @@ button {
   border-radius: 3px;
 }
 button:focus-visible,
-input:focus-visible,
 #stage:focus-visible {
   outline: 3px solid #ec9748;
   outline-offset: 3px;
@@ -171,30 +195,10 @@ button:disabled {
   border: 1px solid var(--rail);
   font: 600 0.82rem var(--mono);
 }
-.inline {
-  gap: 5px;
-}
-input {
-  max-width: 12ch;
-  width: 100%;
-  min-height: 44px;
-  background: #fffaf0;
-  color: var(--ink);
-  border: 1px solid #879b89;
-  letter-spacing: 0.06em;
-  padding: 7px 9px;
-  border-radius: 3px;
-  text-transform: uppercase;
-}
 .tear {
   padding: 12px clamp(18px, 5vw, 44px);
   border-top: 1px dashed #839585;
   color: #43614d;
-}
-.bigcode {
-  display: block;
-  font-size: clamp(1.65rem, 7vw, 3.3rem);
-  margin: 12px 0 20px;
 }
 .hud {
   padding: 10px 0 15px;

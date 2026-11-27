@@ -12,11 +12,15 @@ export const RULES = Object.freeze({
 
 // No network, DOM, or timers here: the caller supplies time in milliseconds.
 export class Room {
-  constructor(code) {
-    this.code = code;
+  constructor(id, name) {
+    this.id = id;
+    this.name = name;
     this.seats = [];
     this.round = 0;
     this.phase = "waiting";
+  }
+  get joinable() {
+    return this.phase === "waiting" && this.seats.length === 1;
   }
   join(id, now) {
     if (this.seats.includes(id) || this.seats.length >= 2)
@@ -137,7 +141,8 @@ export class Room {
   }
   view(id, now) {
     const view = {
-      code: this.code,
+      id: this.id,
+      name: this.name,
       round: this.round,
       phase: this.phase,
       players: this.seats.length,

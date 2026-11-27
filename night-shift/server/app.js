@@ -1,5 +1,5 @@
 import { createServer } from "node:http";
-import { randomInt } from "node:crypto";
+import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { WebSocketServer, WebSocket } from "ws";
 import { Room } from "../core/room.js";
@@ -10,6 +10,7 @@ const assets = new Map(
     "/": "client/index.html",
     "/style.css": "client/style.css",
     "/app.js": "client/app.js",
+    "/lobby.js": "client/lobby.js",
     "/scene.js": "client/scene.js",
     "/controls.js": "client/controls.js",
     "/ledger.js": "client/ledger.js",
@@ -18,15 +19,10 @@ const assets = new Map(
     "/vendor/three.core.js": "node_modules/three/build/three.core.js",
   }),
 );
-const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-const roomCode = () =>
-  Array.from({ length: 8 }, () => alphabet[randomInt(alphabet.length)]).join(
-    "",
-  );
-
 export function makeServer({ origin }) {
   const rooms = new Map(),
     files = new Map();
+  let nextTill = 1;
   const http = createServer(async (req, res) => {
     const path = req.url.split("?")[0];
     res.setHeader("X-Content-Type-Options", "nosniff");
@@ -38,6 +34,24 @@ export function makeServer({ origin }) {
     if (!["GET", "HEAD"].includes(req.method)) {
       res.writeHead(405, { Allow: "GET, HEAD" });
       return res.end();
+    }
+    if (path === "/rooms") {
+      // Public summaries only. Never publish player views, disguises or positions.
+      const open = Array.from(rooms.values())
+        .filter((room) => room.joinable)
+        .map(({ id, name, seats }) => ({
+          id,
+          name,
+          players: seats.length,
+          capacity: 2,
+        }));
+      res.writeHead(200, {
+        "Content-Type": "application/json; charset=utf-8",
+        "Cache-Control": "no-store",
+      });
+      return res.end(
+        req.method === "HEAD" ? undefined : JSON.stringify({ rooms: open }),
+      );
     }
     if (path === "/health") {
       res.writeHead(200, {
@@ -140,18 +154,18 @@ export function makeServer({ origin }) {
         if (m.type === "create") {
           if (rooms.size >= 32)
             return warn(ws, "All tills are busy. Try again shortly.");
-          let code;
-          do {
-            code = roomCode();
-          } while (rooms.has(code));
-          r = new Room(code);
-          rooms.set(code, r);
+          r = new Room(
+            randomUUID(),
+            `Till ${String(nextTill++).padStart(2, "0")}`,
+          );
+          rooms.set(r.id, r);
         } else if (m.type === "join") {
-          const code =
-            typeof m.code === "string" ? m.code.trim().toUpperCase() : "";
-          r = rooms.get(code);
-          if (!r || r.seats.length >= 2)
-            return warn(ws, "That room is full or no longer open.");
+          r = rooms.get(m.id);
+          if (!r?.joinable)
+            return warn(
+              ws,
+              "That seat was taken or the room closed. Choose another room.",
+            );
         } else return;
         r.join(ws, now);
         s.room = r;
@@ -162,7 +176,7 @@ export function makeServer({ origin }) {
       const r = s.room;
       if (!r) return;
       r.leave(ws);
-      if (!r.seats.length) rooms.delete(r.code);
+      if (!r.seats.length) rooms.delete(r.id);
       else broadcast(r, Date.now());
     });
   });

@@ -1,4 +1,5 @@
 import { byId, GOODS } from "./shop.js";
+import { roomDirectory } from "./lobby.js";
 import { controls } from "./controls.js";
 import { stockLedger } from "./ledger.js";
 const el = (id) => document.getElementById(id),
@@ -54,7 +55,7 @@ function send(m) {
 function working(value) {
   busy = value;
   el("create").disabled = value;
-  el("join").querySelector("button").disabled = value;
+  directory.setBusy(value);
 }
 function connect(action) {
   if (busy) return;
@@ -84,6 +85,7 @@ function connect(action) {
     working(false);
     if (next.error) {
       text("notice", next.error);
+      directory.refresh();
       return;
     }
     render(next);
@@ -97,33 +99,21 @@ function connect(action) {
     socket = null;
     working(false);
     render(null);
-    text(
-      "notice",
-      "Connection closed. Rejoin with your code to start a new shift.",
-    );
+    text("notice", "Connection closed. Choose an open room or create another.");
   };
 }
 el("create").onclick = () => connect({ type: "create" });
-el("join").onsubmit = (e) => {
-  e.preventDefault();
-  connect({ type: "join", code: el("code").value.trim().toUpperCase() });
-};
+const directory = roomDirectory(el("room-list"), el("room-status"), (id) =>
+  connect({ type: "join", id }),
+);
+// Old bookmarks still open the public lobby, not a separate invite flow.
 if (/^#[A-Z2-9]{8}$/i.test(location.hash))
-  el("code").value = location.hash.slice(1).toUpperCase();
-el("copy").onclick = async () => {
-  try {
-    await navigator.clipboard.writeText(location.href);
-    text("notice", "Invite link copied. Your friend taps Join.");
-  } catch {
-    text("notice", `Send this code to your friend: ${state.code}`);
-  }
-};
+  history.replaceState(null, "", location.pathname + location.search);
+directory.setVisible(true);
 el("leave").onclick = () => {
   const ws = socket;
   socket = null;
   ws?.close();
-  history.replaceState(null, "", location.pathname);
-  el("code").value = "";
   working(false);
   render(null);
   text("notice", "You clocked out.");
@@ -185,11 +175,12 @@ function render(next) {
     role = state?.role;
   const transition = phase !== prev?.phase || role !== prev?.role;
   if (transition) text("notice", "");
-  if (!state || prev?.round !== state.round || prev?.code !== state.code) {
+  if (!state || prev?.round !== state.round || prev?.id !== state.id) {
     input.reset();
     lastHint = "";
   }
   show("lobby", !state);
+  directory.setVisible(!state);
   show("waiting", phase === "waiting");
   show("leave", !!state);
   show("shift", !!state && phase !== "waiting");
@@ -198,14 +189,10 @@ function render(next) {
   show("hunt", playing());
   show("result", phase === "result");
   if (!state) return;
-  if (location.hash !== `#${state.code}`) {
-    history.replaceState(null, "", `#${state.code}`);
-    el("code").value = state.code;
-  }
   if (phase === "waiting") {
-    text("room-code", state.code);
+    text("room-name", state.name);
     if (prev?.phase && prev.phase !== "waiting")
-      text("notice", "Your friend left. Share this same code to play again.");
+      text("notice", "The other player left. Your room is listed again.");
     return;
   }
   text("round", `SHIFT ${String(state.round).padStart(2, "0")}`);

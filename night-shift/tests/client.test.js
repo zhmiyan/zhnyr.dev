@@ -18,14 +18,16 @@ test("the lobby and both role screens are served with local module imports", asy
   const html = await page.text();
   for (const id of [
     "create",
-    "join",
-    "code",
+    "open-rooms",
+    "room-list",
+    "room-name",
     "hunt",
     "stock",
     "result",
     "again",
   ])
     assert.ok(html.includes(`id="${id}"`));
+  assert.doesNotMatch(html, /copy invite|room code|invite.only/i);
   const seen = new Set();
   async function module(path) {
     if (seen.has(path)) return;
