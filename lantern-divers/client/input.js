@@ -1,8 +1,8 @@
-// Two independent pointers: left thumb translates; right drag orbits; separate Up/Dive holds.
+import { cameraControls } from "./look.js";
+// Translation and heading are shared across desktop, keyboard-only and touch input.
 export function controls(stage, stick, rise, sink, { active, act }) {
   const held = new Set();
   let pad = null,
-    look = null,
     axis = [0, 0],
     yaw = 0,
     pitch = -0.08;
@@ -36,29 +36,18 @@ export function controls(stage, stick, rise, sink, { active, act }) {
     stick.addEventListener(evt, (e) => {
       if (e.pointerId === pad) endPad();
     });
-  stage.addEventListener("pointerdown", (e) => {
-    if (
-      !active() ||
-      look ||
-      e.button !== 0 ||
-      e.target.closest("#touch,button,a")
-    )
-      return;
-    stage.focus({ preventScroll: true });
-    stage.setPointerCapture(e.pointerId);
-    look = { n: e.pointerId, x: e.clientX, y: e.clientY };
+  const look = cameraControls(stage, {
+    active,
+    use: () => act("interact"),
+    neutral: clearHeld,
+    turn: (dx, dy) => {
+      yaw -= dx;
+      pitch = cap(pitch - dy, -0.92, 0.82);
+    },
+    slider: document.getElementById("mouse-sensitivity"),
+    readout: document.getElementById("mouse-speed-label"),
+    hint: document.getElementById("mouse-hint"),
   });
-  stage.addEventListener("pointermove", (e) => {
-    if (look?.n !== e.pointerId) return;
-    yaw -= (e.clientX - look.x) * 0.006;
-    pitch = cap(pitch - (e.clientY - look.y) * 0.0045, -0.92, 0.82);
-    look.x = e.clientX;
-    look.y = e.clientY;
-  });
-  for (const evt of ["pointerup", "pointercancel", "lostpointercapture"])
-    stage.addEventListener(evt, (e) => {
-      if (look?.n === e.pointerId) look = null;
-    });
   for (const [btn, value] of [
     [rise, 1],
     [sink, -1],
@@ -102,20 +91,28 @@ export function controls(stage, stick, rise, sink, { active, act }) {
       if (e.code === "Space" && e.target.closest("button,summary")) return;
       e.preventDefault();
       held.add(e.code);
-    } else if (!e.repeat && ["KeyE", "KeyF", "KeyR"].includes(e.code)) {
+    } else if (!e.repeat && ["KeyE", "KeyF", "KeyR", "KeyJ"].includes(e.code)) {
       e.preventDefault();
-      act({ KeyE: "interact", KeyF: "ping", KeyR: "face" }[e.code]);
+      act(
+        { KeyE: "interact", KeyF: "ping", KeyR: "face", KeyJ: "logbook" }[
+          e.code
+        ],
+      );
     }
   });
   window.addEventListener("keyup", (e) => held.delete(e.code));
-  function cancel() {
+  function clearHeld() {
     held.clear();
     endPad();
     vertical.clear();
     rise.classList.remove("active");
     sink.classList.remove("active");
-    look = null;
   }
+  function cancel() {
+    clearHeld();
+    look.release();
+  }
+  window.addEventListener("pagehide", cancel);
   window.addEventListener("blur", cancel);
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) cancel();

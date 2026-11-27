@@ -123,6 +123,46 @@ body.dive {
     bottom: calc(var(--hud-b) + 104px);
   }
 }
+#mouse-hint,
+.mouse-setting {
+  display: none;
+}
+@media (pointer: fine) and (min-width: 721px) {
+  #mouse-hint {
+    display: block;
+    position: absolute;
+    bottom: var(--hud-b);
+    left: var(--hud-l);
+    max-width: 55%;
+    margin: 0;
+    padding: 4px 9px;
+    color: #eff8e4;
+    background: #082f39ce;
+    border-radius: 4px;
+    pointer-events: none;
+    font: 0.73rem/1.4 var(--mono);
+  }
+}
+@media (any-pointer: fine) {
+  .mouse-setting {
+    display: grid;
+    gap: 2px;
+    padding-block: 10px;
+    border-top: 1px dashed var(--edge);
+  }
+  .mouse-setting label {
+    font-weight: bold;
+    font-size: 0.85rem;
+  }
+  .mouse-setting output {
+    font-family: var(--mono);
+  }
+  .mouse-setting input {
+    accent-color: #185552;
+    margin: 0;
+    min-height: 28px;
+  }
+}
 #notice {
   margin: 8px 0;
   color: #ffdfac;

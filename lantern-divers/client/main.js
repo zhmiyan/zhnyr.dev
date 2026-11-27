@@ -15,6 +15,10 @@ const send = (m) => {
 };
 function act(type) {
   if (!s) return;
+  if (type === "logbook") {
+    book.open();
+    return;
+  }
   if (type === "interact") {
     const button = $("interact");
     if (button.hidden || button.disabled) return;
@@ -49,6 +53,7 @@ function loadScene() {
           input,
           move: send,
           failure: (msg) => {
+            input.clear();
             show("loading", true);
             text("loading", msg);
           },

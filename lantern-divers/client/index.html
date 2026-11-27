@@ -33,11 +33,14 @@
             id="stage"
             role="region"
             tabindex="0"
-            aria-label="Third-person diving world. WASD swims; space rises; Q dives; drag to look."
+            aria-label="Third-person diving world. WASD swims; Space rises; Q dives. Click the water for mouse look; Escape releases it. Drag on touch to look."
           >
             <p id="loading" role="status" hidden>Lighting the harbor…</p>
             <span id="relic-tag" aria-hidden="true" hidden></span>
             <div id="play-ui" hidden>
+              <span id="mouse-hint" aria-live="polite"
+                >Click water for mouse look</span
+              >
               <button
                 id="face"
                 class="bearing"
@@ -48,6 +51,8 @@
               </button>
               <button
                 id="log-toggle"
+                title="Open logbook (J)"
+                aria-keyshortcuts="J"
                 aria-haspopup="dialog"
                 aria-controls="logbook"
                 aria-expanded="false"
@@ -107,10 +112,11 @@
             <details>
               <summary>How to dive</summary>
               <p>
-                WASD swims, Space rises, Q dives; drag to look. On touch, steer
-                with your left thumb, drag to look with your right, and hold Up
-                or Dive to change depth. Your logbook carries the clues and
-                workshop.
+                WASD swims, Space rises, Q dives. On a mouse, click the water
+                once and move to look around. Esc gives your cursor back. On
+                touch, steer with your left thumb, drag to look with your right,
+                and hold Up or Dive to change depth. Your logbook carries the
+                clues and workshop.
               </p>
             </details>
           </div>
@@ -145,6 +151,21 @@
             while this book is open.
           </p>
         </section>
+        <div class="mouse-setting">
+          <label for="mouse-sensitivity"
+            >Mouse sensitivity
+            <output id="mouse-speed-label" for="mouse-sensitivity"
+              >1.0×</output
+            ></label
+          ><input
+            type="range"
+            id="mouse-sensitivity"
+            min="0.5"
+            max="2"
+            step="0.1"
+            value="1"
+          />
+        </div>
         <details id="journal">
           <summary>Returned keepsakes</summary>
           <ol id="entries"></ol>
@@ -158,9 +179,11 @@
             delivers; the crew shares the reward.
           </p>
           <p>
-            WASD swims, Space rises, Q dives. Drag or use the arrow keys to
-            look. E acts, R faces your marker and F signals. Escape closes the
-            logbook.
+            WASD swims, Space rises, Q dives. Click open water once for mouse
+            look; no button needs to stay down. Click again or press E to use an
+            available action. Esc releases the cursor, J opens this logbook, R
+            faces your marker and F signals. You can also drag or use the arrow
+            keys without pointer lock.
           </p>
         </details>
         <div class="actions utility">

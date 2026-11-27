@@ -2,23 +2,8 @@ import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { Store } from "./store.js";
 import { fleet } from "./fleet.js";
+import { assets } from "./assets.js";
 const root = new URL("../", import.meta.url);
-const assets = new Map([
-  ["/", "client/index.html"],
-  ["/style.css", "client/style.css"],
-  ["/dive.css", "client/dive.css"],
-  ["/logbook.js", "client/logbook.js"],
-  ["/harbor.webp", "client/harbor.webp"],
-  ["/quality.js", "client/quality.js"],
-  ...["main", "hud", "input", "scene", "scenery", "models"].map((m) => [
-    `/${m}.js`,
-    `client/${m}.js`,
-  ]),
-  ["/shared/world.js", "shared/world.js"],
-  ["/content/tideglass.js", "content/tideglass.js"],
-  ["/vendor/three.module.js", "node_modules/three/build/three.module.js"],
-  ["/vendor/three.core.js", "node_modules/three/build/three.core.js"],
-]);
 export function makeApp({ origin, file, prefix = "/" }) {
   const store = new Store(file),
     cache = new Map();

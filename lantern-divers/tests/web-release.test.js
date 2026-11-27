@@ -1,0 +1,38 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { mkdtemp, readFile, readdir, rm } from "node:fs/promises";
+import { join } from "node:path";
+import { tmpdir } from "node:os";
+import { spawnSync } from "node:child_process";
+test("a new browser build pins local assets without packaging the room server or guest journals", async () => {
+  const tmp = await mkdtemp(join(tmpdir(), "lantern-ui-")),
+    out = join(tmp, "web"),
+    rev = "c".repeat(40);
+  const run = () =>
+    spawnSync(process.execPath, ["scripts/build-web.mjs", rev, out], {
+      encoding: "utf8",
+    });
+  try {
+    assert.equal(run().status, 0, "build the browser-only delivery");
+    const html = await readFile(join(out, "entry.html"), "utf8");
+    for (const f of ["main.js", "style.css", "dive.css"])
+      assert.ok(html.includes(`"./ui/${rev}/${f}"`));
+    assert.deepEqual((await readdir(out)).sort(), ["assets", "entry.html"]);
+    const dirs = (await readdir(join(out, "assets"), { withFileTypes: true }))
+      .filter((x) => x.isDirectory())
+      .map((x) => x.name)
+      .sort();
+    assert.deepEqual(dirs, ["content", "shared", "vendor"]);
+    assert.equal(
+      await readFile(join(out, "assets/look.js"), "utf8"),
+      await readFile("client/look.js", "utf8"),
+    );
+    assert.equal(
+      await readFile(join(out, "assets/shared/world.js"), "utf8"),
+      await readFile("shared/world.js", "utf8"),
+    );
+    assert.notEqual(run().status, 0, "never mutate a previously built release");
+  } finally {
+    await rm(tmp, { recursive: true, force: true });
+  }
+});
