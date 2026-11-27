@@ -1,0 +1,300 @@
+import http from "node:http";
+import { randomBytes } from "node:crypto";
+import { performance } from "node:perf_hooks";
+import { WebSocketServer, WebSocket } from "ws";
+import { newCrew, tickCrew, seatView, choose } from "../game/shift.js";
+import { lines, nextLine, limit } from "../game/station.js";
+import { roleId } from "../game/loadout.js";
+import { buy, leaveShop } from "../game/fares.js";
+const cap = { rooms: 12, sockets: 48, seats: 4, queue: 49152 };
+const blank = () => ({ x: 0, z: 0, swing: false, dash: false });
+// The public directory contains waiting crews only. No account, private save or device identity is transmitted.
+export function makeDepot({ origin = "", fallback } = {}) {
+  const rooms = new Map(),
+    clients = new Set(),
+    ws = new WebSocketServer({
+      noServer: true,
+      maxPayload: 512,
+      perMessageDeflate: false,
+    });
+  const api = http.createServer((req, res) => {
+    const path = req.url.split("?")[0];
+    if (req.method === "GET" && (path === "/crews" || path === "/health")) {
+      res.writeHead(200, {
+        "Content-Type": "application/json",
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff",
+      });
+      res.end(
+        JSON.stringify(
+          path === "/health"
+            ? { ok: true, game: "afterbell", protocol: 1 }
+            : [...rooms.values()]
+                .filter((r) => !r.state && r.seats.size < cap.seats)
+                .map((r) => ({ id: r.id, line: r.line, count: r.seats.size })),
+        ),
+      );
+    } else if (fallback) fallback(req, res);
+    else res.writeHead(404).end();
+  });
+  const expected = () => origin || "http://127.0.0.1:" + api.address().port;
+  api.on("upgrade", (req, socket, head) => {
+    if (
+      req.url !== "/socket" ||
+      req.headers.origin !== expected() ||
+      clients.size >= cap.sockets
+    ) {
+      socket.end("HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n");
+      return;
+    }
+    ws.handleUpgrade(req, socket, head, (s) => ws.emit("connection", s));
+  });
+  function send(c, msg) {
+    const sock = c.sock;
+    if (sock.readyState !== WebSocket.OPEN) return;
+    if (sock.bufferedAmount > cap.queue) {
+      sock.terminate();
+      return;
+    }
+    sock.send(
+      JSON.stringify(msg, (_k, v) =>
+        typeof v === "number" && !Number.isInteger(v)
+          ? Math.round(v * 1000) / 1000
+          : v,
+      ),
+    );
+  }
+  function info(r) {
+    for (const c of r.seats.values())
+      send(c, {
+        type: "room",
+        id: r.id,
+        line: r.line,
+        host: r.host,
+        you: c.slot,
+        playing: !!r.state,
+        seats: [...r.seats.values()].map((v) => ({
+          slot: v.slot,
+          role: v.role,
+        })),
+      });
+  }
+  function frame(r) {
+    if (!r.state) return;
+    const events = r.state.events.splice(0);
+    for (const c of r.seats.values())
+      send(c, {
+        type: "frame",
+        host: r.host,
+        you: c.slot,
+        state: seatView(r.state, c.slot),
+        events,
+      });
+  }
+  function leave(c) {
+    const r = c.room;
+    if (!r) return;
+    c.room = null;
+    r.seats.delete(c.slot);
+    if (!r.seats.size) {
+      rooms.delete(r.id);
+      return;
+    }
+    if (r.host === c.slot) r.host = r.seats.keys().next().value;
+    if (r.state) {
+      r.state.crew = r.state.crew.filter((a) => a.slot !== c.slot);
+      r.state.p = r.state.crew[0].p;
+    }
+    info(r);
+    frame(r);
+  }
+  function join(c, r, role) {
+    let slot = 1;
+    while (r.seats.has(slot)) slot++;
+    c.slot = slot;
+    c.room = r;
+    c.role = roleId(role);
+    c.input = blank();
+    c.inputTime = 0;
+    r.seats.set(slot, c);
+    r.last = Date.now();
+    info(r);
+  }
+  function launch(r) {
+    r.state = newCrew(
+      r.line,
+      [...r.seats.values()].map((c) => ({ slot: c.slot, role: c.role })),
+    );
+    for (const c of r.seats.values()) c.input = blank();
+    info(r);
+    frame(r);
+  }
+  ws.on("connection", (sock) => {
+    const c = {
+      sock,
+      room: null,
+      live: true,
+      born: Date.now(),
+      credit: 60,
+      window: Date.now(),
+    };
+    clients.add(c);
+    sock.on("pong", () => {
+      c.live = true;
+    });
+    sock.on("error", () => {});
+    sock.on("close", () => {
+      clients.delete(c);
+      leave(c);
+    });
+    sock.on("message", (data, bin) => {
+      const now = Date.now();
+      c.credit = Math.min(60, c.credit + (now - c.window) * 0.055);
+      c.window = now;
+      if (--c.credit < 0 || bin) {
+        sock.close(1008, "Input limit");
+        return;
+      }
+      let m;
+      try {
+        m = JSON.parse(data.toString());
+      } catch {
+        return;
+      }
+      if (!m || typeof m !== "object" || Array.isArray(m)) return;
+      const r = c.room;
+      const fail = (text) => send(c, { type: "notice", text });
+      if (!r) {
+        if (m.type === "create") {
+          if (rooms.size >= cap.rooms)
+            return fail("The depot is full. Try another crew or play solo.");
+          const n = {
+            id: randomBytes(4).toString("hex"),
+            line: Object.hasOwn(lines, m.line) ? m.line : "mothline",
+            host: 1,
+            seats: new Map(),
+            state: null,
+            last: now,
+            born: now,
+          };
+          rooms.set(n.id, n);
+          join(c, n, m.role);
+        } else if (m.type === "join") {
+          const n = rooms.get(m.id);
+          if (!n || n.state || n.seats.size >= cap.seats)
+            return fail("That crew is no longer waiting.");
+          join(c, n, m.role);
+        }
+        return;
+      }
+      if (m.type === "leave") {
+        leave(c);
+        sock.close(1000, "Left crew");
+        return;
+      }
+      if (m.type === "input") {
+        if (!r.state || !["play", "boarding"].includes(r.state.phase)) return;
+        const x = m.x,
+          z = m.z;
+        if (!Number.isFinite(x) || !Number.isFinite(z)) return;
+        c.input.x = limit(x, -1, 1);
+        c.input.z = limit(z, -1, 1);
+        c.input.swing = m.swing === true;
+        c.input.dash ||= m.dash === true;
+        c.inputTime = now;
+        if (x || z || c.input.dash || c.input.swing) r.last = now;
+        return;
+      }
+      if (c.slot !== r.host) return;
+      if (m.type === "launch" && !r.state && r.seats.size >= 2) {
+        r.last = now;
+        launch(r);
+        return;
+      }
+      if (!r.state) return;
+      let changed = false;
+      if (m.type === "pick") changed = choose(r.state, m.id);
+      else if (m.type === "buy") changed = buy(r.state, m.id);
+      else if (m.type === "continue") changed = leaveShop(r.state);
+      else if (
+        m.type === "next" &&
+        r.state.phase === "won" &&
+        nextLine(r.line)
+      ) {
+        r.line = nextLine(r.line);
+        r.last = now;
+        launch(r);
+        return;
+      } else if (
+        m.type === "again" &&
+        ["won", "lost"].includes(r.state.phase)
+      ) {
+        r.last = now;
+        launch(r);
+        return;
+      }
+      if (changed) {
+        r.last = now;
+        for (const k of r.seats.values()) k.input = blank();
+        frame(r);
+      }
+    });
+  });
+  let last = performance.now(),
+    acc = 0,
+    display = 0;
+  const scheduler = setInterval(() => {
+    const n = performance.now(),
+      now = Date.now();
+    acc += Math.min(0.15, (n - last) / 1000);
+    last = n;
+    display += 1;
+    const paint = display % 3 === 0;
+    while (acc >= 1 / 60) {
+      acc -= 1 / 60;
+      for (const r of rooms.values()) {
+        const s = r.state;
+        if (!s || !["play", "boarding"].includes(s.phase)) continue;
+        const inputs = {};
+        for (const c of r.seats.values())
+          inputs[c.slot] = now - c.inputTime < 420 ? c.input : {};
+        const old = s.phase;
+        tickCrew(s, inputs, 1 / 60);
+        for (const c of r.seats.values()) c.input.dash = false;
+        if (old !== s.phase) {
+          for (const c of r.seats.values()) c.input = blank();
+          frame(r);
+        }
+      }
+    }
+    if (paint)
+      for (const r of rooms.values())
+        if (r.state && ["play", "boarding"].includes(r.state.phase)) frame(r);
+  }, 25);
+  const heartbeat = setInterval(() => {
+    const now = Date.now();
+    for (const c of clients) {
+      if (
+        !c.live ||
+        (!c.room && now - c.born > 30000) ||
+        (c.room &&
+          (now - c.room.last > 8 * 60000 || now - c.room.born > 45 * 60000))
+      ) {
+        c.sock.terminate();
+        continue;
+      }
+      c.live = false;
+      c.sock.ping();
+    }
+  }, 15000);
+  return {
+    http: api,
+    async stop() {
+      clearInterval(scheduler);
+      clearInterval(heartbeat);
+      for (const c of clients) c.sock.terminate();
+      ws.close();
+      if (api.listening) await new Promise((ok) => api.close(ok));
+    },
+  };
+}

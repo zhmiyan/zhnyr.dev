@@ -9,7 +9,8 @@
     "test:browser": "node scripts/playtest.mjs"
   },
   "dependencies": {
-    "three": "0.187.0"
+    "three": "0.187.0",
+    "ws": "8.23.0"
   },
   "devDependencies": {
     "playwright": "1.65.1"
