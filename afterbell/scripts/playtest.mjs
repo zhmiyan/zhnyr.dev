@@ -158,6 +158,13 @@ async function win(p) {
     while (Date.now() < until) {
       const v = await position(p);
       if (v.mode === "All aboard!") return;
+      if (v.mode === "Fare shop") {
+        await release();
+        await p.locator("#tempo").click();
+        assert.ok(await p.locator("#tempo").isDisabled());
+        await p.locator("#leave-shop").click();
+        continue;
+      }
       if (v.mode === "Keeper’s kit") {
         await release();
         if (!chose) {

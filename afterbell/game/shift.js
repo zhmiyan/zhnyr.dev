@@ -58,6 +58,7 @@ function delivery(s) {
   s.spawn = 1.7;
   s.events.push("bell");
   if (s.lit === 1) s.phase = "choice";
+  else if (s.lit === 2 && s.lit < route.length) s.phase = "shop";
   else if (s.lit === route.length) {
     s.phase = "boarding";
     s.events.push("tram");

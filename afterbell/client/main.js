@@ -1,3 +1,4 @@
+import { buy, leaveShop } from "../game/fares.js";
 import { newShift, tick, choose } from "../game/shift.js";
 import { classes, roleId, upgrades } from "../game/loadout.js";
 import { guide } from "../game/guide.js";
@@ -96,6 +97,12 @@ $("full").onclick = async () => {
 };
 document.addEventListener("fullscreenchange", prefs);
 const titleCopy = {
+  shop: [
+    "SECOND BELL · KIOSK",
+    "Fare shop",
+    "Spend your brass fares",
+    "Choose more gear or keep walking. Bells pay 2 fares; moths leave extras on the floor.",
+  ],
   menu: [
     "PLATFORM KEEPER · SOLO",
     "Afterbell",
@@ -157,12 +164,22 @@ function sheet(m) {
     resume: m === "paused",
     restart: ["paused", "won", "lost"].includes(m),
     menu: ["paused", "won", "lost"].includes(m),
-    tools: m === "choice",
+    tools: m === "choice" || m === "shop",
+    "leave-shop": m === "shop",
   }))
     show(id, yes);
+  if (m === "shop" || m === "choice") displayTools(m);
   prefs();
   if (!menu)
-    $(m === "paused" ? "resume" : m === "choice" ? "stride" : "restart").focus({
+    $(
+      m === "paused"
+        ? "resume"
+        : m === "choice"
+          ? "stride"
+          : m === "shop"
+            ? "leave-shop"
+            : "restart",
+    ).focus({
       preventScroll: true,
     });
 }
@@ -243,19 +260,33 @@ function flipPause() {
   return false;
 }
 $("pause").onclick = flipPause;
-for (const [id, tool] of Object.entries(upgrades)) {
+function displayTools(m) {
+  if (m === "shop") set("guide-copy", s.fares + " fares available");
+  for (const [id, t] of Object.entries(upgrades)) {
+    const b = $(id),
+      owned = s.gear.includes(id);
+    b.disabled = owned || (m === "shop" && s.fares < t.price);
+    b.querySelector("small").textContent =
+      (m === "shop" ? (owned ? "Owned · " : t.price + " fares · ") : "") +
+      t.detail;
+  }
+}
+for (const [id, t] of Object.entries(upgrades)) {
   const b = document.createElement("button"),
     d = document.createElement("small");
   b.id = id;
   b.className = "option";
-  b.textContent = tool.title + " ";
-  d.textContent = tool.detail;
+  b.textContent = t.title + " ";
   b.append(d);
   b.onclick = () => {
-    if (choose(s, id)) playing();
+    if (mode === "choice" && choose(s, id)) playing();
+    else if (mode === "shop" && buy(s, id)) displayTools("shop");
   };
   $("tools").append(b);
 }
+$("leave-shop").onclick = () => {
+  if (leaveShop(s)) playing();
+};
 function pin(id, v) {
   const e = $(id),
     w = innerWidth,

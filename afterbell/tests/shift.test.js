@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { newShift, tick, choose } from "../game/shift.js";
+import { leaveShop } from "../game/fares.js";
 import { route, emitter, gate } from "../game/station.js";
 const dt = 1 / 60;
 function advance(s, n, i = {}) {
@@ -40,6 +41,10 @@ test("three deliveries in route order open the tram, not an endless kill counter
     advance(s, 1);
     assert.equal(s.lit, n + 1);
     assert.equal(s.note, false);
+    if (n === 1) {
+      assert.equal(s.phase, "shop");
+      assert.ok(leaveShop(s));
+    }
     if (n === 0) {
       assert.equal(s.phase, "choice");
       const t = s.clock;

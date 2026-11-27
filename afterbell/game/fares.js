@@ -33,3 +33,22 @@ export function collect(s, players = [s.p]) {
     return false;
   });
 }
+
+import { upgrades, equip } from "./loadout.js";
+export function buy(s, id, players = [s.p]) {
+  if (
+    s.phase !== "shop" ||
+    !Object.hasOwn(upgrades, id) ||
+    s.fares < upgrades[id].price ||
+    !equip(s, id, players)
+  )
+    return false;
+  s.fares -= upgrades[id].price;
+  s.events.push("purchase");
+  return true;
+}
+export function leaveShop(s) {
+  if (s.phase !== "shop") return false;
+  s.phase = "play";
+  return true;
+}
