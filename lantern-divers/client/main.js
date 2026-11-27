@@ -1,5 +1,6 @@
 import { controls } from "./input.js";
-import { makeHud, bearingTarget, show, text } from "./hud.js";
+import { makeHud, bearingTarget, show, text, announce } from "./hud.js";
+import { logbook } from "./logbook.js";
 const $ = (id) => document.getElementById(id),
   hud = makeHud();
 let s = null,
@@ -14,6 +15,14 @@ const send = (m) => {
 };
 function act(type) {
   if (!s) return;
+  if (type === "interact") {
+    const button = $("interact");
+    if (button.hidden || button.disabled) return;
+    if (button.dataset.action === "workshop") {
+      book.open(true);
+      return;
+    }
+  }
   if (type === "face") {
     const tar = bearingTarget(s);
     if (tar) input.face(s.crew.find((a) => a.slot === s.you).pos, tar.at);
@@ -24,9 +33,10 @@ function act(type) {
   send({ type });
 }
 const input = controls($("stage"), $("stick"), $("rise"), $("sink"), {
-  active: () => s?.phase === "dive",
+  active: () => s?.phase === "dive" && !book.showing,
   act,
 });
+const book = logbook({ stage: $("stage"), clearInput: input.clear });
 function loadScene() {
   if (!render) {
     show("loading", true);
@@ -67,6 +77,7 @@ function update(next) {
   const old = s;
   s = next;
   hud.update(s);
+  if (s?.phase !== "dive") book.ashore();
   render?.ingest(s);
   if (!old && s) stopList();
   if (!s) list();
@@ -77,7 +88,7 @@ async function enter(m) {
   if (busy || s) return;
   const token = ++intent;
   working(true);
-  text("notice", "Opening your logbook…");
+  announce("Opening your logbook…");
   try {
     await loadScene();
     if (token !== intent) return;
@@ -110,7 +121,7 @@ async function enter(m) {
       const next = JSON.parse(e.data);
       working(false);
       if (next.error) {
-        text("notice", next.error);
+        announce(next.error);
         if (!s) list();
         return;
       }
@@ -120,7 +131,7 @@ async function enter(m) {
       } else update(next);
     };
     w.onerror = () => {
-      if (ws === w) text("notice", "The harbor connection failed.");
+      if (ws === w) announce("The harbor connection failed.");
     };
     w.onclose = () => {
       clearTimeout(timer);
@@ -128,15 +139,14 @@ async function enter(m) {
       ws = null;
       working(false);
       update(null);
-      text(
-        "notice",
+      announce(
         "Dive disconnected. Banked progress is saved; reopen the voyage to return.",
       );
     };
   } catch (e) {
     if (token !== intent) return;
     working(false);
-    text("notice", e.message);
+    announce(e.message);
   }
 }
 $("solo").onclick = () => enter({ type: "solo" });
@@ -150,14 +160,14 @@ for (const [id, event] of [
   ["launch", "launch"],
 ])
   $(id).onclick = () => act(event);
-$("leave").onclick = () => {
+$("cancel-crew").onclick = $("leave").onclick = () => {
   intent++;
   const w = ws;
   ws = null;
   w?.close();
   working(false);
   update(null);
-  text("notice", "Back ashore. Completed requests and lenses are saved.");
+  announce("Back ashore. Completed requests and lenses are saved.");
 };
 let timer, req;
 const rows = new Map();

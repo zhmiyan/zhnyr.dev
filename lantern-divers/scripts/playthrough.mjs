@@ -1,5 +1,12 @@
 // UI-only playthrough. Incoming snapshots are observed to check outcomes; all movement uses actual controls.
 import { chromium } from "playwright";
+import {
+  checkDiveView,
+  leaveWithFullscreen,
+  openLog,
+  closeLog,
+  inLog,
+} from "./viewport-check.mjs";
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { district as d, dist } from "../shared/world.js";
@@ -176,10 +183,29 @@ try {
   await click(desk, "solo");
   await until(desk, (s) => s.phase === "dive", "solo dive");
   await desk.locator("#stage canvas").waitFor({ state: "visible" });
+  await checkDiveView(desk);
+  await openLog(desk);
+  const dockBefore = [...me(desk).pos];
+  await desk.keyboard.down("w");
+  await delay(440);
+  await desk.keyboard.up("w");
+  assert.ok(
+    dist(dockBefore, me(desk).pos) < 0.05,
+    "keyboard movement is suspended in the logbook",
+  );
+  await desk.keyboard.press("Escape");
+  await desk.locator("#logbook").waitFor({ state: "hidden" });
   assert.equal(latest.get(desk).profile.completed.length, 0);
   for (const [i, q] of d.requests.entries()) {
     if (i) {
+      assert.equal(
+        await desk.locator("#interact").innerText(),
+        "Open workshop",
+      );
+      await click(desk, "interact");
+      await desk.locator("#logbook[open]").waitFor();
       await click(desk, "upgrade");
+      await closeLog(desk);
       await until(desk, (s) => s.profile.lens === q.lens, "lantern upgrade");
     }
     await click(desk, "interact");
@@ -215,7 +241,7 @@ try {
     (s) => s.chapterDone && s.profile.lens === 3,
     "reload restores banked journal",
   );
-  await click(desk, "leave");
+  await leaveWithFullscreen(desk);
   const phone = await device(390, 844, true);
   await phone.locator("#create").tap();
   await phone.locator("#waiting").waitFor();
@@ -230,12 +256,26 @@ try {
     (s) => s.phase === "dive" && s.crew.length === 2,
     "crew launch",
   );
+  await checkDiveView(phone, true);
   await phone.locator("#interact").tap();
   await until(desk, (s) => s.quest === d.requests[0].id, "shared request");
   await touchDive(phone);
-  await phone.locator("#ping").tap();
+  await inLog(phone, "ping");
   await until(desk, (s) => s.beacon?.by === 0, "visible buddy beacon");
+  await checkDiveView(phone, true);
   await shot(phone, "phone-dive");
+  const boatId = latest.get(phone).id;
+  await phone.setViewportSize({ width: 844, height: 390 });
+  await checkDiveView(phone, true);
+  await inLog(phone, "recall");
+  await until(
+    phone,
+    (s) => dist(s.crew.find((x) => x.slot === s.you).pos, d.dock) < 0.1,
+    "same boat, recalled",
+  );
+  await touchDive(phone);
+  assert.equal(latest.get(phone).id, boatId);
+  await shot(phone, "phone-landscape");
   assert.ok(
     await phone.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth,
@@ -251,30 +291,31 @@ try {
     8,
     "veteran not rewarded twice",
   );
-  await click(desk, "leave");
+  await inLog(desk, "leave");
   await until(
     phone,
     (s) => s.crew.length === 1 && s.phase === "dive",
     "remaining diver can continue",
   );
   await phone.setViewportSize({ width: 1024, height: 768 });
-  await phone.locator("#stage").scrollIntoViewIfNeeded();
+  await checkDiveView(phone, true);
   await shot(phone, "tablet-landscape");
   assert.ok(
     await phone.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth,
     ),
   );
-  await phone.locator("#recall").tap();
+  await inLog(phone, "recall");
   await until(
     phone,
     (s) => dist(s.crew[0].pos, d.dock) < 0.1,
     "tablet at surface",
   );
   await touchDive(phone);
-  await phone.locator("#recall").tap();
+  await inLog(phone, "recall");
   await until(phone, (s) => dist(s.crew[0].pos, d.dock) < 0.1, "safe recall");
-  await phone.locator("#leave").tap();
+  await inLog(phone, "leave");
+  await phone.locator("#solo").waitFor();
   assert.deepEqual(errors, []);
   console.log(
     JSON.stringify({
@@ -286,7 +327,9 @@ try {
       crewSharedRecovery: true,
       noDuplicateReward: true,
       touchSwimAndDepth: true,
+      fullscreenDiveViewport: true,
       phonePortrait: true,
+      phoneLandscape: true,
       tabletLandscape: true,
       consoleErrors: errors,
     }),

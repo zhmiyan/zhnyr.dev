@@ -6,6 +6,8 @@ const root = new URL("../", import.meta.url);
 const assets = new Map([
   ["/", "client/index.html"],
   ["/style.css", "client/style.css"],
+  ["/dive.css", "client/dive.css"],
+  ["/logbook.js", "client/logbook.js"],
   ["/harbor.webp", "client/harbor.webp"],
   ["/quality.js", "client/quality.js"],
   ...["main", "hud", "input", "scene", "scenery", "models"].map((m) => [

@@ -37,7 +37,12 @@ export function controls(stage, stick, rise, sink, { active, act }) {
       if (e.pointerId === pad) endPad();
     });
   stage.addEventListener("pointerdown", (e) => {
-    if (!active() || look || e.button !== 0 || e.target.closest("#touch"))
+    if (
+      !active() ||
+      look ||
+      e.button !== 0 ||
+      e.target.closest("#touch,button,a")
+    )
       return;
     stage.focus({ preventScroll: true });
     stage.setPointerCapture(e.pointerId);

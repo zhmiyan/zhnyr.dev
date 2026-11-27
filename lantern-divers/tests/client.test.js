@@ -11,6 +11,9 @@ test("ships the 3D world, mission and touch controls using a closed local module
     const res = await fetch(base);
     assert.equal(res.status, 200, "harbor landing exists");
     assert.match(res.headers.get("cache-control"), /no-transform/);
+    const immersion = await fetch(base + "dive.css");
+    assert.equal(immersion.status, 200);
+    assert.match(immersion.headers.get("content-type"), /text\/css/);
     const poster = await fetch(base + "harbor.webp");
     assert.equal(poster.status, 200, "local harbor poster");
     assert.equal(poster.headers.get("content-type"), "image/webp");
@@ -28,6 +31,9 @@ test("ships the 3D world, mission and touch controls using a closed local module
       "face",
       "upgrade",
       "recall",
+      "logbook",
+      "log-toggle",
+      "close-log",
     ])
       assert.ok(html.includes(`id="${id}"`), id);
     const seen = new Set();

@@ -6,6 +6,8 @@ A third-person 3D browser diving RPG. The lobby uses a small in-engine harbor po
 
 **Solo** launches immediately. For a **crew**, create a public boat; others open the same page and click Join before the host launches with 2–4 divers. Everyone sees the same request and carrier, can signal an air pocket, and benefits from the strongest lens aboard. The carrier must bring the object back. Each eligible guest gets its reward once. If a carrier disconnects, the object returns to its site; remaining divers keep their expedition. Empty boats close.
 
+**Dive view:** the water fills the browser viewport in portrait, landscape and desktop. The compass label faces your objective. The gold action appears in reach; everything else (quest clues, workshop, crew tools and leaving the voyage) lives in **Logbook**. Opening the log stops your controls, not the shared simulation. On browsers with native fullscreen support, **Logbook → Hide browser bars** is optional; shore restores normal browser mode.
+
 **Controls:** WASD swims, Space rises, Q dives, drag or arrow keys orbit, E interacts, R faces the objective and F signals. Phone/tablet: left joystick, right-side camera drag, separate Up/Dive buttons; use the mission button to accept, recover and deliver. Requires a WebGL 2 browser and first-party cookies.
 
 **Save boundary:** completed requests, pearls and fitted lenses are stored server-side. An opaque, HTTP-only guest cookie reconnects this browser to its logbook. No account or cross-device recovery yet. Clearing the cookie loses access. Active room state and unbanked finds are intentionally transient.
@@ -14,11 +16,11 @@ A third-person 3D browser diving RPG. The lobby uses a small in-engine harbor po
 
 Node 24+ (built-in `node:sqlite`), `npm ci --ignore-scripts`, `npm test`, `npm start`. Open `http://127.0.0.1:17951/`; by default the database is `.local/voyages.sqlite`. Separate browser profiles represent separate divers; a guest may participate in only one active dive at once.
 
-For visual/interaction QA: `npx playwright install chromium --only-shell`, then `npm run test:browser` against a running game. `BASE` selects the game URL; `QA_OUTPUT` saves screenshots. The playthrough uses normal keyboard, pointer and touch controls, completes all three quests, reloads the saved journal and performs a cooperative recovery. Mobile and tablet tests are Chromium emulations, not physical Safari certification.
+For visual/interaction QA: `npx playwright install chromium --only-shell`, then `npm run test:browser` against a running game. `BASE` selects the game URL; `QA_OUTPUT` saves screenshots. The playthrough uses normal keyboard, pointer and touch controls, completes all three quests, reloads the saved journal and performs a cooperative recovery. It checks the actual canvas area, thumb targets, opening/dismissing the log, and rotating a phone mid-dive without losing its boat. Mobile and tablet tests are Chromium emulations, not physical Safari certification.
 
 ## Code map
 
 - `content/tideglass.js` — authored district data, measured in metres. `shared/world.js` validates it and shares collision, line-of-sight, depth and air-pocket rules with clients.
 - `domain/progress.js`, `expedition.js` — journal version, rewards and upgrades, runtime mission and crew state. No sockets, SQLite, Three.js or DOM in the rules.
 - `server/store.js` — SQLite boundary and atomic crew rewards. `fleet.js` binds seats to sockets, simulates movement and fans out snapshots. `app.js` handles same-origin sessions, HTTP allowlist, cookie policy and the waiting-crew directory.
-- `client/scene.js`, `scenery.js`, `models.js` — perspective camera, interpolated actors, batched village/wreck/reef art and lighting. `input.js` combines desktop and touch controls. `hud.js` handles navigation, journal and contextual actions; `main.js` handles connection lifecycle.
+- `client/scene.js`, `scenery.js`, `models.js` — perspective camera, interpolated actors, batched village/wreck/reef art and lighting. `input.js` combines desktop and touch controls. `hud.js` handles bearings and contextual actions; `dive.css` and `logbook.js` keep the full-viewport play surface independent of the shore menu; `main.js` handles connection lifecycle.

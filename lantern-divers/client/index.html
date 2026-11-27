@@ -14,20 +14,20 @@
     <title>Lantern Divers · Tideglass Harbor</title>
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="./style.css" />
+    <link rel="stylesheet" href="./dive.css" />
     <script type="module" src="./main.js"></script>
   </head>
   <body>
     <main>
       <header>
         <a href="/" class="brand">✧ &nbsp;LANTERN DIVERS</a
-        ><span>HARBOR ARCHIVE &nbsp; / &nbsp; 01</span
-        ><button id="leave" hidden>Leave voyage</button>
+        ><span>HARBOR ARCHIVE &nbsp; / &nbsp; 01</span>
       </header>
       <div class="shell">
         <section class="viewport" aria-label="Tideglass Harbor">
           <div class="instruments">
             <b id="water-name">Tideglass Harbor</b
-            ><span id="depth">SURFACE</span><span id="air">AIR · 100%</span>
+            ><span id="air">AIR · 100%</span><span id="depth">SURFACE</span>
           </div>
           <div
             id="stage"
@@ -36,8 +36,28 @@
             aria-label="Third-person diving world. WASD swims; space rises; Q dives; drag to look."
           >
             <p id="loading" role="status" hidden>Lighting the harbor…</p>
-            <div id="waypoint" hidden></div>
             <span id="relic-tag" aria-hidden="true" hidden></span>
+            <div id="play-ui" hidden>
+              <button
+                id="face"
+                class="bearing"
+                aria-label="Face marker"
+                title="Face the marker (R)"
+              >
+                <span aria-hidden="true">⌖</span> <span id="waypoint"></span>
+              </button>
+              <button
+                id="log-toggle"
+                aria-haspopup="dialog"
+                aria-controls="logbook"
+                aria-expanded="false"
+              >
+                <span aria-hidden="true">☰</span> Logbook
+              </button>
+              <button id="interact" class="dive-action" hidden>
+                Take request
+              </button>
+            </div>
             <div class="touch" id="touch" hidden>
               <div id="stick" role="group" aria-label="Touch swim joystick">
                 <span>SWIM</span>
@@ -79,51 +99,75 @@
               <p class="over">SIGNING ON / PUBLIC CREW</p>
               <h2 id="crew-name"></h2>
               <p id="crew-wait"></p>
-              <button id="launch" class="primary">Launch voyage</button>
-            </section>
-            <section id="dive" hidden>
-              <p class="over" id="issuer"></p>
-              <h2 id="quest-title"></h2>
-              <p id="objective"></p>
               <div class="actions">
-                <button id="interact" class="primary">Take request</button
-                ><button id="face">Face marker</button>
+                <button id="launch" class="primary">Launch voyage</button
+                ><button id="cancel-crew">Leave crew</button>
               </div>
-              <h3>Lantern workshop</h3>
-              <p id="equipment"></p>
-              <button id="upgrade">Fit lens</button>
-              <div class="actions utility">
-                <button id="ping">Send beacon</button
-                ><button id="recall">Recall to dock</button>
-              </div>
-              <p class="fine">
-                Recall leaves an unbanked keepsake at its site.
-              </p>
-              <p id="crew-status" class="fine"></p>
             </section>
-            <p id="notice" role="status" aria-live="polite"></p>
-            <details id="journal" hidden>
-              <summary>Field journal</summary>
-              <ol id="entries"></ol>
-            </details>
             <details>
               <summary>How to dive</summary>
               <p>
-                WASD swims, Space rises, Q dives. Drag the water or use arrow
-                keys to look. E interacts, R faces the marker, F signals your
-                crew. On touch: left thumb swims, drag with the right, and hold
-                Up or Dive to change depth.
-              </p>
-              <p>
-                Air refills at the surface and in bubbling air pockets. A rescue
-                returns you to the dock without losing banked progress. Only the
-                diver carrying a keepsake can hand it in; the crew shares its
-                reward.
+                WASD swims, Space rises, Q dives; drag to look. On touch, steer
+                with your left thumb, drag to look with your right, and hold Up
+                or Dive to change depth. Your logbook carries the clues and
+                workshop.
               </p>
             </details>
           </div>
         </aside>
       </div>
+      <p id="notice" role="status" aria-live="polite"></p>
     </main>
+    <dialog id="logbook" aria-labelledby="log-title">
+      <div class="log-heading">
+        <div>
+          <p class="over">TIDEGLASS HARBOR</p>
+          <h2 id="log-title">Diver’s logbook</h2>
+        </div>
+        <button id="close-log" autofocus>Back to dive</button>
+      </div>
+      <div class="log-pages">
+        <section id="dive">
+          <p class="over" id="issuer"></p>
+          <h3 class="commission" id="quest-title"></h3>
+          <p id="objective"></p>
+          <h3>Lantern workshop</h3>
+          <p id="equipment"></p>
+          <button id="upgrade">Fit lens</button>
+          <h3>Crew &amp; navigation</h3>
+          <p id="crew-status" class="fine"></p>
+          <div class="actions">
+            <button id="ping">Send beacon</button
+            ><button id="recall">Recall to dock</button>
+          </div>
+          <p class="fine">
+            Recall leaves an unbanked keepsake at its site. The dive continues
+            while this book is open.
+          </p>
+        </section>
+        <details id="journal">
+          <summary>Returned keepsakes</summary>
+          <ol id="entries"></ol>
+        </details>
+        <details>
+          <summary>Controls &amp; air</summary>
+          <p>
+            Tap the compass label to face the objective. The gold action appears
+            when you can take a request, recover a keepsake, or hand it in. Air
+            refills at the surface and in bubbling pockets. The carrier
+            delivers; the crew shares the reward.
+          </p>
+          <p>
+            WASD swims, Space rises, Q dives. Drag or use the arrow keys to
+            look. E acts, R faces your marker and F signals. Escape closes the
+            logbook.
+          </p>
+        </details>
+        <div class="actions utility">
+          <button id="native-full" hidden>Hide browser bars</button
+          ><button id="leave">Leave voyage</button>
+        </div>
+      </div>
+    </dialog>
   </body>
 </html>

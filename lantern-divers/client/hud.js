@@ -13,6 +13,17 @@ export const show = (id, b) => {
 export const text = (id, v) => {
   if ($(id).textContent !== v) $(id).textContent = v;
 };
+let noticeTimer;
+export function announce(v) {
+  text("notice", v);
+  const el = $("notice");
+  el.dataset.visible = "true";
+  clearTimeout(noticeTimer);
+  if (document.body.classList.contains("dive"))
+    noticeTimer = setTimeout(() => {
+      delete el.dataset.visible;
+    }, 3700);
+}
 export function bearingTarget(s) {
   if (!s || s.phase !== "dive") return null;
   const p = s.crew.find((p) => p.slot === s.you).pos;
@@ -41,16 +52,14 @@ export function bearingTarget(s) {
 }
 export function makeHud() {
   let journalSig = "",
-    eid = "",
-    actionState = null;
+    eid = "";
   return {
     update(s) {
-      actionState = s;
       const phase = s?.phase || "lobby";
       document.body.className = phase;
       show("lobby", phase === "lobby");
       show("waiting", phase === "waiting");
-      show("leave", !!s);
+      show("play-ui", phase === "dive");
       show("dive", phase === "dive");
       show("journal", phase === "dive");
       show("touch", phase === "dive");
@@ -65,7 +74,7 @@ export function makeHud() {
       }
       if (s.id + ":" + s.event.n !== eid) {
         eid = s.id + ":" + s.event.n;
-        text("notice", s.event.text);
+        announce(s.event.text);
       }
       if (phase === "waiting") {
         text("crew-name", s.name);
@@ -135,6 +144,20 @@ export function makeHud() {
         call = "Escort the carrier";
         description = `Diver ${s.carrier + 1} has the keepsake. Mark an air pocket or meet them back at the dock.`;
       }
+      // Do not strand a diver at the dock with a hidden workshop after an earned upgrade.
+      const workshop =
+        !q &&
+        !!next &&
+        s.beam < next.lens &&
+        dock &&
+        !!available &&
+        s.profile.pearls >= available.cost;
+      if (workshop) {
+        call = "Open workshop";
+        actionable = true;
+      }
+      $("interact").dataset.action = workshop ? "workshop" : "interact";
+      show("interact", actionable);
       text("objective", description);
       text("interact", call);
       $("interact").disabled = !actionable;
