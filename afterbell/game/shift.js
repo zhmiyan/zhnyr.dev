@@ -1,7 +1,8 @@
 import { route, edge, emitter, gate, dist, limit, forks } from "./station.js";
 import { catchBand } from "./pulse.js";
 import { swat, moths } from "./moths.js";
-export function newShift() {
+import { outfit } from "./loadout.js";
+export function newShift({ role = "keeper" } = {}) {
   return {
     phase: "play",
     p: {
@@ -9,7 +10,7 @@ export function newShift() {
       z: 3.3,
       fx: 0,
       fz: -1,
-      hp: 4,
+      ...outfit(role),
       dash: 0,
       cool: 0,
       guard: 0,
@@ -45,7 +46,7 @@ function delivery(s) {
   if (!bell || !s.note || dist(s.p, bell) > 1.15) return;
   s.note = false;
   s.lit++;
-  s.p.hp = Math.min(4, s.p.hp + 1);
+  s.p.hp = Math.min(s.p.stats.maxHp, s.p.hp + 1);
   s.enemies.length = 0;
   s.rings.length = 0;
   s.nextRing = 0.65;
@@ -77,7 +78,7 @@ export function tick(s, i = {}, dt = 1 / 60) {
       p.fz = z / Math.min(1, len);
     }
     p.dash = 0.22;
-    p.cool = s.kit === "stride" ? 0.56 : 1.12;
+    p.cool = s.kit === "stride" ? p.stats.cool * 0.5 : p.stats.cool;
     s.events.push("dash");
   }
   const fast = p.dash > 0;
@@ -85,8 +86,8 @@ export function tick(s, i = {}, dt = 1 / 60) {
     p.fx = x / Math.min(1, len);
     p.fz = z / Math.min(1, len);
   }
-  const mx = fast ? p.fx * 13.8 : x * 4.7,
-    mz = fast ? p.fz * 13.8 : z * 4.7;
+  const mx = fast ? p.fx * 13.8 : x * p.stats.speed,
+    mz = fast ? p.fz * 13.8 : z * p.stats.speed;
   p.x = limit(p.x + dt * mx, -edge.x, edge.x);
   p.z = limit(p.z + dt * mz, -edge.z, edge.z);
   p.dash = Math.max(0, p.dash - dt);

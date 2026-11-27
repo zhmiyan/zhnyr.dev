@@ -6,7 +6,14 @@ import { createHash } from "node:crypto";
 const root = fileURLToPath(new URL("..", import.meta.url)),
   out = path.join(root, "dist");
 const groups = {
-  game: ["station.js", "pulse.js", "moths.js", "shift.js", "guide.js"],
+  game: [
+    "loadout.js",
+    "station.js",
+    "pulse.js",
+    "moths.js",
+    "shift.js",
+    "guide.js",
+  ],
   client: [
     "style.css",
     "main.js",

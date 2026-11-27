@@ -50,7 +50,7 @@ export function moths(s, dt) {
       e.z += e.aimZ * 5.8 * dt;
       if (dist(s.p, e) < 0.84 && s.p.guard <= 0 && s.p.dash <= 0) {
         s.p.hp = Math.max(0, s.p.hp - 1);
-        s.p.guard = 1.25;
+        s.p.guard = s.p.stats.guard;
         s.events.push("hurt");
       }
       if (e.t <= 0) {
@@ -67,7 +67,7 @@ export function swat(s, pressed, dt) {
   p.rest = Math.max(0, p.rest - dt);
   if (pressed && p.rest <= 0 && !p.dash) {
     p.swing = 0.34;
-    p.rest = 0.43;
+    p.rest = p.stats.recovery;
     const near = s.enemies
       .filter((e) => dist(e, p) < 2.6)
       .sort((a, b) => dist(a, p) - dist(b, p))[0];
@@ -87,7 +87,7 @@ export function swat(s, pressed, dt) {
       const x = e.x - p.x,
         z = e.z - p.z,
         d = Math.hypot(x, z),
-        reach = s.kit === "sweep" ? 3.45 : 2.1;
+        reach = s.kit === "sweep" ? p.stats.reach + 1.35 : p.stats.reach;
       if (d > reach || (d > 0.6 && (x * p.sx + z * p.sz) / d < -0.12)) continue;
       e.hp--;
       s.effects.push({ id: ++s.serial, x: e.x, z: e.z, life: 0.32 });

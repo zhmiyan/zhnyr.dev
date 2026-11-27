@@ -9,6 +9,7 @@ import {
   mat,
   palette as C,
 } from "./models.js";
+import { classes } from "../game/loadout.js";
 import { limit } from "../game/station.js";
 export function makeStage(host) {
   const scene = new T.Scene(),
@@ -122,6 +123,7 @@ export function makeStage(host) {
     cat.note.rotation.y = t * 3;
     cat.note.position.y = 1.18 + 0.1 * Math.sin(t * 5);
     foot.position.set(p.x, 0.03, p.z);
+    mark.material = mat(classes[p.role].color, true);
     mark.position.set(p.x, 0.054, p.z);
     mark.scale.setScalar(p.dash ? 1.3 : 1);
     slash.visible = p.swing > 0.025 && p.swing < 0.252;

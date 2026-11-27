@@ -1,7 +1,7 @@
 # Afterbell · The Night Line
 
 1. [ ] **Open the Night Line.** Expand the original single-station keeper game into a replayable route for solo players and small online crews. Keep the timing of catching a note at the heart of every station.
-   - [ ] **1.1 Classes.** Select a balanced Keeper, fast Courier or sturdy Bellguard before starting. Compare movement, hearts and reach in rules tests; make the choice visible on the platform.
+   - [x] **1.1 Classes.** Select a balanced Keeper, fast Courier or sturdy Bellguard before starting. Compare movement, hearts and reach in rules tests; make the choice visible on the platform.
    - [ ] **1.2 Upgrades.** Replace one-off checks with a catalogue of equipment with distinct effects. Allow multiple compatible items, reject duplicates and keep descriptions tied to their rules.
    - [ ] **1.3 Drops.** Moths leave collectible fares; tougher moths can leave repair drops. Show drops on both renderers, award once on contact, and guarantee income for non-combat players who ring bells.
    - [ ] **1.4 Shop.** Open a fare kiosk at the second bell. Show prices, balance and availability; allow a purchase or leave without buying. Recheck affordability and ownership in the rules, not just on the button.

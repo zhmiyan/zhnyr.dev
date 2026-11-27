@@ -1,4 +1,5 @@
 import { newShift, tick, choose } from "../game/shift.js";
+import { classes, roleId } from "../game/loadout.js";
 import { guide } from "../game/guide.js";
 import { route, gate, dist, limit } from "../game/station.js";
 import { controls } from "./input.js";
@@ -29,6 +30,19 @@ function store(k, v) {
     localStorage.setItem("afterbell:" + k, v);
   } catch {}
 }
+for (const [id, r] of Object.entries(classes))
+  $("role").add(new Option(r.name, id));
+try {
+  $("role").value = roleId(localStorage.getItem("afterbell:role"));
+} catch {}
+function roleLabel() {
+  set("role-hint", classes[$("role").value].hint);
+}
+roleLabel();
+$("role").onchange = () => {
+  roleLabel();
+  store("role", $("role").value);
+};
 const active = () => mode === "play";
 function instructions() {
   return touch
@@ -120,6 +134,7 @@ function sheet(m) {
   cancelAnimationFrame(raf);
   raf = 0;
   const menu = m === "menu";
+  show("setup", menu);
   show("cover", menu);
   show("sheet", true);
   show("hud", false);
@@ -198,7 +213,7 @@ async function start() {
           );
         });
     }
-    s = newShift();
+    s = newShift({ role: $("role").value });
     playing();
     set(
       "announce",
@@ -246,7 +261,7 @@ function paint() {
   const g = guide(s),
     b = route[s.lit];
   set("count", `${s.lit} / 3 bells`);
-  set("hearts", "♥".repeat(s.p.hp) + "♡".repeat(4 - s.p.hp));
+  set("hearts", "♥".repeat(s.p.hp) + "♡".repeat(s.p.stats.maxHp - s.p.hp));
   $("hearts").setAttribute("aria-label", s.p.hp + " hearts");
   set("goal", g.text);
   set(

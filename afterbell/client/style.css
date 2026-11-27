@@ -485,3 +485,26 @@ h2 {
     scroll-behavior: auto !important;
   }
 }
+#setup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 10px;
+  margin-top: 0.55em;
+}
+#setup label,
+#setup small {
+  font-size: 0.76rem;
+}
+#setup select {
+  min-height: 44px;
+  background: var(--night);
+  border: 1px solid #83ab9c;
+  border-radius: 4px;
+  color: var(--ivory);
+  font: inherit;
+  padding-inline: 0.55em;
+}
+#setup small {
+  color: var(--mint);
+}
