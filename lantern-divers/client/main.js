@@ -1,0 +1,232 @@
+import { controls } from "./input.js";
+import { makeHud, bearingTarget, show, text } from "./hud.js";
+const $ = (id) => document.getElementById(id),
+  hud = makeHud();
+let s = null,
+  ws = null,
+  busy = false,
+  render = null,
+  sceneTask = null,
+  intent = 0,
+  lastAction = 0;
+const send = (m) => {
+  if (ws?.readyState === WebSocket.OPEN) ws.send(JSON.stringify(m));
+};
+function act(type) {
+  if (!s) return;
+  if (type === "face") {
+    const tar = bearingTarget(s);
+    if (tar) input.face(s.crew.find((a) => a.slot === s.you).pos, tar.at);
+    return;
+  }
+  if (performance.now() - lastAction < 120) return;
+  lastAction = performance.now();
+  send({ type });
+}
+const input = controls($("stage"), $("stick"), $("rise"), $("sink"), {
+  active: () => s?.phase === "dive",
+  act,
+});
+function loadScene() {
+  if (!render) {
+    show("loading", true);
+    text("loading", "Lighting the 3D harbor…");
+  }
+  if (!sceneTask)
+    sceneTask = import("./scene.js")
+      .then(({ ocean }) => {
+        render = ocean($("stage"), {
+          input,
+          move: send,
+          failure: (msg) => {
+            show("loading", true);
+            text("loading", msg);
+          },
+        });
+        show("loading", false);
+        return render;
+      })
+      .catch((e) => {
+        show("loading", true);
+        text(
+          "loading",
+          e.message.includes("WebGL")
+            ? e.message
+            : "The 3D harbor could not load. Refresh to try again.",
+        );
+        throw e;
+      });
+  return sceneTask;
+}
+function working(value) {
+  busy = value;
+  for (const id of ["solo", "create"]) $(id).disabled = value;
+  for (const b of $("crews").querySelectorAll("button")) b.disabled = value;
+}
+function update(next) {
+  const old = s;
+  s = next;
+  hud.update(s);
+  render?.ingest(s);
+  if (!old && s) stopList();
+  if (!s) list();
+  if (next?.phase === "dive" && old?.phase !== "dive")
+    $("stage").focus({ preventScroll: true });
+}
+async function enter(m) {
+  if (busy || s) return;
+  const token = ++intent;
+  working(true);
+  text("notice", "Opening your logbook…");
+  try {
+    await loadScene();
+    if (token !== intent) return;
+    if (ws?.readyState === WebSocket.OPEN) {
+      send(m);
+      return;
+    }
+    const res = await fetch("./session", {
+      method: "POST",
+      credentials: "same-origin",
+      signal: AbortSignal.timeout(9000),
+    });
+    if (!res.ok) throw Error("Could not open the journal. Try again shortly.");
+    if (token !== intent) return;
+    const url = new URL("./socket", location.href);
+    url.protocol = location.protocol === "https:" ? "wss:" : "ws:";
+    url.hash = "";
+    url.search = "";
+    const w = new WebSocket(url);
+    ws = w;
+    const timer = setTimeout(() => {
+      if (w.readyState === WebSocket.CONNECTING) w.close();
+    }, 9000);
+    w.onopen = () => {
+      clearTimeout(timer);
+      if (ws === w) send(m);
+    };
+    w.onmessage = (e) => {
+      if (ws !== w) return;
+      const next = JSON.parse(e.data);
+      working(false);
+      if (next.error) {
+        text("notice", next.error);
+        if (!s) list();
+        return;
+      }
+      if (next.type === "motion") {
+        if (s)
+          update({ ...s, crew: next.crew, beacon: next.beacon, now: next.now });
+      } else update(next);
+    };
+    w.onerror = () => {
+      if (ws === w) text("notice", "The harbor connection failed.");
+    };
+    w.onclose = () => {
+      clearTimeout(timer);
+      if (ws !== w) return;
+      ws = null;
+      working(false);
+      update(null);
+      text(
+        "notice",
+        "Dive disconnected. Banked progress is saved; reopen the voyage to return.",
+      );
+    };
+  } catch (e) {
+    if (token !== intent) return;
+    working(false);
+    text("notice", e.message);
+  }
+}
+$("solo").onclick = () => enter({ type: "solo" });
+$("create").onclick = () => enter({ type: "create" });
+for (const [id, event] of [
+  ["interact", "interact"],
+  ["upgrade", "upgrade"],
+  ["face", "face"],
+  ["recall", "recall"],
+  ["ping", "ping"],
+  ["launch", "launch"],
+])
+  $(id).onclick = () => act(event);
+$("leave").onclick = () => {
+  intent++;
+  const w = ws;
+  ws = null;
+  w?.close();
+  working(false);
+  update(null);
+  text("notice", "Back ashore. Completed requests and lenses are saved.");
+};
+let timer, req;
+const rows = new Map();
+function stopList() {
+  clearTimeout(timer);
+  req?.abort();
+  req = null;
+}
+async function list() {
+  stopList();
+  if (s || document.hidden) return;
+  const c = new AbortController();
+  req = c;
+  let delay = 2600;
+  const abort = setTimeout(() => c.abort(), 7000);
+  try {
+    const response = await fetch("./crews", {
+      cache: "no-store",
+      signal: c.signal,
+    });
+    if (!response.ok) throw Error();
+    const { crews } = await response.json();
+    if (c !== req || s) return;
+    const ids = new Set(crews.map((r) => r.id));
+    for (const [id, row] of rows)
+      if (!ids.has(id)) {
+        row.remove();
+        rows.delete(id);
+      }
+    for (const crew of crews) {
+      let row = rows.get(crew.id);
+      if (!row) {
+        row = document.createElement("li");
+        row.className = "crew-row";
+        const name = document.createElement("span"),
+          n = document.createElement("small"),
+          b = document.createElement("button");
+        name.textContent = crew.name;
+        b.textContent = "Join";
+        b.setAttribute("aria-label", "Join " + crew.name);
+        b.dataset.roomId = crew.id;
+        b.onclick = () => enter({ type: "join", id: crew.id });
+        b.disabled = busy;
+        row.append(name, n, b);
+        $("crews").append(row);
+        rows.set(crew.id, row);
+      }
+      row.querySelector("small").textContent = `${crew.players}/4`;
+    }
+    text(
+      "directory-note",
+      crews.length
+        ? "Pick a crew before it launches."
+        : "No crews boarding. Dive solo or open a crew.",
+    );
+  } catch {
+    if (c === req) {
+      rows.clear();
+      $("crews").replaceChildren();
+      text("directory-note", "The crew list could not load. Retrying…");
+    }
+    delay = 5500;
+  } finally {
+    clearTimeout(abort);
+    if (c === req) {
+      req = null;
+      timer = setTimeout(list, delay);
+    }
+  }
+}
+document.addEventListener("visibilitychange", list);
+update(null);

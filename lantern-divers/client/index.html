@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#071f2a" />
+    <meta
+      name="description"
+      content="A cozy 3D diving RPG. Recover lost keepsakes beneath Tideglass Harbor, solo or with a crew."
+    />
+    <title>Lantern Divers · Tideglass Harbor</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./style.css" />
+    <script type="module" src="./main.js"></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <a href="/" class="brand">✧ &nbsp;LANTERN DIVERS</a
+        ><span>HARBOR ARCHIVE &nbsp; / &nbsp; 01</span
+        ><button id="leave" hidden>Leave voyage</button>
+      </header>
+      <div class="shell">
+        <section class="viewport" aria-label="Tideglass Harbor">
+          <div class="instruments">
+            <b id="water-name">Tideglass Harbor</b
+            ><span id="depth">SURFACE</span><span id="air">AIR · 100%</span>
+          </div>
+          <div
+            id="stage"
+            role="region"
+            tabindex="0"
+            aria-label="Third-person diving world. WASD swims; space rises; Q dives; drag to look."
+          >
+            <p id="loading" role="status" hidden>Lighting the harbor…</p>
+            <div id="waypoint" hidden></div>
+            <span id="relic-tag" aria-hidden="true" hidden></span>
+            <div class="touch" id="touch" hidden>
+              <div id="stick" role="group" aria-label="Touch swim joystick">
+                <span>SWIM</span>
+              </div>
+              <div class="vertical">
+                <button id="rise" aria-label="Swim up">▲ Up</button
+                ><button id="sink" aria-label="Swim down">▼ Dive</button>
+              </div>
+            </div>
+          </div>
+          <p id="course" class="course" aria-live="off">
+            TIDEGLASS SOUND &nbsp; / &nbsp; FIELD SURVEY
+          </p>
+        </section>
+        <aside>
+          <div class="selvedge"></div>
+          <div class="notes">
+            <section id="lobby">
+              <p class="over">CHAPTER I &nbsp; / &nbsp; THE KEEPSAKE TIDE</p>
+              <h1>Lantern<br /><em>Divers.</em></h1>
+              <p class="lede">The sea keeps what the village loses.</p>
+              <p>
+                Dive below a floating harbor to find its missing bell, a tide
+                compass and a glass star chart. Bring them home to light a
+                little more of the deep.
+              </p>
+              <div class="actions">
+                <button class="primary" id="solo">Dive solo</button
+                ><button id="create">Create crew</button>
+              </div>
+              <h3>Open crews</h3>
+              <p class="fine" id="directory-note" role="status">
+                Checking the pier…
+              </p>
+              <ul id="crews"></ul>
+              <p class="fine">Guest journal · saved for this browser.</p>
+            </section>
+            <section id="waiting" hidden>
+              <p class="over">SIGNING ON / PUBLIC CREW</p>
+              <h2 id="crew-name"></h2>
+              <p id="crew-wait"></p>
+              <button id="launch" class="primary">Launch voyage</button>
+            </section>
+            <section id="dive" hidden>
+              <p class="over" id="issuer"></p>
+              <h2 id="quest-title"></h2>
+              <p id="objective"></p>
+              <div class="actions">
+                <button id="interact" class="primary">Take request</button
+                ><button id="face">Face marker</button>
+              </div>
+              <h3>Lantern workshop</h3>
+              <p id="equipment"></p>
+              <button id="upgrade">Fit lens</button>
+              <div class="actions utility">
+                <button id="ping">Send beacon</button
+                ><button id="recall">Recall to dock</button>
+              </div>
+              <p class="fine">
+                Recall leaves an unbanked keepsake at its site.
+              </p>
+              <p id="crew-status" class="fine"></p>
+            </section>
+            <p id="notice" role="status" aria-live="polite"></p>
+            <details id="journal" hidden>
+              <summary>Field journal</summary>
+              <ol id="entries"></ol>
+            </details>
+            <details>
+              <summary>How to dive</summary>
+              <p>
+                WASD swims, Space rises, Q dives. Drag the water or use arrow
+                keys to look. E interacts, R faces the marker, F signals your
+                crew. On touch: left thumb swims, drag with the right, and hold
+                Up or Dive to change depth.
+              </p>
+              <p>
+                Air refills at the surface and in bubbling air pockets. A rescue
+                returns you to the dock without losing banked progress. Only the
+                diver carrying a keepsake can hand it in; the crew shares its
+                reward.
+              </p>
+            </details>
+          </div>
+        </aside>
+      </div>
+    </main>
+  </body>
+</html>

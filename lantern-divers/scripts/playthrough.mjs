@@ -1,0 +1,296 @@
+// UI-only playthrough. Incoming snapshots are observed to check outcomes; all movement uses actual controls.
+import { chromium } from "playwright";
+import assert from "node:assert/strict";
+import { mkdir } from "node:fs/promises";
+import { district as d, dist } from "../shared/world.js";
+const base = new URL(process.env.BASE || "http://127.0.0.1:17951/").href,
+  out = process.env.QA_OUTPUT;
+if (out) await mkdir(out, { recursive: true });
+const browser = await chromium.launch({
+  args: [
+    "--use-gl=angle",
+    "--use-angle=swiftshader",
+    "--enable-unsafe-swiftshader",
+    "--disable-dev-shm-usage",
+    "--disable-background-timer-throttling",
+    "--disable-renderer-backgrounding",
+  ],
+});
+const delay = (ms) => new Promise((ok) => setTimeout(ok, ms)),
+  latest = new Map(),
+  errors = [];
+async function device(width, height, touch) {
+  const ctx = await browser.newContext({
+    viewport: { width, height },
+    deviceScaleFactor: 1,
+    isMobile: touch,
+    hasTouch: touch,
+  });
+  const p = await ctx.newPage();
+  p.setDefaultTimeout(10000);
+  p.on("pageerror", (e) => errors.push(e.message));
+  p.on("console", (m) => {
+    if (m.type() === "error") errors.push(m.text());
+  });
+  p.on("websocket", (w) =>
+    w.on("framereceived", (f) => {
+      const v = JSON.parse(f.payload.toString());
+      if (v.phase) latest.set(p, v);
+      else if (v.type === "motion" && latest.has(p))
+        latest.set(p, {
+          ...latest.get(p),
+          crew: v.crew,
+          beacon: v.beacon,
+          now: v.now,
+        });
+    }),
+  );
+  await p.goto(base);
+  await p.locator("#solo").waitFor();
+  assert.equal(
+    await p.locator("#stage canvas").count(),
+    0,
+    "browsing the lobby allocates no WebGL context",
+  );
+  return p;
+}
+const shot = async (p, name) => {
+  if (out) {
+    await p.bringToFront();
+    await p.evaluate(
+      () =>
+        new Promise((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(resolve)),
+        ),
+    );
+    await p.screenshot({
+      path: `${out}/${name}.png`,
+      fullPage: true,
+      timeout: 22000,
+    });
+  }
+};
+async function until(p, pred, why, ms = 8000) {
+  const start = Date.now();
+  while (Date.now() - start < ms) {
+    const s = latest.get(p);
+    if (s && pred(s)) return s;
+    await delay(55);
+  }
+  throw Error("Did not reach " + why);
+}
+const me = (p) => {
+  const s = latest.get(p);
+  return s.crew.find((x) => x.slot === s.you);
+};
+async function swimTo(p, target, tol = 0.68) {
+  await p.locator("#stage").focus();
+  const keys = new Set();
+  async function set(needed) {
+    for (const key of [...keys])
+      if (!needed.includes(key)) {
+        await p.keyboard.up(key);
+        keys.delete(key);
+      }
+    for (const key of needed)
+      if (!keys.has(key)) {
+        await p.keyboard.down(key);
+        keys.add(key);
+      }
+  }
+  let settled = 0;
+  const start = Date.now();
+  try {
+    while (Date.now() - start < 17500) {
+      const { pos, yaw } = me(p);
+      const [dx, dy, dz] = target.map((x, i) => x - pos[i]);
+      if (dist(pos, target) < tol) {
+        await set([]);
+        if (++settled >= 3) return;
+        await delay(90);
+        continue;
+      }
+      settled = 0;
+      const c = Math.cos(yaw),
+        s = Math.sin(yaw),
+        right = dx * c - dz * s,
+        front = -dx * s - dz * c;
+      const needed = [];
+      if (Math.abs(right) > 0.32) needed.push(right > 0 ? "d" : "a");
+      if (Math.abs(front) > 0.32) needed.push(front > 0 ? "w" : "s");
+      if (Math.abs(dy) > 0.32) needed.push(dy > 0 ? "Space" : "q");
+      await set(needed);
+      await delay(70);
+    }
+    throw Error(`Swim did not reach ${target}; actual ${me(p).pos}`);
+  } finally {
+    await set([]);
+  }
+}
+async function click(p, id) {
+  await p.locator("#" + id).click();
+  await delay(190);
+}
+async function touchDive(p) {
+  await p.locator("#stick").scrollIntoViewIfNeeded();
+  const pad = await p.locator("#stick").boundingBox(),
+    down = await p.locator("#sink").boundingBox();
+  const c = await p.context().newCDPSession(p),
+    at = (id, x, y) => ({ id, x, y, radiusX: 4, radiusY: 4 });
+  const left = at(1, pad.x + pad.width * 0.5, pad.y + pad.height * 0.5),
+    right = at(2, down.x + down.width * 0.5, down.y + down.height * 0.5);
+  await c.send("Input.dispatchTouchEvent", {
+    type: "touchStart",
+    touchPoints: [left],
+  });
+  await c.send("Input.dispatchTouchEvent", {
+    type: "touchStart",
+    touchPoints: [left, right],
+  });
+  left.y -= 22;
+  await c.send("Input.dispatchTouchEvent", {
+    type: "touchMove",
+    touchPoints: [left, right],
+  });
+  await until(
+    p,
+    (s) => {
+      const a = s.crew.find((x) => x.slot === s.you);
+      return a.pos[1] < -2.2 && a.pos[2] < 5.25;
+    },
+    "simultaneous touch swim + dive",
+  );
+  await c.send("Input.dispatchTouchEvent", {
+    type: "touchCancel",
+    touchPoints: [],
+  });
+  await c.detach();
+  await delay(550);
+  const a = me(p).pos;
+  await delay(350);
+  assert.ok(dist(a, me(p).pos) < 0.12, "cancelled touch stops movement");
+}
+try {
+  const desk = await device(1160, 820, false);
+  await shot(desk, "harbor");
+  await click(desk, "solo");
+  await until(desk, (s) => s.phase === "dive", "solo dive");
+  await desk.locator("#stage canvas").waitFor({ state: "visible" });
+  assert.equal(latest.get(desk).profile.completed.length, 0);
+  for (const [i, q] of d.requests.entries()) {
+    if (i) {
+      await click(desk, "upgrade");
+      await until(desk, (s) => s.profile.lens === q.lens, "lantern upgrade");
+    }
+    await click(desk, "interact");
+    await until(desk, (s) => s.quest === q.id, "accept request");
+    if (q.entry) await swimTo(desk, q.entry);
+    await swimTo(desk, q.at);
+    if (i === 1) {
+      await desk.locator("#relic-tag").waitFor({ state: "visible" });
+      assert.match(await desk.locator("#relic-tag").innerText(), /compass/i);
+      await shot(desk, "under-the-wreck");
+    }
+    if (i === 2) await shot(desk, "grotto");
+    await click(desk, "interact");
+    await until(desk, (s) => s.carrier === s.you, "recover relic");
+    if (q.entry) await swimTo(desk, q.entry);
+    await swimTo(desk, d.dock, 1.1);
+    await click(desk, "interact");
+    await until(
+      desk,
+      (s) => s.profile.completed.includes(q.id),
+      "return and bank",
+    );
+  }
+  assert.equal(latest.get(desk).chapterDone, true);
+  assert.equal(latest.get(desk).profile.pearls, 8);
+  await shot(desk, "journal-complete");
+  await desk.reload();
+  await desk.locator("#loading").waitFor({ state: "hidden" });
+  latest.delete(desk);
+  await click(desk, "solo");
+  await until(
+    desk,
+    (s) => s.chapterDone && s.profile.lens === 3,
+    "reload restores banked journal",
+  );
+  await click(desk, "leave");
+  const phone = await device(390, 844, true);
+  await phone.locator("#create").tap();
+  await phone.locator("#waiting").waitFor();
+  const host = latest.get(phone),
+    join = desk.getByRole("button", { name: "Join " + host.name, exact: true });
+  await join.waitFor();
+  assert.equal(await join.getAttribute("data-room-id"), host.id);
+  await join.click();
+  await phone.locator("#launch").tap();
+  await until(
+    desk,
+    (s) => s.phase === "dive" && s.crew.length === 2,
+    "crew launch",
+  );
+  await phone.locator("#interact").tap();
+  await until(desk, (s) => s.quest === d.requests[0].id, "shared request");
+  await touchDive(phone);
+  await phone.locator("#ping").tap();
+  await until(desk, (s) => s.beacon?.by === 0, "visible buddy beacon");
+  await shot(phone, "phone-dive");
+  assert.ok(
+    await phone.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  );
+  await swimTo(desk, d.requests[0].at);
+  await click(desk, "interact");
+  await swimTo(desk, d.dock, 1.1);
+  await click(desk, "interact");
+  await until(phone, (s) => s.profile.pearls === 3, "shared newcomer reward");
+  assert.equal(
+    latest.get(desk).profile.pearls,
+    8,
+    "veteran not rewarded twice",
+  );
+  await click(desk, "leave");
+  await until(
+    phone,
+    (s) => s.crew.length === 1 && s.phase === "dive",
+    "remaining diver can continue",
+  );
+  await phone.setViewportSize({ width: 1024, height: 768 });
+  await phone.locator("#stage").scrollIntoViewIfNeeded();
+  await shot(phone, "tablet-landscape");
+  assert.ok(
+    await phone.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  );
+  await phone.locator("#recall").tap();
+  await until(
+    phone,
+    (s) => dist(s.crew[0].pos, d.dock) < 0.1,
+    "tablet at surface",
+  );
+  await touchDive(phone);
+  await phone.locator("#recall").tap();
+  await until(phone, (s) => dist(s.crew[0].pos, d.dock) < 0.1, "safe recall");
+  await phone.locator("#leave").tap();
+  assert.deepEqual(errors, []);
+  console.log(
+    JSON.stringify({
+      base,
+      soloRequests: 3,
+      lens: 3,
+      savedAcrossReload: true,
+      swamUnderWreck: true,
+      crewSharedRecovery: true,
+      noDuplicateReward: true,
+      touchSwimAndDepth: true,
+      phonePortrait: true,
+      tabletLandscape: true,
+      consoleErrors: errors,
+    }),
+  );
+} finally {
+  await browser.close();
+}

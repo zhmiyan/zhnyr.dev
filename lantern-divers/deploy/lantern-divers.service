@@ -1,0 +1,31 @@
+[Unit]
+Description=Lantern Divers — Tideglass Harbor
+After=network.target
+[Service]
+Type=simple
+DynamicUser=yes
+StateDirectory=lantern-divers
+StateDirectoryMode=0700
+WorkingDirectory=/opt/lantern-divers/current
+ExecStart=/usr/local/bin/node server/main.js
+Environment=NODE_ENV=production
+Environment=PORT=17951
+Environment=PUBLIC_ORIGIN=https://zhnyr.dev
+Environment=COOKIE_PATH=/lantern-divers/
+Environment=SAVE_DB=/var/lib/lantern-divers/voyages.sqlite
+Restart=on-failure
+RestartSec=3s
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+MemoryMax=256M
+CPUQuota=80%
+TasksMax=48
+[Install]
+WantedBy=multi-user.target
