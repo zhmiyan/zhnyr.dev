@@ -13,6 +13,10 @@ source for the little pages on [zhnyr.dev](https://zhnyr.dev), served by nginx o
 
 The files in `homepage/` are served from `/var/www/zhnyr.dev/` as-is. Preview from the repository root with `python3 -m http.server --bind 127.0.0.1 --directory homepage 17891`. The site's existing nginx configuration includes `snippets/fable-5-1.conf`; install the repository's [`410 route snippet`](nginx/fable-5-1.conf) there to keep the retired path and its children offline.
 
+### When a game ships
+
+Once a game is live and playable, add its title and canonical path to **On the shelf → To play** in `homepage/index.html`. Keep earlier game links when adding new ones or changing themes. Before announcing a release, follow the link from the public homepage on desktop and mobile and check that it opens the game. Leave drafts and retired games off the shelf.
+
 ## archived: fable-5-1
 
 ```

@@ -96,6 +96,7 @@
     .shelf p { margin: 0; color: var(--muted); font-size: .92rem; }
     .shelf p span { display: block; color: var(--ink); font-weight: 700; }
     .shelf a { color: var(--accent); text-underline-offset: .18em; }
+    .shelf-games p { display: grid; justify-items: start; gap: .18rem; }
     @media (pointer: coarse) {
       .shelf a { display: inline-flex; align-items: center; min-height: 44px; }
     }
@@ -138,7 +139,12 @@
         <h2 class="small-type" id="shelf-title">On the shelf</h2>
         <p><span>To make</span> small web things</p>
         <p><span>To watch</span> one more episode</p>
-        <p><span>To play</span> <a href="/night-shift/">Prop Hunt: Night Shift</a></p>
+        <nav class="shelf-games" aria-labelledby="play-label">
+          <p><span id="play-label">To play</span>
+            <a href="/night-shift/">Prop Hunt: Night Shift</a>
+            <a href="/bottle-cap-cup/">Bottle Cap Cup</a>
+          </p>
+        </nav>
       </section>
     </main>
     <footer>
