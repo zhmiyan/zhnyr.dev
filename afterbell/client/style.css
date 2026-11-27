@@ -524,3 +524,48 @@ h2 {
 #sheet {
   overscroll-behavior: contain;
 }
+#depot {
+  margin-top: 0.55rem;
+}
+#depot-note,
+#rooms {
+  font-size: 0.85rem;
+  color: var(--ivory);
+}
+#rooms {
+  display: grid;
+  gap: 5px;
+  margin: 0.4em 0;
+}
+#rooms button {
+  text-align: left;
+}
+.depot-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+#crew-state {
+  color: var(--mint);
+}
+#setup {
+  display: grid;
+  grid-template-columns: auto 1fr;
+}
+#setup small {
+  grid-column: 1/-1;
+}
+#setup select {
+  max-width: 100%;
+}
+@media (max-height: 550px) {
+  .placard {
+    flex-shrink: 0;
+  }
+  #sheet {
+    align-items: safe center;
+  }
+  #setup small {
+    font-size: 0.71rem;
+  }
+}

@@ -1,3 +1,4 @@
+import { online } from "./online.js";
 import { buy, leaveShop } from "../game/fares.js";
 import { newShift, tick, choose } from "../game/shift.js";
 import { classes, roleId, upgrades } from "../game/loadout.js";
@@ -22,6 +23,10 @@ let s = null,
   muted = false,
   best = 0,
   boot = false;
+let crew = null,
+  localPause = false,
+  ready = null,
+  directoryEpoch = 0;
 try {
   muted = localStorage.getItem("afterbell:muted") === "yes";
   best = Math.max(0, Number(localStorage.getItem("afterbell:best")) || 0);
@@ -115,6 +120,18 @@ $("full").onclick = async () => {
 };
 document.addEventListener("fullscreenchange", prefs);
 const titleCopy = {
+  lobby: [
+    "MOTHLINE DEPOT · ONLINE",
+    "Open crews",
+    "2–4 keepers",
+    "Choose a class and join a waiting crew, or create one at your chosen station.",
+  ],
+  waiting: [
+    "MOTHLINE DEPOT · WAITING",
+    "Crew platform",
+    "Waiting for the train",
+    "The host can launch with two to four keepers.",
+  ],
   shop: [
     "SECOND BELL · KIOSK",
     "Fare shop",
@@ -122,7 +139,7 @@ const titleCopy = {
     "Choose more gear or keep walking. Bells pay 2 fares; moths leave extras on the floor.",
   ],
   menu: [
-    "PLATFORM KEEPER · SOLO",
+    "NIGHT LINE · SOLO OR CO-OP",
     "Afterbell",
     "The last tram",
     "The night tram has lost its way. Dash through a gold sound wave to catch its note. Carry notes to three station bells to call it home.",
@@ -159,8 +176,14 @@ function sheet(m) {
   cancelAnimationFrame(raf);
   raf = 0;
   const menu = m === "menu";
-  show("setup", menu);
-  show("cover", menu);
+  show("setup", menu || m === "lobby");
+  show("depot", m === "lobby" || m === "waiting");
+  show("create", m === "lobby");
+  show("refresh", m === "lobby");
+  show("launch", m === "waiting" && isHost());
+  show("leave-crew", m === "waiting");
+  show("rooms", m === "lobby");
+  show("cover", menu || m === "lobby" || m === "waiting");
   show("sheet", true);
   show("hud", false);
   show("marks", false);
@@ -174,7 +197,14 @@ function sheet(m) {
   );
   set("title", title);
   set("subtitle", sub);
-  set("story", story);
+  set(
+    "story",
+    m === "paused" && crew
+      ? "Your controls are paused. Your crew’s shift keeps running."
+      : m === "choice" && crew
+        ? "The crew gets one free upgrade. The host chooses for everyone."
+        : story,
+  );
   const extra =
     m === "choice"
       ? "The platform waits while you choose."
@@ -184,17 +214,28 @@ function sheet(m) {
   set("guide-copy", extra);
   for (const [id, yes] of Object.entries({
     start: menu,
-    next: m === "won" && !!nextLine(s?.line),
+    "co-op": menu,
+    next: m === "won" && !!nextLine(s?.line) && (!crew || isHost()),
     resume: m === "paused",
-    restart: ["paused", "won", "lost"].includes(m),
-    menu: ["paused", "won", "lost"].includes(m),
+    restart: crew
+      ? ["won", "lost"].includes(m) && isHost()
+      : ["paused", "won", "lost"].includes(m),
+    menu:
+      ["lobby", "paused", "won", "lost"].includes(m) ||
+      (!!crew && ["shop", "choice"].includes(m)),
     tools: m === "choice" || m === "shop",
-    "leave-shop": m === "shop",
+    "leave-shop": m === "shop" && (!crew || isHost()),
   }))
     show(id, yes);
+  set("menu", crew ? "Leave crew" : "Main menu");
+  if (m === "waiting" && crew) {
+    $("depot").dataset.room = crew.id;
+    $("launch").disabled = crew.seats.length < 2;
+    set("depot-note", roster());
+  }
   if (m === "shop" || m === "choice") displayTools(m);
   prefs();
-  if (!menu)
+  if (!menu && m !== "lobby" && m !== "waiting")
     $(
       m === "paused"
         ? "resume"
@@ -209,6 +250,7 @@ function sheet(m) {
 }
 function playing() {
   mode = "play";
+  localPause = false;
   input.reset();
   show("sheet", false);
   show("cover", false);
@@ -223,13 +265,10 @@ function playing() {
   cancelAnimationFrame(raf);
   raf = requestAnimationFrame(frame);
 }
-async function start() {
-  if (boot) return;
-  boot = true;
-  $("start").disabled = true;
-  set("announce", "Opening the platform");
-  try {
-    snd.enable(!muted);
+async function ensureView() {
+  if (view) return;
+  if (ready) return ready;
+  ready = (async () => {
     if (!view) {
       try {
         const { makeStage } = await import("./stage.js");
@@ -253,6 +292,21 @@ async function start() {
           );
         });
     }
+  })();
+  try {
+    await ready;
+  } finally {
+    ready = null;
+  }
+}
+async function start() {
+  if (boot) return;
+  boot = true;
+  $("start").disabled = true;
+  set("announce", "Opening the platform");
+  try {
+    snd.enable(!muted);
+    await ensureView();
     s = newShift({ role: $("role").value, line: $("line").value });
     playing();
     set(
@@ -269,18 +323,33 @@ async function start() {
     $("start").disabled = false;
   }
 }
-$("start").onclick = $("restart").onclick = start;
+$("start").onclick = start;
+$("restart").onclick = () => {
+  if (crew) {
+    net.send({ type: "again" });
+    return;
+  }
+  start();
+};
 $("next").onclick = () => {
+  if (crew) {
+    net.send({ type: "next" });
+    return;
+  }
   const id = nextLine(s?.line);
   if (s?.phase !== "won" || !id) return;
   $("line").value = id;
   lineLabel();
   start();
 };
-$("menu").onclick = () => sheet("menu");
+$("menu").onclick = () => exitToMenu();
 $("resume").onclick = () => playing();
 function flipPause() {
   if (active()) {
+    if (crew) {
+      net.neutral();
+      localPause = true;
+    }
     sheet("paused");
     return true;
   }
@@ -293,10 +362,13 @@ function flipPause() {
 $("pause").onclick = flipPause;
 function displayTools(m) {
   if (m === "shop") set("guide-copy", s.fares + " fares available");
+  if (crew && !isHost())
+    set("guide-copy", "Waiting for the host · " + s.fares + " shared fares");
   for (const [id, t] of Object.entries(upgrades)) {
     const b = $(id),
       owned = s.gear.includes(id);
-    b.disabled = owned || (m === "shop" && s.fares < t.price);
+    b.disabled =
+      (!!crew && !isHost()) || owned || (m === "shop" && s.fares < t.price);
     b.querySelector("small").textContent =
       (m === "shop" ? (owned ? "Owned · " : t.price + " fares · ") : "") +
       t.detail;
@@ -310,12 +382,20 @@ for (const [id, t] of Object.entries(upgrades)) {
   b.textContent = t.title + " ";
   b.append(d);
   b.onclick = () => {
+    if (crew) {
+      if (isHost()) net.send({ type: mode === "choice" ? "pick" : "buy", id });
+      return;
+    }
     if (mode === "choice" && choose(s, id)) playing();
     else if (mode === "shop" && buy(s, id)) displayTools("shop");
   };
   $("tools").append(b);
 }
 $("leave-shop").onclick = () => {
+  if (crew) {
+    if (isHost()) net.send({ type: "continue" });
+    return;
+  }
   if (leaveShop(s)) playing();
 };
 function pin(id, v) {
@@ -332,6 +412,8 @@ function paint() {
     b = stationFor(s.line).route[s.lit];
   set("line-label", stationFor(s.line).name.toUpperCase());
   set("fares", s.fares + " fares");
+  show("crew-state", !!crew);
+  if (crew) set("crew-state", crew.seats.length + " keepers · You: " + s.you);
   set("count", `${s.lit} / 3 bells`);
   set("hearts", "♥".repeat(s.p.hp) + "♡".repeat(s.p.stats.maxHp - s.p.hp));
   $("hearts").setAttribute("aria-label", s.p.hp + " hearts");
@@ -339,7 +421,9 @@ function paint() {
   set(
     "detail",
     s.phase === "boarding"
-      ? "Walk to the open doors"
+      ? crew
+        ? "All standing keepers to the doors"
+        : "Walk to the open doors"
       : s.note
         ? "Walk into the marked bell"
         : s.p.cool > 0.05
@@ -348,15 +432,25 @@ function paint() {
   );
   $("hud").classList.toggle("timing", g.timing);
   $("dash").classList.toggle("ready", s.p.cool < 0.05);
+  const helping = s.p.hp === 0 || s.peers?.some((a) => a.p.hp === 0);
+  if (helping)
+    set(
+      "detail",
+      s.p.hp === 0
+        ? "A teammate can help you back up"
+        : "Stand close for a moment",
+    );
   const dir = pin("beacon", view.project(g.target.x, g.target.z, 1.8));
   set(
     "beacon",
     dir +
-      (s.phase === "boarding"
-        ? "▼ BOARD"
-        : s.note
-          ? "▼ " + b.short.toUpperCase()
-          : "♪ WAVE SOURCE"),
+      (helping
+        ? "♥ REVIVE"
+        : s.phase === "boarding"
+          ? "▼ BOARD"
+          : s.note
+            ? "▼ " + b.short.toUpperCase()
+            : "♪ WAVE SOURCE"),
   );
   pin("keeper", view.project(s.p.x, s.p.z, 1.8));
 }
@@ -365,6 +459,13 @@ function frame(now) {
   if (!active()) return;
   const ms = Math.max(0, now - prev);
   prev = now;
+  if (crew) {
+    net.input(input.sample(), now);
+    view.render(net.pose(s, now), ms);
+    paint();
+    raf = requestAnimationFrame(frame);
+    return;
+  }
   carry += Math.min(ms / 1000, 0.15);
   const step = 1 / 60;
   while (carry >= step) {
@@ -387,11 +488,133 @@ function frame(now) {
   raf = requestAnimationFrame(frame);
 }
 function suspend() {
-  if (active()) sheet("paused");
+  if (active()) {
+    if (crew) {
+      localPause = true;
+      net.neutral();
+    }
+    sheet("paused");
+  }
 }
 window.addEventListener("blur", suspend);
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) suspend();
 });
-window.addEventListener("pagehide", suspend);
+window.addEventListener("pagehide", () => {
+  suspend();
+  net.disconnect();
+});
+function isHost() {
+  return !!crew && crew.host === crew.you;
+}
+function roster() {
+  return crew
+    ? "Crew " +
+        crew.id +
+        " · " +
+        stationFor(crew.line).name +
+        " · " +
+        crew.seats
+          .map(
+            (v) =>
+              classes[v.role].name +
+              (v.slot === crew.you ? " (you)" : "") +
+              (v.slot === crew.host ? " ★" : ""),
+          )
+          .join(", ")
+    : "";
+}
+function exitToMenu(note = "") {
+  directoryEpoch++;
+  net.disconnect();
+  crew = null;
+  localPause = false;
+  s = null;
+  delete $("depot").dataset.room;
+  sheet("menu");
+  if (note) set("guide-copy", note);
+}
+async function refresh() {
+  const n = ++directoryEpoch;
+  set("depot-note", "Looking for crews…");
+  try {
+    const list = await net.list();
+    if (n !== directoryEpoch || mode !== "lobby") return;
+    $("rooms").replaceChildren();
+    set(
+      "depot-note",
+      list.length
+        ? "Waiting crews"
+        : "No crew is waiting yet. Create the first one.",
+    );
+    for (const r of list) {
+      const b = document.createElement("button");
+      b.dataset.join = r.id;
+      b.textContent = `Join ${stationFor(r.line).name} · ${r.count}/4 · ${r.id}`;
+      b.onclick = () => enter({ type: "join", id: r.id });
+      $("rooms").append(b);
+    }
+  } catch {
+    if (n === directoryEpoch && mode === "lobby")
+      set("depot-note", "Depot unavailable. Retry or play solo.");
+  }
+}
+function enter(intent) {
+  snd.enable(!muted);
+  directoryEpoch++;
+  set("depot-note", "Connecting…");
+  net.connect({ ...intent, role: $("role").value, line: $("line").value });
+}
+async function receive(m) {
+  if (!crew || !m.state) return;
+  net.remember(s?.peers ? s : null);
+  s = m.state;
+  crew.host = m.host;
+  try {
+    await ensureView();
+  } catch {
+    exitToMenu("The platform could not open.");
+    return;
+  }
+  if (!crew || !s) return;
+  for (const ev of m.events || []) snd.play(ev, s.lit);
+  const activePhase = s.phase === "play" || s.phase === "boarding";
+  if (activePhase) {
+    if (localPause && mode === "paused") return;
+    if (!active()) playing();
+  } else {
+    localPause = false;
+    if (mode !== s.phase) {
+      view.render(s, 0);
+      sheet(s.phase);
+    } else if (mode === "choice" || mode === "shop") {
+      displayTools(mode);
+      show("leave-shop", mode === "shop" && isHost());
+    }
+  }
+}
+const net = online({
+  room(m) {
+    crew = m;
+    $("line").value = m.line;
+    if (!m.playing) sheet("waiting");
+    else if (!active() && mode !== "waiting") sheet(mode);
+  },
+  frame: receive,
+  notice(text) {
+    set("depot-note", text);
+  },
+  end: (text) => exitToMenu(text),
+});
+$("co-op").onclick = () => {
+  sheet("lobby");
+  refresh();
+};
+$("refresh").onclick = refresh;
+$("create").onclick = () => enter({ type: "create" });
+$("launch").onclick = () => net.send({ type: "launch" });
+$("leave-crew").onclick = () => exitToMenu();
+setInterval(() => {
+  if (mode === "lobby" && !document.hidden) refresh();
+}, 4500);
 sheet("menu");

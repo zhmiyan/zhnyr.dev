@@ -16,7 +16,10 @@
     <title>Afterbell · The Last Tram</title>
   </head>
   <body>
-    <main id="field" aria-label="Afterbell, a solo 3D action game">
+    <main
+      id="field"
+      aria-label="Afterbell, solo or online cooperative 3D action"
+    >
       <div id="world"></div>
       <div id="cover" aria-hidden="true"></div>
       <div id="marks" hidden aria-hidden="true">
@@ -25,6 +28,7 @@
       </div>
       <section id="hud" hidden aria-label="Night shift">
         <div class="ticket">
+          <small id="crew-state" hidden></small>
           <small id="fares">0 fares</small><b id="count">0 / 3 bells</b
           ><span id="hearts" aria-label="4 hearts">♥♥♥♥</span>
         </div>
@@ -70,9 +74,20 @@
             <select id="role"></select
             ><small id="role-hint"></small>
           </div>
+          <div id="depot" hidden>
+            <p id="depot-note" role="status"></p>
+            <div id="rooms"></div>
+            <div class="depot-actions">
+              <button id="create" hidden>Create crew</button
+              ><button id="refresh" hidden>Refresh crews</button
+              ><button id="launch" class="primary" hidden>Launch shift</button
+              ><button id="leave-crew" hidden>Leave crew</button>
+            </div>
+          </div>
           <div id="actions">
             <button id="start" class="primary">
-              Start shift <span aria-hidden="true">→</span></button
+              Play solo <span aria-hidden="true">→</span></button
+            ><button id="co-op" hidden>Online co-op</button
             ><button id="resume" class="primary" hidden>Resume</button
             ><span id="tools" class="offers" hidden></span
             ><button id="leave-shop" hidden>Leave shop</button

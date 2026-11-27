@@ -20,6 +20,7 @@ const groups = {
     "main.js",
     "input.js",
     "audio.js",
+    "online.js",
     "models.js",
     "platform.js",
     "stage.js",

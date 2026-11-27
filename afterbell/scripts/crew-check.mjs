@@ -1,0 +1,194 @@
+import { chromium } from "playwright";
+import assert from "node:assert/strict";
+import { makeDepot } from "../server/depot.js";
+import { readFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
+import path from "node:path";
+import { once } from "node:events";
+const root = fileURLToPath(new URL("../dist/", import.meta.url));
+let base = process.env.BASE,
+  d;
+if (!base) {
+  d = makeDepot({
+    fallback: async (req, res) => {
+      const u = new URL(req.url, "http://localhost");
+      const n = u.pathname === "/" ? "/index.html" : u.pathname;
+      if (!/^\/[a-zA-Z0-9/_.-]+$/.test(n) || n.includes(".."))
+        return res.writeHead(404).end();
+      try {
+        const b = await readFile(path.join(root, n));
+        const mime = {
+          ".js": "text/javascript",
+          ".css": "text/css",
+          ".html": "text/html",
+          ".webp": "image/webp",
+        };
+        res.writeHead(200, {
+          "Content-Type": mime[path.extname(n)] || "text/plain",
+        });
+        res.end(b);
+      } catch {
+        res.writeHead(404).end();
+      }
+    },
+  });
+  d.http.listen(0, "127.0.0.1");
+  await once(d.http, "listening");
+  base = "http://127.0.0.1:" + d.http.address().port + "/";
+}
+const b = await chromium.launch({
+  args: [
+    "--use-angle=swiftshader",
+    "--enable-unsafe-swiftshader",
+    "--disable-dev-shm-usage",
+  ],
+});
+const errors = [];
+async function open() {
+  const c = await b.newContext({ viewport: { width: 910, height: 610 } }),
+    p = await c.newPage();
+  p.setDefaultTimeout(6000);
+  p.on("pageerror", (e) => errors.push(e.message));
+  await p.goto(base);
+  return p;
+}
+const delay = (ms) => new Promise((ok) => setTimeout(ok, ms));
+async function driver(p) {
+  const held = new Set();
+  const key = async (k, want) => {
+    if (want && !held.has(k)) {
+      await p.keyboard.down(k);
+      held.add(k);
+    } else if (!want && held.has(k)) {
+      await p.keyboard.up(k);
+      held.delete(k);
+    }
+  };
+  return {
+    p,
+    key,
+    async stop() {
+      for (const k of [...held]) await key(k, false);
+    },
+    async see() {
+      return p.evaluate(() => {
+        const id = (s) => document.getElementById(s);
+        const point = (s) => {
+          const r = id(s).getBoundingClientRect();
+          return [r.x + r.width / 2, r.y + r.height];
+        };
+        return {
+          mode: id("sheet").hidden ? "play" : id("title").textContent,
+          task: id("goal").textContent,
+          me: point("keeper"),
+          goal: point("beacon"),
+          lit: id("count").textContent,
+        };
+      });
+    },
+    async steer(v) {
+      if (v.mode !== "play") {
+        await this.stop();
+        return;
+      }
+      const move = /Carry|Board|Dash now|Stand by/.test(v.task),
+        dx = v.goal[0] - v.me[0],
+        dz = v.goal[1] - v.me[1];
+      await key("j", true);
+      for (const [k, w] of [
+        ["a", dx < -7],
+        ["d", dx > 7],
+        ["w", dz < -7],
+        ["s", dz > 7],
+      ])
+        await key(k, move && w);
+      if (/Dash now/.test(v.task)) await p.keyboard.press("Space");
+    },
+  };
+}
+try {
+  const host = await open();
+  await host.locator("#role").selectOption("courier");
+  await host.locator("#co-op").click();
+  await host.locator("#create").click();
+  await host.locator("#launch").waitFor();
+  const id = await host.locator("#depot").getAttribute("data-room");
+  assert.ok(id);
+  const guest = await open();
+  await guest.locator("#role").selectOption("bellguard");
+  await guest.locator("#co-op").click();
+  await guest.locator('button[data-join="' + id + '"]').click();
+  await host.locator("#launch:enabled").click();
+  for (const p of [host, guest]) {
+    await p.locator("#hud").waitFor();
+    assert.match(await p.locator("#crew-state").innerText(), /2 keepers/);
+  }
+  const actors = [await driver(host), await driver(guest)];
+  const stop = Date.now() + 105000;
+  let free = false,
+    paid = false,
+    won = false;
+  let last = [];
+  while (Date.now() < stop) {
+    last = await Promise.all(actors.map((a) => a.see()));
+    if (last.every((v) => v.mode === "All aboard!")) {
+      won = true;
+      break;
+    }
+    assert.ok(
+      !last.some((v) => v.mode === "Shift over"),
+      "crew wiped: " + JSON.stringify(last),
+    );
+    await Promise.all(actors.map((a, i) => a.steer(last[i])));
+    if (last.every((v) => v.mode === "Keeper’s kit") && !free) {
+      assert.ok(await guest.locator("#sweep").isDisabled());
+      await host.locator("#sweep").click();
+      free = true;
+    }
+    if (last.every((v) => v.mode === "Fare shop") && !paid) {
+      assert.ok(await guest.locator("#tempo").isDisabled());
+      await host.locator("#tempo").click();
+      await host.waitForFunction(
+        () => document.querySelector("#tempo").disabled,
+      );
+      await host.locator("#leave-shop").click();
+      paid = true;
+    }
+    await delay(55);
+  }
+  await Promise.all(actors.map((a) => a.stop()));
+  assert.ok(
+    won && free && paid,
+    "shared trip did not finish: " + JSON.stringify(last),
+  );
+  await host.locator("#next").click();
+  await guest.waitForFunction(() =>
+    document
+      .querySelector("#line-label")
+      .textContent.includes("CHIME EXCHANGE"),
+  );
+  await host.locator("#pause").click();
+  await host.locator("#menu").click();
+  await guest.waitForFunction(() =>
+    document.querySelector("#crew-state").textContent.startsWith("1 keeper"),
+  );
+  await guest.locator("#pause").click();
+  await guest.locator("#menu").click();
+  assert.ok(await guest.locator("#start").isVisible());
+  assert.deepEqual(errors, []);
+  console.log(
+    JSON.stringify({
+      base,
+      publicJoin: true,
+      roles: ["courier", "bellguard"],
+      twoKeepersBoarded: true,
+      sharedGearAndShop: true,
+      nextStation: true,
+      hostHandoff: true,
+      pageErrors: errors,
+    }),
+  );
+} finally {
+  await b.close();
+  if (d) await d.stop();
+}
