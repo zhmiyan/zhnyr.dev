@@ -1,6 +1,6 @@
 # Afterbell · The Night Line
 
-1. [ ] **Open the Night Line.** Expand the original single-station keeper game into a replayable route for solo players and small online crews. Keep the timing of catching a note at the heart of every station.
+1. [x] **Open the Night Line.** Expand the original single-station keeper game into a replayable route for solo players and small online crews. Keep the timing of catching a note at the heart of every station.
    - [x] **1.1 Classes.** Select a balanced Keeper, fast Courier or sturdy Bellguard before starting. Compare movement, hearts and reach in rules tests; make the choice visible on the platform.
    - [x] **1.2 Upgrades.** Replace one-off checks with a catalogue of equipment with distinct effects. Allow multiple compatible items, reject duplicates and keep descriptions tied to their rules.
    - [x] **1.3 Drops.** Moths leave collectible fares; tougher moths can leave repair drops. Show drops on both renderers, award once on contact, and guarantee income for non-combat players who ring bells.
@@ -8,7 +8,14 @@
    - [x] **1.5 Stations.** Keep the original stop, author two more with different bell layouts and ring rhythms. Provide a line map, distinct landmarks, onward travel, and separate station records. Demonstrate that layouts and difficulty live in data.
    - [x] **1.6 Shared simulation.** Two to four keepers move independently; each can catch and deliver a note. Share bells, purse, gear and arrival, revive a downed partner, and leave solo playable without a server.
    - [x] **1.7 Online crews.** Public waiting crews, no codes/accounts. Host launches, selects shared gear and leads travel; hand over when the host leaves. Bound clients, rooms, input rate, idle lifetime and frame sizes.
-   - [ ] **1.8 Play through.** Cover keyboard, touch, non-WebGL, purchases, two independent browser clients and host departure; ship from a verified revision without interrupting existing solo shifts. Document how to add content and what capacity was actually tested.
+   - [x] **1.8 Play through.** Cover keyboard, touch, non-WebGL, purchases, two independent browser clients and host departure; ship from a verified revision without interrupting existing solo shifts. Document how to add content and what capacity was actually tested.
+
+## Release evidence
+
+- All 14 automated rules and transport tests passed, including a four-client crew and host handoff.
+- On the public game, a desktop browser boarded at all three stations, and two independent browser players boarded together, shopped from one purse, advanced to Chime Exchange, and continued after the original host left.
+- A touch-emulated phone moved and swung together, delivered a note, selected an upgrade, rotated, and resumed. The illustrated fallback also started, paused, and restarted without WebGL. Physical-phone latency and large simultaneous crew counts have not been measured.
+- Class, upgrade, drop, shop, station, shared-simulation, and public-crew changes have separate commits. [Release code](https://github.com/zhmiyan/zhnyr.dev/tree/c6ee48bcee22c62ce30ae012327e662eacf2fb2f/afterbell) · [extension and operations guide](README.md).
 
 ## How to revise this plan
 These are acceptance checks, not a fixed design contract. If a mechanic is awkward or costly, keep the player outcome, record the reason and change its implementation before marking it done. Each feature gets its own commit, not one mega-commit at the end.
