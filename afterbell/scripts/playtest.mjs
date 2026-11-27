@@ -107,6 +107,37 @@ const position = (p) =>
       lit: document.getElementById("count").textContent,
     };
   });
+// Drag from the instructions across the real Choir fork card without clicking it.
+async function checkKitSelection(p) {
+  const textPoint = (selector) =>
+    p.locator(selector).evaluate((el) => {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const box = range.getClientRects()[0];
+      return { x: box.left + 3, y: box.top + box.height / 2 };
+    });
+  const from = await textPoint("#guide-copy"),
+    to = await textPoint("#sweep small");
+  await p.mouse.move(from.x, from.y);
+  await p.mouse.down();
+  await p.mouse.move(to.x, to.y, { steps: 12 });
+  await p.mouse.up();
+  assert.equal(
+    await p.evaluate(() => getSelection().toString()),
+    "",
+    "dragging across Choir fork must not select game text",
+  );
+  assert.ok(
+    await p.locator("#sweep").isVisible(),
+    "dragging across an upgrade does not pick it",
+  );
+  await p.locator("#stride").focus();
+  await p.keyboard.press("Tab");
+  assert.ok(
+    await p.locator("#sweep").evaluate((el) => el.matches(":focus-visible")),
+    "keyboard players can still see which upgrade has focus",
+  );
+}
 async function win(p) {
   const buttons = new Set();
   const key = async (k, on) => {
@@ -129,7 +160,10 @@ async function win(p) {
       if (v.mode === "All aboard!") return;
       if (v.mode === "Keeper’s kit") {
         await release();
-        if (!chose) await snap(p, "kit");
+        if (!chose) {
+          await checkKitSelection(p);
+          await snap(p, "kit");
+        }
         chose = true;
         await p.locator("#stride").click();
         continue;
@@ -248,6 +282,15 @@ try {
     await delay(75);
   }
   await send("touchEnd", []);
+  const hint = await ph.locator("#guide-copy").boundingBox();
+  await send("touchStart", points([1, hint.x + 12, hint.y + hint.height / 2]));
+  await delay(700);
+  await send("touchEnd", []);
+  assert.equal(
+    await ph.evaluate(() => getSelection().toString()),
+    "",
+    "holding menu text must not select it on touch",
+  );
   await ph.locator("#sweep").tap();
   assert.match(await ph.locator("#count").innerText(), /1 \/ 3/);
   await ph.setViewportSize({ width: 844, height: 390 });

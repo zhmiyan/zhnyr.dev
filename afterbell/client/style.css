@@ -35,6 +35,13 @@ body {
   position: relative;
   isolation: isolate;
   touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+#field
+  :where(input, textarea, [contenteditable]:not([contenteditable="false"])) {
+  -webkit-user-select: text;
+  user-select: text;
 }
 #world,
 #world canvas,
