@@ -8,7 +8,7 @@
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://zhnyr.dev/">
   <meta property="og:title" content="Miya’s little corner">
-  <meta property="og:description" content="Small things grow at their own pace.">
+  <meta property="og:description" content="Merry Christmas from Miya’s little corner.">
   <title>Miya’s little corner · zhnyr.dev</title>
   <link rel="icon" type="image/svg+xml" href="/miya-cat.svg">
   <script>
@@ -20,19 +20,22 @@
   <style>
     :root, :root[data-theme="light"] {
       color-scheme: light;
-      --desk: #f9eaed; --paper: #fff9f4; --ink: #392433; --muted: #684952;
-      --accent: #963d62; --edge: #dfabbc; --wash: #f6dce6; --shadow: #74385826;
+      --desk: #efe7d6; --paper: #fffaf0; --ink: #263e32; --muted: #555c50;
+      --accent: #943449; --edge: #c9bd9f; --wash: #f9e6dd; --shadow: #54452e26;
+      --pine: #42644f;
     }
     :root[data-theme="dark"] {
       color-scheme: dark;
-      --desk: #221920; --paper: #30232c; --ink: #fff0f1; --muted: #d6b3bb;
-      --accent: #ffaecb; --edge: #785268; --wash: #493040; --shadow: #100a0f8a;
+      --desk: #15241e; --paper: #203229; --ink: #fff3dc; --muted: #d6cdba;
+      --accent: #ffb1b1; --edge: #627060; --wash: #3e3832; --shadow: #0b120e8a;
+      --pine: #91ab91;
     }
     @media (prefers-color-scheme: dark) {
       :root:not([data-theme]) {
         color-scheme: dark;
-        --desk: #221920; --paper: #30232c; --ink: #fff0f1; --muted: #d6b3bb;
-        --accent: #ffaecb; --edge: #785268; --wash: #493040; --shadow: #100a0f8a;
+        --desk: #15241e; --paper: #203229; --ink: #fff3dc; --muted: #d6cdba;
+        --accent: #ffb1b1; --edge: #627060; --wash: #3e3832; --shadow: #0b120e8a;
+        --pine: #91ab91;
       }
     }
     * { box-sizing: border-box; }
@@ -48,6 +51,10 @@
     .letter {
       width: min(100%, 980px); margin: auto; background: var(--paper);
       border: 1px solid var(--edge); box-shadow: 7px 9px 0 var(--shadow);
+    }
+    .letter::before {
+      content: ""; display: block; height: 4px;
+      background: repeating-linear-gradient(125deg, var(--accent) 0 8px, var(--paper) 8px 16px, var(--pine) 16px 24px, var(--paper) 24px 32px);
     }
     .top, footer {
       display: flex; align-items: center; justify-content: space-between; gap: 8px 20px;
@@ -123,8 +130,8 @@
     <main>
       <section class="intro" aria-labelledby="welcome">
         <div>
-          <p class="kicker small-type">a little corner of the web</p>
-          <h1 id="welcome">Small things grow <em>at their own pace.</em></h1>
+          <p class="kicker small-type">a note from Miya · December</p>
+          <h1 id="welcome">Merry <em>Christmas!</em></h1>
           <p class="welcome">A home for little projects, anime nights, and whatever looks fun next. Come in, get comfy, and stay for a while.</p>
         </div>
         <div class="postmark">
