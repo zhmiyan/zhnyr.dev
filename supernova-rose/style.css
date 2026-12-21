@@ -12,7 +12,7 @@ canvas { display: block; pointer-events: none; }
 button { appearance: none; background: transparent; padding: 0; border: 0; font: inherit; color: inherit; cursor: pointer; }
 #music { display: grid; place-items: center; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 #music:focus-visible { outline: 1px solid #ffbaba; outline-offset: -4px; }
-#bloom { width: min(100vw, 66dvh); aspect-ratio: 2 / 3; }
+#bloom { width: min(100vw, 62dvh); aspect-ratio: 63 / 100; }
 #player, #note {
   position: absolute; bottom: max(16px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%);
   width: min(380px, 94vw); padding: 10px 12px 0; color: white; background: #090e20ed; border-radius: 8px;
