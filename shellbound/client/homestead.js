@@ -1,5 +1,5 @@
 import { items, places, crops, plans } from '../content/world.js';
-import { biteWindow } from '../core/home.js';
+import { biteWindow, freeTrip } from '../core/home.js';
 import { goal } from './guide.js';
 import { el, detail, icon, line, row, note, link } from './ui.js';
 const entries = Object.entries;
@@ -38,6 +38,7 @@ export function trail({ h, act, now }) {
       detail(items[place.find], `In bag: ${h.bag[place.find]}`),
       act(wait ? `${wait}s` : 'Gather', 'gather', {}, !wait),
     ),
+    link('Local delivery', 'post', 'stamp'),
     el('h3', '', 'Trail friends'),
     ...entries(places).map(([id, p]) => {
       const owned = h.friends.includes(id),
@@ -59,14 +60,20 @@ export function trail({ h, act, now }) {
 }
 export function map({ h, act }) {
   return [
-    note('Choose a meal for Puddle. One bite takes your whole village to a new place.'),
+    note(
+      h.pass
+        ? `Honey taffy · ${h.pass} free return trips left.`
+        : 'Choose a meal for Puddle. One bite takes your whole village to a new place.',
+    ),
     ...entries(places).map(([id, p]) =>
       row(
         icon(id),
         detail(p.name, `${p.sky} · ${items[p.find]}`),
         id === h.place
           ? el('b', 'here', 'Here')
-          : act(`${items[p.meal]} × ${h.bag[p.meal]}`, 'travel', { id }, !!h.bag[p.meal]),
+          : freeTrip(h, id)
+            ? act('Free trip', 'travel', { id })
+            : act(`${items[p.meal]} × ${h.bag[p.meal]}`, 'travel', { id }, !!h.bag[p.meal]),
       ),
     ),
     line(
@@ -118,6 +125,7 @@ export function bag({ h }) {
       ),
     ),
     line(link('Kitchen', 'kitchen', 'kitchen'), link('Lanternwake', 'festival', 'festival')),
+    line(link('Tidepost', 'tide', 'tide'), link('Fish guide', 'shoals', 'shoals')),
     note(
       'Grow food, including dewmint, in the garden. The map shows where to gather each supply. Win star shards in the ruins and silk in lantern flights.',
     ),
@@ -144,5 +152,6 @@ export function fish({ h, act, now }) {
       ? act(bite ? 'Reel in!' : 'Reel early', 'reel', {}, true, bite ? 'gold' : '')
       : act('Cast line', 'cast'),
     note(`${h.bag.fish} in your bag · ${h.stats.fish} caught so far`),
+    line(link('Fish guide','shoals','shoals'),link('Tidepost','tide','tide')),
   ];
 }

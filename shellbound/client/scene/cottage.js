@@ -1,3 +1,5 @@
+import { lighthouse } from './coast.js';
+
 const wall = 0xffe9b6,
   tile = 0xd54827,
   beam = 0x74402c,
@@ -76,6 +78,25 @@ const pads = {
   sky: [0.28, -1.43],
 };
 const models = {
+  light: lighthouse,
+  postbox({ box, log, orb, rod }) {
+    const red = 0xe53734,
+      trim = 0x233f54;
+    log(trim, 0, 0.055, 0, 0.32, 0.11);
+    log(beam, 0, 0.38, 0, 0.096, 0.63);
+    for (const y of [0.16, 0.59]) log(warm, 0, y, 0, 0.12, 0.064);
+    box(trim, 0, 0.7, 0, 0.81, 0.1, 0.57);
+    box(red, 0, 0.99, 0, 0.74, 0.5, 0.52);
+    log(red, 0, 1.22, 0, 0.37, 0.52, 0.31, 0, Math.PI / 2);
+    box(trim, 0, 1.21, 0.267, 0.5, 0.08, 0.04);
+    box(warm, 0, 1.27, 0.295, 0.55, 0.046, 0.106);
+    box(wall, 0, 0.95, 0.27, 0.34, 0.21, 0.035);
+    for (const s of [-1, 1]) rod(tile, [0.17 * s, 1.052, 0.293], [0, 0.935, 0.293], 0.014);
+    // Raised signal flag and its brass pivot.
+    box(trim, 0.407, 1.31, 0, 0.049, 0.61, 0.062);
+    box(warm, 0.503, 1.55, 0, 0.218, 0.157, 0.067);
+    orb(warm, 0.394, 1.04, 0, 0.077);
+  },
   bench({ box }) {
     box(wood, 0, 0.31, 0, 1, 0.11, 0.43);
     box(wood, 0, 0.6, -0.19, 1, 0.21, 0.08);

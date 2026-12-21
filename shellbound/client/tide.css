@@ -1,0 +1,164 @@
+/* Keep both expeditions one tap away without adding a seventh dock action. */
+#hud .voyages {
+  position: absolute;
+  top: calc(57px + max(var(--pad), env(safe-area-inset-top)));
+  right: max(var(--pad), env(safe-area-inset-right));
+  display: flex;
+  gap: 8px;
+}
+#hud .voyages #festival {
+  position: relative;
+  inset: auto;
+}
+#hud #tide,
+#pages .tide-action {
+  color: #fffcde;
+  background: #125c68;
+  border: 2px solid #95e4d7;
+  font-size: 14px;
+  gap: 6px;
+}
+#hud #tide {
+  border-radius: 30px;
+  padding: 7px 11px;
+}
+#hud #tide svg {
+  color: #ffd485;
+}
+#pages .tide-art {
+  width: 100%;
+  aspect-ratio: 2.12;
+  object-fit: cover;
+  object-position: 50% 48%;
+  border-radius: 15px;
+  border: 2px solid #8e6743;
+}
+#pages .pearl-count {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: #17616a;
+}
+#pages .post-stamps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+#pages .post-stamp {
+  min-height: 51px;
+  padding: 6px 2px;
+  border: 2px dashed #b4986b;
+  box-shadow: none;
+  border-radius: 8px;
+  gap: 5px;
+  background: #fff3cf;
+  color: #785337;
+  flex-wrap: wrap;
+}
+#pages .post-stamp svg:last-child {
+  position: absolute;
+  top: -5px;
+  right: -4px;
+  width: 18px;
+  height: 18px;
+  background: #176458;
+  color: white;
+  border: 2px solid var(--paper);
+  border-radius: 50%;
+}
+#pages .post-stamp[aria-pressed='true'] {
+  color: #fff6d7;
+  background: #135e69;
+  border-color: #80d5d2;
+  box-shadow: 0 2px 0 #113b45;
+}
+.tide-letter {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  padding: 17px 13px 14px;
+  background:
+    linear-gradient(#fffdf0, #fff5da) padding-box,
+    repeating-linear-gradient(
+        120deg,
+        #b64435 0 10px,
+        #fff8e2 10px 20px,
+        #25616b 20px 30px,
+        #fff8e2 30px 40px
+      )
+      border-box;
+  border: 4px solid transparent;
+  border-radius: 9px;
+  box-shadow: 0 3px 0 #a279563b;
+}
+.tide-letter p {
+  font:
+    600 17px/1.4 Fraunces,
+    serif;
+  margin: 0;
+  color: #263f43;
+}
+.tide-letter .postmarked {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  justify-self: end;
+  font-size: 14px;
+  color: #a13c29;
+  border: 2px solid currentColor;
+  border-radius: 30px;
+  padding: 3px 10px;
+  transform: rotate(-4deg);
+}
+.post-select {
+  width: 100%;
+  font-size: 15px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  padding-inline: 9px;
+}
+@media (max-width: 700px) {
+  #hud .voyages {
+    top: calc(65px + env(safe-area-inset-top));
+    gap: 6px;
+  }
+  #hud .voyages #festival {
+    width: 44px;
+    padding: 0;
+  }
+  #festival span {
+    display: none;
+  }
+  #hud #tide {
+    padding: 5px 8px;
+    font-size: 12px;
+  }
+  #hud #left #quest {
+    max-width: calc(100vw - 177px);
+    font-size: 12px;
+    gap: 4px;
+  }
+}
+@media (max-width: 390px) {
+  dialog[data-page='tide'] #pages .line button,
+  dialog[data-page='post'] #pages .line button,
+  dialog[data-page='hats'] #pages .line button {
+    padding-inline: 5px;
+    font-size: 14px;
+  }
+  #hud #left #quest svg {
+    display: none;
+  }
+}
+@media (max-width: 355px) {
+  #hud #tide svg {
+    display: none;
+  }
+  .post-stamp svg:first-child {
+    width: 17px;
+  }
+  #hud #left #quest {
+    max-width: calc(100vw - 145px);
+  }
+}

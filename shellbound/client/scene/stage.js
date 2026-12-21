@@ -86,6 +86,7 @@ export function mount(world, open) {
       h.shown,
       h.positions,
       h.dye,
+      h.hat,
       h.pet,
       h.beds.map((b) => b && [b.id, b.ready <= now]),
     ];

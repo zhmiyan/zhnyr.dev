@@ -88,6 +88,7 @@ export function crew({ state: s, h, act, send, draft }) {
       act(s.visiting[s.seat] ? 'Go home' : 'Cross bridge', 'cross'),
       link('Shared ruins', 'ruin', 'ruin'),
     ),
+    line(link('Mail', 'mail', 'tide'), link('Sandbar', 'sandbar', 'sandbar')),
     link('Lantern flight', 'flight', 'flight'),
     ...s.peer.shown.map((id) => note(`${plans[id].name} · ${spots[s.peer.positions[id]]}`)),
   );

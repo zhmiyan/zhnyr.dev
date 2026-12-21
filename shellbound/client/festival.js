@@ -3,6 +3,7 @@ import { items, plans } from '../content/world.js';
 import portrait from './lanternwake.webp';
 import { el, icon, note, line, detail, row, link } from './ui.js';
 import { layout } from '../core/workshop.js';
+import { freeTrip } from '../core/home.js';
 import { canSteer } from '../core/flight.js';
 const entries = Object.entries;
 const affordable = (h, cost) => entries(cost).every(([k, n]) => h.bag[k] >= n);
@@ -24,7 +25,11 @@ export function festival({ h, state, act }) {
     seen || running(state)
       ? link(running(state) ? 'Join the flight' : 'Fly a lantern', 'flight', 'flight')
       : h.bag.pie
-        ? act('Feed Puddle a pocket pie', 'travel', { id: 'hollow' })
+        ? act(
+            freeTrip(h, 'hollow') ? 'Free ride to the Hollow' : 'Feed Puddle a pocket pie',
+            'travel',
+            { id: 'hollow' },
+          )
         : link('Bake a pocket pie', 'kitchen', 'pie');
   main.className = 'green';
   return [
@@ -59,28 +64,31 @@ export function kitchen({ h, act, now }) {
     note(status),
     ...entries(recipes).map(([id, r]) => {
       const n = h.bag[id];
+      const active = {
+        tea: h.tea ? `Tea · ${h.tea} gathers left` : null,
+        soup: h.warm ? 'Soup · +2 sparks next vault' : null,
+        taffy: h.pass ? `Taffy · ${h.pass} free rides left` : null,
+        chowder: h.chowder ? `Chowder · ${h.chowder} pearl catches left` : null,
+      };
       const serve =
         id === 'pie'
           ? h.place === 'hollow'
             ? note('Already in the Hollow.')
-            : act('Feed Puddle → Glowcap Hollow', 'travel', { id: 'hollow' })
+            : act(
+                freeTrip(h, 'hollow')
+                  ? 'Free ride → Glowcap Hollow'
+                  : 'Feed Puddle → Glowcap Hollow',
+                'travel',
+                { id: 'hollow' },
+              )
           : act(
               id === 'tea' ? 'Drink' : 'Eat',
               'eat',
               { id },
-              !(id === 'tea'
-                ? h.tea
-                : id === 'soup'
-                  ? h.warm
-                  : !h.beds.some((b) => b && b.ready > now)),
+              !active[id] && (id !== 'bun' || h.beds.some((b) => b && b.ready > now)),
               'gold',
             );
-      const effect =
-        id === 'tea' && h.tea
-          ? `Tea active · ${h.tea} gathers left`
-          : id === 'soup' && h.warm
-            ? 'Soup active · +2 sparks next vault'
-            : r.effect;
+      const effect = active[id] || r.effect;
       return el(
         'section',
         'dish',

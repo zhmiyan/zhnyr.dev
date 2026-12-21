@@ -1,0 +1,173 @@
+.shoals {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.shoals h3 {
+  margin: 0;
+}
+.shoals .line button {
+  flex: 1 1 0;
+  padding-inline: 7px;
+}
+.shoals .line .detail + button {
+  flex: none;
+}
+.shoals-summary {
+  display: grid;
+  gap: 8px;
+  background: #255951;
+  border-radius: 16px;
+  padding: 12px 15px;
+  color: var(--paper);
+  font-size: 14px;
+}
+.shoals-summary h3 {
+  color: inherit;
+}
+.shoals-track {
+  display: flex;
+  gap: 3px;
+}
+.shoals-track i {
+  height: 7px;
+  border-radius: 5px;
+  flex: 1;
+  background: #18433b;
+}
+.shoals-track .filled {
+  background: var(--gold);
+}
+.shoals-summary span,
+.shoals-prizes span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.shoals-pearl {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 27%, white 12%, #fde4e5 30%, #bea9d2 59%, #c7ffff 77%);
+  box-shadow:
+    0 1px 1px #3f343966,
+    0 0 0 1px #94727388;
+}
+.shoals-prizes {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.shoals-prizes button {
+  padding: 7px 0;
+  font-size: 13px;
+  border-radius: 12px;
+  flex-direction: column;
+  gap: 5px;
+}
+.shoals-prizes button:disabled {
+  color: #645337;
+  background: #f6ebcc;
+  border: 1px dashed #c7aa75;
+}
+.shoals-prizes svg {
+  width: 16px;
+  height: 16px;
+  color: var(--pine);
+}
+.shoals-prizes small,
+.shoals-spread small {
+  font:
+    800 12px/1.25 Nunito,
+    sans-serif;
+  letter-spacing: normal;
+}
+.shoals-spread {
+  padding-top: 12px;
+  border-top: 2px dashed #ddc696;
+}
+.shoals-spread h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+}
+.shoals-spread h3 svg {
+  color: #ac542b;
+}
+.shoals-spread h3 small {
+  margin-left: auto;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.shoals-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.shoals figure {
+  margin: 0;
+  font-size: 13px;
+  border-radius: 12px;
+  padding: 5px 5px 10px;
+  background: #fffdf1;
+  color: var(--pine);
+  box-shadow: 0 2px 0 #d0b780;
+}
+.shoals figure > svg {
+  width: 100%;
+  display: block;
+  height: clamp(68px, 21vw, 88px);
+  background: #d7eee1;
+  border-radius: 9px;
+}
+.shoals figure:nth-child(2) > svg {
+  background: #ffe8ac;
+}
+.shoals .sketch > svg {
+  opacity: 0.7;
+}
+.shoals .sketch path:not([fill='none']) {
+  fill: #fffbed;
+}
+.shoals .sketch path:not([stroke='none']) {
+  stroke: #587677;
+  stroke-dasharray: 4 2;
+}
+.shoals .sketch [stroke='none'] {
+  display: none;
+}
+.shoals figcaption {
+  display: grid;
+  gap: 3px;
+  padding: 7px 4px 0;
+  color: #655a41;
+}
+.shoals figcaption strong {
+  color: var(--pine);
+  font-size: 15px;
+  font-weight: 900;
+}
+.shoals .recorded b {
+  color: #904018;
+}
+.shoals figcaption p {
+  margin-top: 3px;
+}
+@media (max-width: 365px) {
+  .shoals .line,
+  .shoals-pair {
+    gap: 6px;
+  }
+  .shoals-prizes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .shoals-summary {
+    padding: 10px;
+  }
+  .shoals-summary h3 {
+    font-size: 18px;
+  }
+}

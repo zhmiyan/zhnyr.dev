@@ -18,7 +18,10 @@ function garden(deck, part, h, now) {
       for (let j = 0; j < 3; j++) {
         const a = z - 0.48 + j * 0.48,
           y = ripe ? 0.487 : 0.3;
-        if (ripe) {
+        if (ripe && bed.id === 'corn') {
+          orb(0xffd32e, x, 0.578, a, 0.139, 0.268, 0.134);
+          orb(0xffeb81, x, 0.79, a, 0.087, 0.106, 0.084);
+        } else if (ripe) {
           const c = { potato: 0xffc65c, carrot: 0xff6824, berry: 0xc82650, mint: 0x3ee6ad }[bed.id];
           orb(c, x, 0.382, a, 0.22, 0.162, 0.184);
         }
@@ -51,7 +54,7 @@ export function village(parent, part, h, other, x, now) {
   parent.add(body);
   body.position.x = x;
   body.userData.neighbor = other;
-  const head = puddle(body, part, other, h.dye),
+  const head = puddle(body, part, other, h.dye, h.hat),
     deck = new Group();
   body.add(deck);
   deck.position.y = 4.25;
@@ -103,6 +106,11 @@ export function village(parent, part, h, other, x, now) {
     head.position.y = 1.65 + Math.sin(time * 1.7) * 0.073;
     head.rotation.z = 0.053 * Math.sin(time * 1.44);
     body.position.y = 0.033 * Math.cos(time * 2);
+    if (h.pet === 'cove') {
+      pet.position.x = -0.778 + 0.088 * Math.sin(time * 2.3);
+      pet.position.y = 0.026 * Math.abs(Math.sin(time * 7));
+      pet.rotation.z = 0.078 * Math.sin(time * 7);
+    }
     if (h.pet === 'hollow') {
       pet.position.y = 0.53 + 0.15 * Math.cos(time * 3);
       pet.rotation.z = 0.12 * Math.sin(time * 3);

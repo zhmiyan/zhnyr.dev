@@ -5,9 +5,16 @@ import { goal } from './guide.js';
 import { crew, ruin } from './expedition.js';
 import { garden, trail, map, shop, bag, fish } from './homestead.js';
 import { toggleSound, chime } from './sound.js';
-import { $, icon, detail, el, button, tool, link, command, note, row } from './ui.js';
+import { $, icon, detail, el, button, tool, link, command, note, row, line } from './ui.js';
 import { festival, kitchen, flight, arrange, dyes } from './festival.js';
-const pages = {
+import { tide, post, wardrobe, mail } from './tide.js';
+import {sandbar} from './sandbar.js';
+import {shoals} from './shoals.js';
+const pages = { sandbar,shoals,
+  tide,
+  post,
+  hats: wardrobe,
+  mail,
   festival,
   kitchen,
   flight,
@@ -23,7 +30,11 @@ const pages = {
   ruin,
   menu,
 };
-const titles = {
+const titles = {sandbar:'Sandbar hunt',shoals:'Fish guide',
+  tide: 'Tidepost',
+  post: 'Postmark trail',
+  hats: 'Puddle’s hats',
+  mail: 'Postcards',
   festival: 'Lanternwake',
   kitchen: 'Trail kitchen',
   flight: 'Lantern flight',
@@ -72,6 +83,7 @@ function dismiss() {
   message.textContent = '';
 }
 function show(id) {
+  if (id === 'post') draft.port = state.home.place;
   current = id;
   dialog.dataset.page = id;
   world.dataset.reading = id;
@@ -103,6 +115,7 @@ function menu() {
         ? `Public caravan ${state.room}. Online progress saves in this browser, separate from solo. Each traveler keeps their own home.`
         : 'Solo progress saves in this browser, separate from your online village.',
     ),
+    line(link('Tidepost', 'tide', 'tide'), link('Lanternwake', 'festival', 'festival')),
     link('Field journal', 'bag', 'bag'),
   ];
   if (document.fullscreenEnabled)
@@ -155,6 +168,7 @@ function paint() {
     tool('Menu', () => show('menu'), 'menu'),
   );
   $('#tools').replaceChildren(...tools);
+  $('#tide').classList.toggle('ping',!!state.sandbar&&!state.sandbar.end);
   $('#festival').classList.toggle('ping', !!state.flight && !state.flight.end);
   $('#dock [data-panel=ruin]').classList.toggle('ping', !!state.ruin && !state.ruin.end);
 }
@@ -290,6 +304,7 @@ setInterval(() => {
     renderPage();
   }
 }, 140);
+$('#tide').prepend(icon('tide'));
 $('#festival').prepend(icon('festival'));
 $('#solo').prepend(icon('snail'));
 $('#online').prepend(icon('crew'));

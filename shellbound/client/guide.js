@@ -1,6 +1,17 @@
 import { plans, places } from '../content/world.js';
 // Display hints only. Affordability and rewards stay in the command engine.
 export function goal(h) {
+  if (h.place === 'cove') {
+    if (!h.friends.includes('cove'))
+      return [h.bag.conch ? 'Befriend Button' : 'Find a conch', 'trail'];
+    if (!h.stamps.includes('cove'))
+      return [
+        h.bag.conch ? 'Mail Button’s bell' : 'Gather a conch',
+        h.bag.conch ? 'post' : 'trail',
+      ];
+    if (h.hats.length === 1 && h.bag.pearl >= 2) return ['Get a sailor cap', 'hats'];
+    if (!h.hunts) return ['Dig for treasure', 'sandbar'];
+  }
   if (h.place === 'hollow' && !h.friends.includes('hollow'))
     return [h.bag.cap ? 'Befriend Luma' : 'Gather glowcaps', 'trail'];
   if (h.visited.includes('hollow') && !h.flights) return ['Fly your first lantern', 'flight'];
@@ -17,6 +28,7 @@ export function goal(h) {
   }
   const missing = Object.keys(places).find((id) => !h.visited.includes(id));
   if (missing === 'hollow' && !h.bag.pie) return ['Bake a pocket pie', 'kitchen'];
+  if (missing === 'cove' && !h.bag.corn) return ['Grow sweetcorn', 'garden'];
   if (missing) return [`Visit ${places[missing].name}`, 'map'];
   if (!h.stats.ruins) return ['Light the old ruins', 'ruin'];
   if (!h.built.includes('tower')) return ['Raise the star beacon', 'shop'];

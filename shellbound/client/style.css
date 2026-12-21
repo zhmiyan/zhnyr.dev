@@ -1,4 +1,7 @@
 @import './festival.css';
+@import './tide.css';
+@import './shoals.css';
+@import './sandbar.css';
 @font-face {
   font-family: Nunito;
   src: url('../node_modules/@fontsource-variable/nunito/files/nunito-latin-wght-normal.woff2');

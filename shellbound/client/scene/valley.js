@@ -1,6 +1,8 @@
 import { Color, Fog, Group } from 'three';
 import { random } from './shapes.js';
+import { shore } from './coast.js';
 const palettes = {
+  cove: [0x78d3f3, null, null, null, null, 0xfff3cd],
   hollow: [0x202348, 0x266e61, 0x104d58, 0x6e7099, 0x464680, 0x9485ca],
   meadow: [0xa1e3f1, 0x98c852, 0x469063, 0xf5d98b, 0x9ec97f, 0xfff2d2],
   lake: [0xa0d8df, 0x77bc91, 0x368878, 0xaadaad, 0x63a9ac, 0xd6f4ff],
@@ -19,6 +21,17 @@ export function landscape(scene, part, id, sun, festival = false) {
   sun.intensity = night ? 1.37 : 2.09;
   const root = new Group();
   scene.add(root);
+  if (id === 'cove') {
+    const tide = shore(root, part);
+    const float = lanterns(root, part, festival, rng);
+    return {
+      root,
+      animate(t) {
+        tide(t);
+        float(t);
+      },
+    };
+  }
   part(root, null, ({ orb, box, cone, rock }) => {
     box(grass, 0, -0.21, 0, 99, 0.29, 72);
     box(path, 0, -0.055, 0, 95, 0.056, 4.2);
@@ -123,6 +136,32 @@ export function landscape(scene, part, id, sun, festival = false) {
     );
     strips.push(strip);
   }
+  const float = lanterns(root, part, festival, rng);
+  const drops = part(root, null, ({ box }) => {
+    for (let i = 0; i < 180; i++)
+      box(
+        water ? 0xe1faff : 0xffec9f,
+        rng() * 32 - 16,
+        rng() * 16 - 4,
+        rng() * 13 - 7,
+        water ? 0.016 : hollow ? 0.071 : 0.047,
+        water ? 0.282 : hollow ? 0.071 : 0.048,
+        0.022,
+        -0.27,
+      );
+  });
+  return {
+    root,
+    animate(t) {
+      float(t);
+      strips.forEach((s, i) => (s.position.x = i * 42 - 21 - ((t * 0.75 + 21) % 42)));
+      drops.position.y = water ? -((t * 6) % 4) : 0.35 * Math.sin(t);
+      drops.position.x = 0.45 * Math.sin(t * 0.7);
+    },
+  };
+}
+
+function lanterns(root, part, festival, rng) {
   const wishes = [];
   if (festival) {
     for (let i = 0; i < 22; i++) {
@@ -145,29 +184,10 @@ export function landscape(scene, part, id, sun, festival = false) {
       wishes.push({ paper, x, phase: rng() * 8 });
     }
   }
-  const drops = part(root, null, ({ box }) => {
-    for (let i = 0; i < 180; i++)
-      box(
-        water ? 0xe1faff : 0xffec9f,
-        rng() * 32 - 16,
-        rng() * 16 - 4,
-        rng() * 13 - 7,
-        water ? 0.016 : hollow ? 0.071 : 0.047,
-        water ? 0.282 : hollow ? 0.071 : 0.048,
-        0.022,
-        -0.27,
-      );
-  });
-  return {
-    root,
-    animate(t) {
-      wishes.forEach(({ paper, x, phase }) => {
-        paper.position.x = x + Math.sin(phase + t * 0.7) * 0.45;
-        paper.position.y = 0.35 + ((t * 0.48 + phase) % 9);
-      });
-      strips.forEach((s, i) => (s.position.x = i * 42 - 21 - ((t * 0.75 + 21) % 42)));
-      drops.position.y = water ? -((t * 6) % 4) : 0.35 * Math.sin(t);
-      drops.position.x = 0.45 * Math.sin(t * 0.7);
-    },
+  return (t) => {
+    wishes.forEach(({ paper, x, phase }) => {
+      paper.position.x = x + Math.sin(phase + t * 0.7) * 0.45;
+      paper.position.y = 0.35 + ((t * 0.48 + phase) % 9);
+    });
   };
 }

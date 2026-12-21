@@ -4,7 +4,58 @@ const green = 0x99d789,
   cream = 0xffe7a5,
   ink = 0x351f29,
   blush = 0xfa9285;
-export function puddle(parent, part, other, dye) {
+const hats = {
+  sailor({ log, orb, rod }) {
+    const navy = 0x203e65,
+      gold = 0xffbd39;
+    orb(navy, 0, 0.015, 0.19, 0.57, 0.067, 0.44);
+    log(navy, 0, 0.103, 0, 0.53, 0.235, 0.39);
+    log(gold, 0, 0.07, 0, 0.543, 0.044, 0.405);
+    orb(0xfffcef, 0, 0.255, -0.038, 0.65, 0.211, 0.475, 0.08);
+    // A tiny brass anchor sewn to the navy cockade.
+    orb(navy, 0, 0.214, 0.414, 0.166, 0.168, 0.047);
+    rod(gold, [0, 0.116, 0.47], [0, 0.305, 0.47], 0.024);
+    rod(gold, [-0.069, 0.247, 0.47], [0.069, 0.247, 0.47], 0.021);
+    for (const s of [-1, 1]) rod(gold, [0, 0.12, 0.47], [s * 0.093, 0.177, 0.47], 0.022);
+  },
+  flower({ orb, log }) {
+    orb(0xffcd69, 0, 0.02, 0, 0.868, 0.087, 0.566);
+    orb(0xffda81, 0, 0.119, 0, 0.53, 0.31, 0.36);
+    log(0xe54367, 0, 0.152, 0, 0.531, 0.12, 0.371);
+    for (const s of [-1, 1])
+      orb(0x2a9c70, -0.29 + 0.21 * s, 0.205, 0.325, 0.095, 0.171, 0.047, -s * 1.12);
+    for (let i = 0; i < 7; i++) {
+      const a = (i * Math.PI * 2) / 7;
+      orb(
+        0xfffbe7,
+        -0.29 + 0.139 * Math.cos(a),
+        0.224 + 0.139 * Math.sin(a),
+        0.412,
+        0.12,
+        0.078,
+        0.067,
+        a,
+      );
+    }
+    orb(0xff982d, -0.29, 0.224, 0.476, 0.1);
+  },
+  crown({ log, cone, orb, rock }) {
+    const gold = 0xffb32b;
+    log(gold, 0, 0.112, 0, 0.441, 0.266, 0.34);
+    log(0xffdf57, 0, 0.039, 0, 0.484, 0.087, 0.387);
+    for (let i = 0; i < 6; i++) {
+      const a = (i * Math.PI) / 3,
+        x = 0.363 * Math.sin(a),
+        z = 0.263 * Math.cos(a);
+      cone(gold, x, 0.32, z, 0.195, 0.357, 0.146, 0, 0, a);
+      orb(0xfff297, x, 0.5, z, 0.069);
+    }
+    rock(0xd82455, 0, 0.241, 0.389, 0.119, 0.153, 0.072);
+    for (const s of [-1, 1]) rock(0x36b8b0, 0.313 * s, 0.18, 0.25, 0.072);
+  },
+};
+
+export function puddle(parent, part, other, dye = 'classic', hat) {
   const {
     shell = other ? 0xae80c6 : 0xe47739,
     stripe = other ? 0xf1bbda : 0xffbd63,
@@ -79,10 +130,58 @@ export function puddle(parent, part, other, dye) {
     1.65,
     0.62,
   );
+  if (Object.hasOwn(hats, hat)) {
+    const accessory = part(head, 'map', hats[hat], 0, 0.917, 0.304);
+    accessory.name = 'hat:' + hat;
+    accessory.rotation.z = -0.107;
+  }
   head.rotation.y = 0.63;
   return head;
 }
+function button({ orb, rod, cone }) {
+  const red = 0xef392e,
+    coral = 0xff6951;
+  // A barley-sugar spiral, tilted out over the little crab's shoulder.
+  orb(0xffbe63, -0.095, 0.537, -0.129, 0.424, 0.432, 0.335);
+  for (let j = 0; j <= 32; j++) {
+    const a = j * 0.277,
+      r = 0.018 + j * 0.011;
+    orb(
+      0xffefd0,
+      -0.095 + r * Math.cos(a),
+      0.537 + r * Math.sin(a),
+      -0.128 + 0.336 * Math.sqrt(1 - (r / 0.43) ** 2),
+      0.036 + j * 0.001,
+    );
+  }
+  orb(red, 0, 0.283, 0.206, 0.351, 0.234, 0.234);
+  for (const s of [-1, 1]) {
+    for (let i = 0; i < 3; i++) {
+      const z = 0.19 - i * 0.143,
+        x = s * (0.38 + 0.058 * Math.sin(i * 2));
+      rod(red, [0, 0.22, z], [x, 0.151, z], 0.05);
+      rod(coral, [x, 0.151, z], [x * 1.18, 0.026, z], 0.044);
+    }
+    // Split pincers, with one big waving claw.
+    const x = s * 0.459,
+      y = s === -1 ? 0.445 : 0.314;
+    rod(red, [s * 0.19, 0.21, 0.239], [x, y, 0.354], 0.061);
+    orb(red, x, y, 0.354, 0.152, 0.144, 0.119);
+    for (const p of [-1, 1])
+      cone(coral, x + p * 0.088, y + 0.124, 0.354, 0.086, 0.195, 0.084, -p * 0.24);
+    rod(coral, [0.113 * s, 0.37, 0.302], [0.167 * s, 0.594, 0.372], 0.049);
+    orb(ink, 0.167 * s, 0.594, 0.372, 0.094, 0.112, 0.083);
+    orb(0xfffefa, 0.167 * s - 0.021, 0.627, 0.446, 0.033);
+    orb(blush, 0.204 * s, 0.296, 0.389, 0.067, 0.039, 0.035);
+    rod(ink, [0, 0.289, 0.441], [s * 0.064, 0.334, 0.441], 0.019);
+  }
+}
 export function critter(parent, part, kind) {
+  if (kind === 'cove') {
+    const crab = part(parent, 'trail', button);
+    crab.name = 'Button';
+    return crab;
+  }
   if (kind === 'hollow')
     return part(parent, 'trail', ({ orb, rod }) => {
       for (const s of [-1, 1]) {

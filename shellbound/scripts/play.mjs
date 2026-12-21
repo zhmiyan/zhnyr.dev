@@ -104,7 +104,11 @@ try {
   if (mode === 'all' || mode === 'festival') await festival();
   if (mode === 'all' || mode === 'relay') await relay();
   if (mode === 'motion') await motion();
-  assert.ok(['all', 'solo', 'touch', 'crew', 'festival', 'relay', 'motion'].includes(mode));
+  if (mode === 'tide' || mode === 'all') await tide();
+  if (mode === 'post' || mode === 'all') await post();
+  assert.ok(
+    ['all', 'solo', 'touch', 'crew', 'festival', 'relay', 'motion', 'tide', 'post'].includes(mode),
+  );
   assert.deepEqual(errors, []);
 } finally {
   if (errors.length) console.log(errors);
@@ -424,4 +428,140 @@ async function motion() {
   await p.waitForFunction(() => document.querySelector('canvas').dataset.motion === 'running');
   await shot(p, 'moving');
   await p.close();
+}
+
+async function cove(p) {
+  assert.ok(await p.locator('#tide').isVisible(), 'Tidepost has a HUD entry');
+  await panel(p, 'garden');
+  await p.tap('[data-act=plant][data-id=corn]');
+  await p.tap('[data-act=harvest][data-slot="0"]');
+  await p.tap('[data-act=plant][data-id=berry][data-slot="0"]');
+  await close(p);
+  await panel(p, 'map');
+  await p.tap('[data-act=travel][data-id=lake]');
+  await p.locator('#place').getByText('Ripplemere').waitFor();
+  await panel(p, 'garden');
+  await p.tap('[data-act=harvest][data-slot="2"]');
+  await p.tap('[data-act=harvest][data-slot="0"]');
+  await close(p);
+  await p.tap('#tide');
+  await p.tap('[data-act=travel][data-id=cove]');
+  await p.locator('#place').getByText('Saltbell Cove').waitFor();
+  await panel(p, 'trail');
+  await act(p, 'gather');
+  await act(p, 'tame');
+  await p.getByText('With you', { exact: true }).waitFor();
+  await close(p);
+  await p.tap('#tide');
+  await page(p, 'post');
+  await p.tap('[data-act=deliver][data-id=cove]');
+  await p.locator('[data-sealed=cove]').waitFor();
+  await close(p);
+  await p.tap('#tide');
+  await page(p, 'hats');
+  await p.tap('[data-act=wear][data-id=sailor]');
+  await p.locator('[data-id=sailor]:disabled').waitFor();
+  await close(p);
+}
+async function tide() {
+  const p = await open(390, 844, true);
+  let sockets = 0;
+  p.on('websocket', () => sockets++);
+  await p.tap('#solo');
+  await p.waitForSelector('canvas[data-paint]');
+  await fit(p);
+  await cove(p);
+  await p.tap('#tide');
+  await shot(p, 'harbor');
+  await page(p, 'post');
+  await shot(p, 'postmarks');
+  await close(p);
+  await digByClues(p);
+  await p.tap('#tide');await page(p,'shoals');
+  assert.equal(await p.locator('figure[data-species]').count(),12);
+  await p.tap('[data-act=bait]');await p.getByText('Bait set',{exact:true}).waitFor();
+  await page(p,'fish');await p.tap('[data-act=cast]');await p.getByText('Reel in!',{exact:true}).tap();
+  await p.getByText('1 in your bag · 1 caught so far').waitFor();
+  await page(p,'shoals');await p.waitForSelector('figure.recorded[data-species=crown]');await shot(p,'fish-book');await close(p);
+  await p.setViewportSize({ width: 1000, height: 670 });
+  await fit(p);
+  await p.waitForSelector('canvas[data-scene=cove]');
+  await shot(p, 'saltbell');
+  await p.reload();
+  await p.tap('#solo');
+  await p.locator('#place').getByText('Saltbell Cove').waitFor();
+  await p.tap('#tide');
+  await page(p, 'hats');
+  await p.locator('[data-id=sailor]:disabled').waitFor();
+  await close(p);
+  await p.tap('#tide');await page(p,'shoals');await p.waitForSelector('figure.recorded[data-species=crown]');await close(p);
+  assert.equal(sockets, 0);
+  await p.close();
+}
+async function post() {
+  const a = await open(860, 530, true),
+    b = await open(390, 820, true);
+  const create = async (p) => {
+    await p.tap('#online');
+    await p.getByText('Create caravan').tap();
+    await p.waitForSelector('#crew');
+  };
+  await create(a);
+  await cove(a);
+  await a.tap('#crew');
+  const id = (await a.locator('#pages .note').first().textContent()).split(' ')[1];
+  assert.match(id, /^[a-f0-9]{8}$/);
+  await close(a);
+  await b.bringToFront();
+  await b.tap('#online');
+  await b.locator('.rooms .row').filter({ hasText: id }).getByText('Join').tap();
+  await b.tap('#crew');
+  await act(b, 'bridge');
+  await act(b, 'cross');
+  await b.locator('dialog').waitFor({ state: 'hidden' });
+  await a.tap('#tide');
+  await page(a, 'mail');
+  await a.selectOption('[aria-label="Wish"]', 'race');
+  await a.tap('[data-act=postcard][data-id=cove]');
+  await b.tap('#tide');
+  await page(b, 'mail');
+  await b.getByText(/Race you to the lighthouse/).waitFor();
+  await shot(b, 'postcard-inbox');
+  await close(b);
+  await close(a);
+  await digByClues(a,b);
+  await a.close();
+  await b.reload();
+  await create(b);
+  await b.tap('#tide');
+  await page(b, 'mail');
+  await b.getByText(/Race you to the lighthouse/).waitFor();
+  await b.close();
+  console.log('Bridged postcard and wish persisted across a public room change');
+}
+
+// Use only public numbers on the sand. A first-hole win awards only that player.
+async function digByClues(a,b){
+ await a.tap('#tide');await page(a,'sandbar');await act(a,'chart');
+ await a.waitForSelector('.sandbar-grid[data-step="0"]');
+ if(b){await b.tap('#crew');await page(b,'sandbar');await b.waitForSelector('.sandbar-grid[data-step="0"]')}
+ const dig=async(p,i,n)=>{
+  await p.tap(`.sandbar-grid[data-step="${n}"] [data-act=dig][data-slot="${i}"]`);
+  const seen=`.sandbar-grid [data-slot="${i}"][data-distance]`;
+  await a.waitForSelector(seen);if(b)await b.waitForSelector(seen);
+  return Number(await a.getAttribute(seen,'data-distance'));
+ };
+ let left=await dig(a,0,0);
+ if(b&&!left){await act(a,'chart');await b.waitForSelector('.sandbar-grid[data-step="0"]');left=await dig(a,0,0)}
+ if(left){
+  await a.tap('.sandbar-grid [data-slot="0"]');await a.waitForSelector('.sandbar-cell.ring');
+  await shot(a,b?'shared-dig':'dig');
+  const right=await dig(b||a,4,1);
+  if(right){const col=(left-right+4)/2;const row=left-col;assert.equal(await dig(a,5*row+col,2),0)}
+ }
+ for(const p of b?[a,b]:[a]){
+  await p.waitForSelector('.sandbar-grid[data-end="won"]');
+  await p.waitForSelector(`.sandbar-meter[data-pearls="${p===b&&!left?0:2}"]`);await close(p);
+ }
+ console.log('Treasure found with visible clues; pilots:',b&&left?2:1);
 }
