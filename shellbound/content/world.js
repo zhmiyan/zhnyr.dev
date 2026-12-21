@@ -1,7 +1,9 @@
+import { recipes } from './lantern.js';
 export const crops = {
   potato: { name: 'Potato', seconds: 16 },
   carrot: { name: 'Carrot', seconds: 22 },
   berry: { name: 'Sunberry', seconds: 30 },
+  mint: { name: 'Dewmint', seconds: 20 },
 };
 export const places = {
   meadow: {
@@ -40,6 +42,15 @@ export const places = {
     perk: 'An extra spark in the ruins',
     sky: 'Starlight',
   },
+  hollow: {
+    name: 'Glowcap Hollow',
+    meal: 'pie',
+    find: 'cap',
+    buddy: 'Luma',
+    treat: 'cap',
+    perk: 'Cook two servings for the price of one',
+    sky: 'Fireflies',
+  },
 };
 export const items = {
   ...Object.fromEntries(Object.entries(crops).map(([id, c]) => [id, c.name])),
@@ -49,15 +60,26 @@ export const items = {
   opal: 'Opal',
   fish: 'Moonfin',
   relic: 'Star shard',
+  cap: 'Glowcap',
+  silk: 'Glimmer silk',
+  ...Object.fromEntries(Object.entries(recipes).map(([id, r]) => [id, r.name])),
 };
 export const plans = {
-  bench: { name: 'Picnic bench', cost: { wood: 2, reed: 1 } },
-  lamp: { name: 'Honey lanterns', cost: { wood: 1, honey: 2 } },
-  mill: { name: 'Breeze mill', cost: { wood: 3, reed: 3 }, effect: 'Crops grow twice as fast.' },
-  tent: { name: 'Tea shop', cost: { berry: 2, honey: 3, reed: 2 } },
+  bench: { spot: 'porch', name: 'Picnic bench', cost: { wood: 2, reed: 1 } },
+  lamp: { spot: 'east', name: 'Honey lanterns', cost: { wood: 1, honey: 2 } },
+  mill: {
+    spot: 'ridge',
+    name: 'Breeze mill',
+    cost: { wood: 3, reed: 3 },
+    effect: 'Crops grow twice as fast.',
+  },
+  tent: { spot: 'west', name: 'Tea shop', cost: { berry: 2, honey: 3, reed: 2 } },
   tower: {
+    spot: 'sky',
     name: 'Star beacon',
     cost: { relic: 3, opal: 3, wood: 2 },
     effect: 'A guiding star for every lost traveler.',
   },
+  lily: { name: 'Moon lily pond', spot: 'bank', cost: { cap: 2, reed: 1, silk: 2 } },
+  balloon: { name: 'Wish balloon', spot: 'sky', cost: { silk: 4, wood: 2, mint: 2 } },
 };

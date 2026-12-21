@@ -1,0 +1,55 @@
+// IDs in this catalog persist in both kinds of journal.
+export const recipes = {
+  pie: {
+    name: 'Pocket pie',
+    cost: { potato: 1, carrot: 1 },
+    effect: 'Feed one to Puddle to find Glowcap Hollow.',
+  },
+  tea: {
+    name: 'Mint tea',
+    cost: { mint: 1, berry: 1 },
+    effect: 'Find two extra supplies on your next three gathers.',
+  },
+  bun: {
+    name: 'Honey bun',
+    cost: { potato: 1, honey: 1 },
+    effect: 'Ripen every growing bed right now.',
+  },
+  soup: {
+    name: 'Glow soup',
+    cost: { cap: 1, fish: 1 },
+    effect: 'Start your next ruin with two more sparks.',
+  },
+};
+export const spots = {
+  porch: 'Porch',
+  bank: 'Creek',
+  west: 'West',
+  east: 'East',
+  sky: 'Sky',
+  ridge: 'Ridge',
+};
+export const dyes = {
+  classic: { name: 'Original', cost: {} },
+  lagoon: {
+    name: 'Sea glass',
+    cost: { silk: 1 },
+    shell: 0x138889,
+    stripe: 0x97fadb,
+    skin: 0x87d4ae,
+  },
+  blossom: {
+    name: 'Peach blossom',
+    cost: { silk: 3, berry: 2 },
+    shell: 0xe55579,
+    stripe: 0xffd5a3,
+    skin: 0xffbfac,
+  },
+  moon: {
+    name: 'Midnight comet',
+    cost: { silk: 6, opal: 2, cap: 3 },
+    shell: 0x453576,
+    stripe: 0xffdc62,
+    skin: 0xbca1ee,
+  },
+};

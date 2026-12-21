@@ -18,11 +18,17 @@ Use Node 24. Work from this folder. Make the smallest change at the appropriate 
 
 `content/world.js` owns ingredients, routes and costs. Register new commands in the narrowest action table. Grant rewards in rules, never on a button click or after a network send. Seeds are free so spending the last meal cannot strand a traveler. Crops use elapsed time even while away; changing places ripens all beds. No hunger timer while offline.
 
+## Lanternwake journals
+
+Version 2 keeps the same localStorage key and SQLite table. `core/save.js` explicitly upgrades a valid v1 bag, assigns original spots, preserves timers and rejects incomplete journals. `core/workshop.js` remembers the last spot even for packed pieces; only displayed locations are reserved and public. At capacity new builds go into storage. `content/lantern.js` contains recipes, spots and dye costs; `core/kitchen.js` handles cooking and serving. The Hollow unlock comes from eating a pie on the travel map, never from opening a panel.
+
 ## Caravan lifecycle
 
-`POST session` sets a path-scoped, HttpOnly same-browser key. `GET rooms` lists only single-seat caravans by public trail ID. `socket` accepts `start` with an optional ID, then small commands. The server derives seat, time and rolls. One active socket per journal. `core/play.js` projects a player's own inventory, the other deck and only exposed stones. Trade IDs and both balances are checked on acceptance. The store commits changed homes together **before** publish. A departing player takes their save; pending trade and bridge disappear. The last player can finish the vault alone or let someone else join. The last departure drops the room, not the journals.
+`POST session` sets a path-scoped, HttpOnly same-browser key. `GET rooms` lists only single-seat caravans by public trail ID. `socket` accepts `start` with the journal version and optional room ID, then small commands. Stale clients must refresh. The server derives seat, time and rolls. One active socket per journal. `core/play.js` projects a player's own inventory, the other deck and only exposed stones. Trade IDs and both balances are checked on acceptance. The store commits changed homes together **before** publish. A departing player takes their save; pending trade and bridge disappear. The last player can finish the vault alone or let someone else join. The last departure drops the room, not the journals.
 
 This is a bounded, single-writer room service (48 rooms × 2 seats configured; not a load benchmark). To scale beyond one process, first partition ownership of both rooms and active journals; never put independent writers behind round robin. Sessions are browser-local, not accounts. SQLite uses WAL. With the service identity, `node scripts/backup.mjs source.sqlite unused.sqlite` takes an online snapshot. Restore to a **separate** location and verify it before cutting over; never copy a live DB without its WAL or overwrite a running database.
+
+`core/flight.js` generates one seven-row sky per room. Every board has a reachable 11-light path even without the gust. `steer` includes the launch ID, expected step and lane. Either linked pilot can move; a stale move is refused. Only pilots who steered get a payout, and both steering twice adds one silk each on a win. Departures re-index contributions before another member can join. Only the finish, dye collection and record persist, not the board.
 
 ## Play and test
 
@@ -30,7 +36,15 @@ This is a bounded, single-writer room service (48 rooms × 2 seats configured; n
 
 Tap the garden, cottage or snail, or use the six toolbar actions. Drag to orbit; wheel zooms. The book hint leads to the next goal; the backpack holds a journal and inventory. Menu → Return to title leaves a caravan. Keyboard: Tab and Enter for buttons, Esc to close a page. In Play together, create or join a public two-player trail. Use the travelers button to bridge, visit and trade. Open Ruins on both devices. Misses cost light; losing never destroys a home. Solo saves and online saves are separate; clearing site data loses access to both.
 
-`client/session.js` supplies the same projected state to `main.js` from storage or the network. `homestead.js` and `expedition.js` compose views, `guide.js` suggests the next task. `scene/` is a lazy, replaceable Three.js diorama; use `shapes.js` batches for geometry, `deck.js` for deck layout and `valley.js` for biome palettes. A new recipe using `plans` already has cost, journal, action and workshop support; add its visible model in `cottage.js` and exercise it in `tests/journey.test.js`. The data-only fixture there checks the boundary. Keep asset URLs relative. The title illustration is original generated key art, separate from the playable meshes; the build includes the font, three.js and icon licenses.
+`client/session.js` supplies the same projected state to `main.js` from storage or the network. `homestead.js` and `expedition.js` compose views, `guide.js` suggests the next task. `scene/` is a lazy, replaceable Three.js diorama; use `shapes.js` batches for geometry, `deck.js` for deck layout and `valley.js` for biome palettes. A new recipe using `plans` already has cost, journal, action and workshop support; add its visible model in `cottage.js` and exercise it in `tests/journey.test.js`. The data-only fixture there checks the boundary. Keep asset URLs relative. The title and Lanternwake postcard are original generated illustrations, separate from the playable meshes; the build includes the font, three.js and icon licenses.
+
+## Lanternwake · how to play and verify
+
+Open **Lanternwake → Kitchen**. Harvest a potato and a carrot, cook a pocket pie, then feed it to Puddle. Gather a glowcap and give one to Luma on the trail. Ask her to travel with you for double servings. Grow dewmint and sunberries for tea. Honey buns ripen beds and glow soup adds two sparks to the next vault you personally start. All bag items can be traded.
+
+After one visit to Glowcap Hollow, launch a lantern from any biome. Tap the outlined row. Stars give two light, sparks one; storms take two. One gust allows a two-lane jump. At 5/8/11 light earn 1/2/3 silk. With a bridge a neighbor can help even before discovering the Hollow. Dye Puddle with silk, or save for the moon lily pond or wish balloon. Open **Build → Arrange**, pick a piece and tap any open spot. Six positions fit seven designs, so pack one to make room.
+
+Run the full reduced-motion set with `npm run test:browser` or isolate `CHECK=festival` (solo, touch, move and reload) and `CHECK=relay` (paired flight, bonus, dye, visitor and rejoin). Run `CHECK=motion npm run test:browser` separately for the moving scene and stable trail controls. `client/festival.js` owns the new pages; `client/scene/cottage.js` owns anchor coordinates and local models. The art and sky are bundled, no external requests required.
 
 ## Operations
 

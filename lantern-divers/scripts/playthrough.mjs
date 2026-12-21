@@ -30,7 +30,8 @@ const delay = (ms) => new Promise((ok) => setTimeout(ok, ms)),
 async function device(width, height, touch) {
   const ctx = await browser.newContext({
     viewport: { width, height },
-    deviceScaleFactor: 1,
+    // Optional software WebGL budget. CSS viewports and all hit checks stay intact.
+    deviceScaleFactor: Number(process.env.QA_DPR || 1),
     isMobile: touch,
     hasTouch: touch,
   });
@@ -182,13 +183,18 @@ try {
   const desk = await device(1160, 820, false);
   await shot(desk, "harbor");
   await click(desk, "solo");
+  // The first click loads WebGL before connecting. Wait for a mounted dive
+  // before applying the much shorter in-room action deadline.
+  await desk.locator("body.dive #stage canvas").waitFor({ state: "visible" });
   await until(desk, (s) => s.phase === "dive", "solo dive");
-  await desk.locator("#stage canvas").waitFor({ state: "visible" });
   await checkDiveView(desk);
   await shot(desk, "dock");
   await click(desk, "pulse");
   await until(desk, (s) => s.beacon?.by === s.you, "lantern echo");
   await desk.locator("#waypoint").filter({ hasText: "Starlace" }).waitFor();
+  // The keyboard driver presses full axes, not the compass's exact diagonal.
+  // Clear the two pier pilings before strafing west to the ray.
+  await swimTo(desk, [0, -4, 0]);
   await swimTo(desk, [-3, -4, -0.35], 0.98);
   await desk.locator("#pulse:enabled").waitFor();
   await click(desk, "pulse");
@@ -249,6 +255,7 @@ try {
   await desk.locator("#loading").waitFor({ state: "hidden" });
   latest.delete(desk);
   await click(desk, "solo");
+  await desk.locator("body.dive #stage canvas").waitFor({ state: "visible" });
   await until(
     desk,
     (s) => s.chapterDone && s.profile.lens === 3,
@@ -267,14 +274,20 @@ try {
   await join.waitFor();
   assert.equal(await join.getAttribute("data-room-id"), host.id);
   await join.click();
-  await phone.bringToFront();
-  console.log("Boarded, launching crew");
-  await phone.locator("#launch").tap({ timeout: 60000 });
   await until(
     desk,
-    (s) => s.phase === "dive" && s.crew.length === 2,
-    "crew launch",
+    (s) => s.id === host.id && s.crew.length === 2,
+    "guest seated",
   );
+  await phone.bringToFront();
+  console.log("Boarded, launching crew");
+  await phone.locator("#launch:enabled").tap({ timeout: 60000 });
+  const underway = (s) =>
+    s.id === host.id && s.phase === "dive" && s.crew.length === 2;
+  await Promise.all([
+    until(phone, underway, "host launch"),
+    until(desk, underway, "guest launch"),
+  ]);
   await checkDiveView(phone, true);
   await phone.locator("#interact").tap();
   await until(desk, (s) => s.quest === d.requests[0].id, "shared request");

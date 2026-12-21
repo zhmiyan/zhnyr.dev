@@ -45,6 +45,21 @@ export async function checkDiveView(p, touch = false) {
     ...(touch ? ["#stick", "#rise", "#sink"] : []),
   ];
   if (await p.locator("#interact").isVisible()) targets.push("#interact");
+  if (await p.locator("#open-map").isVisible()) {
+    targets.push("#open-map");
+    const space = await p.evaluate(() => {
+      const rect = (sel) => document.querySelector(sel).getBoundingClientRect();
+      const map = rect("#open-map");
+      return Math.min(
+        rect("#log-toggle").left - map.right,
+        map.left - rect(".instruments").right,
+      );
+    });
+    assert.ok(
+      space >= 4,
+      `Map needs its own space between air and Logbook, gap ${space}`,
+    );
+  }
   for (const sel of targets) {
     assert.ok(
       await p.locator(sel).evaluate((el) => {
@@ -95,18 +110,12 @@ export async function leaveWithFullscreen(p) {
   }
   await p.locator("#leave").click();
   await p.locator("#solo").waitFor();
-  assert.ok(
-    (await p.evaluate(() => !document.fullscreenElement)) ||
-      (await p
-        .waitForFunction(() => !document.fullscreenElement, null, {
-          timeout: 1500,
-        })
-        .then(
-          () => true,
-          () => false,
-        )),
-    "restore normal browser mode on shore",
-  );
+  // The lobby stops the world animation. Observe the browser's real fullscreen
+  // state independently of frame delivery, including on a busy software GPU.
+  await p.waitForFunction(() => !document.fullscreenElement, null, {
+    polling: 50,
+    timeout: 8000,
+  });
 }
 export async function inLog(p, id) {
   await openLog(p);

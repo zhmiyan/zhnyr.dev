@@ -1,6 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { play, room, view } from '../core/play.js';
 import { check } from '../core/rules.js';
+import { departFlight } from '../core/flight.js';
 
 // Single writer per journal. Membership and transient puzzles live only in this process.
 export function directory(store, draw) {
@@ -49,7 +50,16 @@ export function directory(store, draw) {
             dirty.map((i) => next.homes[i]),
           );
         r.state = next;
-        const shared = ['bridge', 'offer', 'accept', 'cancel', 'enter', 'flip'].includes(cmd.type);
+        const shared = [
+          'bridge',
+          'offer',
+          'accept',
+          'cancel',
+          'enter',
+          'flip',
+          'launch',
+          'steer',
+        ].includes(cmd.type);
         publish(r, shared ? null : seat, next.notice);
       },
       leave() {
@@ -61,6 +71,7 @@ export function directory(store, draw) {
           rooms.delete(r.id);
           return;
         }
+        departFlight(r.state, seat);
         Object.assign(r.state, { linked: false, visiting: [false, false], offer: null });
         publish(r, null, 'Your neighbor left. The trail is still open.');
       },

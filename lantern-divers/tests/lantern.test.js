@@ -34,6 +34,30 @@ test("a distant flash gives a lead, not credit; a buddy's close echo charts a sp
   assert.ok(!g.observe({ ...s, now: 9500 }).discovery);
   assert.ok(game.lantern(d, store).found.has(q.id));
 });
+test("switching to an idle tab keeps the previous diver's notes and fastest Starwake time", () => {
+  const store = memory(),
+    first = game.lantern(d, store),
+    next = game.lantern(d, store);
+  first.observe(state(game.wildlife[0].at));
+  const s = state(d.dock);
+  s.beacon = null;
+  assert.ok(first.start(s));
+  for (const gate of game.gates) {
+    s.now += 1400;
+    s.crew[0].pos = gate;
+    first.observe(s);
+  }
+  first.observe(null);
+  assert.ok(first.best > 0);
+  next.observe({ ...state(game.wildlife[1].at), id: "next" });
+  const reopened = game.lantern(d, store);
+  assert.deepEqual(
+    [...reopened.found],
+    game.wildlife.slice(0, 2).map((a) => a.id),
+  );
+  assert.equal(reopened.best, first.best);
+});
+
 test("no scans through a wall and no dependence on writable storage", () => {
   const a = game.wildlife[0].at,
     b = [a[0], a[1], a[2] + 2];

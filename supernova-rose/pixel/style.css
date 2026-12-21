@@ -1,0 +1,3 @@
+main { background: radial-gradient(ellipse at 50% 90%, #12182f, #0b1024 48%, #050619 84%, #040516); }
+#bloom { width: min(100vw, 61dvh); aspect-ratio: 62 / 100; }
+#sky, #bloom { image-rendering: pixelated; }

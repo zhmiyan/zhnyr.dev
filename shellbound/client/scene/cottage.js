@@ -66,58 +66,116 @@ export function cottage(deck, part) {
     -0.34,
   );
 }
-export function addition(id, deck, part) {
-  let wheel;
-  if (id === 'mill')
-    wheel = part(
-      deck,
-      'shop',
-      ({ box, orb }) => {
-        for (let i = 0; i < 4; i++) {
-          const a = (i * Math.PI) / 2;
-          box(wall, Math.cos(a) * 0.455, Math.sin(a) * 0.455, 0, 0.79, 0.174, 0.076, a);
-          box(beam, Math.cos(a) * 0.45, Math.sin(a) * 0.45, 0.04, 0.87, 0.045, 0.043, a);
-        }
-        orb(warm, 0, 0, 0.08, 0.153);
-      },
-      1.52,
-      1.55,
-      -0.65,
-    );
-  part(deck, 'shop', (g) => {
-    const { box, orb, cone, log } = g;
-    if (id === 'mill') {
-      log(wall, 1.52, 0.76, -1.11, 0.387, 1.52, 0.387);
-      cone(tile, 1.52, 1.85, -1.11, 0.548, 0.73, 0.548);
+// Anchors are outside the kitchen beds, the cottage and the crossing path.
+const pads = {
+  west: [-2.75, 0],
+  east: [2.94, 0.04],
+  porch: [-1.68, 1.16],
+  bank: [1.56, 1.38],
+  ridge: [1.6, -1.08],
+  sky: [0.28, -1.43],
+};
+const models = {
+  bench({ box }) {
+    box(wood, 0, 0.31, 0, 1, 0.11, 0.43);
+    box(wood, 0, 0.6, -0.19, 1, 0.21, 0.08);
+    for (const x of [-0.34, 0.34]) box(beam, x, 0.16, 0, 0.1, 0.31, 0.25);
+  },
+  lamp({ log, orb, cone, rod }) {
+    for (const side of [-1, 1]) {
+      const x = side * 0.31;
+      log(beam, x, 0.55, 0, 0.049, 1.1, 0.049);
+      orb(warm, x, 1.18, 0, 0.19, 0.25, 0.19);
+      cone(tile, x, 1.44, 0, 0.23, 0.17, 0.23);
     }
-    if (id === 'lamp')
-      for (const side of [-1, 1]) {
-        log(beam, side * 2.54, 0.789, 0.942, 0.052, 1.58, 0.052);
-        orb(warm, side * 2.54, 1.51, 0.942, 0.196, 0.254, 0.196);
-        cone(tile, side * 2.54, 1.762, 0.942, 0.247, 0.18, 0.247);
+    rod(beam, [-0.31, 0.78, 0], [0.31, 0.78, 0], 0.045);
+  },
+  mill({ log, cone }) {
+    log(wall, 0, 0.76, 0, 0.38, 1.52, 0.38);
+    cone(tile, 0, 1.85, 0, 0.54, 0.73, 0.54);
+  },
+  tent({ box, orb }) {
+    box(wood, 0, 0.31, 0, 0.93, 0.6, 0.65);
+    for (const x of [-0.39, 0.39]) box(beam, x, 0.89, -0.18, 0.062, 1.25, 0.069);
+    for (let i = 0; i < 6; i++) {
+      const c = i % 2 ? wall : tile,
+        x = -0.49 + i * 0.196;
+      box(c, x, 1.37, 0, 0.201, 0.1, 0.94, 0, 0.34);
+      orb(c, x, 1.18, 0.44, 0.11, 0.12, 0.06);
+      orb(i % 2 ? warm : 0x72b87e, x, 0.73, 0.17, 0.1, 0.12, 0.105);
+    }
+  },
+  tower({ log, box, cone }) {
+    log(beam, 0, 1.26, 0, 0.15, 2.52, 0.15);
+    cone(tile, 0, 2.5, 0, 0.425, 0.55, 0.425);
+    for (let j = 0; j < 3; j++) box(warm, 0, 3.08, 0, 0.145, 0.94, 0.14, (j * Math.PI) / 3);
+  },
+  lily({ log, orb, rock }) {
+    log(0x35677a, 0, 0.14, 0, 0.49, 0.24, 0.33);
+    log(0x61efe6, 0, 0.27, 0, 0.46, 0.04, 0.31);
+    for (let i = 0; i < 12; i++) {
+      const a = (i * Math.PI) / 6;
+      rock(
+        i % 2 ? 0x6a94b1 : 0x9bbfc5,
+        0.46 * Math.cos(a),
+        0.21,
+        0.32 * Math.sin(a),
+        0.109,
+        0.13,
+        0.095,
+      );
+    }
+    for (const side of [-1, 1]) orb(0x399b6c, side * 0.22, 0.31, 0.015, 0.21, 0.023, 0.16);
+    for (let i = 0; i < 8; i++) {
+      const a = (i * Math.PI) / 4;
+      orb(
+        i % 2 ? 0xffa4c7 : 0xffe5fa,
+        0.144 * Math.cos(a),
+        0.42,
+        0.13 * Math.sin(a),
+        0.067,
+        0.154,
+        0.068,
+        -0.86,
+        0,
+        -a,
+      );
+    }
+    orb(warm, 0, 0.46, 0, 0.12);
+  },
+  balloon({ log, orb, rod }) {
+    log(wood, 0, 0.24, 0, 0.24, 0.4, 0.24);
+    log(warm, 0, 0.4, 0, 0.26, 0.08, 0.26);
+    for (let i = 0; i < 8; i++) {
+      const a = (i * Math.PI) / 4,
+        x = Math.cos(a),
+        z = Math.sin(a);
+      rod(beam, [x * 0.2, 0.4, z * 0.2], [x * 0.3, 1.21, z * 0.3], 0.018);
+      orb(i % 2 ? 0xff6c5e : 0xffce70, x * 0.31, 1.51, z * 0.31, 0.23, 0.61, 0.23);
+    }
+    orb(tile, 0, 1.54, 0, 0.43, 0.62, 0.43);
+    orb(warm, 0, 2.13, 0, 0.108);
+  },
+};
+export function addition(id, spot, deck, part) {
+  const [x, z] = pads[spot];
+  const piece = part(deck, 'arrange', models[id], x, 0.04, z);
+  piece.name = 'piece:' + id;
+  if (spot === 'east' || spot === 'bank') piece.scale.setScalar(0.78);
+  if (id !== 'mill') return;
+  return part(
+    piece,
+    'arrange',
+    ({ box, orb }) => {
+      for (let i = 0; i < 4; i++) {
+        const a = (i * Math.PI) / 2;
+        box(wall, Math.cos(a) * 0.455, Math.sin(a) * 0.455, 0, 0.79, 0.174, 0.076, a);
+        box(beam, Math.cos(a) * 0.45, Math.sin(a) * 0.45, 0.04, 0.87, 0.045, 0.043, a);
       }
-    if (id === 'bench') {
-      box(wood, -1.43, 0.314, 1.06, 1, 0.112, 0.432);
-      box(wood, -1.43, 0.6, 0.874, 1, 0.214, 0.077);
-      for (const x of [-1.78, -1.1]) box(beam, x, 0.157, 1.06, 0.1, 0.314, 0.25);
-    }
-    if (id === 'tent') {
-      box(wood, -2.675, 0.32, 0, 0.93, 0.6, 0.685);
-      for (const x of [-3.065, -2.28]) box(beam, x, 0.89, -0.18, 0.062, 1.25, 0.069);
-      for (let i = 0; i < 6; i++) {
-        const c = i % 2 ? wall : tile,
-          x = -3.165 + i * 0.198;
-        box(c, x, 1.37, 0, 0.202, 0.1, 1.02, 0, 0.34);
-        orb(c, x, 1.155, 0.5, 0.112, 0.123, 0.062);
-        orb(i % 2 ? warm : 0x72b87e, x, 0.73, 0.17, 0.1, 0.12, 0.105);
-      }
-    }
-    if (id === 'tower') {
-      log(beam, 0.237, 1.26, -1.52, 0.15, 2.52, 0.15);
-      cone(tile, 0.237, 2.5, -1.52, 0.425, 0.55, 0.425);
-      for (let j = 0; j < 3; j++)
-        box(warm, 0.237, 3.08, -1.52, 0.145, 0.94, 0.14, (j * Math.PI) / 3);
-    }
-  });
-  return wheel;
+      orb(warm, 0, 0, 0.08, 0.153);
+    },
+    0,
+    1.55,
+    0.46,
+  );
 }

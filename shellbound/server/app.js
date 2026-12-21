@@ -3,6 +3,7 @@ import { randomBytes } from 'node:crypto';
 import { WebSocketServer } from 'ws';
 import { openStore } from './store.js';
 import { directory } from './rooms.js';
+import { journalVersion } from '../core/save.js';
 import { RuleError, check } from '../core/rules.js';
 
 const base = '/shellbound/';
@@ -69,6 +70,7 @@ export function createService({ dbPath, origin, draw = Math.random, serve }) {
           const cmd = JSON.parse(data);
           if (session) return session.act(cmd);
           check(cmd?.type === 'start');
+          check(cmd.version === journalVersion, 'Refresh Shellbound to load the latest caravan.');
           session = rooms.join({ key, send }, cmd.id);
         } catch (e) {
           if (!(e instanceof RuleError || e instanceof SyntaxError))

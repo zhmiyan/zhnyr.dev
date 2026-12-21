@@ -1,4 +1,4 @@
-import { places, items, plans, crops } from '../content/world.js';
+import { places, items, crops } from '../content/world.js';
 import { check, lookup, spend } from './rules.js';
 export const biteWindow = 2700;
 export const actions = {
@@ -14,25 +14,11 @@ export const actions = {
   gather(home, cmd, now) {
     check(now >= home.forage, 'Give the trail time to refill.');
     const item = places[home.place].find,
-      n = home.pet === 'grove' ? 3 : 2;
+      n = (home.pet === 'grove' ? 3 : 2) + (home.tea ? 2 : 0);
+    if (home.tea) home.tea--;
     home.forage = now + 18000;
     home.bag[item] += n;
     return `+${n} ${items[item]}`;
-  },
-  make(home, { id }) {
-    const plan = lookup(plans, id);
-    check(!home.built.includes(id), 'Already made.');
-    spend(home, plan.cost);
-    home.built.push(id);
-    home.shown.push(id);
-    return `${plan.name} built!`;
-  },
-  toggle(home, { id }) {
-    check(home.built.includes(id));
-    const i = home.shown.indexOf(id);
-    if (i < 0) home.shown.push(id);
-    else home.shown.splice(i, 1);
-    return `${plans[id].name} ${i < 0 ? 'on deck' : 'packed away'}.`;
   },
   tame(home) {
     const place = places[home.place];
@@ -78,6 +64,7 @@ export const actions = {
     spend(home, { [dest.meal]: 1 });
     home.place = id;
     home.day++;
+    home.lanterns = false;
     home.forage = 0;
     home.bite = 0;
     if (!home.visited.includes(id)) home.visited.push(id);

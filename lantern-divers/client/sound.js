@@ -55,6 +55,29 @@ export function soundscape(...buttons) {
       sync();
     }
   }
+  // A bowed two-part voice. Each sung note bends up toward its pitch.
+  function playCall(notes, gap = 0.26) {
+    if (!on || !ctx || !active || document.hidden) return;
+    notes.forEach((note, i) => {
+      const pitch = [220, 329.63, 440][note - 1];
+      const at = ctx.currentTime + gap * i;
+      for (const ratio of [1, 2.005]) {
+        const osc = ctx.createOscillator(),
+          env = ctx.createGain();
+        osc.frequency.setValueAtTime(pitch * ratio * 0.89, at);
+        osc.frequency.exponentialRampToValueAtTime(pitch * ratio, at + 0.09);
+        env.gain.setValueAtTime(0.0001, at);
+        env.gain.exponentialRampToValueAtTime(
+          ratio === 1 ? 0.26 : 0.054,
+          at + 0.062,
+        );
+        env.gain.exponentialRampToValueAtTime(0.0001, at + 0.95);
+        osc.connect(env).connect(master);
+        osc.start(at);
+        osc.stop(at + 1);
+      }
+    });
+  }
   function cue(name) {
     if (!on || !ctx || !active || document.hidden) return;
     const notes = {
@@ -97,6 +120,7 @@ export function soundscape(...buttons) {
   return {
     unlock,
     cue,
+    playCall,
     play(value) {
       if (active !== value) {
         active = value;

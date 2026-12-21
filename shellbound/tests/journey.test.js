@@ -35,9 +35,13 @@ test('a solo trail can reach the beacon and every companion from seed, without t
   travel('peak');
   gather();
   doIt('tame');
-  assert.deepEqual(home().friends, Object.keys(places));
   now += 20000;
   gather();
+  doIt('cook', { id: 'pie' });
+  travel('hollow');
+  gather();
+  doIt('tame');
+  assert.deepEqual(home().friends, Object.keys(places));
   for (let j = 0; j < 3; j++) {
     doIt('enter');
     for (const slot of [0, 5, 1, 6, 2, 7, 3, 8, 4, 9]) doIt('flip', { slot });

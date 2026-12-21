@@ -18,7 +18,7 @@ test(
       app.close();
     });
     const rooms = async () => (await fetch(base + 'rooms')).json();
-    async function join(id, cookie) {
+    async function join(id, cookie, version = 2) {
       cookie ??= (
         await fetch(base + 'session', { method: 'POST', headers: { Origin: origin } })
       ).headers
@@ -36,9 +36,13 @@ test(
         w.send(JSON.stringify({ type, ...data }));
         return p;
       };
-      const state = await act('start', { id });
+      const state = await act('start', { id, version });
       return { w, read, act, state, cookie };
     }
+    const outdated = await join(undefined, undefined, 1);
+    assert.equal(outdated.state.kind, 'error');
+    assert.match(outdated.state.notice, /Refresh/);
+    outdated.w.close();
     const a = await join();
     const [room] = await rooms();
     assert.equal(room.id, a.state.room);

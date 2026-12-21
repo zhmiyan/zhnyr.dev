@@ -39,7 +39,7 @@ async function game({ touch = false, denied = false } = {}) {
   );
   await p.goto(url, { waitUntil: "domcontentloaded" });
   await p.locator("#solo").click();
-  await p.locator("body.dive canvas").waitFor({ state: "visible" });
+  await p.locator("body.dive #stage canvas").waitFor({ state: "visible" });
   assert.ok(
     await p.evaluate(() => document.pointerLockElement == null),
     "entering a dive must not capture the cursor",
@@ -193,7 +193,7 @@ try {
   assert.notEqual(await cursor(), "none");
   await p.reload();
   await p.locator("#solo").click();
-  await p.locator("body.dive canvas").waitFor();
+  await p.locator("body.dive #stage canvas").waitFor();
   await p.locator("#log-toggle").click();
   assert.equal(
     await p.locator("#mouse-sensitivity").inputValue(),
@@ -218,7 +218,9 @@ try {
   await fb.p.mouse.down();
   await fb.p.mouse.move(fb.x + 64, fb.y, { steps: 5 });
   assert.equal(
-    await fb.p.locator("canvas").evaluate((el) => getComputedStyle(el).cursor),
+    await fb.p
+      .locator("#stage canvas")
+      .evaluate((el) => getComputedStyle(el).cursor),
     "none",
     "hide cursor during fallback drag",
   );

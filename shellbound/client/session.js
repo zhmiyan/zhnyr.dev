@@ -1,5 +1,5 @@
 import { room, view, play } from '../core/play.js';
-import { fresh, restore } from '../core/save.js';
+import { fresh, restore, journalVersion } from '../core/save.js';
 const saveKey = 'shellbound:solo';
 export function solo(update, fail) {
   let raw = localStorage.getItem(saveKey);
@@ -45,7 +45,7 @@ export async function online(id, update, fail, lost) {
   const send = (value) => {
     if (ws.readyState === 1) ws.send(JSON.stringify(value));
   };
-  ws.onopen = () => send({ type: 'start', id });
+  ws.onopen = () => send({ type: 'start', id, version: journalVersion });
   ws.onmessage = (event) => {
     if (closed) return;
     clearTimeout(timeout);

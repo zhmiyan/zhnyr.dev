@@ -6,8 +6,29 @@ import { crew, ruin } from './expedition.js';
 import { garden, trail, map, shop, bag, fish } from './homestead.js';
 import { toggleSound, chime } from './sound.js';
 import { $, icon, detail, el, button, tool, link, command, note, row } from './ui.js';
-const pages = { garden, trail, map, shop, bag, fish, crew, ruin, menu };
+import { festival, kitchen, flight, arrange, dyes } from './festival.js';
+const pages = {
+  festival,
+  kitchen,
+  flight,
+  arrange,
+  dyes,
+  garden,
+  trail,
+  map,
+  shop,
+  bag,
+  fish,
+  crew,
+  ruin,
+  menu,
+};
 const titles = {
+  festival: 'Lanternwake',
+  kitchen: 'Trail kitchen',
+  flight: 'Lantern flight',
+  arrange: 'Arrange deck',
+  dyes: 'Shell dyes',
   garden: 'Kitchen garden',
   trail: 'Along the trail',
   map: 'Feed Puddle',
@@ -46,11 +67,14 @@ function notify(text) {
 }
 function dismiss() {
   dialog.close();
+  delete world.dataset.reading;
   current = null;
   message.textContent = '';
 }
 function show(id) {
   current = id;
+  dialog.dataset.page = id;
+  world.dataset.reading = id;
   message.textContent = '';
   $('#notice').textContent = '';
   $('#heading').textContent = titles[id];
@@ -63,7 +87,9 @@ function renderPage() {
   if (!current || !state || !pages[current]) return;
   const scroll = body.scrollTop,
     focus = [...body.querySelectorAll('button,select')].indexOf(document.activeElement);
-  body.replaceChildren(...pages[current]({ h: state.home, state, act, send, now: now(), draft }));
+  body.replaceChildren(
+    ...pages[current]({ h: state.home, state, act, send, now: now(), draft, refresh: renderPage }),
+  );
   body.scrollTop = scroll;
   if (focus >= 0) body.querySelectorAll('button,select')[focus]?.focus({ preventScroll: true });
 }
@@ -129,6 +155,7 @@ function paint() {
     tool('Menu', () => show('menu'), 'menu'),
   );
   $('#tools').replaceChildren(...tools);
+  $('#festival').classList.toggle('ping', !!state.flight && !state.flight.end);
   $('#dock [data-panel=ruin]').classList.toggle('ping', !!state.ruin && !state.ruin.end);
 }
 async function display() {
@@ -165,7 +192,9 @@ function update(next) {
   paint();
   renderPage();
   notify(next.notice);
-  if (next.notice) chime(travel ? [392, 494, 587, 784] : [659, 880]);
+  if (next.flight && current === 'flight' && next.flight.path.length)
+    chime(next.flight.end ? [523, 659, 784, 1047] : [392 + next.flight.score * 42]);
+  else if (next.notice) chime(travel ? [392, 494, 587, 784] : [659, 880]);
 }
 function leave(why) {
   dismiss();
@@ -238,8 +267,20 @@ setInterval(() => {
   let tick;
   if (current === 'fish')
     tick = !h.bite ? 'idle' : t < h.bite ? 'wait' : t <= h.bite + biteWindow ? 'bite' : 'miss';
-  else if (current === 'trail' || current === 'garden')
-    tick = [h.forage, ...h.beds.map((b) => b?.ready || 0)]
+  else if (current === 'kitchen') tick = h.beds.some((b) => b && b.ready > t) ? 'growing' : 'ready';
+  else if (current === 'trail') {
+    // Preserve other controls (and keyboard focus) across cooldown ticks.
+    const wait = Math.max(0, Math.ceil((h.forage - t) / 1000));
+    const gather = body.querySelector('[data-act=gather]');
+    const label = wait ? `${wait}s` : 'Gather';
+    if (gather && gather.textContent !== label) {
+      gather.textContent = label;
+      gather.disabled = wait > 0;
+    }
+    return;
+  } else if (current === 'garden')
+    tick = h.beds
+      .map((b) => b?.ready || 0)
       .map((r) => Math.max(0, Math.ceil((r - t) / 1000)))
       .join();
   else return;
@@ -249,6 +290,7 @@ setInterval(() => {
     renderPage();
   }
 }, 140);
+$('#festival').prepend(icon('festival'));
 $('#solo').prepend(icon('snail'));
 $('#online').prepend(icon('crew'));
 $('#close').append(icon('close'));

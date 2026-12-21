@@ -15,8 +15,23 @@ test("a new browser build pins local assets without packaging the room server or
   try {
     assert.equal(run().status, 0, "build the browser-only delivery");
     const html = await readFile(join(out, "entry.html"), "utf8");
-    for (const f of ["main.js", "style.css", "dive.css"])
+    for (const f of ["main.js", "style.css", "dive.css", "song.css"])
       assert.ok(html.includes(`"./ui/${rev}/${f}"`));
+    for (const path of [
+      "song.css",
+      "song-ui.js",
+      "chart.js",
+      "sanctuary.js",
+      "shared/whalesong.js",
+      "shared/notebook.js",
+      "content/soundings.js",
+    ]) {
+      const src = path.includes("/") ? path : `client/${path}`;
+      assert.deepEqual(
+        await readFile(join(out, "assets", path)),
+        await readFile(src),
+      );
+    }
     assert.deepEqual((await readdir(out)).sort(), ["assets", "entry.html"]);
     const dirs = (await readdir(join(out, "assets"), { withFileTypes: true }))
       .filter((x) => x.isDirectory())
