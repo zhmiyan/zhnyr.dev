@@ -1,5 +1,6 @@
 // Browser checks only: screen cues, real controls, public page. No game-state injection or debug switches.
 import { checkNight } from "./night-check.mjs";
+import { tours } from "../game/express.js";
 import { lines } from "../game/station.js";
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
@@ -158,7 +159,7 @@ async function checkKitSelection(p) {
     "keyboard players can still see which upgrade has focus",
   );
 }
-async function win(p, rescue = false) {
+async function win(p, rescue = false, stop = -1) {
   const buttons = new Set();
   const key = async (k, on) => {
     if (on && !buttons.has(k)) {
@@ -185,6 +186,12 @@ async function win(p, rescue = false) {
           await p.locator("#guide-copy").innerText(),
           10,
         );
+        if (stop > 0) {
+          assert.ok(balance >= 6);
+          await p.locator("#leave-shop").click();
+          paid = true;
+          continue;
+        }
         if (rescue) assert.equal(balance, 6);
         else assert.ok([4, 6].includes(balance));
         const size = p.viewportSize();
@@ -244,6 +251,14 @@ async function win(p, rescue = false) {
       }
       if (v.mode === "Keeper’s kit") {
         await release();
+        if (stop > 0) {
+          await p.locator("#shelf-tools").click();
+          assert.ok(await p.locator("#stride").isDisabled());
+          await p.locator(stop === 1 ? "#shelf-kit" : "#shelf-charms").click();
+          await p.locator(stop === 1 ? "#lining" : "#nine").click();
+          chose = true;
+          continue;
+        }
         if (rescue)
           assert.match(
             await p.locator("#pet-ticket").innerText(),
@@ -283,7 +298,62 @@ async function win(p, rescue = false) {
     await release();
   }
 }
-try {
+async function rideExpress(id) {
+  const [p, c] = await newPage(940, 620),
+    tour = tours[id];
+  await p.locator("#service").click();
+  await p.locator("#tour").selectOption(id);
+  await p.locator("#role").selectOption(process.env.ROLE ?? "keeper");
+  await launch(p);
+  const summary = [];
+  for (const [i, stop] of tour.stops.entries()) {
+    if (i) {
+      await p.locator("#next").click();
+      await p.locator("#hud").waitFor();
+    }
+    const label = await p.locator("#line-label").innerText();
+    assert.ok(label.includes(lines[stop].name.toUpperCase()));
+    assert.ok(label.includes(`${i + 1}/3`));
+    await win(p, id === "milk" && i === 0, i);
+    const stub = await p.locator("#stub").innerText();
+    assert.ok(stub.includes(tour.name));
+    summary.push([label, stub]);
+    assert.equal(
+      await p.evaluate(
+        (key) => localStorage.getItem(key),
+        "afterbell:score:" + stop,
+      ),
+      null,
+    );
+  }
+  assert.equal(await p.locator("#next").isVisible(), false);
+  assert.ok(summary.at(-1)[1].includes(tour.paint));
+  await p.reload({ waitUntil: "domcontentloaded" });
+  await p.locator("#pass-open").click();
+  const paint = p.locator(`[data-paint="${id}"]`),
+    pass = p.locator(`[data-tour="${id}"]`);
+  assert.match(await pass.innerText(), /★/);
+  await paint.click();
+  await p.locator("#pass-mode").click();
+  assert.match(await pass.innerText(), /Unpunched/);
+  await p.reload({ waitUntil: "domcontentloaded" });
+  await p.locator("#pass-open").click();
+  assert.equal(await paint.getAttribute("aria-pressed"), "true");
+  await pass.click();
+  assert.equal(await p.locator("#tour").inputValue(), id);
+  console.log(
+    JSON.stringify({
+      base,
+      renderer: paper ? "illustrated" : "3D",
+      summary,
+      selected: tour.paint,
+      errors,
+    }),
+  );
+  assert.deepEqual(errors, []);
+  await c.close();
+}
+async function ordinary() {
   const [p, c] = await newPage(940, 620);
   assert.match(await p.locator("#role-hint").innerText(), /Peal/);
   await snap(p, "menu");
@@ -482,6 +552,10 @@ try {
       pageErrors: errors,
     }),
   );
+}
+try {
+  if (process.env.TOUR) await rideExpress(process.env.TOUR);
+  else await ordinary();
 } finally {
   await browser.close();
   if (server) await new Promise((ok) => server.close(ok));

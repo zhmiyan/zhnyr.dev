@@ -4,7 +4,7 @@ import { stepSkill } from "./skills.js";
 import { catchBand } from "./pulse.js";
 import { swat, dashStrike } from "./combat.js";
 import { moths } from "./moths.js";
-import { outfit, equip } from "./loadout.js";
+import { outfit, equip, upgrades } from "./loadout.js";
 import { collect } from "./fares.js";
 import { award, finish, tickChain } from "./score.js";
 import { ruleFor, timeLimit } from "./rules.js";
@@ -102,7 +102,8 @@ function delivery(s, a) {
   if (s.lit === route.length) {
     s.phase = "boarding";
     s.events.push("tram");
-  } else if (s.lit === 1) s.phase = "choice";
+  } else if (s.lit === 1 && s.gear.length < Object.keys(upgrades).length)
+    s.phase = "choice";
   else if (s.lit === 2) s.phase = "shop";
 }
 // Both runtimes use exactly one world step per tick, regardless of crew size.

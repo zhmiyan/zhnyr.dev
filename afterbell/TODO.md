@@ -10,6 +10,14 @@
    - [x] **1.7 Online crews.** Public waiting crews, no codes/accounts. Host launches, selects shared gear and leads travel; hand over when the host leaves. Bound clients, rooms, input rate, idle lifetime and frame sizes.
    - [x] **1.8 Play through.** Cover keyboard, touch, non-WebGL, purchases, two independent browser clients and host departure; ship from a verified revision without interrupting existing solo shifts. Document how to add content and what capacity was actually tested.
 
+## Starfall Express · acceptance checks
+
+- [ ] **Express tickets.** Three optional three-stop runs for solo or crew. Carry gear and up to four fares, restore keepers between stops, collect one total. No skipping a stop or smuggling gear into a regular trip. A restart begins a new ticket.
+- [ ] **Souvenirs.** Earn a tram paint job for each finished ticket. Track three stars per route for finishing, all three rescues and aggregate par. Keep route scores separate from ordinary records. Save rescued passengers, even on a short trip.
+- [ ] **New crew.** Add Lumi, Rook, two active skills and a fourth shelf of four relics. Use the same rules for every seat and test owned items on a through trip.
+- [ ] **Sky line.** Add Kite Market and Crown Observatory with two new passengers. Read the Halo moth’s safe center and circle the Eclipse Queen, an optional new guardian. Play in both projections.
+- [ ] **Release.** Exercise real browser trips and mobile layouts, verify the server controls the itinerary, ship only Afterbell with an empty depot, then play through HTTPS and compare the GitHub tree.
+
 ## Whisker Line · acceptance checks
 
 - [x] **Strays.** A keeper with a note can take an optional detour for one named cat per stop. Escort until the next bell; the team earns two fares and one score bonus. Damage or a departing escort lets another keeper retry. A missed cat never blocks boarding.

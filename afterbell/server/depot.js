@@ -2,8 +2,9 @@ import http from "node:http";
 import { randomBytes } from "node:crypto";
 import { performance } from "node:perf_hooks";
 import { WebSocketServer, WebSocket } from "ws";
-import { newCrew, tickCrew, seatView, choose } from "../game/shift.js";
-import { lines, nextLine, limit } from "../game/station.js";
+import { depart, onward, knownTour, tours } from "../game/express.js";
+import { tickCrew, seatView, choose } from "../game/shift.js";
+import { lines, limit } from "../game/station.js";
 import { knownRule } from "../game/rules.js";
 import { protocol } from "../game/protocol.js";
 import { roleId } from "../game/loadout.js";
@@ -37,6 +38,7 @@ export function makeDepot({ origin = "", fallback } = {}) {
                   id: r.id,
                   line: r.line,
                   rule: r.rule,
+                  tour: r.tour,
                   count: r.seats.size,
                 })),
         ),
@@ -78,6 +80,7 @@ export function makeDepot({ origin = "", fallback } = {}) {
         id: r.id,
         line: r.line,
         rule: r.rule,
+        tour: r.tour,
         host: r.host,
         you: c.slot,
         playing: !!r.state,
@@ -128,12 +131,21 @@ export function makeDepot({ origin = "", fallback } = {}) {
     r.last = Date.now();
     info(r);
   }
-  function launch(r) {
-    r.state = newCrew(
-      r.line,
-      [...r.seats.values()].map((c) => ({ slot: c.slot, role: c.role })),
-      r.rule,
-    );
+  function launch(r, connection = false) {
+    const shift = connection
+      ? onward(r.state)
+      : depart({
+          line: r.line,
+          rule: r.rule,
+          tour: r.tour,
+          seats: [...r.seats.values()].map((c) => ({
+            slot: c.slot,
+            role: c.role,
+          })),
+        });
+    if (!shift) return;
+    r.state = shift;
+    r.line = shift.line;
     for (const c of r.seats.values()) c.input = blank();
     info(r);
     frame(r);
@@ -190,11 +202,19 @@ export function makeDepot({ origin = "", fallback } = {}) {
           const rule = m.rule === undefined ? "standard" : m.rule;
           if (!knownRule(rule))
             return fail("Unknown night rule. Choose another.");
+          const tour = m.tour === undefined ? "" : m.tour;
+          if (tour !== "" && !knownTour(tour))
+            return fail("Unknown express ticket.");
           if (rooms.size >= cap.rooms)
             return fail("The depot is full. Try another crew or play solo.");
           const n = {
             id: randomBytes(4).toString("hex"),
-            line: Object.hasOwn(lines, m.line) ? m.line : "mothline",
+            tour,
+            line: tour
+              ? tours[tour].stops[0]
+              : Object.hasOwn(lines, m.line)
+                ? m.line
+                : "mothline",
             rule,
             host: 1,
             seats: new Map(),
@@ -243,14 +263,9 @@ export function makeDepot({ origin = "", fallback } = {}) {
       if (m.type === "pick") changed = choose(r.state, m.id);
       else if (m.type === "buy") changed = buy(r.state, m.id);
       else if (m.type === "continue") changed = leaveShop(r.state);
-      else if (
-        m.type === "next" &&
-        r.state.phase === "won" &&
-        nextLine(r.line)
-      ) {
-        r.line = nextLine(r.line);
+      else if (m.type === "next" && r.state.phase === "won") {
         r.last = now;
-        launch(r);
+        launch(r, true);
         return;
       } else if (
         m.type === "again" &&

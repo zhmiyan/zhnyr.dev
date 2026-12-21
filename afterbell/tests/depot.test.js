@@ -41,19 +41,36 @@ test("four actual clients fill a public lobby, play independently and keep their
     assert.match((await a.until((m) => m.type === "notice")).text, /Reload/);
     a.send({ type: "create", rule: "constructor", protocol });
     assert.match((await a.until((m) => m.type === "notice")).text, /rule/i);
+    a.send({ type: "create", tour: "constructor", protocol });
+    assert.match(
+      (await a.until((m) => m.type === "notice" || m.type === "room")).text ??
+        "",
+      /ticket/i,
+    );
     a.send({
       type: "create",
       role: "courier",
       line: "exchange",
+      tour: "milk",
+      trip: { index: 2, score: 100000 },
+      gear: ["nine"],
       rule: "lastcall",
       protocol,
     });
     const lobby = await a.until((m) => m.type === "room");
     assert.equal(lobby.you, lobby.host);
+    assert.equal(lobby.tour, "milk");
+    assert.equal(lobby.line, "mothline");
     assert.equal(lobby.rule, "lastcall");
     const list = () => fetch(url + "/crews").then((r) => r.json());
     assert.deepEqual(await list(), [
-      { id: lobby.id, line: "exchange", rule: "lastcall", count: 1 },
+      {
+        id: lobby.id,
+        line: "mothline",
+        tour: "milk",
+        rule: "lastcall",
+        count: 1,
+      },
     ]);
     const rest = [];
     for (let i = 0; i < 3; i++) {
@@ -61,6 +78,7 @@ test("four actual clients fill a public lobby, play independently and keep their
       p.send({
         type: "join",
         id: lobby.id,
+        tour: "star",
         role: i === 0 ? "nox" : "bellguard",
         rule: "swarm",
         protocol,
@@ -72,6 +90,13 @@ test("four actual clients fill a public lobby, play independently and keep their
     a.send({ type: "launch" });
     const playing = await a.until((m) => m.type === "frame");
     assert.equal(playing.state.peers.length, 3);
+    assert.deepEqual(playing.state.trip, {
+      id: "milk",
+      score: 0,
+      ms: 0,
+      cats: 0,
+      index: 0,
+    });
     assert.equal(playing.state.rule, "lastcall");
     assert.ok(playing.state.deadline > 0);
     const b = rest[0],
@@ -113,7 +138,8 @@ test("four actual clients fill a public lobby, play independently and keep their
     const surviving = await b.until(
       (m) => m.type === "frame" && m.state.peers.length === 2,
     );
-    assert.equal(surviving.state.line, "exchange");
+    assert.equal(surviving.state.line, "mothline");
+    assert.equal(surviving.state.trip.id, "milk");
     assert.equal(surviving.state.rule, "lastcall");
   } finally {
     for (const x of clients) x.terminate();
