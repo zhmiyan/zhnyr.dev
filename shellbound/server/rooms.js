@@ -1,0 +1,77 @@
+import { randomBytes } from 'node:crypto';
+import { play, room, view } from '../core/play.js';
+import { check } from '../core/rules.js';
+
+// Single writer per journal. Membership and transient puzzles live only in this process.
+export function directory(store, draw) {
+  const rooms = new Map(),
+    active = new Set();
+  function publish(r, actor, notice) {
+    r.members.forEach((m, i) =>
+      m.send({
+        kind: 'state',
+        room: r.id,
+        now: Date.now(),
+        ...view(r.state, i),
+        notice: i === actor || actor === null ? notice : null,
+      }),
+    );
+  }
+  function join(member, id) {
+    check(!active.has(member.key), 'This village is already open in another tab.');
+    const home = store.load(member.key, Date.now());
+    let r;
+    if (id === undefined) {
+      check(rooms.size < 48, 'All trails are busy.');
+      do {
+        id = randomBytes(4).toString('hex');
+      } while (rooms.has(id));
+      r = { id, members: [], state: room([]) };
+      rooms.set(id, r);
+    } else {
+      r = rooms.get(id);
+      check(r?.members.length === 1, 'That caravan is no longer open.');
+    }
+    active.add(member.key);
+    r.members.push(member);
+    r.state.homes.push(home);
+    publish(r, null, r.members.length === 2 ? 'Your neighbor has arrived!' : 'Caravan open.');
+    return {
+      act(cmd) {
+        const seat = r.members.indexOf(member);
+        const next = play(r.state, seat, cmd, Date.now(), draw);
+        const dirty = next.homes.flatMap((h, i) =>
+          JSON.stringify(h) !== JSON.stringify(r.state.homes[i]) ? [i] : [],
+        );
+        if (dirty.length)
+          store.save(
+            dirty.map((i) => r.members[i].key),
+            dirty.map((i) => next.homes[i]),
+          );
+        r.state = next;
+        const shared = ['bridge', 'offer', 'accept', 'cancel', 'enter', 'flip'].includes(cmd.type);
+        publish(r, shared ? null : seat, next.notice);
+      },
+      leave() {
+        active.delete(member.key);
+        const seat = r.members.indexOf(member);
+        r.members.splice(seat, 1);
+        r.state.homes.splice(seat, 1);
+        if (!r.members.length) {
+          rooms.delete(r.id);
+          return;
+        }
+        Object.assign(r.state, { linked: false, visiting: [false, false], offer: null });
+        publish(r, null, 'Your neighbor left. The trail is still open.');
+      },
+    };
+  }
+  return {
+    join,
+    list: () =>
+      Array.from(rooms.values())
+        .filter((r) => r.members.length === 1)
+        .map(({ id }) => ({ id })),
+    count: () => active.size,
+  };
+}

@@ -1,9 +1,30 @@
 import { actions } from './home.js';
 import { lookup, check } from './rules.js';
+import { caravan } from './caravan.js';
+import { ruins, visibleRuin } from './ruins.js';
+const shared = { ...caravan, ...ruins };
+export function room(homes) {
+  return { homes, visiting: [false, false], linked: false, offer: null, ruin: null, serial: 0 };
+}
+export function view(state, seat) {
+  const peer = state.homes[1 - seat];
+  return {
+    home: state.homes[seat],
+    seat,
+    peer: peer ? { shown: peer.shown, pet: peer.pet, beds: peer.beds, place: peer.place } : null,
+    visiting: state.visiting,
+    linked: state.linked,
+    offer: state.offer,
+    ruin: visibleRuin(state.ruin),
+  };
+}
 // Work on a draft: invalid commands and failed commits cannot leave partial changes.
 export function play(state, seat, cmd, now, draw) {
   const next = structuredClone(state);
   check(next.homes[seat] && cmd && typeof cmd === 'object');
-  next.notice = lookup(actions, cmd.type)(next.homes[seat], cmd, now, draw);
+  check(typeof cmd.type === 'string');
+  next.notice = Object.hasOwn(shared, cmd.type)
+    ? shared[cmd.type](next, seat, cmd, now, draw)
+    : lookup(actions, cmd.type)(next.homes[seat], cmd, now, draw);
   return next;
 }
