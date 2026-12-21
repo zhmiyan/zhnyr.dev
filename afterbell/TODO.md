@@ -12,12 +12,14 @@
 
 ## Lantern Pier · expansion checks
 
-- [ ] **Encounters.** Spawn from a station score. Keep the Yard gentle; telegraph locked lanes and ground strikes. Dodging or interrupting must work. Pay each defeat once.
-- [ ] **Extension.** Board a fourth, four-bell station, with three clocks, its own scenery and an optional final guardian. No fixed third-bell ending or compulsory kills.
-- [ ] **Keepers.** Give all five roles a distinct skill. Show the effect, recovery, costume and input in solo and co-op. Introduce two gear choices and keep the shop exit reachable.
-- [ ] **Night pass.** Earn permanent station stamps on this browser. Preserve original solo records, keep crew results separate and teach enemy counters without pausing the crew.
-- [ ] **Authoring.** Prove data-only additions run on the real simulation. Fail the build on invalid references; document extension points.
-- [ ] **Playthrough.** Complete the route, exercise touch and illustrated mode, board as a two-browser crew, check host departure and verify the release on HTTPS.
+- [x] **Encounters.** Spawn from a station score. Keep the Yard gentle; telegraph locked lanes and ground strikes. Dodging or interrupting must work. Pay each defeat once.
+- [x] **Extension.** Board a fourth, four-bell station, with three clocks, its own scenery and an optional final guardian. No fixed third-bell ending or compulsory kills.
+- [x] **Keepers.** Give all five roles a distinct skill. Show the effect, recovery, costume and input in solo and co-op. Introduce two gear choices and keep the shop exit reachable.
+- [x] **Night pass.** Earn permanent station stamps on this browser. Preserve original solo records, keep crew results separate and teach enemy counters without pausing the crew.
+- [x] **Authoring.** Prove data-only additions run on the real simulation. Fail the build on invalid references; document extension points.
+- [x] **Playthrough.** Complete the route, exercise touch and illustrated mode, board as a two-browser crew, check host departure and verify the release on HTTPS.
+
+**Release checks:** 29 rules, content, model and network tests passed. Local 3D play completed all four stops. On HTTPS, Nox boarded the Pier tram in 15.9s with zero moth kills; the two stamps survived reload. Two independent illustrated browser clients (Pip and Nox) used their own skills, took shared gear, spent fares, boarded together, earned crew credit and changed host at Chime Exchange. A touch-emulated phone used Hush while moving and rotated. The Regent defeat path was checked in simulation; physical phones and sustained multiplayer load have not been tested.
 
 ## Original Night Line · release evidence
 
