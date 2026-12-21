@@ -112,6 +112,14 @@ try {
     await click("#zoom");
     assert.equal(await page.getAttribute("#zoom", "aria-pressed"), "true");
     await click("#zoom");
+    assert.equal(await page.getAttribute("#zoom", "aria-pressed"), "false");
+    // The button changes right away; the world uses the new projection on its next draw.
+    await page.evaluate(
+      () =>
+        new Promise((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+        ),
+    );
     const wrong = byId("B3");
     const miss = new Vector3(
       wrong.x,
@@ -125,6 +133,11 @@ try {
       await shoot(
         r.x + (r.width * (1 + miss.x)) / 2,
         r.y + (r.height * (1 - miss.y)) / 2,
+      );
+      assert.equal(
+        await page.textContent("#darts"),
+        String(2 - i),
+        `wrong package ${i + 1}, ${touch ? "touch" : "mouse"}: ${await page.textContent("#stage-note")}`,
       );
     }
     await page.waitForSelector("#result");
