@@ -1,152 +1,151 @@
-// A point is a digit, not a pixel from an image. Rotate its location but keep
-// the glyph upright so that a 6 never turns into a 9 during the orbit.
+// A dark botanical portrait. Only the positions move: all type stays upright.
 const grid = `@@petals.txt@@`.split('\n');
-const colors = ['#7b2464','#9a1b5d','#be1655','#e71852','#ff2a54',
-  '#ff5066','#ff8280','#ffb38e','#ffdeaf','#fffbea'];
-const period = 120000;
+const petals = ['#540b32','#800f3a','#b1073f','#dc103f','#ff1c49',
+  '#ff385b','#ff6f83','#ff9fa6','#ffd0ba','#fff5ea'];
+const leaves = ['#155350','#117258','#158960','#17a675','#2bc48b',
+  '#49d695','#67e9aa','#97f3c9','#c8ffce','#f4ffe4'];
 const canvas = document.querySelector('#bloom');
 const pen = canvas.getContext('2d');
-const lens = document.querySelector('#lens');
-const detail = lens.getContext('2d');
-const stage = document.querySelector('main');
-const pause = document.querySelector('#pause');
-const magnify = document.querySelector('#magnify');
+const sky = document.querySelector('#sky');
+const night = sky.getContext('2d');
+const sprites = document.createElement('canvas');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const points = [];
-const half = (grid.length - 1) / 2;
-for (const [y, row] of grid.entries()) {
-  for (const [x, digit] of [...row].entries()) {
-    if (digit !== '.') points.push({x: x - half, y: y - half, d: Number(digit)});
+const turn = Math.PI * 2;
+const period = 120000;
+let playing = !reduced.matches, elapsed = 0, previous = 0, frame = 0;
+let size, pitchY;
+
+// The map has two ten-stop palettes: 0–9 for petals, a–j for the greens.
+// The latter are also painted as 0–9; a dot is empty sky.
+for (const [row, line] of grid.entries()) {
+  for (const [col, glyph] of [...line].entries()) {
+    if (glyph === '.') continue;
+    const x = (col + .5) / line.length - .5;
+    const y = (row + .5) / grid.length - .5;
+    const ink = parseInt(glyph, 20);
+    const depth = ink < 10 ? Math.sqrt(Math.max(0, 1 - 3.9 * x * x)) : 1 - Math.abs(x);
+    points.push({ x, y, ink, depth });
   }
 }
-const sprites = document.createElement('canvas');
-const selected = {x: 0, y: 0};
-let size = 0, elapsed = 0, previous = 0, request = 0;
-let playing = !reduced.matches, clean = false;
 
-// Small sprite strip: draw the type and its own halo just once per size.
-function makeType() {
-  size = Math.max(16, Math.ceil(canvas.width / (grid.length * 1.12)));
-  const step = size * 2;
+function prepareType() {
+  pitchY = canvas.height * .89 / grid.length;
+  size = Math.max(18, Math.ceil(pitchY));
+  const step = 2 * size;
   sprites.width = 10 * step;
-  sprites.height = step;
+  sprites.height = 2 * step;
   const ink = sprites.getContext('2d');
-  ink.font = `600 ${size * 1.18}px Plex, monospace`;
+  ink.font = `600 ${size * 1.22}px Plex, monospace`;
   ink.textAlign = 'center';
   const measure = ink.measureText('0');
   const base = size + (measure.actualBoundingBoxAscent - measure.actualBoundingBoxDescent) / 2;
-  for (const [d, color] of colors.entries()) {
+  for (const [i, color] of [...petals, ...leaves].entries()) {
+    const d = i % 10;
     ink.fillStyle = color;
-    ink.shadowColor = color + (d < 3 ? '51' : 'db');
-    ink.shadowBlur = size * .44;
-    ink.fillText(String(d), d * step + size, base);
+    ink.shadowColor = color + (d <= 2 ? '65' : 'cf');
+    ink.shadowBlur = size * .48;
+    ink.fillText(String(d), d * step + size, base + (i < 10 ? 0 : step));
   }
 }
 
 function paint() {
-  const a = elapsed * 2 * Math.PI / period;
-  const cos = Math.cos(a), sin = Math.sin(a);
-  const mid = canvas.width / 2, cell = canvas.width / (grid.length * 1.12);
-  const step = size * 2;
-  const zoom = lens.width / 11, center = lens.width / 2;
-  pen.clearRect(0, 0, canvas.width, canvas.height);
-  if (!lens.hidden) {
-    detail.fillStyle = '#0a0309';
-    detail.fillRect(0, 0, lens.width, lens.height);
+  // Clockwise elliptical orbits give the petals parallax around the stem.
+  // The root stays planted, never flipping the portrait over or edge-on.
+  const angle = elapsed / period * turn - Math.PI / 2;
+  const s = Math.sin(angle), c = Math.cos(angle);
+  const w = canvas.width, h = canvas.height, step = size * 2;
+  pen.clearRect(0, 0, w, h);
+  for (const {x, y, ink, depth} of points) {
+    const radius = (.5 - y) * (.025 + .033 * depth);
+    const u = x * (.89 + .026 * s) + radius * c;
+    const v = y * .89 + radius * (.29 * s + .44 * x * c);
+    pen.drawImage(sprites, ink % 10 * step, ink < 10 ? 0 : step, step, step,
+      (.5 + u) * w - pitchY, (.5 + v) * h - pitchY, 2 * pitchY, 2 * pitchY);
   }
-  for (const p of points) {
-    const x = p.x * cos - p.y * sin;
-    const y = p.x * sin + p.y * cos;
-    pen.drawImage(sprites, p.d * step, 0, step, step,
-      mid + (x - 1) * cell, mid + (y - 1) * cell, 2 * cell, 2 * cell);
-    if (!lens.hidden && Math.abs(x - selected.x) < 7 && Math.abs(y - selected.y) < 7) {
-      detail.drawImage(sprites, p.d * step, 0, step, step,
-        center + (x - selected.x - 1) * zoom, center + (y - selected.y - 1) * zoom, 2 * zoom, 2 * zoom);
+}
+
+// Seeded pinpricks and occasional diffraction spikes. No photographic sky.
+function drawSky() {
+  const scale = Math.min(2, devicePixelRatio);
+  const w = sky.clientWidth, h = sky.clientHeight;
+  sky.width = Math.round(w * scale);
+  sky.height = Math.round(h * scale);
+  night.scale(scale, scale);
+  let state = 1843;
+  function random() {
+    state = (Math.imul(1664525, state) + 1013904223) >>> 0;
+    return state / 4294967296;
+  }
+  const count = Math.min(6200, Math.round(w * h / 680) + 210);
+  for (let i = 0; i < count; i++) {
+    const x = random() * w, y = random() * h;
+    const brightness = random() ** 4;
+    const color = ['#bfd6ff', '#ebf1ff', '#fff6e9', '#c3d3ff'][i % 4];
+    const r = .32 + .85 * brightness;
+    const center = Math.abs(x - w / 2) < canvas.clientWidth * .43;
+    night.globalAlpha = (.23 + .74 * random()) * (center ? .48 : 1);
+    if (brightness > .89) {
+      const radius = r * (brightness > .98 ? 11 : 5);
+      const halo = night.createRadialGradient(x, y, 0, x, y, radius);
+      halo.addColorStop(0, color + 'ea');
+      halo.addColorStop(.21, color + '46');
+      halo.addColorStop(1, color + '00');
+      night.fillStyle = halo;
+      night.fillRect(x - radius, y - radius, radius * 2, radius * 2);
+      if (brightness > .98) {
+        night.beginPath();
+        night.moveTo(x, y - 8); night.lineTo(x, y + 8);
+        night.moveTo(x - 5, y); night.lineTo(x + 5, y);
+        night.strokeStyle = halo;
+        night.lineWidth = .9;
+        night.stroke();
+      }
     }
+    night.fillStyle = color;
+    night.beginPath();
+    night.arc(x, y, r, 0, turn);
+    night.fill();
   }
 }
 
 function tick(now) {
-  if (now - previous >= 1000 / 32) {
+  if (now - previous >= 1000 / 25) {
     elapsed = (elapsed + now - previous) % period;
     previous = now;
     paint();
   }
-  request = requestAnimationFrame(tick);
+  frame = requestAnimationFrame(tick);
 }
-
 function sync() {
-  cancelAnimationFrame(request);
+  cancelAnimationFrame(frame);
   previous = performance.now();
-  if (playing && !document.hidden) request = requestAnimationFrame(tick);
-  const label = playing ? 'Pause' : 'Play';
-  pause.querySelector('span').textContent = label;
-  pause.title = label + ' (Space)';
-  pause.setAttribute('aria-label', label);
-  document.body.classList.toggle('still', !playing);
+  if (playing && !document.hidden) frame = requestAnimationFrame(tick);
 }
-
-function inspect(x, y) {
-  const rect = canvas.getBoundingClientRect();
-  const cell = rect.width / (grid.length * 1.12);
-  const dx = x - rect.left - rect.width / 2, dy = y - rect.top - rect.height / 2;
-  const factor = Math.min(1, cell * (half - 2) / Math.hypot(dx, dy));
-  selected.x = dx * factor / cell;
-  selected.y = dy * factor / cell;
-  lens.style.left = rect.left + rect.width / 2 + dx * factor + 'px';
-  lens.style.top = rect.top + rect.height / 2 + dy * factor + 'px';
-  if (!playing) paint();
-}
-
 function resize() {
-  const width = canvas.getBoundingClientRect().width;
-  canvas.width = canvas.height = Math.min(2200, Math.ceil(width * Math.min(3, Math.max(2, devicePixelRatio))));
-  makeType();
-  if (!lens.hidden) {
-    lens.width = lens.height = Math.round(lens.getBoundingClientRect().width * 2);
-    inspect(innerWidth / 2, innerHeight / 2);
-  }
+  const rect = canvas.getBoundingClientRect();
+  const scale = Math.min(2600 / rect.height, Math.max(2, devicePixelRatio));
+  canvas.width = Math.round(rect.width * scale);
+  canvas.height = Math.round(rect.height * scale);
+  prepareType();
+  drawSky();
   paint();
 }
-
-function toggleLens() {
-  lens.hidden = !lens.hidden;
-  magnify.setAttribute('aria-pressed', String(!lens.hidden));
-  if (!lens.hidden) resize();
-}
-
-function toggleLabels() {
-  if (!lens.hidden) toggleLens();
-  clean = !clean;
-  document.body.classList.toggle('clean', clean);
-  for (const part of document.querySelectorAll('header, footer')) part.inert = clean;
-}
-
 async function init() {
-  for (const [d, color] of colors.entries()) {
-    const number = document.createElement('span');
-    number.style.color = color;
-    number.textContent = d;
-    document.querySelector('#digits').append(number);
-  }
   await document.fonts.load('600 22px Plex').catch(() => {});
   resize();
   sync();
-  document.addEventListener('visibilitychange', sync);
   window.addEventListener('resize', resize);
+  document.addEventListener('visibilitychange', sync);
   reduced.addEventListener('change', () => { playing = !reduced.matches; sync(); });
-  pause.onclick = () => { playing = !playing; sync(); };
-  document.querySelector('#hide').onclick = toggleLabels;
-  magnify.onclick = toggleLens;
-  stage.onclick = () => { if (lens.hidden) toggleLabels(); };
-  for (const event of ['pointermove', 'pointerdown']) {
-    stage.addEventListener(event, e => { if (!lens.hidden) inspect(e.clientX, e.clientY); });
-  }
-  document.addEventListener('keydown', e => {
-    if (e.repeat || e.ctrlKey || e.altKey || e.metaKey) return;
-    if (e.key === ' ' && e.target.tagName !== 'BUTTON') { e.preventDefault(); pause.click(); }
-    if (e.key.toLowerCase() === 'h' || (e.key === 'Escape' && clean)) toggleLabels();
-    if (!clean && (e.key.toLowerCase() === 'm' || (e.key === 'Escape' && !lens.hidden))) toggleLens();
+  document.addEventListener('keydown', event => {
+    if (event.repeat || event.ctrlKey || event.altKey || event.metaKey) return;
+    if (event.key.toLowerCase() === 'f') document.querySelector('#fullscreen').click();
+    if (event.code === 'Space' && !event.target.closest('#player')) {
+      event.preventDefault();
+      playing = !playing;
+      sync();
+    }
   });
 }
 init();
