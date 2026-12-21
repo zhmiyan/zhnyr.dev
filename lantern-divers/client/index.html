@@ -20,14 +20,16 @@
   <body>
     <main>
       <header>
-        <a href="/" class="brand">✧ &nbsp;LANTERN DIVERS</a
-        ><span>HARBOR ARCHIVE &nbsp; / &nbsp; 01</span>
+        <a href="/" class="brand">‹ &nbsp; Game shelf</a>
+        <button id="sound-shore" aria-pressed="true">Sound on</button>
       </header>
       <div class="shell">
         <section class="viewport" aria-label="Tideglass Harbor">
           <div class="instruments">
             <b id="water-name">Tideglass Harbor</b
             ><span id="air">AIR · 100%</span><span id="depth">SURFACE</span>
+            <span id="air-gauge" aria-hidden="true"><i></i></span
+            ><small id="refill"></small>
           </div>
           <div
             id="stage"
@@ -47,7 +49,8 @@
                 aria-label="Face marker"
                 title="Face the marker (R)"
               >
-                <span aria-hidden="true">⌖</span> <span id="waypoint"></span>
+                <span aria-hidden="true" id="compass-needle"></span>
+                <span id="waypoint"></span>
               </button>
               <button
                 id="log-toggle"
@@ -59,6 +62,15 @@
               >
                 <span aria-hidden="true">☰</span> Logbook
               </button>
+              <button
+                id="pulse"
+                title="Pulse lantern (F)"
+                aria-keyshortcuts="F"
+              >
+                <span aria-hidden="true">◉</span>
+                <span id="pulse-label">Pulse</span>
+              </button>
+              <span id="trial-clock" hidden></span><span id="mission"></span>
               <button id="interact" class="dive-action" hidden>
                 Take request
               </button>
@@ -81,24 +93,24 @@
           <div class="selvedge"></div>
           <div class="notes">
             <section id="lobby">
-              <p class="over">CHAPTER I &nbsp; / &nbsp; THE KEEPSAKE TIDE</p>
-              <h1>Lantern<br /><em>Divers.</em></h1>
-              <p class="lede">The sea keeps what the village loses.</p>
-              <p>
-                Dive below a floating harbor to find its missing bell, a tide
-                compass and a glass star chart. Bring them home to light a
-                little more of the deep.
+              <p class="over">I &nbsp; / &nbsp; TIDEGLASS HARBOR</p>
+              <h1>Lantern<br /><em>Divers</em></h1>
+              <p class="lede">
+                The ferry bell fell silent years ago.<br />Down below, it’s
+                still ringing.
               </p>
               <div class="actions">
                 <button class="primary" id="solo">Dive solo</button
                 ><button id="create">Create crew</button>
               </div>
-              <h3>Open crews</h3>
+              <h3>Open crews <small>2–4 divers</small></h3>
               <p class="fine" id="directory-note" role="status">
                 Checking the pier…
               </p>
               <ul id="crews"></ul>
-              <p class="fine">Guest journal · saved for this browser.</p>
+              <p class="fine" id="shore-progress">
+                Guest journal · saved for this browser
+              </p>
             </section>
             <section id="waiting" hidden>
               <p class="over">SIGNING ON / PUBLIC CREW</p>
@@ -116,7 +128,9 @@
                 once and move to look around. Esc gives your cursor back. On
                 touch, steer with your left thumb, drag to look with your right,
                 and hold Up or Dive to change depth. Your logbook carries the
-                clues and workshop.
+                clues and workshop. E uses the gold action, R faces the marker,
+                J opens the logbook and F pulses the lantern. Sound it near
+                wildlife to fill your field guide.
               </p>
             </details>
           </div>
@@ -133,10 +147,13 @@
         <button id="close-log" autofocus>Back to dive</button>
       </div>
       <div class="log-pages">
+        <p id="log-feedback" role="status" hidden></p>
         <section id="dive">
           <p class="over" id="issuer"></p>
           <h3 class="commission" id="quest-title"></h3>
           <p id="objective"></p>
+          <button id="trial" hidden>Start Starwake</button>
+          <p id="trial-note" class="fine" hidden></p>
           <h3>Lantern workshop</h3>
           <p id="equipment"></p>
           <button id="upgrade">Fit lens</button>
@@ -151,6 +168,15 @@
             while this book is open.
           </p>
         </section>
+        <details id="atlas">
+          <summary id="atlas-count">Field guide</summary>
+          <p>
+            Pulse within 3.4 m to chart a creature for everyone aboard. When
+            you’re between requests, pulse in open water to find one. Notes stay
+            in this browser.
+          </p>
+          <ul id="species"></ul>
+        </details>
         <div class="mouse-setting">
           <label for="mouse-sensitivity"
             >Mouse sensitivity
@@ -187,6 +213,7 @@
           </p>
         </details>
         <div class="actions utility">
+          <button id="sound" aria-pressed="true">Sound on</button>
           <button id="native-full" hidden>Fullscreen</button
           ><button id="leave">Leave voyage</button>
         </div>

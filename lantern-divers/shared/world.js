@@ -61,14 +61,14 @@ export function clear(d, p, r = RADIUS) {
   );
 }
 // Segment against authored boxes, shared by pickup validation and marker visibility.
-export function lineOpen(d, a, b) {
+export function lineOpen(d, a, b, margin = 0) {
   return !d.solids.some((box) => {
     let lo = 0,
       hi = 1;
     for (let i = 0; i < 3; i++) {
       const v = b[i] - a[i],
-        min = box.at[i] - box.size[i] / 2,
-        max = box.at[i] + box.size[i] / 2;
+        min = box.at[i] - box.size[i] / 2 - margin,
+        max = box.at[i] + box.size[i] / 2 + margin;
       if (Math.abs(v) < 1e-8) {
         if (a[i] < min || a[i] > max) return false;
       } else {

@@ -6,6 +6,7 @@ import {
   REACH,
   lineOpen,
 } from "./shared/world.js";
+import { seconds, wildlife, within } from "./shared/lantern.js";
 const $ = (id) => document.getElementById(id);
 export const show = (id, b) => {
   $(id).hidden = !b;
@@ -16,46 +17,45 @@ export const text = (id, v) => {
 let noticeTimer;
 export function announce(v) {
   text("notice", v);
+  if ($("logbook").open) {
+    text("log-feedback", v);
+    show("log-feedback", true);
+  }
   const el = $("notice");
   el.dataset.visible = "true";
   clearTimeout(noticeTimer);
   if (document.body.classList.contains("dive"))
     noticeTimer = setTimeout(() => {
       delete el.dataset.visible;
+      show("log-feedback", false);
     }, 3700);
 }
-export function bearingTarget(s) {
-  if (!s || s.phase !== "dive") return null;
-  const p = s.crew.find((p) => p.slot === s.you).pos;
-  const q = d.requests.find((q) => q.id === s.quest);
-  if (!q) return { at: d.dock, label: "Golden mooring" };
-  if (s.carrier !== null && s.carrier !== s.you) {
-    const buddy = s.crew.find((p) => p.slot === s.carrier);
-    return {
-      at: buddy?.pos || d.dock,
-      label: `Carrier · Diver ${s.carrier + 1}`,
-    };
+import { needsWorkshop } from "./shared/navigation.js";
+export function makeHud(guide) {
+  const species = wildlife.map((a) => {
+    const li = document.createElement("li"),
+      info = document.createElement("span"),
+      button = document.createElement("button");
+    button.dataset.track = a.id;
+    li.append(info, button);
+    $("species").append(li);
+    return { a, info, button };
+  });
+  let clockId;
+  function syncClock() {
+    const ms = guide.elapsed();
+    if (ms != null) text("trial-clock", seconds(ms));
   }
-  if (s.carrier === s.you) {
-    if (
-      q.entry &&
-      Math.abs(p[0] - q.at[0]) < 3.45 &&
-      p[2] < q.entry[2] - 0.8 &&
-      p[1] < q.at[1] + 1.5
-    )
-      return { at: q.entry, label: "Exit through the arch" };
-    return { at: d.dock, label: "Golden mooring" };
-  }
-  if (q.entry && p[2] > q.entry[2] - 1 && p[1] > q.entry[1] + 1.4)
-    return { at: q.entry, label: "Descend before the arch" };
-  return { at: q.at, label: q.item };
-}
-export function makeHud() {
   let journalSig = "",
     eid = "";
   return {
     update(s) {
       const phase = s?.phase || "lobby";
+      if (guide.run && !clockId) clockId = setInterval(syncClock, 100);
+      if (!guide.run && clockId) {
+        clearInterval(clockId);
+        clockId = null;
+      }
       document.body.className = phase;
       show("lobby", phase === "lobby");
       show("waiting", phase === "waiting");
@@ -90,9 +90,70 @@ export function makeHud() {
         q = d.requests.find((q) => q.id === s.quest),
         next = d.requests.find((q) => q.id === s.next),
         dock = atDock(d, me.pos),
-        tar = bearingTarget(s),
+        tar = guide.target(s),
         lens = d.lenses[s.profile.lens - 1],
         available = d.lenses[s.profile.lens];
+      const near = within(d, me.pos),
+        run = guide.run,
+        air = airSource(d, me.pos);
+      $("air-gauge").firstElementChild.style.transform =
+        `scaleX(${me.air / 100})`;
+      text("refill", air && me.air < 100 ? "+ REFILL" : "");
+      text(
+        "pulse-label",
+        near && !guide.found.has(near.id) ? "Chart" : "Pulse",
+      );
+      $("pulse").dataset.near = String(!!near && !guide.found.has(near.id));
+      $("face").dataset.danger = String(!!tar.air);
+      const dx = tar.at[0] - me.pos[0],
+        dz = tar.at[2] - me.pos[2];
+      const angle = Math.hypot(dx, dz) < 0.3 ? 0 : Math.atan2(dx, -dz) + me.yaw;
+      $("compass-needle").style.transform = `rotate(${angle}rad)`;
+      text(
+        "mission",
+        tar.air
+          ? "LOW AIR · SWIM TO REFILL"
+          : run
+            ? "STARWAKE"
+            : q
+              ? s.carrier === s.you
+                ? `Carrying ${q.item}`
+                : q.name
+              : guide.lead
+                ? "Field guide · pulse up close"
+                : s.chapterDone && !next
+                  ? "Harbor restored"
+                  : next?.name || d.title,
+      );
+      text(
+        "atlas-count",
+        `Field guide · ${guide.found.size}/${wildlife.length}`,
+      );
+      for (const { a, info, button } of species) {
+        const value = `${a.name} — ${guide.found.has(a.id) ? a.note : a.hint}`;
+        if (info.textContent !== value) info.textContent = value;
+        const tracking = guide.lead === a,
+          label = tracking ? "Unpin" : "Track";
+        if (button.textContent !== label) button.textContent = label;
+        button.disabled = !!(q || run) && !tracking;
+      }
+      const trial = s.mode === "solo" && s.chapterDone;
+      show("trial", trial);
+      show("trial-note", trial);
+      show("trial-clock", !!run);
+      if (run)
+        text(
+          "trial-clock",
+          run.started === null ? "SWIM TO START" : seconds(s.now - run.started),
+        );
+      if (trial) {
+        text("trial", run ? "Stop Starwake" : "Start Starwake");
+        $("trial").disabled = !dock && !run;
+        text(
+          "trial-note",
+          `Light seven gates in order from the dock. Recall ends the run.${guide.best ? ` Best here: ${seconds(guide.best)}.` : ""}`,
+        );
+      }
       text("water-name", q ? q.name : d.title);
       text("depth", `${Math.max(0, -me.pos[1]).toFixed(1)} m`);
       text("air", `AIR · ${me.air}%`);
@@ -105,7 +166,7 @@ export function makeHud() {
         dy = tar.at[1] - me.pos[1];
       text(
         "waypoint",
-        `${tar.label} · ${gap.toFixed(0)} m${Math.abs(dy) > 1.25 ? " · " + (dy > 0 ? "↑ shallower" : "↓ deeper") : ""}`,
+        `${tar.label} · ${gap.toFixed(0)} m${Math.abs(dy) > 1.25 ? ` · ${dy > 0 ? "↑" : "↓"} ${Math.abs(dy).toFixed(0)} m` : ""}`,
       );
       text(
         "issuer",
@@ -146,17 +207,27 @@ export function makeHud() {
       }
       // Do not strand a diver at the dock with a hidden workshop after an earned upgrade.
       const workshop =
-        !q &&
-        !!next &&
-        s.beam < next.lens &&
+        needsWorkshop(d, s) &&
         dock &&
         !!available &&
         s.profile.pearls >= available.cost;
+      if (q && needsWorkshop(d, s))
+        description =
+          "The crew light left. Fit a stronger lens at the mooring to continue this request.";
       if (workshop) {
         call = "Open workshop";
         actionable = true;
       }
-      $("interact").dataset.action = workshop ? "workshop" : "interact";
+      const start = trial && dock && !run && !guide.lead;
+      if (start) {
+        call = "Start Starwake";
+        actionable = true;
+      }
+      $("interact").dataset.action = start
+        ? "trial"
+        : workshop
+          ? "workshop"
+          : "interact";
       show("interact", actionable);
       text("objective", description);
       text("interact", call);

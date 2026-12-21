@@ -1,6 +1,8 @@
 import * as T from "./vendor/three.module.js";
 export const CREW = ["#eab963", "#73cfe3", "#ea968e", "#b69be1"];
 const shape = {
+  stone: new T.DodecahedronGeometry(1, 0),
+  twig: new T.CylinderGeometry(0.63, 1, 1, 5),
   box: new T.BoxGeometry(1, 1, 1),
   ball: new T.SphereGeometry(1, 12, 10),
   drum: new T.CylinderGeometry(1, 1, 1, 12),
@@ -36,21 +38,27 @@ export function piece(
   parent.add(m);
   return m;
 }
-// Batch repeated planks, kelp and reef stones by geometry and color, once per scene.
+// Batch repeated planks, kelp and reef stones by geometry with per-instance colors, once per scene.
 export function builder(scene) {
   const groups = new Map(),
     dummy = new T.Object3D();
   function add(k, c, p, s, r = [0, 0, 0], light = false) {
-    const key = k + c + light;
+    const key = k + light;
     if (!groups.has(key))
-      groups.set(key, { geo: shape[k], mat: material(c, light), matrices: [] });
+      groups.set(key, {
+        geo: shape[k],
+        mat: material("#ffffff", light),
+        matrices: [],
+        colors: [],
+      });
     dummy.position.set(...p);
     dummy.scale.set(...s);
     dummy.rotation.set(...r);
     dummy.updateMatrix();
+    groups.get(key).colors.push(new T.Color(c));
     groups.get(key).matrices.push(dummy.matrix.clone());
   }
-  function beam(c, a, b, width, light = false) {
+  function beam(c, a, b, width, light = false, shape = "drum") {
     const A = new T.Vector3(...a),
       B = new T.Vector3(...b),
       delta = B.clone().sub(A),
@@ -62,7 +70,7 @@ export function builder(scene) {
       ),
     );
     add(
-      "drum",
+      shape,
       c,
       mid.toArray(),
       [width, delta.length(), width],
@@ -71,9 +79,12 @@ export function builder(scene) {
     );
   }
   function flush() {
-    for (const { geo, mat, matrices } of groups.values()) {
+    for (const { geo, mat, matrices, colors } of groups.values()) {
       const mesh = new T.InstancedMesh(geo, mat, matrices.length);
-      matrices.forEach((m, i) => mesh.setMatrixAt(i, m));
+      matrices.forEach((m, i) => {
+        mesh.setMatrixAt(i, m);
+        mesh.setColorAt(i, colors[i]);
+      });
       mesh.computeBoundingSphere();
       scene.add(mesh);
     }
@@ -81,49 +92,92 @@ export function builder(scene) {
   }
   return { add, beam, flush };
 }
+// A small pressure suit. Static seams, brass, glass and shell share batches;
+// shoulders and fins have their own rig. Forward is -Z.
 export function diver(slot) {
   const group = new T.Group(),
     color = CREW[slot % 4],
-    bronze = "#ba7748",
-    suit = "#264e5a";
-  piece(group, "ball", suit, [0, -0.07, 0], [0.32, 0.46, 0.26]);
-  piece(group, "drum", color, [0, -0.15, 0], [0.32, 0.15, 0.26]);
-  piece(group, "ball", bronze, [0, 0.43, -0.03], [0.36, 0.34, 0.33]);
-  piece(group, "ball", "#77ced2", [0, 0.46, -0.28], [0.25, 0.21, 0.105]);
-  piece(group, "ring", "#f4cb7b", [0, 0.46, -0.36], [0.24, 0.21, 0.18]);
-  piece(group, "drum", color, [0, 0.78, -0.035], [0.15, 0.075, 0.15]);
-  piece(group, "drum", "#446c71", [0, 0.1, 0.29], [0.15, 0.63, 0.14]);
-  piece(group, "drum", "#d9c780", [0, 0.1, 0.3], [0.16, 0.09, 0.15]);
-  for (const sign of [-1, 1])
-    piece(
-      group,
+    { add, beam, flush } = builder(group);
+  const brass = "#efae51",
+    copper = "#a85125",
+    suit = "#102c45",
+    rubber = "#0c1f2e",
+    scarf = ["#f34d30", "#51cde6", "#ff95ab", "#bc9eff"][slot % 4];
+  const side = [0, Math.PI / 2, 0],
+    flat = [Math.PI / 2, 0, 0];
+  add("ball", suit, [0, -0.12, 0], [0.295, 0.42, 0.255]);
+  add("drum", rubber, [0, -0.29, 0], [0.32, 0.09, 0.267]);
+  add("drum", color, [0, -0.26, 0], [0.325, 0.04, 0.269]);
+  add("ball", copper, [0, 0.45, -0.03], [0.374, 0.362, 0.36]);
+  add("ring", brass, [0, 0.45, -0.03], [0.37, 0.36, 0.37], flat);
+  add("ring", brass, [0, 0.45, -0.03], [0.37, 0.36, 0.37], side);
+  add("ball", "#0a4360", [0, 0.45, -0.31], [0.296, 0.25, 0.156]);
+  add("ring", brass, [0, 0.45, -0.408], [0.253, 0.216, 0.23]);
+  add("drum", rubber, [0, 0.797, -0.03], [0.139, 0.05, 0.135]);
+  add("drum", brass, [0, 0.83, -0.03], [0.12, 0.04, 0.12]);
+  add("drum", scarf, [0, 0.147, -0.02], [0.34, 0.117, 0.306]);
+  const fins = [];
+  for (const s of [-1, 1]) {
+    const x = s * 0.38;
+    add(
+      "drum",
+      brass,
+      [s * 0.361, 0.45, -0.04],
+      [0.127, 0.06, 0.127],
+      [0, 0, Math.PI / 2],
+    );
+    add("ball", rubber, [s * 0.398, 0.45, -0.04], [0.025, 0.083, 0.083]);
+    beam(rubber, [s * 0.33, 0.44, 0.07], [s * 0.29, 0.12, 0.28], 0.031);
+    beam(brass, [s * 0.29, 0.12, 0.28], [s * 0.11, 0.15, 0.31], 0.032);
+    add("drum", "#195366", [s * 0.104, -0.055, 0.278], [0.106, 0.53, 0.103]);
+    add("ball", brass, [s * 0.104, 0.213, 0.278], [0.102, 0.074, 0.101]);
+    for (const y of [-0.23, 0.071])
+      add("drum", brass, [s * 0.104, y, 0.278], [0.113, 0.063, 0.112]);
+    add(
       "ball",
       suit,
-      [sign * 0.34, -0.13, -0.04],
-      [0.12, 0.29, 0.12],
-      [sign * 0.18, 0, sign * 0.22],
+      [x, -0.068, -0.03],
+      [0.128, 0.27, 0.127],
+      [0.2, 0, s * 0.38],
     );
-  const fins = [-1, 1].map((s) =>
+    add("ball", color, [s * 0.329, 0.064, -0.02], [0.13, 0.12, 0.125]);
+    add("ball", rubber, [s * 0.488, -0.25, -0.155], [0.108, 0.123, 0.11]);
+    const leg = new T.Group();
+    group.add(leg);
+    leg.position.set(0.15 * s, -0.33, 0);
+    fins.push(leg);
+    piece(leg, "ball", suit, [0, -0.19, 0.03], [0.109, 0.246, 0.121]);
+    piece(leg, "drum", brass, [0, -0.31, 0.04], [0.11, 0.055, 0.12]);
     piece(
-      group,
+      leg,
       "box",
       color,
-      [s * 0.18, -0.57, 0.17],
-      [0.21, 0.095, 0.54],
-      [-0.25, 0, s * 0.14],
-    ),
-  );
-  const lamp = piece(
-    group,
+      [0, -0.419, 0.155],
+      [0.2, 0.074, 0.49],
+      [-0.28, 0, s * 0.08],
+    );
+  }
+  add("ring", brass, [0.5, -0.32, -0.16], [0.095, 0.124, 0.09]);
+  for (const y of [-0.39, -0.626])
+    add("drum", brass, [0.5, y, -0.16], [0.138, 0.042, 0.14]);
+  add(
     "ball",
-    "#ffda83",
-    [0.38, -0.26, -0.18],
-    [0.14, 0.16, 0.14],
-    [0, 0, 0],
+    "#ffe693",
+    [0.5, -0.51, -0.16],
+    [0.118, 0.143, 0.118],
+    undefined,
     true,
   );
-  piece(group, "ring", bronze, [0.38, -0.12, -0.18], [0.105, 0.13, 0.05]);
-  return { group, fins, lamp };
+  const ribbon = piece(
+    group,
+    "box",
+    scarf,
+    [-0.262, 0.1, 0.322],
+    [0.115, 0.036, 0.45],
+    [0.32, -0.46, 0],
+  );
+  flush();
+  return { group, fins, ribbon };
 }
 export function keepsake(form) {
   const g = new T.Group();

@@ -7,11 +7,11 @@ export function quality(initial) {
       return scale;
     },
     observe(ms) {
-      if (ms > 450) {
+      if (ms > 2000) {
         slow = 0;
         return false;
       }
-      slow = ms > 65 ? slow + 1 : Math.max(0, slow - 1);
+      slow = ms > 65 ? slow + (ms > 190 ? 3 : 1) : Math.max(0, slow - 1);
       if (slow < 12 || scale <= 0.65) return false;
       slow = 0;
       scale = Math.max(0.65, Math.round((scale - 0.2) * 100) / 100);

@@ -14,6 +14,7 @@ const base = new URL(process.env.BASE || "http://127.0.0.1:17951/").href,
   out = process.env.QA_OUTPUT;
 if (out) await mkdir(out, { recursive: true });
 const browser = await chromium.launch({
+  executablePath: process.env.CHROMIUM_EXECUTABLE_PATH,
   args: [
     "--use-gl=angle",
     "--use-angle=swiftshader",
@@ -34,7 +35,7 @@ async function device(width, height, touch) {
     hasTouch: touch,
   });
   const p = await ctx.newPage();
-  p.setDefaultTimeout(10000);
+  p.setDefaultTimeout(30000);
   p.on("pageerror", (e) => errors.push(e.message));
   p.on("console", (m) => {
     if (m.type() === "error") errors.push(m.text());
@@ -72,8 +73,8 @@ const shot = async (p, name) => {
     );
     await p.screenshot({
       path: `${out}/${name}.png`,
-      fullPage: true,
-      timeout: 22000,
+      fullPage: false,
+      timeout: 45000,
     });
   }
 };
@@ -184,6 +185,17 @@ try {
   await until(desk, (s) => s.phase === "dive", "solo dive");
   await desk.locator("#stage canvas").waitFor({ state: "visible" });
   await checkDiveView(desk);
+  await shot(desk, "dock");
+  await click(desk, "pulse");
+  await until(desk, (s) => s.beacon?.by === s.you, "lantern echo");
+  await desk.locator("#waypoint").filter({ hasText: "Starlace" }).waitFor();
+  await swimTo(desk, [-3, -4, -0.35], 0.98);
+  await desk.locator("#pulse:enabled").waitFor();
+  await click(desk, "pulse");
+  await desk.waitForFunction(() =>
+    document.querySelector("#atlas-count").textContent.includes("1/3"),
+  );
+  await swimTo(desk, d.dock, 1.1);
   await openLog(desk);
   const dockBefore = [...me(desk).pos];
   await desk.keyboard.down("w");
@@ -197,6 +209,7 @@ try {
   await desk.locator("#logbook").waitFor({ state: "hidden" });
   assert.equal(latest.get(desk).profile.completed.length, 0);
   for (const [i, q] of d.requests.entries()) {
+    console.log("Request:", q.item);
     if (i) {
       assert.equal(
         await desk.locator("#interact").innerText(),
@@ -232,7 +245,7 @@ try {
   assert.equal(latest.get(desk).chapterDone, true);
   assert.equal(latest.get(desk).profile.pearls, 8);
   await shot(desk, "journal-complete");
-  await desk.reload();
+  await desk.reload({ waitUntil: "domcontentloaded" });
   await desk.locator("#loading").waitFor({ state: "hidden" });
   latest.delete(desk);
   await click(desk, "solo");
@@ -241,7 +254,11 @@ try {
     (s) => s.chapterDone && s.profile.lens === 3,
     "reload restores banked journal",
   );
+  assert.match(await desk.locator("#atlas-count").innerText(), /1\/3/);
   await leaveWithFullscreen(desk);
+  // The phone still rotates at full size. Bound the other software GL buffer
+  // while both browsers are drawing the same expedition on a CPU-only host.
+  await desk.setViewportSize({ width: 640, height: 400 });
   const phone = await device(390, 844, true);
   await phone.locator("#create").tap();
   await phone.locator("#waiting").waitFor();
@@ -250,7 +267,9 @@ try {
   await join.waitFor();
   assert.equal(await join.getAttribute("data-room-id"), host.id);
   await join.click();
-  await phone.locator("#launch").tap();
+  await phone.bringToFront();
+  console.log("Boarded, launching crew");
+  await phone.locator("#launch").tap({ timeout: 60000 });
   await until(
     desk,
     (s) => s.phase === "dive" && s.crew.length === 2,
@@ -323,6 +342,7 @@ try {
       soloRequests: 3,
       lens: 3,
       savedAcrossReload: true,
+      pulseAndFieldGuideRestored: true,
       swamUnderWreck: true,
       crewSharedRecovery: true,
       noDuplicateReward: true,

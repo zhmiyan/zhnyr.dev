@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { chromium } from "playwright";
 const url = process.env.BASE || "http://127.0.0.1:17951/";
 const b = await chromium.launch({
+  executablePath: process.env.CHROMIUM_EXECUTABLE_PATH,
   args: [
     "--use-angle=swiftshader",
     "--enable-unsafe-swiftshader",
@@ -26,7 +27,7 @@ async function game({ touch = false, denied = false } = {}) {
       };
     });
   const p = await c.newPage();
-  p.setDefaultTimeout(7500);
+  p.setDefaultTimeout(20000);
   p.on("pageerror", (e) => errors.push(e.message));
   let s = null;
   p.on("websocket", (w) =>

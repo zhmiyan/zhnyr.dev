@@ -1,8 +1,16 @@
 import { controls } from "./input.js";
-import { makeHud, bearingTarget, show, text, announce } from "./hud.js";
+import { district as d, airSource } from "./shared/world.js";
+import { lantern, seconds } from "./shared/lantern.js";
+import { soundscape } from "./sound.js";
+import { makeHud, show, text, announce } from "./hud.js";
 import { logbook } from "./logbook.js";
 const $ = (id) => document.getElementById(id),
-  hud = makeHud();
+  sound = soundscape($("sound"), $("sound-shore")),
+  guide = lantern(d, {
+    getItem: (key) => localStorage.getItem(key),
+    setItem: (key, value) => localStorage.setItem(key, value),
+  }),
+  hud = makeHud(guide);
 let s = null,
   ws = null,
   busy = false,
@@ -22,16 +30,24 @@ function act(type) {
   if (type === "interact") {
     const button = $("interact");
     if (button.hidden || button.disabled) return;
+    if (button.dataset.action === "trial") {
+      trial();
+      return;
+    }
     if (button.dataset.action === "workshop") {
       book.open(true);
       return;
     }
   }
   if (type === "face") {
-    const tar = bearingTarget(s);
+    const tar = guide.target(s);
     if (tar) input.face(s.crew.find((a) => a.slot === s.you).pos, tar.at);
+    $("stage").focus({ preventScroll: true });
     return;
   }
+  if (type === "ping" && $("pulse").disabled) return;
+  if (!book.showing && ["interact", "ping"].includes(type))
+    $("stage").focus({ preventScroll: true });
   if (performance.now() - lastAction < 120) return;
   lastAction = performance.now();
   send({ type });
@@ -52,9 +68,10 @@ function loadScene() {
         render = ocean($("stage"), {
           input,
           move: send,
+          guide,
           failure: (msg) => {
             input.clear();
-            show("loading", true);
+            show("loading", !!msg);
             text("loading", msg);
           },
         });
@@ -62,6 +79,7 @@ function loadScene() {
         return render;
       })
       .catch((e) => {
+        sceneTask = null;
         show("loading", true);
         text(
           "loading",
@@ -81,7 +99,10 @@ function working(value) {
 function update(next) {
   const old = s;
   s = next;
+  const event = guide.observe(s);
+  sound.play(s?.phase === "dive");
   hud.update(s);
+  if (s?.phase === "dive") feedback(s, old, event);
   if (s?.phase !== "dive") book.ashore();
   render?.ingest(s);
   if (!old && s) stopList();
@@ -91,6 +112,7 @@ function update(next) {
 }
 async function enter(m) {
   if (busy || s) return;
+  sound.unlock();
   const token = ++intent;
   working(true);
   announce("Opening your logbook…");
@@ -154,6 +176,95 @@ async function enter(m) {
     announce(e.message);
   }
 }
+function trial() {
+  if (guide.run) {
+    guide.cancel();
+    announce("Starwake stopped.");
+  } else if (guide.start(s)) {
+    announce("Starwake · Swim to start. Light all seven gates in order.");
+    sound.cue("launch");
+  }
+  book.dismiss();
+  hud.update(s);
+  act("face");
+}
+$("trial").onclick = trial;
+$("atlas").addEventListener("toggle", () => {
+  if ($("atlas").open && book.showing)
+    $("atlas").scrollIntoView({ block: "nearest" });
+});
+$("species").onclick = (e) => {
+  const button = e.target.closest("button[data-track]");
+  if (!button) return;
+  guide.track(
+    guide.lead?.id === button.dataset.track ? null : button.dataset.track,
+  );
+  book.dismiss();
+  hud.update(s);
+  act("face");
+};
+let charge;
+function feedback(s, old, event) {
+  const me = s.crew.find((a) => a.slot === s.you),
+    before =
+      old?.phase === "dive" ? old.crew.find((a) => a.slot === s.you) : null;
+  sound.depth(me.pos[1]);
+  if (!before) {
+    clearTimeout(charge);
+    $("pulse").disabled = false;
+    $("ping").disabled = false;
+    sound.cue("launch");
+    if (!s.quest && s.mode === "solo")
+      announce(
+        s.chapterDone
+          ? "Welcome back. Try Starwake or pulse to find wildlife."
+          : s.next === d.requests[0].id
+            ? "Take Mina’s request at the gold ring."
+            : "Welcome back. Your journal is safe.",
+      );
+    return;
+  }
+  if (me.warp !== before.warp) sound.cue("rescue");
+  else if (s.profile.lens !== old.profile.lens) sound.cue("lens");
+  else if (old.quest && !s.quest) {
+    sound.cue("bank");
+    const earned = s.profile.pearls - old.profile.pearls;
+    announce(`${s.event.text}${earned ? `  +${earned} pearls` : ""}`);
+  } else if (old.carrier === null && s.carrier !== null) sound.cue("cargo");
+  else if (me.air < 25 && before.air >= 25) {
+    announce("Low air! Follow the compass to breathe.");
+    sound.cue("warning");
+  } else if (me.air < 95 && airSource(d, me.pos) && !airSource(d, before.pos))
+    sound.cue("air");
+  if (event.echo) {
+    sound.cue(event.discovery ? "discovery" : "echo");
+    const mine = event.echo.by === s.you;
+    if (mine) {
+      clearTimeout(charge);
+      $("pulse").disabled = $("ping").disabled = true;
+      charge = setTimeout(() => {
+        $("pulse").disabled = $("ping").disabled = false;
+      }, 2450);
+    }
+    if (event.discovery)
+      announce(
+        `Field guide · ${event.discovery.name} charted! ${event.discovery.note}`,
+      );
+    else if (!mine) announce(`Diver ${event.echo.by + 1} sent a beacon.`);
+    else if (!s.quest && guide.lead)
+      announce(
+        `${guide.lead.name} · Follow the compass. Pulse again within 3.4 m.`,
+      );
+    else announce("Lantern pulse · beacon lit for 8 s.");
+  }
+  if (event.finish) {
+    sound.cue("bank");
+    announce(
+      `Starwake · ${seconds(event.finish)}${event.record ? " · New best!" : ""}`,
+    );
+  } else if (event.gate) sound.cue("gate");
+  if (event.cancelled) announce("Back at the dock. Starwake stopped.");
+}
 $("solo").onclick = () => enter({ type: "solo" });
 $("create").onclick = () => enter({ type: "create" });
 for (const [id, event] of [
@@ -162,6 +273,7 @@ for (const [id, event] of [
   ["face", "face"],
   ["recall", "recall"],
   ["ping", "ping"],
+  ["pulse", "ping"],
   ["launch", "launch"],
 ])
   $(id).onclick = () => act(event);

@@ -1,20 +1,18 @@
 import * as T from "./vendor/three.module.js";
+import { deck, cameraTip } from "./shared/navigation.js";
 import { quality } from "./quality.js";
-import {
-  district as d,
-  clear,
-  swim,
-  lineOpen,
-  dist,
-  REACH,
-} from "./shared/world.js";
+import { district as d, clear, swim, lineOpen, dist } from "./shared/world.js";
 import { diver, piece } from "./models.js";
+import { reef } from "./reef.js";
 import { buildDistrict } from "./scenery.js";
-export function ocean(stage, { input, move, failure }) {
+export function ocean(stage, { input, move, failure, guide }) {
   const canvas = document.createElement("canvas");
   canvas.setAttribute("aria-hidden", "true");
+  const smooth =
+    !matchMedia("(pointer:coarse)").matches &&
+    navigator.hardwareConcurrency > 4;
   const gl = canvas.getContext("webgl2", {
-    antialias: true,
+    antialias: smooth,
     alpha: false,
     powerPreference: "low-power",
   });
@@ -25,11 +23,12 @@ export function ocean(stage, { input, move, failure }) {
   const renderer = new T.WebGLRenderer({
     canvas,
     context: gl,
-    antialias: true,
+    antialias: smooth,
   });
   const budget = quality(
     Math.min(
       devicePixelRatio || 1,
+      navigator.hardwareConcurrency <= 4 ? 0.85 : 1.5,
       matchMedia("(pointer:coarse)").matches ? 1.2 : 1.5,
     ),
   );
@@ -40,38 +39,40 @@ export function ocean(stage, { input, move, failure }) {
     camera = new T.PerspectiveCamera(62, 1, 0.08, 110);
   scene.background = new T.Color();
   scene.fog = new T.FogExp2("#71b3af", 0.035);
-  scene.add(new T.HemisphereLight("#fff0cc", "#548783", 1.7));
+  scene.add(new T.HemisphereLight("#e3fdff", "#436794", 1.9));
   const sun = new T.DirectionalLight("#ffdfab", 2);
   sun.position.set(-9, 14, 6);
   scene.add(sun);
-  const lamp = new T.PointLight("#ffe2a0", 20, 7, 1.2);
+  const lamp = new T.PointLight("#ffc47c", 4.8, 7, 1.2);
   scene.add(lamp);
   const beamLamp = new T.SpotLight("#ffdda0", 29, 10, 0.55, 0.52, 1);
   scene.add(beamLamp, beamLamp.target);
   const marker = document.getElementById("relic-tag"),
     projected = new T.Vector3();
   const set = buildDistrict(scene, d),
+    living = reef(scene, d),
     models = new Map(),
     local = new T.Vector3(...d.dock),
     target = new T.Vector3(),
     correction = new T.Vector3(),
     tmp = new T.Vector3(),
-    eye = new T.Vector3(),
+    blockers = [...d.solids, ...deck],
     camPos = new T.Vector3(),
-    lookAt = new T.Vector3();
+    right = new T.Vector3();
   let s = null,
     pred = [...d.dock],
     myWarp = -1,
     raf = 0,
     last = 0,
     seq = 0,
-    lastSend = -1e6,
+    sender = 0,
+    lost = false,
     lastSig = "",
     cameraReset = true,
     time = 0;
   const sky = new T.Color("#edcea0"),
-    surface = new T.Color("#489ba1"),
-    deep = new T.Color("#143b55");
+    surface = new T.Color("#107d91"),
+    deep = new T.Color("#062043");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   function resize() {
     const r = stage.getBoundingClientRect();
@@ -99,8 +100,8 @@ export function ocean(stage, { input, move, failure }) {
         models.delete(key);
       }
     if (s?.phase !== "dive") {
-      if (raf) cancelAnimationFrame(raf);
-      raf = 0;
+      stop();
+
       marker.hidden = true;
       return;
     }
@@ -131,6 +132,7 @@ export function ocean(stage, { input, move, failure }) {
         ) {
           pred = [...actor.pos];
           correction.set(0, 0, 0);
+          if (myWarp >= 0 && myWarp !== actor.warp) input.reset();
           myWarp = actor.warp;
           cameraReset = true;
         } else {
@@ -145,7 +147,7 @@ export function ocean(stage, { input, move, failure }) {
   }
   function frame(now) {
     raf = 0;
-    if (document.hidden || s?.phase !== "dive") return;
+    if (lost || document.hidden || s?.phase !== "dive") return;
     if (now - last < frameBudget - 1) {
       raf = requestAnimationFrame(frame);
       return;
@@ -160,14 +162,6 @@ export function ocean(stage, { input, move, failure }) {
     const diving = s?.phase === "dive";
     if (diving) {
       const u = input.read(dt);
-      const sig = [u.f, u.s, u.v, u.yaw]
-        .map((v) => Math.round(v * 1000))
-        .join(":");
-      if (now - lastSend > 69 && (sig !== lastSig || u.f || u.s || u.v)) {
-        move({ type: "move", seq: ++seq, f: u.f, s: u.s, v: u.v, yaw: u.yaw });
-        lastSend = now;
-        lastSig = sig;
-      }
       // Predict immediate input; absorb small authoritative corrections smoothly rather than snapping the camera.
       pred = swim(d, pred, u, dt);
       const blend = 1 - Math.exp(-dt * 4.5);
@@ -180,26 +174,32 @@ export function ocean(stage, { input, move, failure }) {
         Math.sin(u.pitch),
         -Math.cos(u.yaw) * Math.cos(u.pitch),
       );
-      target.copy(local).addScaledVector(dir, 2.3);
-      target.y += 0.26;
-      eye.copy(local);
-      eye.y += 0.4;
-      camPos.copy(eye).addScaledVector(dir, -3.8);
-      camPos.y += 0.68;
-      // Shorten the camera boom against authored solids (a camera must not peek through the keel).
-      for (let j = 1; j <= 10; j++) {
-        const v = lookAt.copy(eye).lerp(camPos, j / 10);
-        if (!clear(d, v.toArray(), 0.15)) {
-          camPos.copy(
-            lookAt.copy(eye).lerp(camPos, Math.max(0.12, (j - 1) / 10)),
-          );
-          break;
-        }
+      // Frame the find beside the shoulder instead of hiding it in the helmet.
+      const relic =
+        s.carrier === null && d.requests.find((q) => q.id === s.quest);
+      const subject = relic || (!s.quest && guide.lead);
+      const shoulder = subject
+        ? Math.min(camera.aspect * 0.93, 1) *
+          (1.06 - Math.min(1, dist(pred, subject.at) / 8) * 0.6)
+        : 0.34;
+      right.set(Math.cos(u.yaw), 0, -Math.sin(u.yaw));
+      target
+        .copy(local)
+        .addScaledVector(dir, 2.3)
+        .addScaledVector(right, shoulder);
+      target.y += 0.32;
+      camPos
+        .copy(local)
+        .addScaledVector(dir, -3.95)
+        .addScaledVector(right, shoulder);
+      camPos.y += 1.12;
+      if (local.y > -2.4 && camPos.y > -0.45 && u.pitch > -0.48) {
+        // Follow just below the surface instead of seesawing across the waterline.
+        camPos.y = Math.min(camPos.y, -0.18);
       }
-      if (cameraReset) {
-        camera.position.copy(camPos);
-        cameraReset = false;
-      } else camera.position.lerp(camPos, 1 - Math.exp(-dt * 15));
+      if (!cameraReset) camPos.lerp(camera.position, Math.exp(-dt * 16));
+      cameraReset = false;
+      camera.position.fromArray(cameraTip(blockers, pred, camPos.toArray()));
       camera.lookAt(target);
       for (const actor of s.crew) {
         const m = models.get(actor.slot);
@@ -211,17 +211,32 @@ export function ocean(stage, { input, move, failure }) {
             tmp.fromArray(actor.pos),
             1 - Math.exp(-dt * 12),
           );
-        m.group.rotation.y = mine ? u.yaw : actor.yaw;
-        m.group.rotation.x = mine ? -u.v * 0.18 : 0;
+        // Co-located crew spawn on the same server mooring. Never draw two
+        // helmets in the same pixels or put the camera inside another suit.
+        m.group.visible =
+          m.group.position.distanceTo(camera.position) > 1.12 &&
+          (mine || m.group.position.distanceTo(local) > 0.66);
+        const f = mine ? u.f : 0;
+        const lean = mine ? 0.22 * u.v + 0.68 * f : 0;
+        m.group.rotation.set(
+          lean,
+          mine ? u.yaw : actor.yaw,
+          mine ? -u.s * 0.14 : 0,
+          "YXZ",
+        );
+        m.ribbon.rotation.x = 0.22 + (reduced ? 0 : Math.sin(time * 4) * 0.13);
         const motion = !reduced && (mine ? u.f || u.s || u.v : true);
         m.fins.forEach(
           (fin, i) =>
             (fin.rotation.x =
-              -0.25 + (motion ? Math.sin(time * 7 + i * Math.PI) * 0.34 : 0)),
+              -0.15 -
+              Math.max(0, f) * 0.26 +
+              (motion ? Math.sin(time * 7 + i * Math.PI) * 0.34 : 0)),
         );
       }
       lamp.position.copy(local);
-      lamp.position.y += 0.36;
+      lamp.position.addScaledVector(right, 0.52);
+      lamp.position.y -= 0.35;
       beamLamp.position.copy(local);
       beamLamp.position.y += 0.25;
       beamLamp.target.position.copy(target);
@@ -244,9 +259,10 @@ export function ocean(stage, { input, move, failure }) {
       scene.background.copy(surface).lerp(deep, Math.min(1, depth / 17));
       scene.fog.color.copy(scene.background);
       scene.fog.density =
-        0.065 + Math.min(0.05, depth * 0.003) - 0.008 * ((s?.beam || 1) - 1);
+        0.063 + Math.min(0.032, depth * 0.002) - 0.008 * ((s?.beam || 1) - 1);
     }
-    set.tick(time, s, local);
+    set.tick(reduced ? 0 : time, s, local, right, camera, !!guide.run);
+    living.tick(reduced ? 0 : time, s, local, camera, guide, reduced);
     renderer.render(scene, camera);
     const q =
       diving && s.carrier === null
@@ -259,8 +275,8 @@ export function ocean(stage, { input, move, failure }) {
       dist(pred, q.at) <= d.lenses[s.beam - 1].reach &&
       lineOpen(d, pred, q.at)
     ) {
-      projected.fromArray(q.at);
-      projected.y += 0.85;
+      projected.copy(set.items.get(q.id).position);
+      projected.y += 0.88;
       projected.project(camera);
       visible =
         projected.z > 0 &&
@@ -270,28 +286,56 @@ export function ocean(stage, { input, move, failure }) {
       if (visible) {
         marker.style.left = `${(projected.x + 1) * 50}%`;
         marker.style.top = `${(1 - projected.y) * 50}%`;
-        const caption = `✧ ${q.item}${dist(pred, q.at) <= REACH ? " · recover" : ""}`;
+        const caption = `✧ ${q.item}`;
         if (marker.textContent !== caption) marker.textContent = caption;
       }
     }
     marker.hidden = !visible;
     raf = requestAnimationFrame(frame);
   }
-  const frameBudget = 1000 / (matchMedia("(pointer:coarse)").matches ? 30 : 48);
+  const frameBudget = 1000 / (matchMedia("(pointer:coarse)").matches ? 30 : 60);
+  // A slow GPU must not stretch a key-up or starve a held stroke. The server
+  // receives <= 20 updates/s even when display frames are dropped.
+  function sendStroke() {
+    const { f, s: side, v, yaw } = input.read(0);
+    const sig = [f, side, v, yaw].map((x) => Math.round(x * 1000)).join(":");
+    if (sig === lastSig && !f && !side && !v) return;
+    move({ type: "move", seq: ++seq, f, s: side, v, yaw });
+    lastSig = sig;
+  }
+  function stop() {
+    clearInterval(sender);
+    sender = 0;
+    cancelAnimationFrame(raf);
+    raf = 0;
+  }
   function start() {
-    if (!raf && !document.hidden && s?.phase === "dive") {
+    if (!raf && !lost && !document.hidden && s?.phase === "dive") {
       last = performance.now();
+      if (!sender) sender = setInterval(sendStroke, 50);
       raf = requestAnimationFrame(frame);
     }
   }
-  document.addEventListener("visibilitychange", start);
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      if (sender) sendStroke();
+      stop();
+    } else start();
+  });
   canvas.addEventListener("webglcontextlost", (e) => {
     e.preventDefault();
-    cancelAnimationFrame(raf);
-    raf = 0;
+    lost = true;
+    stop();
     failure(
-      "3D graphics paused. Leave the voyage and refresh to reconnect. Your banked journal is safe.",
+      "Restoring graphics… Your dive is still live. Refresh if the picture doesn’t return.",
     );
+  });
+  canvas.addEventListener("webglcontextrestored", () => {
+    lost = false;
+    cameraReset = true;
+    resize();
+    failure("");
+    start();
   });
   start();
   return { ingest };
