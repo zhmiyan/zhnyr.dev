@@ -6,6 +6,14 @@
 - **With friends:** **Online co-op → Create crew**. Friends select their classes and tap **Join** on the same page; the host selects **Launch shift**. No login or invite code. If a partner goes down, stand beside them to revive them. Gear and fares belong to the whole crew. The host chooses gear, shops and starts the next station. A local pause releases your controls, not the crew clock. If the host leaves, another keeper inherits the host role. Closing a tab releases its seat; mid-shift reconnect is not supported.
 - **Controls:** WASD / arrows to walk, Space / Shift to dash, hold J or the left mouse button to swing. Press **E** or tap your named skill to use it; seconds show the cooldown. Touch has a separate stick, Swing and Dash. Fullscreen and sound are optional; the same rules work in illustrated mode without WebGL.
 
+## Ride the Whisker Line
+
+Every station has a lost kitten. Catch a note, take it into the pink circle under the kitten’s name, then ring a bell without the escort getting hit. You keep the note. A teammate can ring the bell for you. If the escort takes damage or leaves before that bell, the kitten heads back to its spot. Wait a second and try again with a note, or keep playing the regular route.
+
+A rescue pays **two extra fares** and **300 base points** once per shift, at the current multiplier and Night Rule rate. It does not extend your chain. Rescue early to spend those fares at the second bell. Board the tram to keep the new passenger. In **Night pass → Cat Car**, pick a window to see a rescued passenger’s story or find the stop where a missing one waits. There are six passengers and 30 stamps in each mode, stored in this browser.
+
+At **Apricot Café**, both clocks chime together. Dash through either ring for one note. In co-op, split up to catch both and have a second keeper ready for the next bell. Look for Soufflé between the clocks on the tram side of the platform.
+
 ## What changes a run
 
 - **Keeper** uses Peal to strike surrounding moths. **Courier** uses Express for a dash refill and short sprint. **Bellguard** uses Shelter to shield nearby keepers.
@@ -13,6 +21,13 @@
 - **Needlewing** locks onto a lane. Step sideways. **Cinder** marks the spot under your feet. Move out before the flash. Interrupt either with a well-timed swing.
 - **Night pass** tracks boarding, speed, an eight-link chain and clean runs (or the Pier guardian) on this browser. Solo and crew stamps, best times and high scores are separate. All rules contribute to the same record per station and mode. Select a station from the pass or consult its moth guide. The original solo times still count.
 - At the first bell, take a free tool. Try the **Clockwork key** for quicker skills or the **Lodestone** to collect drops from further away. Tools stack with each other but not with themselves.
+
+The **Charms** shelf sits beside Tools and Field kit. Pick any one item free, then use the shop at the second bell. The counters show how many items you can afford. Pause to check your gear.
+
+- **Comet spurs** (4 fares): dash through a moth to hit it once per dash. Try adding Spring heels.
+- **Milk glass** (3): catching a note shields you for 1.6 seconds. Handy for a Static rescue.
+- **Encore pin** (3): every bell makes everyone’s skill ready again.
+- **Nine lives** (4): each keeper survives one knockout with one heart. It still counts as a hit, so a kitten can run back.
 
 A defeated moth drops collectible brass fares. Velvet moths also drop a repair pickup. Each bell pays two fares, so there is a shopping choice even without fighting. At the second bell, the fare kiosk shows cost, ownership and purse balance. Buy another tool or leave without buying. Upgrades and fares start fresh at each station.
 
@@ -32,6 +47,8 @@ Catch a note, defeat a moth or ring a bell to add a link. Every fourth link rais
 
 ## Extending it
 
+- Stations can opt into `duet: true` with two sources or provide a `stray` (name, coat, bib, story and a reachable x/z away from clocks and bells). `game/rescue.js` owns escort and payout rules; `client/passenger.js` maps the same snapshot to the two views. Portraits unlock from the rescue stamp, not a second save file.
+
 - `game/rules.js` defines the named presets; `game/score.js` handles chain timing, multipliers and boarding bonuses. Clients select a rule ID, not its numbers. `tests/night.test.js` and `tests/score.test.js` exercise both modes.
 
 - Start with the [working data-only example](tests/content.test.js). It adds a one-bell stop, a moth, a character and a skill in memory, then boards in **both** solo and crew simulations. Nothing in the test is shipped to players.
@@ -44,4 +61,4 @@ Catch a note, defeat a moth or ring a bell to add a link. Every fourth link rais
 
 ## Run locally
 
-Use Node 24+, `npm ci --ignore-scripts`, `npm test`, then `npm run build`. Serve only `dist/`, never a repository or service checkout. With Playwright Chromium installed, `npm run test:browser` tests solo, mobile controls and the fallback through an ephemeral local web server. Set `FULL_LINE=1` for the full solo route. `npm run test:crew` starts a temporary local depot and plays through a real shared shift in two independent browsers. Set `BASE=https://zhnyr.dev/afterbell/` to exercise the public build instead; the tests create and close their own crew.
+Use Node 24+, `npm ci --ignore-scripts`, `npm test`, then `npm run build`. Serve only `dist/`, never a repository or service checkout. With Playwright Chromium installed, `npm run test:browser` tests solo, mobile controls and the fallback through an ephemeral local web server. Set `FULL_LINE=1` for the full solo route. Add `PAPER=1` on a busy software renderer to play all stops in the illustrated view; leave it off to test 3D. `npm run test:crew` starts a temporary local depot and plays through a real shared shift in two independent browsers. Set `BASE=https://zhnyr.dev/afterbell/` to exercise the public build instead; the tests create and close their own crew.

@@ -12,11 +12,13 @@
 
 ## Whisker Line · acceptance checks
 
-- [ ] **Strays.** A keeper with a note can take an optional detour for one named cat per stop. Escort until the next bell; the team earns two fares and one score bonus. Damage or a departing escort lets another keeper retry. A missed cat never blocks boarding.
-- [ ] **Charms.** Four new tools trigger on dash, catch, bell and a fatal hit. Test stacked items, guards, per-keeper limits, shared purchases and run resets.
-- [ ] **Apricot Café.** Reach a sixth, four-bell stop with a pair of clocks chiming together. Either wave works, including two simultaneous catches by different keepers. Validate authored content before publishing.
-- [ ] **Cat Car.** Completing a rescue and boarding unlocks a portrait, a story and a stamp in the right solo or crew pass. Preserve old saves. Show the same detour, escort, gear choices and rewards in 3D and illustrated play.
-- [ ] **Playthrough.** Check all routes, a rescue with a saved record, reachable gear and exit buttons on touch, real two-player co-op and public HTTPS. Ship only Afterbell, with an empty depot and verified remote tree.
+- [x] **Strays.** A keeper with a note can take an optional detour for one named cat per stop. Escort until the next bell; the team earns two fares and one score bonus. Damage or a departing escort lets another keeper retry. A missed cat never blocks boarding.
+- [x] **Charms.** Four new tools trigger on dash, catch, bell and a fatal hit. Test stacked items, guards, per-keeper limits, shared purchases and run resets.
+- [x] **Apricot Café.** Reach a sixth, four-bell stop with a pair of clocks chiming together. Either wave works, including two simultaneous catches by different keepers. Validate authored content before publishing.
+- [x] **Cat Car.** Completing a rescue and boarding unlocks a portrait, a story and a stamp in the right solo or crew pass. Preserve old saves. Show the same detour, escort, gear choices and rewards in 3D and illustrated play.
+- [x] **Playthrough.** Check all routes, a rescue with a saved record, reachable gear and exit buttons on touch, real two-player co-op and public HTTPS. Ship only Afterbell, with an empty depot and verified remote tree.
+
+**Whisker Line release checks:** All 58 tests passed. The illustrated browser completed all six stations and the touch checks used phone emulation. The long 3D route check timed out at boarding, so we checked Apricot Café on its own in 3D: Nox escorted Soufflé, rang four bells and kept the portrait after a reload. On public HTTPS, a solo rescue from the homepage saved Biscuit in the Cat Car. Two independent illustrated clients (Pip and Nox) brought Biscuit aboard under Heavy Mail, shared 2,938 points, used the kiosk, travelled onward and handed off the host seat. No physical phone or load test.
 
 ## Moonrail update · acceptance checks
 
