@@ -1157,3 +1157,101 @@ h2 {
     width: 34px;
   }
 }
+
+/* Physical shelves: four cards fit at once, with availability on every tab. */
+#shelves:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  margin-top: 12px;
+  border-bottom: 2px solid var(--mint);
+}
+#shelves button {
+  padding: 0.4em 0.1em;
+  min-width: 0;
+  border-radius: 6px 6px 0 0;
+  font-size: 0.85rem;
+}
+#shelves [aria-pressed="true"] {
+  color: var(--ink);
+  background: var(--mint);
+}
+#shelves:not([hidden]) + #actions {
+  margin-top: 8px;
+}
+#tools .option {
+  position: relative;
+  min-height: 76px;
+  border-left: 3px solid #83c4ac;
+  padding: 0.5em 0.7em;
+}
+#tools .option:disabled {
+  cursor: default;
+}
+#tools .option small {
+  font-size: 0.8rem;
+}
+#tools :is(#comet, #nine, #milk, #encore) {
+  border-left-color: #f3aec0;
+  background-color: #473449;
+  color: #ffdbaf;
+}
+#tools :is(#comet, #nine, #milk, #encore):enabled:hover {
+  background-color: #694767;
+}
+#sheet:is([data-mode="shop"], [data-mode="choice"]) h1 {
+  font-size: clamp(1.8rem, 6vmin, 2.7rem);
+}
+#sheet:is([data-mode="shop"], [data-mode="choice"]) :is(.line, h2) {
+  display: none;
+}
+#sheet:is([data-mode="shop"], [data-mode="choice"]) #eyebrow {
+  margin-top: 0;
+}
+@media (max-width: 420px) {
+  #shelves button {
+    font-size: 0.74rem;
+  }
+  #tools .option {
+    font-size: 0.89rem;
+    padding: 0.45em 0.5em;
+  }
+  #tools .option small {
+    font-size: 0.75rem;
+  }
+  #checkout:not([hidden]) {
+    flex-wrap: wrap;
+  }
+  #shop-status {
+    font-size: 0.74rem;
+  }
+  #leave-shop {
+    padding-inline: 0.5rem;
+  }
+}
+@media (max-height: 490px) {
+  #sheet:is([data-mode="shop"], [data-mode="choice"]) :is(#eyebrow, #story) {
+    display: none;
+  }
+  #sheet:is([data-mode="shop"], [data-mode="choice"]) h1 {
+    display: inline;
+    font-size: 1.45rem;
+  }
+  #sheet:is([data-mode="shop"], [data-mode="choice"]) #guide-copy {
+    display: inline;
+    margin-left: 0.5em;
+  }
+  #shelves:not([hidden]) {
+    margin-top: 6px;
+  }
+  #tools .option {
+    min-height: 60px;
+    padding-block: 0.4em;
+  }
+  #tools .option small {
+    font-size: 0.73rem;
+  }
+  #sheet:is([data-mode="shop"], [data-mode="choice"]) .placard {
+    padding-top: 6px;
+  }
+}

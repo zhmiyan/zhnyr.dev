@@ -112,6 +112,7 @@ export const upgrades = {
     apply: (p) => (p.stats.recovery *= 0.72),
   },
   lining: {
+    shelf: "kit",
     title: "Padded coat",
     detail: "Gain and refill two extra hearts.",
     price: 3,
@@ -127,12 +128,14 @@ export const upgrades = {
     apply: (p) => (p.stats.speed *= 1.22),
   },
   ward: {
+    shelf: "kit",
     title: "Safety whistle",
     detail: "A hit grants two seconds of protection.",
     price: 2,
     apply: (p) => (p.stats.guard = 2),
   },
   clockwork: {
+    shelf: "kit",
     title: "Clockwork key",
     detail: "Skills recharge 30% sooner.",
     price: 4,
@@ -142,6 +145,7 @@ export const upgrades = {
     },
   },
   magnet: {
+    shelf: "kit",
     title: "Lodestone",
     detail: "Collect drops within 2.6 m.",
     price: 3,

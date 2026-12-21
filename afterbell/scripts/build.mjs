@@ -30,6 +30,7 @@ const groups = {
     "main.js",
     "pass.js",
     "passenger.js",
+    "kiosk.js",
     "input.js",
     "audio.js",
     "online.js",

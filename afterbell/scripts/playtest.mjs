@@ -38,12 +38,15 @@ if (!base) {
   await new Promise((ok) => server.listen(0, "127.0.0.1", ok));
   base = "http://127.0.0.1:" + server.address().port + "/";
 }
+const paper = process.env.PAPER === "1";
 const browser = await chromium.launch({
-  args: [
-    "--use-angle=swiftshader",
-    "--enable-unsafe-swiftshader",
-    "--disable-dev-shm-usage",
-  ],
+  args: paper
+    ? ["--disable-gpu", "--disable-webgl", "--disable-dev-shm-usage"]
+    : [
+        "--use-angle=swiftshader",
+        "--enable-unsafe-swiftshader",
+        "--disable-dev-shm-usage",
+      ],
 });
 const delay = (v) => new Promise((ok) => setTimeout(ok, v));
 async function newPage(w, h, touch = false, flat = false) {
@@ -61,7 +64,8 @@ async function newPage(w, h, touch = false, flat = false) {
       };
     });
   const p = await c.newPage();
-  p.setDefaultTimeout(9000);
+  p.setDefaultTimeout(12000);
+  p.setDefaultNavigationTimeout(32000);
   p.on("websocket", () => errors.push("Unexpected solo socket"));
   p.on("pageerror", (e) => errors.push(e.message));
   p.on("response", (r) => {
@@ -79,7 +83,7 @@ const vis = (p, id) => p.locator("#" + id).isVisible(),
         path: path.join(shots, n + ".png"),
       });
   };
-async function launch(p, touch = false, flat = false) {
+async function launch(p, touch = false, flat = paper) {
   await p.locator("#start")[touch ? "tap" : "click"]();
   await p
     .locator(
@@ -126,6 +130,12 @@ async function checkKitSelection(p) {
       const box = range.getClientRects()[0];
       return { x: box.left + 3, y: box.top + box.height / 2 };
     });
+  assert.equal(await p.locator("#shelves button").count(), 3);
+  assert.equal(await p.locator("#tools .option:visible").count(), 4);
+  assert.ok(await p.locator("#comet").isVisible());
+  await p.locator("#shelf-kit").click();
+  assert.ok(await p.locator("#clockwork").isVisible());
+  await p.locator("#shelf-tools").click();
   const from = await textPoint("#guide-copy"),
     to = await textPoint("#sweep small");
   await p.mouse.move(from.x, from.y);
@@ -164,7 +174,7 @@ async function win(p, rescue = false) {
   };
   let chose = false,
     paid = false;
-  const until = Date.now() + 76000;
+  const until = Date.now() + 120000;
   try {
     while (Date.now() < until) {
       const v = await position(p);
@@ -202,7 +212,10 @@ async function win(p, rescue = false) {
             /3 fares left/,
           );
           await p.locator("#encore").click();
-        } else await p.locator("#tempo").click();
+        } else {
+          await p.locator("#shelf-tools").click();
+          await p.locator("#tempo").click();
+        }
         // A locator can silently scroll to a hidden exit. Check what a player actually sees before any further click.
         const probe = await p.evaluate(() => {
           const el = document.querySelector("#leave-shop"),
@@ -262,7 +275,10 @@ async function win(p, rescue = false) {
       if (timing) await p.keyboard.press("Space");
       await delay(55);
     }
-    throw Error("No boarding: " + JSON.stringify(await position(p)));
+    throw Error(
+      `No boarding at ${await p.locator("#line").inputValue()}: ` +
+        JSON.stringify(await position(p)),
+    );
   } finally {
     await release();
   }
@@ -427,7 +443,10 @@ try {
     "",
     "holding menu text must not select it on touch",
   );
-  await ph.locator("#sweep").tap();
+  await ph.locator("#shelf-kit").tap();
+  assert.ok(await ph.locator("#magnet").isVisible());
+  await ph.locator("#shelf-charms").tap();
+  await ph.locator("#comet").tap();
   assert.match(await ph.locator("#count").innerText(), /1 \/ 3/);
   await ph.setViewportSize({ width: 844, height: 390 });
   await ph.locator("#pause").tap();
@@ -452,7 +471,9 @@ try {
     JSON.stringify({
       base,
       night,
-      desktop: "upgrade, tram boarded, best survives reload",
+      renderer: paper ? "illustrated" : "3D",
+      desktop:
+        "Biscuit boarded, two charms purchased, solo portrait survives reload",
       touch:
         "simultaneous movement and swing, caught and delivered a note, picked a kit, rotated and resumed",
       fallback: "without WebGL: start, pause, restart",

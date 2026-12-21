@@ -1,3 +1,4 @@
+import { mountShelves } from "./kiosk.js";
 import { portrait } from "./passenger.js";
 import { tip } from "../game/rescue.js";
 import { records, mountPass } from "./pass.js";
@@ -22,6 +23,7 @@ const $ = (id) => document.getElementById(id),
 const show = (id, v) => ($(id).hidden = !v);
 const snd = stationAudio();
 const book = records();
+const shelves = mountShelves($("shelves"), $("tools"));
 let s = null,
   view = null,
   mode = "menu",
@@ -175,7 +177,7 @@ const titleCopy = {
     "SECOND BELL · KIOSK",
     "Fare shop",
     "Spend your brass fares",
-    "Choose more gear or keep walking. Bells pay 2 fares; moths leave extras on the floor.",
+    "Shelf numbers show how many tools you can afford.",
   ],
   menu: [
     "WHISKER LINE · APRICOT CAFÉ",
@@ -193,7 +195,7 @@ const titleCopy = {
     "COPPER STEPS IS AWAKE",
     "Keeper’s kit",
     "Choose one upgrade",
-    "A compartment opens inside the first bell. Take one tool for the rest of this shift.",
+    "Pick one free item from any shelf for this shift.",
   ],
   won: [
     "SERVICE RESTORED",
@@ -306,6 +308,19 @@ function sheet(m) {
     const skill = skillFor(s.p.role);
     set("subtitle", `${classes[s.p.role].name} · ${skill.name}`);
     set("guide-copy", `${skill.detail} ${extra}`);
+    if (s.gear.length)
+      set(
+        "story",
+        (crew ? "Crew clock running. " : "") +
+          "Equipped: " +
+          s.gear
+            .map(
+              (id) =>
+                upgrades[id].title +
+                (id === "nine" && !s.p.spare ? " (spent)" : ""),
+            )
+            .join(" · "),
+      );
     set("eyebrow", `${ruleFor(s.rule).name} · ×${ruleFor(s.rule).score} score`);
   } else set("guide-copy", extra);
   for (const [id, yes] of Object.entries({
@@ -320,6 +335,7 @@ function sheet(m) {
       ["lobby", "paused", "won", "lost"].includes(m) ||
       (!!crew && ["shop", "choice"].includes(m)),
     tools: m === "choice" || m === "shop",
+    shelves: m === "choice" || m === "shop",
     checkout: m === "shop",
     "leave-shop": m === "shop" && (!crew || isHost()),
   }))
@@ -332,14 +348,14 @@ function sheet(m) {
     const rule = ruleFor(crew.rule);
     set("guide-copy", `${rule.name} · ×${rule.score} points. ${rule.detail}`);
   }
-  if (m === "shop" || m === "choice") displayTools(m);
+  if (m === "shop" || m === "choice") displayTools(m, null, true);
   prefs();
   if (!menu && m !== "lobby" && m !== "waiting")
     $(
       m === "paused"
         ? "resume"
         : m === "choice"
-          ? "stride"
+          ? "shelf-charms"
           : m === "shop"
             ? "leave-shop"
             : "restart",
@@ -464,7 +480,8 @@ function flipPause(code) {
   return false;
 }
 $("pause").onclick = flipPause;
-function displayTools(m, receipt = null) {
+function displayTools(m, receipt = null, reset = false) {
+  shelves(s, { reset, advance: !!receipt });
   if (m === "shop") {
     const balance = `${s.fares} ${s.fares === 1 ? "fare" : "fares"}`;
     set("guide-copy", balance + " available");

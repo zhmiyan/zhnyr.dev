@@ -84,7 +84,10 @@ async function driver(p) {
           mode: id("sheet").hidden ? "play" : id("title").textContent,
           task: id("goal").textContent,
           me: point("keeper"),
-          goal: point("beacon"),
+          goal:
+            !id("cat-marker").hidden && /Carry/.test(id("goal").textContent)
+              ? point("cat-marker")
+              : point("beacon"),
           lit: id("count").textContent,
         };
       });
@@ -163,18 +166,34 @@ try {
     );
     await Promise.all(actors.map((a, i) => a.steer(last[i], paid)));
     if (last.every((v) => v.mode === "Keeper’s kit") && !free) {
+      for (const page of [host, guest])
+        assert.match(
+          await page.locator("#pet-ticket").innerText(),
+          /Biscuit is safe/,
+        );
+      assert.ok(await guest.locator("#nine").isDisabled());
+      await guest.locator("#shelf-tools").click();
       assert.ok(await guest.locator("#sweep").isDisabled());
-      await host.locator("#sweep").click();
+      await host.locator("#nine").click();
       free = true;
     }
     if (last.every((v) => v.mode === "Fare shop") && !paid) {
-      assert.ok(await guest.locator("#tempo").isDisabled());
-      assert.match(await host.locator("#guide-copy").innerText(), /4 fares/);
+      assert.ok(await guest.locator("#milk").isDisabled());
+      assert.match(await host.locator("#guide-copy").innerText(), /6 fares/);
       assert.ok(!(await guest.locator("#leave-shop").isVisible()));
-      await host.locator("#tempo").click();
+      await host.locator("#milk").click();
+      for (const page of [host, guest])
+        await page.waitForFunction(() =>
+          document.getElementById("milk").textContent.includes("Owned"),
+        );
+      assert.match(
+        await guest.locator("#guide-copy").innerText(),
+        /3 shared fares/,
+      );
+      await host.locator("#encore").click();
       for (const page of [host, guest]) {
         await page.locator("#hud").waitFor();
-        assert.match(await page.locator("#fares").innerText(), /^1 fare/);
+        assert.match(await page.locator("#fares").innerText(), /^0 fare/);
       }
 
       paid = true;
@@ -185,10 +204,23 @@ try {
   await Promise.all(actors.map((a) => a.stop()));
   assert.ok(
     won && free && paid,
-    "shared trip did not finish: " + JSON.stringify(last),
+    "shared trip did not finish: " + JSON.stringify({ won, free, paid, last }),
   );
   for (const page of [host, guest]) {
     assert.match(await page.locator("#earned").innerText(), /Board the tram/);
+    assert.match(
+      await page.locator("#earned").innerText(),
+      /Bring Biscuit aboard/,
+    );
+    assert.ok(
+      await page.evaluate(
+        () =>
+          JSON.parse(
+            localStorage.getItem("afterbell:crew:pass:mothline"),
+          ).includes("rescue") &&
+          !localStorage.getItem("afterbell:pass:mothline"),
+      ),
+    );
     assert.ok(
       await page.evaluate(
         () =>
@@ -228,6 +260,8 @@ try {
       roles: ["nox", "pip"],
       independentSkills: true,
       crewStamp: true,
+      rescue: "Biscuit",
+      charms: ["nine", "milk", "encore"],
       sharedScore: totals[0],
       rule: "Heavy Mail",
       twoKeepersBoarded: true,
