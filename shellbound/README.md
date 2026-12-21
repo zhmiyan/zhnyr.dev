@@ -4,7 +4,7 @@ A small traveling village on a giant snail. [Milestones and resume point](ROADMA
 
 ## Module boundaries
 
-- `content/` — authored items, creatures, routes, goals, blueprints. Stable IDs, no UI or runtime state.
+- `content/` — authored items, creatures, routes and blueprints. Stable IDs, no UI or runtime state.
 - `core/` — JSON state transitions, time and randomness supplied by the caller. Solo and the online host use the very same rules. No DOM, sockets, database or wall clock.
 - `server/` — public room directory, identity and persistence. Keep transient membership out of saves. Never send private browser identifiers to other players.
 - `client/` — input, views, sound and rendering. Only the session adapter knows where commands run. Art reads state, never grants loot.
@@ -31,3 +31,11 @@ This is a bounded, single-writer room service (48 rooms × 2 seats configured; n
 Tap the garden, cottage or snail, or use the six toolbar actions. Drag to orbit; wheel zooms. The book hint leads to the next goal; the backpack holds a journal and inventory. Menu → Return to title leaves a caravan. Keyboard: Tab and Enter for buttons, Esc to close a page. In Play together, create or join a public two-player trail. Use the travelers button to bridge, visit and trade. Open Ruins on both devices. Misses cost light; losing never destroys a home. Solo saves and online saves are separate; clearing site data loses access to both.
 
 `client/session.js` supplies the same projected state to `main.js` from storage or the network. `homestead.js` and `expedition.js` compose views, `guide.js` suggests the next task. `scene/` is a lazy, replaceable Three.js diorama; use `shapes.js` batches for geometry, `deck.js` for deck layout and `valley.js` for biome palettes. A new recipe using `plans` already has cost, journal, action and workshop support; add its visible model in `cottage.js` and exercise it in `tests/journey.test.js`. The data-only fixture there checks the boundary. Keep asset URLs relative. The title illustration is original generated key art, separate from the playable meshes; the build includes the font, three.js and icon licenses.
+
+## Operations
+
+[Play on zhnyr.dev](https://zhnyr.dev/shellbound/) · `deploy/nginx.conf` is scoped to this route; `deploy/shellbound.service` binds a room worker to loopback port 17981. `health` returns a player count; do not restart occupied rooms for static changes.
+
+1. Build and test from a reviewed revision. Only `dist/` is public. Install its hashed files and licenses into `/var/www/zhnyr.dev/shellbound/` first; replace `index.html` by a same-filesystem rename last. Keep the last entry and hashed assets available for rollback and already open pages.
+2. For server changes, stage `core/`, `content/`, `server/`, the package manifests and production-only dependencies (`npm ci --omit=dev --ignore-scripts` in a separate staging directory) in `/opt/shellbound/releases/<revision>/`. Keep each release read-only to the service. Snapshot `/var/lib/shellbound/villages.sqlite` first. Change the `current` symlink atomically when empty. Keep the previous release; roll back the link only with a compatible schema. If the schema changed, test a restore before releasing.
+3. Validate nginx before reload. Verify the slash redirect, public headers, `health`, a solo trip and an isolated two-profile trade with reload. Update the handoff and compare the shipped source against the pushed game tree. Never publish QA, dependencies or save files through nginx.

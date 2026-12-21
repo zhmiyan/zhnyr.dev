@@ -1,0 +1,32 @@
+[Unit]
+Description=Shellbound caravan journals
+After=network.target
+
+[Service]
+Type=simple
+DynamicUser=yes
+StateDirectory=shellbound
+StateDirectoryMode=0700
+WorkingDirectory=/opt/shellbound/current
+ExecStart=/usr/local/bin/node server/main.js
+Environment=NODE_ENV=production
+Environment=PORT=17981
+Environment=PUBLIC_ORIGIN=https://zhnyr.dev
+Environment=SAVE_DB=/var/lib/shellbound/villages.sqlite
+Restart=on-failure
+RestartSec=3s
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+MemoryMax=192M
+CPUQuota=70%
+TasksMax=48
+
+[Install]
+WantedBy=multi-user.target
