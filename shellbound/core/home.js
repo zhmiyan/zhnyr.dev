@@ -1,5 +1,6 @@
 import { places, items, crops } from '../content/world.js';
 import { check, lookup, spend } from './rules.js';
+import {logCatch} from './shoals.js';
 export const biteWindow = 2700;
 export const actions = {
   plant(home, { id, slot }, now) {
@@ -38,7 +39,7 @@ export const actions = {
     home.bite = now + 1400 + Math.floor(draw() * 2200);
     return 'Watch the float…';
   },
-  reel(home, cmd, now) {
+  reel(home, cmd, now, draw) {
     const elapsed = now - home.bite;
     check(home.bite, 'Cast first.');
     home.bite = 0;
@@ -52,7 +53,8 @@ export const actions = {
       home.chowder--;
       home.bag.pearl++;
     }
-    return `+${n} Moonfin!${extra ? ' +1 pearl.' : ''}`;
+    const entry=logCatch(home,draw);
+    return `+${n} Moonfin!${extra ? ' +1 pearl.' : ''} ${entry}`;
   },
   harvest(home, { slot }, now) {
     const bed = home.beds[slot];

@@ -1,0 +1,108 @@
+// These IDs are journal keys. Lengths are whole centimetres, both endpoints inclusive.
+export const species = {
+  clover: {
+    name: 'Clover Dace',
+    place: 'meadow',
+    rare: false,
+    min: 6,
+    max: 14,
+    note: 'Hides its tail among the clover leaves.',
+  },
+  bonnet: {
+    name: 'Bonnet Koi',
+    place: 'meadow',
+    rare: true,
+    min: 24,
+    max: 52,
+    note: 'Wears the first poppy of spring.',
+  },
+  ripple: {
+    name: 'Ripple Perch',
+    place: 'lake',
+    rare: false,
+    min: 13,
+    max: 31,
+    note: 'Drums on lily pads when it rains.',
+  },
+  veil: {
+    name: 'Veiltail',
+    place: 'lake',
+    rare: true,
+    min: 28,
+    max: 63,
+    note: 'Trails a little waterfall behind it.',
+  },
+  bumble: {
+    name: 'Bumble Puff',
+    place: 'grove',
+    rare: false,
+    min: 7,
+    max: 19,
+    note: 'Hums so low it tickles your boots.',
+  },
+  maple: {
+    name: 'Maple Ray',
+    place: 'grove',
+    rare: true,
+    min: 35,
+    max: 81,
+    note: 'Drifts downstream with the autumn leaves.',
+  },
+  flint: {
+    name: 'Flint Goby',
+    place: 'peak',
+    rare: false,
+    min: 4,
+    max: 11,
+    note: 'Polishes one pebble until it shines.',
+  },
+  comet: {
+    name: 'Comet Pike',
+    place: 'peak',
+    rare: true,
+    min: 49,
+    max: 106,
+    note: 'Leaps for stars reflected in the tarn.',
+  },
+  ink: {
+    name: 'Inkcap Cat',
+    place: 'hollow',
+    rare: false,
+    min: 12,
+    max: 26,
+    note: 'Writes curls in the silt with its whiskers.',
+  },
+  wick: {
+    name: 'Wicklight',
+    place: 'hollow',
+    rare: true,
+    min: 15,
+    max: 37,
+    note: 'Lights the way home for lost fireflies.',
+  },
+  bell: {
+    name: 'Bell Wrasse',
+    place: 'cove',
+    rare: false,
+    min: 9,
+    max: 23,
+    note: 'Rings like a teaspoon against a cup.',
+  },
+  crown: {
+    name: 'Crown Sail',
+    place: 'cove',
+    rare: true,
+    min: 42,
+    max: 94,
+    note: 'Hoists its golden sail at high tide.',
+  },
+};
+
+export const rareEvery = 4;
+
+export const milestones = [
+  { count: 3, pearls: 1 },
+  { count: 6, pearls: 2 },
+  { count: 9, pearls: 3 },
+  { count: 12, pearls: 4 },
+];

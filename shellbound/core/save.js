@@ -1,9 +1,11 @@
 import { items, places, plans, crops } from '../content/world.js';
 import { dyes, spots } from '../content/lantern.js';
 import { hats, routes, wishes } from '../content/post.js';
+import {freshBook, validBook} from './shoals.js';
 export const journalVersion = 3;
 function seaside() {
   return {
+    book:freshBook(),
     hat: 'none',
     hats: ['none'],
     stamps: [],
@@ -90,6 +92,7 @@ export function restore(record) {
       Array.isArray(record.inbox) &&
       record.inbox.every((c) => list([c?.id], routes) && list([c?.wish], wishes)) &&
       new Set(record.inbox.map((c) => c.id)).size === record.inbox.length &&
+      validBook(record.book) &&
       count(record.hunts) &&
       count(record.orders) &&
       count(record.orderDay) &&
