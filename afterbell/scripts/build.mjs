@@ -1,7 +1,9 @@
-import { readFile, writeFile, mkdir, rm, copyFile } from "node:fs/promises";
+import { validate } from "./validate.mjs";
+import { readFile, writeFile, mkdir, rm } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { createHash } from "node:crypto";
+validate();
 // Deliberate public allowlist. Neither tests nor project/server tools become web-accessible.
 const root = fileURLToPath(new URL("..", import.meta.url)),
   out = path.join(root, "dist");

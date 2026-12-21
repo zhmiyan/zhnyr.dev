@@ -1,0 +1,99 @@
+import assert from "node:assert/strict";
+import { lines as stations, edge } from "../game/station.js";
+import { classes as roster, upgrades } from "../game/loadout.js";
+import { skills, effects } from "../game/skills.js";
+import { species, attacks } from "../game/bestiary.js";
+
+// Run before the build touches dist. None of this module is served to browsers.
+export function validate({ lines = stations, classes = roster } = {}) {
+  const positive = (n) => Number.isFinite(n) && n > 0;
+  const list = (a) => Array.isArray(a) && a.length > 0;
+  function link(table, key, id) {
+    assert.ok(
+      typeof key === "string" && Object.hasOwn(table, key),
+      `${id}: unknown reference ${key}`,
+    );
+  }
+  for (const table of [lines, classes, skills, upgrades, species, attacks]) {
+    for (const id of Object.keys(table))
+      assert.match(id, /^[a-z][a-z0-9-]{0,31}$/);
+  }
+  for (const [id, move] of Object.entries(attacks)) {
+    assert.ok(
+      [move.range, move.radius, move.windup, move.rest].every(positive),
+      id,
+    );
+    assert.ok(
+      move.shape === "disc" ||
+        (move.shape === "lane" &&
+          positive(move.duration) &&
+          positive(move.distance)),
+      id,
+    );
+  }
+  for (const [id, mob] of Object.entries(species)) {
+    assert.ok(
+      list(mob.pattern) &&
+        [mob.hp, mob.speed, mob.scale, mob.fares].every(positive) &&
+        Number.isInteger(mob.hp),
+      id,
+    );
+    for (const key of mob.pattern) link(attacks, key, id);
+  }
+  for (const [id, skill] of Object.entries(skills)) {
+    link(effects, skill.effect, id);
+    assert.ok(positive(skill.cooldown) && positive(skill.radius), id);
+    if (["stun", "shield", "sprint"].includes(skill.effect))
+      assert.ok(positive(skill.duration), id);
+    if (skill.effect === "heal")
+      assert.ok(positive(skill.amount) && Number.isInteger(skill.amount), id);
+  }
+  for (const [id, role] of Object.entries(classes)) {
+    link(skills, role.skill, id);
+    assert.ok(
+      Object.values(role.stats ?? {}).every(positive) &&
+        Number.isInteger(role.stats?.maxHp ?? 4),
+      id,
+    );
+  }
+  for (const [id, item] of Object.entries(upgrades))
+    assert.ok(positive(item.price) && typeof item.apply === "function", id);
+  for (const [id, line] of Object.entries(lines)) {
+    assert.equal(line.id, id);
+    assert.ok(
+      positive(line.par) &&
+        positive(line.speed) &&
+        list(line.beats) &&
+        line.beats.every(positive),
+      id,
+    );
+    assert.ok(
+      list(line.route) &&
+        list(line.sources) &&
+        line.waves.length === line.route.length,
+      `${id}: one wave per bell`,
+    );
+    for (const point of [
+      ...line.route,
+      ...line.sources,
+      ...(line.guardian ? [line.guardian] : []),
+    ]) {
+      assert.ok(
+        [point.x, point.z].every(Number.isFinite) &&
+          Math.abs(point.x) <= edge.x &&
+          Math.abs(point.z) <= edge.z,
+        `${id}: outside platform`,
+      );
+    }
+    for (const bell of line.route)
+      assert.ok(
+        bell.mark && bell.name && bell.short && positive(bell.pitch),
+        id,
+      );
+    for (const wave of line.waves) {
+      assert.ok(list(wave), id);
+      for (const key of wave) link(species, key, id);
+    }
+    if (line.guardian) link(species, line.guardian.kind, id);
+  }
+}
