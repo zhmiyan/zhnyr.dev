@@ -12,11 +12,13 @@
 
 ## Moonrail update · acceptance checks
 
-- [ ] **Score.** Catches, defeats and bells build a chain that expires or breaks when any keeper is hurt. Score is shared in solo and crew, awarded by rules, shown on HUD and results, and saved per station and mode.
-- [ ] **Tallow and Moonrail.** Add a self-centred burst enemy and a fifth, five-bell station through catalogues, scenery and tests. Existing records and stamps still work.
-- [ ] **Night rules.** Offer five data-driven rules in solo and crew. The depot accepts only known rule IDs; the host choice is visible to every keeper; scoring reflects the risk.
-- [ ] **Feel.** Add hurt feedback, chain cues and clear touch/desktop HUD while honouring reduced motion.
-- [ ] **Playthrough.** Run unit and transport tests, all stations solo, touch, illustrated two-browser crew and the public HTTPS release.
+- [x] **Score.** Catches, defeats and bells build a chain that expires or breaks when any keeper is hurt. Score is shared in solo and crew, awarded by rules, shown on HUD and results, and saved per station and mode.
+- [x] **Tallow and Moonrail.** Add a self-centred burst enemy and a fifth, five-bell station through catalogues, scenery and tests. Existing records and stamps still work.
+- [x] **Night rules.** Offer five data-driven rules in solo and crew. The depot accepts only known rule IDs; the host choice is visible to every keeper; scoring reflects the risk.
+- [x] **Feel.** Add hurt feedback, chain cues and clear touch/desktop HUD while honouring reduced motion.
+- [x] **Playthrough.** Run unit and transport tests, all stations solo, touch, illustrated two-browser crew and the public HTTPS release.
+
+**Moonrail release checks:** 44 automated tests passed on a clean build. The local 3D browser finished all five stations. On HTTPS, Nox reached the Moonrail tram in 19.2s on Last Call (7,150 points, 12 links, no hearts lost). The 3D reload check timed out; a separate illustrated trip verified all four Moonrail stamps and its score after a reload. Two independent illustrated clients (Pip and Nox) shared 2,578 points under Heavy Mail, bought gear, boarded, advanced and changed hosts. A controlled Last Call loss left no record. Five browser layouts passed; these were not physical phone or multiplayer load tests.
 
 ## Lantern Pier · expansion checks
 
