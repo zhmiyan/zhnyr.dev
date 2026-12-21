@@ -140,7 +140,7 @@ export function makeKeeper() {
   tail.rotation.x = -0.47;
   const note = p("gem", C.gold, -0.55, 1.18, 0.08, 0.29, 0.44, 0.29, true);
   const hats = {};
-  for (const id of ["scarf", "helm", "medic", "moon"]) {
+  for (const id of ["scarf", "helm", "medic", "moon", "star", "wrench"]) {
     const accessory = new T.Group();
     body.add(accessory);
     accessory.visible = false;
@@ -167,6 +167,58 @@ export function makeKeeper() {
   part(hats.moon, "cone", 0x3f467e, 0, 1.66, 0, 0.79, 0.76, 0.73).rotation.z =
     0.18;
   part(hats.moon, "gem", C.gold, -0.065, 2.03, 0, 0.2, 0.26, 0.2, true);
+  // A night-sky cape and a four-point, luminous compass rose.
+  const star = hats.star;
+  part(star, "bell", 0x454584, 0, 0.61, -0.36, 0.94, 0.69, 0.28).rotation.x =
+    0.45;
+  part(star, "drum", 0x454584, 0, 1.44, 0, 0.75, 0.16, 0.67);
+  part(star, "gem", C.gold, 0, 1.71, 0, 0.23, 0.74, 0.23, true);
+  part(star, "gem", C.gold, 0, 1.71, 0, 1.08, 0.22, 0.23, true);
+  part(star, "gem", C.cream, 0, 1.71, 0, 0.37, 0.37, 0.36, true);
+  // Copper goggles and a spanner slung diagonally over the right shoulder.
+  const wrench = hats.wrench;
+  part(wrench, "orb", C.amber, 0, 1.43, -0.02, 0.86, 0.51, 0.78);
+  part(wrench, "drum", C.coal, 0, 1.47, 0, 0.9, 0.12, 0.8);
+  part(wrench, "box", C.tile, 0.27, 0.99, -0.37, 0.14, 1.19, 0.14).rotation.z =
+    -0.61;
+  part(wrench, "box", C.cream, 0.59, 1.44, -0.37, 0.4, 0.12, 0.16).rotation.z =
+    -0.61;
+  for (const side of [-1, 1]) {
+    part(
+      wrench,
+      "drum",
+      C.gold,
+      side * 0.19,
+      1.49,
+      0.35,
+      0.32,
+      0.14,
+      0.32,
+    ).rotation.x = 1.25;
+    part(
+      wrench,
+      "drum",
+      C.mint,
+      side * 0.19,
+      1.52,
+      0.42,
+      0.22,
+      0.05,
+      0.22,
+      true,
+    ).rotation.x = 1.25;
+    part(
+      wrench,
+      "box",
+      C.cream,
+      0.64 + side * 0.12,
+      1.52 - side * 0.08,
+      -0.37,
+      0.11,
+      0.25,
+      0.16,
+    ).rotation.z = -0.61;
+  }
   let current;
   function dress(uniform) {
     if (current === uniform) return;
@@ -251,9 +303,9 @@ export function makeTram() {
     p = (...a) => part(g, ...a),
     c = palette;
   p("box", c.coal, 0, 0.43, 0, 7.6, 0.5, 1.6);
-  p("box", 0xc96337, 0, 1.1, 0, 7.8, 1.15, 1.8);
+  const body = p("box", 0xc96337, 0, 1.1, 0, 7.8, 1.15, 1.8);
   p("box", c.cream, 0, 1.79, 0, 7.82, 0.78, 1.78);
-  p("box", 0x286e67, 0, 2.23, 0, 8.0, 0.23, 1.95);
+  const roof = p("box", 0x286e67, 0, 2.23, 0, 8.0, 0.23, 1.95);
   for (let x = -3.1; x <= 3.1; x += 0.78)
     p("box", 0xf7ba64, x, 1.78, 0.908, 0.59, 0.5, 0.035, true);
   p("box", c.teal, 0, 1.1, 0.94, 1.04, 1.7, 0.05);
@@ -261,6 +313,10 @@ export function makeTram() {
   p("box", c.gold, 0, 0.72, 0.93, 7.8, 0.07, 0.04, true);
   for (const x of [-3.94, 3.94])
     p("orb", c.gold, x, 0.99, 0.45, 0.2, 0.23, 0.23, true);
+  g.paint = (scheme) => {
+    body.material = mat(scheme?.body ?? 0xc96337);
+    roof.material = mat(scheme?.roof ?? 0x286e67);
+  };
   label(g, "LAST SERVICE", 0, 2.1, 0.985, 1.92, 0.29);
   return g;
 }

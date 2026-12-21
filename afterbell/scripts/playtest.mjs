@@ -131,7 +131,11 @@ async function checkKitSelection(p) {
       const box = range.getClientRects()[0];
       return { x: box.left + 3, y: box.top + box.height / 2 };
     });
-  assert.equal(await p.locator("#shelves button").count(), 3);
+  assert.equal(await p.locator("#shelves button").count(), 4);
+  await p.locator("#shelf-relics").click();
+  assert.ok(await p.locator("#pennant").isVisible());
+  assert.ok(await p.locator("#brake").isVisible());
+  await p.locator("#shelf-charms").click();
   assert.equal(await p.locator("#tools .option:visible").count(), 4);
   assert.ok(await p.locator("#comet").isVisible());
   await p.locator("#shelf-kit").click();
@@ -513,6 +517,8 @@ async function ordinary() {
     "",
     "holding menu text must not select it on touch",
   );
+  await ph.locator("#shelf-relics").tap();
+  assert.ok(await ph.locator("#mitt").isVisible());
   await ph.locator("#shelf-kit").tap();
   assert.ok(await ph.locator("#magnet").isVisible());
   await ph.locator("#shelf-charms").tap();
