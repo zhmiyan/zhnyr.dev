@@ -23,7 +23,7 @@ async function open(width, height, touch = false) {
     viewport: { width, height },
     hasTouch: touch,
     isMobile: touch,
-    reducedMotion: 'reduce',
+    reducedMotion: process.env.CHECK === 'motion' ? 'no-preference' : 'reduce',
   });
   p.on('pageerror', (e) => errors.push(e.message));
   p.on('console', (m) => {
@@ -101,6 +101,10 @@ try {
   if (mode === 'all' || mode === 'solo') await solo();
   if (mode === 'all' || mode === 'touch') await touch();
   if (mode === 'all' || mode === 'crew') await crew();
+  if (mode === 'all' || mode === 'festival') await festival();
+  if (mode === 'all' || mode === 'relay') await relay();
+  if (mode === 'motion') await motion();
+  assert.ok(['all', 'solo', 'touch', 'crew', 'festival', 'relay', 'motion'].includes(mode));
   assert.deepEqual(errors, []);
 } finally {
   if (errors.length) console.log(errors);
@@ -242,4 +246,182 @@ async function crew() {
   const rooms = await (await fetch(new URL('rooms', url))).json();
   assert.ok(!rooms.some((r) => r.id === id));
   console.log('two journals restored, swap retained, departed caravan removed');
+}
+
+function page(p, id) {
+  return click(p, `#pages [data-panel="${id}"]`);
+}
+async function visitHollow(p) {
+  await panel(p, 'garden');
+  for (const slot of [0, 1]) await click(p, `[data-act=harvest][data-slot="${slot}"]`);
+  await click(p, '[data-act=plant][data-id=mint]');
+  await close(p);
+  await panel(p, 'trail');
+  await act(p, 'gather');
+  await close(p);
+  assert.ok(await p.locator('#festival').isVisible(), 'Lanternwake entry on HUD');
+  await click(p, '#festival');
+  await page(p, 'kitchen');
+  await click(p, '[data-act=cook][data-id=pie]');
+  await click(p, '[data-act=travel][data-id=hollow]');
+  await p.locator('#place').getByText('Glowcap Hollow').waitFor();
+  await panel(p, 'trail');
+  await act(p, 'gather');
+  if (process.env.CHECK === 'motion') {
+    assert.equal(
+      await p.locator('[data-act=tame]').evaluate(async (b) => {
+        await new Promise((resolve) => setTimeout(resolve, 1250));
+        return b.isConnected;
+      }),
+      true,
+      'gather countdown must not replace the friend button',
+    );
+  }
+  await act(p, 'tame');
+  await p.getByText('With you', { exact: true }).waitFor();
+  await close(p);
+  await panel(p, 'garden');
+  await click(p, '[data-act=harvest][data-slot="0"]');
+  await close(p);
+}
+// Pick the best path with normal turns using only the five values visible on each row.
+function route(rows) {
+  let choices = [{ pos: 2, score: 0, steps: [] }];
+  for (const row of rows)
+    choices = row
+      .map((v, pos) => {
+        const best = choices
+          .filter((c) => Math.abs(c.pos - pos) <= 1)
+          .sort((a, b) => b.score - a.score)[0];
+        return best && { pos, score: best.score + v, steps: [...best.steps, pos] };
+      })
+      .filter(Boolean);
+  return choices.sort((a, b) => b.score - a.score)[0].steps;
+}
+async function flight(p, other) {
+  await click(p, '#festival');
+  await page(p, 'flight');
+  await act(p, 'launch');
+  if (other) {
+    await click(other, '#festival');
+    await page(other, 'flight');
+  }
+  await p.waitForSelector('.sky-board');
+  const path = route(
+    await p
+      .locator('.sky-row')
+      .evaluateAll((nodes) =>
+        nodes.map((r) => [...r.children].map((b) => Number(b.dataset.val))).reverse(),
+      ),
+  );
+  assert.equal(path.length, 7);
+  await shot(p, other ? 'relay' : 'board');
+  for (const [step, col] of path.entries()) {
+    const pilot = other && step % 2 ? other : p;
+    const sel = `.sky-board[data-step="${step}"] [data-act=steer][data-col="${col}"]:enabled`;
+    await pilot.locator(sel).tap();
+  }
+  for (const pilot of other ? [p, other] : [p]) {
+    const finish = pilot.locator(`[data-silk="${other ? 4 : 3}"]`);
+    await finish.waitFor();
+    await page(pilot, 'dyes');
+    await click(pilot, '[data-act=dye][data-id=lagoon]');
+    await pilot.locator('[data-id=lagoon]:disabled').waitFor();
+    await close(pilot);
+  }
+}
+async function moveBench(p) {
+  await panel(p, 'map');
+  await click(p, '[data-act=travel][data-id=lake]');
+  await p.locator('#place').getByText('Ripplemere').waitFor();
+  await panel(p, 'trail');
+  await act(p, 'gather');
+  await close(p);
+  await panel(p, 'shop');
+  await click(p, '[data-act=make][data-id=bench]');
+  await page(p, 'arrange');
+  await click(p, '[data-act=place][data-id=bench][data-slot=bank]');
+  await p.locator('[data-slot=bank][aria-pressed=true]').waitFor();
+  await close(p);
+}
+async function festival() {
+  const p = await open(390, 844, true);
+  let sockets = 0;
+  p.on('websocket', () => sockets++);
+  await p.tap('#solo');
+  await p.waitForSelector('canvas[data-paint]');
+  await visitHollow(p);
+  await fit(p);
+  await p.tap('#festival');
+  await shot(p, 'postcard');
+  await close(p);
+  await flight(p);
+  await p.setViewportSize({ width: 980, height: 660 });
+  await shot(p, 'hollow');
+  await moveBench(p);
+  await p.reload();
+  await p.tap('#solo');
+  await panel(p, 'shop');
+  await page(p, 'arrange');
+  await p.locator('[data-slot=bank][aria-pressed=true]').waitFor();
+  await shot(p, 'arrange');
+  await close(p);
+  await p.tap('#festival');
+  await page(p, 'dyes');
+  await p.locator('[data-id=lagoon]:disabled').waitFor();
+  assert.equal(sockets, 0);
+  await p.close();
+}
+async function relay() {
+  const a = await open(890, 530, true),
+    b = await open(390, 800, true);
+  const create = async (p) => {
+    await p.tap('#online');
+    await p.getByText('Create caravan').tap();
+    await p.waitForSelector('#crew');
+  };
+  await create(a);
+  await visitHollow(a);
+  await a.tap('#crew');
+  const id = (await a.locator('#pages .note').first().textContent()).split(' ')[1];
+  assert.match(id, /^[a-f0-9]{8}$/);
+  await close(a);
+  await b.bringToFront();
+  await b.tap('#online');
+  await b.locator('.rooms .row').filter({ hasText: id }).getByText('Join').tap();
+  await b.tap('#crew');
+  await act(b, 'bridge');
+  await act(b, 'cross');
+  await b.locator('dialog').waitFor({ state: 'hidden' });
+  await flight(a, b);
+  await shot(a, 'lanterns');
+  await moveBench(a);
+  await b.tap('#crew');
+  await b.getByText(/Picnic bench · Creek/).waitFor();
+  await close(b);
+  for (const p of [a, b]) {
+    await p.reload();
+    await create(p);
+    await p.tap('#festival');
+    await page(p, 'dyes');
+    await p.locator('[data-id=lagoon]:disabled').waitFor();
+    await p.getByText('3 Glimmer silk', { exact: true }).waitFor();
+    await p.close();
+  }
+  console.log('two pilots, relay silk and dye retained, moved bench visible to visitor');
+}
+async function motion() {
+  // Earn the Hollow in the same browser without competing with software WebGL on each click.
+  const p = await open(640, 420, true);
+  await p.emulateMedia({ reducedMotion: 'reduce' });
+  await p.tap('#solo');
+  await p.waitForSelector('canvas[data-paint]');
+  await visitHollow(p);
+  await p.emulateMedia({ reducedMotion: 'no-preference' });
+  await p.reload();
+  await p.tap('#solo');
+  await p.waitForSelector('canvas[data-scene=hollow]');
+  await p.waitForFunction(() => document.querySelector('canvas').dataset.motion === 'running');
+  await shot(p, 'moving');
+  await p.close();
 }

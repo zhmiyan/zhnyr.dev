@@ -2,7 +2,7 @@
 
 Read this and [README](README.md) first. Keep this as the **one** progress file. From the repo root, check `git fetch origin main`, `git log --oneline origin/main -- shellbound`, `git status -sb` and `git log origin/main..HEAD`. Use milestone tags in commit subjects. Update this page alongside the work, verify the remote tree after each push, and drop obsolete notes.
 
-**Resume: S7 · Lanternwake in development. v1.0 still live.** [Play](https://zhnyr.dev/shellbound/) · [Push history](https://github.com/zhmiyan/zhnyr.dev/commits/main/shellbound/). The deployed game is `7b83690`; S4 adds hosting templates, the shelf and notes without changing the running game. Start any new work from current `origin/main`, not a stale shared checkout.
+**Resume: S8 · Lanternwake ready for release review. v1.0 still live.** [Play](https://zhnyr.dev/shellbound/) · [Push history](https://github.com/zhmiyan/zhnyr.dev/commits/main/shellbound/). The deployed game is `7b83690`; S4 adds hosting templates, the shelf and notes without changing the running game. Start any new work from current `origin/main`, not a stale shared checkout.
 
 ## First journey
 - [x] S1 · `da86204` Rules. Tested a first harvest → meal → new biome → picnic bench. One command engine, no server or renderer imports.
@@ -13,7 +13,7 @@ Read this and [README](README.md) first. Keep this as the **one** progress file.
 ## Lanternwake · 1.1
 - [x] S5 · Travel kitchen and deck. Strictly migrate v1, cook from starter crops, reach Glowcap Hollow, befriend Luma. Place, pack and move creations without overlap. Visitor projection, full deck and collisions covered. 17 tests passed. Keep S5–S7 together for publication: older clients cannot render the Hollow.
 - [x] S6 · Lantern flight. Solo or shared, one move per step; earn silk, dye Puddle, light up the sky. Verified stale inputs, departures, rewards, rejoining and the old-client refresh prompt. S5 `01c72da` local; wait for S7 to push together.
-- [ ] S7 · Playable update. Integrate the new biome, friends, models, layout, cooking, flight board, guidance and rewards. Verify by touch, mouse, solo and public caravan.
+- [x] S7 · Playable update. Integrate the new biome, friends, models, layout, cooking, flight board, guidance and rewards. Local QA: emulated phone solo visit, seven moves, dye, bench relocation and reload; two independent profiles shared a flight and retained both dyes and balances. Existing solo, touch and crew flows passed. Public verification belongs to S8.
 - [ ] S8 · Release. Back up the database and test restore, ship when empty, verify live and record push evidence here.
 
 ## Decisions

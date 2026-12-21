@@ -50,6 +50,7 @@ export function mount(world, open) {
     decks,
     key,
     place,
+    lit,
     animals = [],
     animate = [],
     at = Infinity,
@@ -72,15 +73,22 @@ export function mount(world, open) {
     offset = now - Date.now();
     const { home, peer, linked, visiting, seat } = state;
     const here = visiting[seat] ? peer : home;
-    if (place !== here.place) {
+    if (place !== here.place || lit !== here.lanterns) {
       dirty = true;
       if (land) discard(land.root);
       place = here.place;
-      land = landscape(scene, kit.part, place, sun);
+      lit = here.lanterns;
+      land = landscape(scene, kit.part, place, sun, lit);
     }
     const paired = !!peer,
       positions = paired ? [-5.45, 5.45] : [0];
-    const model = (h) => [h.shown, h.pet, h.beds.map((b) => b && [b.id, b.ready <= now])];
+    const model = (h) => [
+      h.shown,
+      h.positions,
+      h.dye,
+      h.pet,
+      h.beds.map((b) => b && [b.id, b.ready <= now]),
+    ];
     const next = JSON.stringify([model(home), peer && model(peer), linked]);
     const oldX = animals.map((cat) => cat.userData.x);
     at = Math.min(
@@ -114,7 +122,10 @@ export function mount(world, open) {
     frame = requestAnimationFrame(render);
     const elapsed = timestamp - last;
     if (document.hidden || !current || (!drag && elapsed < (still ? 100 : 30))) return;
-    if (!still && elapsed > 57 && !document.hidden && ratio > 0.62 && ++slow > 12) {
+    // Idle behind a page, but never suppress a new world state or a ripening bed.
+    const reading = !!world.dataset.reading;
+    if (!dirty && reading && elapsed < 240 && Date.now() + offset < at) return;
+    if (!reading && !still && elapsed > 57 && !document.hidden && ratio > 0.62 && ++slow > 12) {
       ratio *= 0.82;
       slow = 0;
       resize();
@@ -160,7 +171,9 @@ export function mount(world, open) {
         4.27 + (moving ? 0.16 * Math.abs(Math.sin(time * 13)) : 0.026 * Math.sin(time * 2.5));
     });
     renderer.render(scene, camera);
+    if (canvas.dataset.scene !== place) canvas.dataset.scene = place;
     if (still) canvas.dataset.frames = ++paints;
+    else if (++paints === 3) canvas.dataset.motion = 'running';
     if (!canvas.dataset.paint) canvas.dataset.paint = 'ready';
   }
   canvas.onpointerdown = (e) => {

@@ -7,6 +7,7 @@ const seconds = (ms) => Math.max(0, Math.ceil(ms / 1000));
 export function garden({ h, act, now }) {
   return [
     note('Seeds are free. Take a trip to ripen every bed at once.'),
+    link('Cook your harvest', 'kitchen', 'kitchen'),
     ...h.beds.map((bed, slot) => {
       const title = `Bed ${slot + 1} · `;
       if (!bed)
@@ -31,7 +32,7 @@ export function trail({ h, act, now }) {
   const place = places[h.place],
     wait = seconds(h.forage - now);
   return [
-    note(`${place.name} · ${place.sky}`),
+    note(`${place.name} · ${place.sky}${h.tea ? ' · Tea: +2 for ' + h.tea + ' gathers' : ''}`),
     row(
       icon(place.find),
       detail(items[place.find], `In bag: ${h.bag[place.find]}`),
@@ -68,12 +69,17 @@ export function map({ h, act }) {
           : act(`${items[p.meal]} × ${h.bag[p.meal]}`, 'travel', { id }, !!h.bag[p.meal]),
       ),
     ),
-    line(link('Grow food', 'garden', 'garden'), link('Fish', 'fish', 'fish')),
+    line(
+      link('Garden', 'garden', 'garden'),
+      link('Fish', 'fish', 'fish'),
+      link('Cook', 'kitchen', 'kitchen'),
+    ),
   ];
 }
 export function shop({ h, act }) {
   return [
-    note('Build once. Pack decorations away or put them back for free.'),
+    line(link('Arrange', 'arrange', 'arrange'), link('Shell dyes', 'dyes', 'dyes')),
+    note('Six spots on deck. Build once, then pack and move pieces for free. Perks stay active.'),
     ...entries(plans).map(([id, p]) => {
       const made = h.built.includes(id),
         can = entries(p.cost).every(([k, n]) => h.bag[k] >= n);
@@ -111,8 +117,9 @@ export function bag({ h }) {
         line(icon(id), el('span', '', label), el('b', '', h.bag[id])),
       ),
     ),
+    line(link('Kitchen', 'kitchen', 'kitchen'), link('Lanternwake', 'festival', 'festival')),
     note(
-      'Potatoes, carrots and sunberries grow in the garden. Find wood in Clover Vale, reeds at Ripplemere, honey in Honeywood, opals in the Crags and star shards in the ruins.',
+      'Grow food, including dewmint, in the garden. The map shows where to gather each supply. Win star shards in the ruins and silk in lantern flights.',
     ),
   ];
 }

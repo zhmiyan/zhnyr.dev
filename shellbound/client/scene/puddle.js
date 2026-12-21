@@ -1,12 +1,15 @@
+import { dyes } from '../../content/lantern.js';
 import { random } from './shapes.js';
 const green = 0x99d789,
   cream = 0xffe7a5,
   ink = 0x351f29,
   blush = 0xfa9285;
-export function puddle(parent, part, other) {
-  const shell = other ? 0xae80c6 : 0xe47739,
+export function puddle(parent, part, other, dye) {
+  const {
+    shell = other ? 0xae80c6 : 0xe47739,
     stripe = other ? 0xf1bbda : 0xffbd63,
-    skin = other ? 0x82cfc1 : green;
+    skin = other ? 0x82cfc1 : green,
+  } = dyes[dye];
   const rng = random(70);
   part(parent, 'map', ({ orb, rod }) => {
     orb(0x7d853f, 0.12, 0.08, 0, 4.26, 0.09, 1.75);
@@ -80,6 +83,23 @@ export function puddle(parent, part, other) {
   return head;
 }
 export function critter(parent, part, kind) {
+  if (kind === 'hollow')
+    return part(parent, 'trail', ({ orb, rod }) => {
+      for (const s of [-1, 1]) {
+        orb(0x515183, s * 0.49, 0.62, 0, 0.34, 0.61, 0.108, -s * 0.67);
+        orb(0x72edc2, s * 0.48, 0.64, 0.03, 0.285, 0.52, 0.11, -s * 0.67);
+        orb(0xbd86de, s * 0.44, 0.3, 0.012, 0.36, 0.238, 0.12, s * 0.36);
+        orb(cream, s * 0.69, 0.88, 0.14, 0.118);
+        rod(ink, [s * 0.13, 0.83, 0.12], [s * 0.31, 1.22, 0.13], 0.024);
+        orb(0xffaf47, s * 0.31, 1.22, 0.13, 0.075);
+      }
+      orb(0xffb841, 0, 0.36, 0.12, 0.25, 0.31, 0.18);
+      orb(cream, 0, 0.68, 0.18, 0.366, 0.32, 0.274);
+      for (const s of [-1, 1]) {
+        orb(ink, s * 0.125, 0.7, 0.44, 0.04, 0.06, 0.026);
+        orb(blush, s * 0.205, 0.62, 0.398, 0.075, 0.044, 0.025);
+      }
+    });
   const fur = {
     kit: 0xfff8dd,
     neighbor: 0xd2b6ee,

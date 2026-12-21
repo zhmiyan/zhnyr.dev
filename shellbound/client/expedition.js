@@ -1,4 +1,5 @@
-import { items, places } from '../content/world.js';
+import { spots } from '../content/lantern.js';
+import { items, places, plans } from '../content/world.js';
 import { symbols } from '../core/ruins.js';
 import { el, button, line, row, detail, link, icon, note } from './ui.js';
 export function ruin({ state, act }) {
@@ -15,6 +16,7 @@ export function ruin({ state, act }) {
         'Match all five pairs before your lantern goes dark. Each miss costs a spark. Win a star shard for every traveler.',
       ),
       state.room ? note('Both players see and turn the same stones. Open Ruins together.') : null,
+      state.home.warm ? note('Glow soup ready · open this vault for +2 sparks.') : null,
       act(r ? 'Try again' : 'Enter ruins', 'enter'),
     ].filter(Boolean);
   }
@@ -86,6 +88,8 @@ export function crew({ state: s, h, act, send, draft }) {
       act(s.visiting[s.seat] ? 'Go home' : 'Cross bridge', 'cross'),
       link('Shared ruins', 'ruin', 'ruin'),
     ),
+    link('Lantern flight', 'flight', 'flight'),
+    ...s.peer.shown.map((id) => note(`${plans[id].name} · ${spots[s.peer.positions[id]]}`)),
   );
   const o = s.offer;
   if (o) {

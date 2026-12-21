@@ -1,5 +1,21 @@
 import {
   createElement,
+  CookingPot,
+  Soup,
+  Croissant,
+  CakeSlice,
+  Palette,
+  CloudMoon,
+  CloudLightning,
+  LampCeiling,
+  LayoutGrid,
+  Vegan,
+  Move,
+  Award,
+  Shell,
+  Sparkle,
+  CircleDot,
+  Spool,
   Sprout,
   Map as MapIcon,
   Fish,
@@ -46,6 +62,28 @@ import {
 } from 'lucide';
 export const $ = (sel) => document.querySelector(sel);
 const icons = {
+  kitchen: CookingPot,
+  pie: Croissant,
+  bun: CakeSlice,
+  tea: Droplets,
+  soup: Soup,
+  festival: LampCeiling,
+  flight: LampCeiling,
+  dyes: Palette,
+  hollow: CloudMoon,
+  storm: CloudLightning,
+  arrange: LayoutGrid,
+  mint: Vegan,
+  move: Move,
+  cap: TreePine,
+  lily: Flower2,
+  balloon: Wind,
+  silk: Spool,
+  award: Award,
+  shell: Shell,
+  Spark: Sparkle,
+  dot: CircleDot,
+  wind: Wind,
   garden: Sprout,
   map: MapIcon,
   fish: Fish,
@@ -132,6 +170,7 @@ export function command(send) {
     const b = button(label, () => send({ type, ...data }), cls);
     b.dataset.act = type;
     if (data.id != null) b.dataset.id = data.id;
+    if (data.col != null) b.dataset.col = data.col;
     if (data.slot != null) b.dataset.slot = data.slot;
     b.disabled = !ok;
     return b;

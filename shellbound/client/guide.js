@@ -1,6 +1,10 @@
 import { plans, places } from '../content/world.js';
 // Display hints only. Affordability and rewards stay in the command engine.
 export function goal(h) {
+  if (h.place === 'hollow' && !h.friends.includes('hollow'))
+    return [h.bag.cap ? 'Befriend Luma' : 'Gather glowcaps', 'trail'];
+  if (h.visited.includes('hollow') && !h.flights) return ['Fly your first lantern', 'flight'];
+  if (h.flights && h.dyes.length === 1 && h.bag.silk) return ['Dye Puddle’s shell', 'dyes'];
   if (!h.stats.harvest) return ['Pick your first potatoes', 'garden'];
   if (!h.bag.wood && !h.built.length && h.place === 'meadow') return ['Gather driftwood', 'trail'];
   if (!h.visited.includes('lake'))
@@ -12,6 +16,7 @@ export function goal(h) {
     return ['Build a picnic bench', 'shop'];
   }
   const missing = Object.keys(places).find((id) => !h.visited.includes(id));
+  if (missing === 'hollow' && !h.bag.pie) return ['Bake a pocket pie', 'kitchen'];
   if (missing) return [`Visit ${places[missing].name}`, 'map'];
   if (!h.stats.ruins) return ['Light the old ruins', 'ruin'];
   if (!h.built.includes('tower')) return ['Raise the star beacon', 'shop'];
