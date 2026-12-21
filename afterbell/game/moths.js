@@ -1,5 +1,6 @@
 import { dist, limit, edge, stationFor } from "./station.js";
 import { species, attackFor } from "./bestiary.js";
+import { ruleFor } from "./rules.js";
 import { hurt } from "./combat.js";
 const arrivals = [
   [-8.3, -2],
@@ -36,7 +37,7 @@ function spawn(s, count) {
       aimZ: 1,
     });
   }
-  s.spawn = Math.max(1.6, 3.35 - 0.43 * s.lit);
+  s.spawn = Math.max(1.6, 3.35 - 0.43 * s.lit) * ruleFor(s.rule).spawn;
 }
 
 function approach(s, e, target, move, dt) {

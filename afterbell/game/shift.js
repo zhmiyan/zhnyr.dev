@@ -6,7 +6,7 @@ import { moths } from "./moths.js";
 import { outfit, equip } from "./loadout.js";
 import { collect } from "./fares.js";
 import { award, finish, tickChain } from "./score.js";
-import { ruleFor } from "./rules.js";
+import { ruleFor, timeLimit } from "./rules.js";
 function makeKeeperState(role) {
   return {
     x: 0,
@@ -24,10 +24,15 @@ function makeKeeperState(role) {
   };
 }
 export function newShift({ role = "keeper", line = "mothline", rule } = {}) {
+  const level = stationFor(line),
+    night = ruleFor(rule);
   return {
     phase: "play",
-    line: stationFor(line).id,
-    rule: ruleFor(rule).id,
+    line: level.id,
+    rule: night.id,
+    deadline: timeLimit(level, night),
+    expired: false,
+    legCatches: 0,
     score: 0,
     chain: 0,
     chainLeft: 0,
@@ -44,7 +49,7 @@ export function newShift({ role = "keeper", line = "mothline", rule } = {}) {
     effects: [],
     clock: 0,
     nextRing: 0.8,
-    spawn: 2.3,
+    spawn: 2.3 * night.spawn,
     number: 0,
     waveIndex: 0,
     lit: 0,
@@ -79,7 +84,11 @@ function delivery(s, a) {
   s.rings.length = 0;
   s.effects.length = 0;
   s.nextRing = 0.65;
-  s.spawn = s.lit === route.length - 1 && stationFor(s.line).guardian ? 0 : 1.7;
+  s.spawn =
+    s.lit === route.length - 1 && stationFor(s.line).guardian
+      ? 0
+      : 1.7 * ruleFor(s.rule).spawn;
+  s.legCatches = 0;
   s.waveIndex = 0;
   s.legKills = 0;
   s.events.push("bell");
@@ -90,7 +99,7 @@ function delivery(s, a) {
   else if (s.lit === 2) s.phase = "shop";
 }
 // Both runtimes use exactly one world step per tick, regardless of crew size.
-function walk(s, p, i, dt) {
+function walk(s, p, i, dt, carry) {
   const was = { x: p.x, z: p.z };
   let x = Number(i.x) || 0,
     z = Number(i.z) || 0;
@@ -115,7 +124,7 @@ function walk(s, p, i, dt) {
     p.fx = x / Math.min(1, len);
     p.fz = z / Math.min(1, len);
   }
-  const pace = p.stats.speed * (p.haste > 0 ? 1.45 : 1);
+  const pace = p.stats.speed * (p.haste > 0 ? 1.45 : 1) * carry;
   const mx = fast ? p.fx * 13.8 : x * pace,
     mz = fast ? p.fz * 13.8 : z * pace;
   p.x = limit(p.x + dt * mx, -edge.x, edge.x);
@@ -127,6 +136,14 @@ function advance(s, actors, inputs, dt) {
   if (!["play", "boarding"].includes(s.phase)) return;
   s.clock += dt;
   tickChain(s, dt);
+  if (s.deadline && s.clock >= s.deadline - 1e-9) {
+    s.clock = s.deadline;
+    s.expired = true;
+    s.phase = "lost";
+    s.events.push("lose");
+    return;
+  }
+  const night = ruleFor(s.rule);
   const level = stationFor(s.line),
     live = actors.filter((a) => a.p.hp > 0);
   if (!live.length) {
@@ -137,7 +154,9 @@ function advance(s, actors, inputs, dt) {
   const bodies = live.map((a) => a.p);
   for (const a of live)
     stepSkill(s, a.p, bodies, inputs[a.slot]?.skill === true, dt);
-  const motions = live.map((a) => walk(s, a.p, inputs[a.slot] || {}, dt));
+  const motions = live.map((a) =>
+    walk(s, a.p, inputs[a.slot] || {}, dt, a.note ? night.carry : 1),
+  );
   for (const a of actors) {
     if (a.p.hp > 0) continue;
     a.note = false;
@@ -172,7 +191,7 @@ function advance(s, actors, inputs, dt) {
   for (const r of s.rings) {
     const prev = r.r;
     const source = r.x === undefined ? level.sources[0] : r;
-    r.r += dt * (level.speed + s.lit * 0.28);
+    r.r += dt * (level.speed + s.lit * 0.28) * night.speed;
     for (let k = 0; k < live.length && !r.spent; k++) {
       const a = live[k],
         m = motions[k];
@@ -183,7 +202,8 @@ function advance(s, actors, inputs, dt) {
         a.note = true;
         r.spent = true;
         s.caught++;
-        award(s, 100);
+        // Repeated drops and revives should not create unlimited scoring catches.
+        if (s.legCatches++ < 4) award(s, 100);
         s.events.push("catch");
       }
     }
@@ -197,6 +217,12 @@ function advance(s, actors, inputs, dt) {
   if (s.phase !== "play") return;
   for (const a of live) swat(s, !!inputs[a.slot]?.swing, dt, a.p);
   moths(s, dt, bodies);
+  if (night.fragile)
+    for (const a of live)
+      if (a.note && a.p.hitAt === s.clock) {
+        a.note = false;
+        s.events.push("fumble");
+      }
   collect(s, bodies);
   s.effects = s.effects.filter((e) => (e.life -= dt) > 0);
   if (bodies.every((p) => p.hp <= 0)) {
@@ -209,8 +235,8 @@ export function tick(s, i = {}, dt = 1 / 60) {
   advance(s, [actor], { 0: i }, dt);
   s.note = actor.note;
 }
-export function newCrew(line, seats) {
-  const s = newShift({ line });
+export function newCrew(line, seats, rule) {
+  const s = newShift({ line, rule });
   const starts = [
     [-0.8, 3.3],
     [0.8, 3.3],

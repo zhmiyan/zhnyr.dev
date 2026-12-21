@@ -8,6 +8,7 @@ export const killCap = 6;
 export function hurt(s, p) {
   if (p.hp <= 0 || p.guard > 0 || p.dash > 0) return;
   p.hp--;
+  p.hitAt = s.clock;
   s.hits++;
   breakChain(s);
   p.guard = p.stats.guard;

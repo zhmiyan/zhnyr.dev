@@ -1,5 +1,6 @@
 import { records, mountPass } from "./pass.js";
 import { challenges, earned } from "../game/stamps.js";
+import { rules, ruleFor, timeLimit } from "../game/rules.js";
 import { multiplier } from "../game/score.js";
 import { skillFor } from "../game/skills.js";
 import { species } from "../game/bestiary.js";
@@ -48,7 +49,21 @@ for (const l of Object.values(lines)) {
   stop.textContent = l.name;
   $("itinerary").append(stop);
 }
+for (const rule of Object.values(rules))
+  $("rule").add(new Option(`${rule.name} · ×${rule.score}`, rule.id));
+function ruleLabel() {
+  const rule = ruleFor($("rule").value),
+    limit = timeLimit(stationFor($("line").value), rule);
+  set(
+    "rule-hint",
+    limit
+      ? `Board in ${limit}s. The clock stops for gear and shopping.`
+      : rule.detail,
+  );
+}
+$("rule").onchange = ruleLabel;
 function lineLabel() {
+  ruleLabel();
   const l = stationFor($("line").value);
   set("line-hint", `${l.route.length} bells · ${l.brief}`);
   for (const el of $("itinerary").children) {
@@ -161,10 +176,10 @@ const titleCopy = {
     "Choose more gear or keep walking. Bells pay 2 fares; moths leave extras on the floor.",
   ],
   menu: [
-    "LANTERN PIER · NEW STOP",
+    "MOONRAIL · NEW STOP",
     "Afterbell",
     "The last tram",
-    "Dash through a gold ring to catch its note. Carry it to the marked bell. Wake every bell to bring the tram home.",
+    "Dash through a gold ring. Carry its note to the marked bell. Wake them all to call the tram.",
   ],
   paused: [
     "OFF DUTY FOR A MOMENT",
@@ -210,7 +225,7 @@ function sheet(m) {
         : "";
     set(
       "results",
-      `Score ${s.score.toLocaleString("en-US")}${bonus} · best chain ${s.bestChain}` +
+      `${ruleFor(s.rule).name} · ${s.score.toLocaleString("en-US")} pts · best chain ${s.bestChain}${bonus}` +
         (m === "won" && s.score > prior ? " · new best!" : ""),
     );
   }
@@ -254,6 +269,13 @@ function sheet(m) {
         ? "The crew gets one free upgrade. The host chooses for everyone."
         : story,
   );
+  if (m === "lost" && s.expired) {
+    set("subtitle", "The tram left without you");
+    set(
+      "story",
+      `You had ${s.deadline}s to board. Try taking a shorter route or dashing again while carrying a note.`,
+    );
+  }
   const extra =
     m === "choice"
       ? "The platform waits while you choose."
@@ -264,6 +286,7 @@ function sheet(m) {
     const skill = skillFor(s.p.role);
     set("subtitle", `${classes[s.p.role].name} · ${skill.name}`);
     set("guide-copy", `${skill.detail} ${extra}`);
+    set("eyebrow", `${ruleFor(s.rule).name} · ×${ruleFor(s.rule).score} score`);
   } else set("guide-copy", extra);
   for (const [id, yes] of Object.entries({
     start: menu,
@@ -286,6 +309,8 @@ function sheet(m) {
     $("depot").dataset.room = crew.id;
     $("launch").disabled = crew.seats.length < 2;
     set("depot-note", roster());
+    const rule = ruleFor(crew.rule);
+    set("guide-copy", `${rule.name} · ×${rule.score} points. ${rule.detail}`);
   }
   if (m === "shop" || m === "choice") displayTools(m);
   prefs();
@@ -361,7 +386,11 @@ async function start() {
   try {
     snd.enable(!muted);
     await ensureView();
-    s = newShift({ role: $("role").value, line: $("line").value });
+    s = newShift({
+      role: $("role").value,
+      line: $("line").value,
+      rule: $("rule").value,
+    });
     playing();
     set(
       "announce",
@@ -504,6 +533,16 @@ function paint() {
   );
   set("line-label", stationFor(s.line).name.toUpperCase());
   set("fares", s.fares + " fares");
+  const night = ruleFor(s.rule),
+    leftOnClock = Math.max(0, Math.ceil(s.deadline - s.clock));
+  show("night", s.rule !== "standard");
+  set(
+    "night",
+    s.deadline
+      ? `${night.name} · ${leftOnClock}s`
+      : `${night.name} · ×${night.score}`,
+  );
+  $("night").classList.toggle("urgent", !!s.deadline && leftOnClock <= 5);
   show("crew-state", !!crew);
   if (crew) set("crew-state", crew.seats.length + " keepers · You: " + s.you);
   const boss = s.enemies.find((e) => e.boss);
@@ -611,6 +650,8 @@ function roster() {
         " · " +
         stationFor(crew.line).name +
         " · " +
+        ruleFor(crew.rule).name +
+        " · " +
         crew.seats
           .map(
             (v) =>
@@ -648,7 +689,7 @@ async function refresh() {
     for (const r of list) {
       const b = document.createElement("button");
       b.dataset.join = r.id;
-      b.textContent = `Join ${stationFor(r.line).name} · ${r.count}/4 · ${r.id}`;
+      b.textContent = `Join ${stationFor(r.line).name} · ${ruleFor(r.rule).name} · ${r.count}/4 · ${r.id}`;
       b.onclick = () => enter({ type: "join", id: r.id });
       $("rooms").append(b);
     }
@@ -661,7 +702,12 @@ function enter(intent) {
   snd.enable(!muted);
   directoryEpoch++;
   set("depot-note", "Connecting…");
-  net.connect({ ...intent, role: $("role").value, line: $("line").value });
+  net.connect({
+    ...intent,
+    role: $("role").value,
+    line: $("line").value,
+    rule: $("rule").value,
+  });
 }
 async function receive(m) {
   if (!crew || !m.state) return;
@@ -697,6 +743,7 @@ const net = online({
   room(m) {
     crew = m;
     $("line").value = m.line;
+    $("rule").value = m.rule;
     best = book.read(m.line, true).best;
     if (!m.playing) sheet("waiting");
     else if (!active() && mode !== "waiting") sheet(mode);

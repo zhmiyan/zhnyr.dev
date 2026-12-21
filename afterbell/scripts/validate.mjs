@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { lines as stations, edge } from "../game/station.js";
 import { classes as roster, upgrades } from "../game/loadout.js";
 import { skills, effects } from "../game/skills.js";
+import { rules } from "../game/rules.js";
 import { species, attacks } from "../game/bestiary.js";
 
 // Run before the build touches dist. None of this module is served to browsers.
@@ -14,9 +15,28 @@ export function validate({ lines = stations, classes = roster } = {}) {
       `${id}: unknown reference ${key}`,
     );
   }
-  for (const table of [lines, classes, skills, upgrades, species, attacks]) {
+  for (const table of [
+    lines,
+    classes,
+    skills,
+    upgrades,
+    species,
+    attacks,
+    rules,
+  ]) {
     for (const id of Object.keys(table))
       assert.match(id, /^[a-z][a-z0-9-]{0,31}$/);
+  }
+  for (const [id, rule] of Object.entries(rules)) {
+    assert.equal(rule.id, id);
+    assert.ok(
+      rule.name &&
+        rule.detail &&
+        [rule.score, rule.speed, rule.spawn, rule.carry].every(positive),
+      id,
+    );
+    assert.ok(rule.deadline === 0 || positive(rule.deadline), id);
+    assert.equal(typeof rule.fragile, "boolean");
   }
   for (const [id, move] of Object.entries(attacks)) {
     assert.ok(

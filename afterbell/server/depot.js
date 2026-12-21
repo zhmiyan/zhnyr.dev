@@ -4,6 +4,7 @@ import { performance } from "node:perf_hooks";
 import { WebSocketServer, WebSocket } from "ws";
 import { newCrew, tickCrew, seatView, choose } from "../game/shift.js";
 import { lines, nextLine, limit } from "../game/station.js";
+import { knownRule } from "../game/rules.js";
 import { protocol } from "../game/protocol.js";
 import { roleId } from "../game/loadout.js";
 import { buy, leaveShop } from "../game/fares.js";
@@ -32,7 +33,12 @@ export function makeDepot({ origin = "", fallback } = {}) {
             ? { ok: true, game: "afterbell", protocol }
             : [...rooms.values()]
                 .filter((r) => !r.state && r.seats.size < cap.seats)
-                .map((r) => ({ id: r.id, line: r.line, count: r.seats.size })),
+                .map((r) => ({
+                  id: r.id,
+                  line: r.line,
+                  rule: r.rule,
+                  count: r.seats.size,
+                })),
         ),
       );
     } else if (fallback) fallback(req, res);
@@ -71,6 +77,7 @@ export function makeDepot({ origin = "", fallback } = {}) {
         type: "room",
         id: r.id,
         line: r.line,
+        rule: r.rule,
         host: r.host,
         you: c.slot,
         playing: !!r.state,
@@ -125,6 +132,7 @@ export function makeDepot({ origin = "", fallback } = {}) {
     r.state = newCrew(
       r.line,
       [...r.seats.values()].map((c) => ({ slot: c.slot, role: c.role })),
+      r.rule,
     );
     for (const c of r.seats.values()) c.input = blank();
     info(r);
@@ -179,11 +187,15 @@ export function makeDepot({ origin = "", fallback } = {}) {
         if (m.protocol !== protocol)
           return fail("Reload Afterbell for the new Night Line, then rejoin.");
         if (m.type === "create") {
+          const rule = m.rule === undefined ? "standard" : m.rule;
+          if (!knownRule(rule))
+            return fail("Unknown night rule. Choose another.");
           if (rooms.size >= cap.rooms)
             return fail("The depot is full. Try another crew or play solo.");
           const n = {
             id: randomBytes(4).toString("hex"),
             line: Object.hasOwn(lines, m.line) ? m.line : "mothline",
+            rule,
             host: 1,
             seats: new Map(),
             state: null,

@@ -112,6 +112,7 @@ async function driver(p) {
 try {
   const host = await open();
   await host.locator("#role").selectOption("nox");
+  await host.locator("#rule").selectOption("cargo");
   await host.locator("#co-op").click();
   await host.locator("#create").click();
   await host.locator("#launch").waitFor();
@@ -120,11 +121,16 @@ try {
   const guest = await open();
   await guest.locator("#role").selectOption("pip");
   await guest.locator("#co-op").click();
-  await guest.locator('button[data-join="' + id + '"]').click();
+  const listing = guest.locator(`button[data-join="${id}"]`);
+  assert.match(await listing.innerText(), /Heavy Mail/);
+  await listing.click();
+  await guest.locator("#leave-crew").waitFor();
+  assert.match(await guest.locator("#depot-note").innerText(), /Heavy Mail/);
   await host.locator("#launch:enabled").click();
   for (const p of [host, guest]) {
     await p.locator("#hud").waitFor();
     assert.match(await p.locator("#crew-state").innerText(), /2 keepers/);
+    assert.match(await p.locator("#night").innerText(), /Heavy Mail/);
     if (process.env.PAPER)
       assert.match(
         await p.locator("canvas").getAttribute("aria-label"),
@@ -191,12 +197,21 @@ try {
       ),
     );
   }
+  const totals = await Promise.all(
+    [host, guest].map((p) =>
+      p.evaluate(() =>
+        Number(localStorage.getItem("afterbell:crew:score:mothline")),
+      ),
+    ),
+  );
+  assert.ok(totals[0] > 0 && totals[1] === totals[0]);
   await host.locator("#next").click();
   await guest.waitForFunction(() =>
     document
       .querySelector("#line-label")
       .textContent.includes("CHIME EXCHANGE"),
   );
+  assert.match(await guest.locator("#night").innerText(), /Heavy Mail/);
   await host.locator("#pause").click();
   await host.locator("#menu").click();
   await guest.waitForFunction(() =>
@@ -213,6 +228,8 @@ try {
       roles: ["nox", "pip"],
       independentSkills: true,
       crewStamp: true,
+      sharedScore: totals[0],
+      rule: "Heavy Mail",
       twoKeepersBoarded: true,
       sharedGearAndShop: true,
       nextStation: true,

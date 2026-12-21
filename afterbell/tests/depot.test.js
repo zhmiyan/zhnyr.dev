@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { protocol } from "../game/protocol.js";
 import { makeDepot } from "../server/depot.js";
 import { WebSocket } from "ws";
 import { once } from "node:events";
@@ -38,11 +39,22 @@ test("four actual clients fill a public lobby, play independently and keep their
     const a = await connect();
     a.send({ type: "create", role: "keeper" });
     assert.match((await a.until((m) => m.type === "notice")).text, /Reload/);
-    a.send({ type: "create", role: "courier", line: "exchange", protocol: 2 });
+    a.send({ type: "create", rule: "constructor", protocol });
+    assert.match((await a.until((m) => m.type === "notice")).text, /rule/i);
+    a.send({
+      type: "create",
+      role: "courier",
+      line: "exchange",
+      rule: "lastcall",
+      protocol,
+    });
     const lobby = await a.until((m) => m.type === "room");
     assert.equal(lobby.you, lobby.host);
+    assert.equal(lobby.rule, "lastcall");
     const list = () => fetch(url + "/crews").then((r) => r.json());
-    assert.equal((await list())[0].id, lobby.id);
+    assert.deepEqual(await list(), [
+      { id: lobby.id, line: "exchange", rule: "lastcall", count: 1 },
+    ]);
     const rest = [];
     for (let i = 0; i < 3; i++) {
       const p = await connect();
@@ -50,7 +62,8 @@ test("four actual clients fill a public lobby, play independently and keep their
         type: "join",
         id: lobby.id,
         role: i === 0 ? "nox" : "bellguard",
-        protocol: 2,
+        rule: "swarm",
+        protocol,
       });
       await p.until((m) => m.type === "room");
       rest.push(p);
@@ -59,14 +72,27 @@ test("four actual clients fill a public lobby, play independently and keep their
     a.send({ type: "launch" });
     const playing = await a.until((m) => m.type === "frame");
     assert.equal(playing.state.peers.length, 3);
+    assert.equal(playing.state.rule, "lastcall");
+    assert.ok(playing.state.deadline > 0);
     const b = rest[0],
       was = (await b.until((m) => m.type === "frame")).state;
-    b.send({ type: "input", x: 0, z: 0, skill: "mend", skillCool: 42, hp: 25 });
+    b.send({
+      type: "input",
+      x: 0,
+      z: 0,
+      skill: "mend",
+      skillCool: 42,
+      hp: 25,
+      score: 9900,
+      rule: "swarm",
+    });
     const untouched = await b.until(
       (m) => m.type === "frame" && m.state.clock > 0.2,
     );
     assert.equal(untouched.state.p.skillCool, 0);
     assert.equal(untouched.state.p.hp, 3);
+    assert.equal(untouched.state.score, 0);
+    assert.equal(untouched.state.rule, "lastcall");
     b.send({ type: "input", x: 1, z: 0, skill: true });
     const cast = await a.until(
       (m) => m.type === "frame" && m.events.includes("skill"),
@@ -84,6 +110,7 @@ test("four actual clients fill a public lobby, play independently and keep their
       (m) => m.type === "frame" && m.state.peers.length === 2,
     );
     assert.equal(surviving.state.line, "exchange");
+    assert.equal(surviving.state.rule, "lastcall");
   } finally {
     for (const x of clients) x.terminate();
     await d.stop();
