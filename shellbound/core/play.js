@@ -1,7 +1,10 @@
 import { actions } from './home.js';
+import { kitchen } from './kitchen.js';
+import { layout, workshop } from './workshop.js';
 import { lookup, check } from './rules.js';
 import { caravan } from './caravan.js';
 import { ruins, visibleRuin } from './ruins.js';
+const personal = { ...actions, ...kitchen, ...workshop };
 const shared = { ...caravan, ...ruins };
 export function room(homes) {
   return { homes, visiting: [false, false], linked: false, offer: null, ruin: null, serial: 0 };
@@ -11,7 +14,15 @@ export function view(state, seat) {
   return {
     home: state.homes[seat],
     seat,
-    peer: peer ? { shown: peer.shown, pet: peer.pet, beds: peer.beds, place: peer.place } : null,
+    peer: peer
+      ? {
+          positions: layout(peer),
+          shown: peer.shown,
+          pet: peer.pet,
+          beds: peer.beds,
+          place: peer.place,
+        }
+      : null,
     visiting: state.visiting,
     linked: state.linked,
     offer: state.offer,
@@ -25,6 +36,6 @@ export function play(state, seat, cmd, now, draw) {
   check(typeof cmd.type === 'string');
   next.notice = Object.hasOwn(shared, cmd.type)
     ? shared[cmd.type](next, seat, cmd, now, draw)
-    : lookup(actions, cmd.type)(next.homes[seat], cmd, now, draw);
+    : lookup(personal, cmd.type)(next.homes[seat], cmd, now, draw);
   return next;
 }

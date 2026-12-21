@@ -52,7 +52,12 @@ test('a bite has a finite window, a miss can be retried; lake friend doubles the
   assert.equal(act(h, 'reel', {}, h.bite).bag.fish, 2);
 });
 test('unknown and damaged journals are refused; invalid actions never grant items', () => {
-  for (const val of [null, {}, { ...fresh(now), version: 2 }, { ...fresh(now), bag: { fish: -2 } }])
+  for (const val of [
+    null,
+    {},
+    { ...fresh(now), version: 999 },
+    { ...fresh(now), bag: { fish: -2 } },
+  ])
     assert.throws(() => restore(val));
   for (const [type, id] of [
     ['travel', '__proto__'],

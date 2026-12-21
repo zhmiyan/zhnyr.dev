@@ -13,9 +13,11 @@ export const ruins = {
       deck,
       open: [],
       found: [],
-      light: 7 + Number(state.homes.some((h) => h.pet === 'peak')),
+      light:
+        7 + (state.homes[seat].warm ? 2 : 0) + Number(state.homes.some((h) => h.pet === 'peak')),
       end: null,
     };
+    state.homes[seat].warm = false;
     return 'The stone doors swing open.';
   },
   flip({ ruin: r, homes }, seat, { slot }) {

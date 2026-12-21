@@ -18,6 +18,10 @@ Use Node 24. Work from this folder. Make the smallest change at the appropriate 
 
 `content/world.js` owns ingredients, routes and costs. Register new commands in the narrowest action table. Grant rewards in rules, never on a button click or after a network send. Seeds are free so spending the last meal cannot strand a traveler. Crops use elapsed time even while away; changing places ripens all beds. No hunger timer while offline.
 
+## Lanternwake journals
+
+Version 2 keeps the same localStorage key and SQLite table. `core/save.js` explicitly upgrades a valid v1 bag, assigns original spots, preserves timers and rejects incomplete journals. `core/workshop.js` remembers the last spot even for packed pieces; only displayed locations are reserved and public. At capacity new builds go into storage. `content/lantern.js` contains recipes, spots and dye costs; `core/kitchen.js` handles cooking and serving. The Hollow unlock comes from eating a pie on the travel map, never from opening a panel.
+
 ## Caravan lifecycle
 
 `POST session` sets a path-scoped, HttpOnly same-browser key. `GET rooms` lists only single-seat caravans by public trail ID. `socket` accepts `start` with an optional ID, then small commands. The server derives seat, time and rolls. One active socket per journal. `core/play.js` projects a player's own inventory, the other deck and only exposed stones. Trade IDs and both balances are checked on acceptance. The store commits changed homes together **before** publish. A departing player takes their save; pending trade and bridge disappear. The last player can finish the vault alone or let someone else join. The last departure drops the room, not the journals.
