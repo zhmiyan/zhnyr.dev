@@ -2,7 +2,7 @@ import { stationFor, edge, gate, dist, limit } from "./station.js";
 import { meetStray, settleStray } from "./rescue.js";
 import { stepSkill } from "./skills.js";
 import { catchBand } from "./pulse.js";
-import { swat } from "./combat.js";
+import { swat, dashStrike } from "./combat.js";
 import { moths } from "./moths.js";
 import { outfit, equip } from "./loadout.js";
 import { collect } from "./fares.js";
@@ -94,6 +94,10 @@ function delivery(s, a) {
   s.legCatches = 0;
   s.waveIndex = 0;
   s.legKills = 0;
+  if (a.p.stats.encore) {
+    for (const ally of s.crew ?? [s]) ally.p.skillCool = 0;
+    s.events.push("encore");
+  }
   s.events.push("bell");
   if (s.lit === route.length) {
     s.phase = "boarding";
@@ -119,6 +123,7 @@ function walk(s, p, i, dt, carry) {
       p.fz = z / Math.min(1, len);
     }
     p.dash = 0.22;
+    if (p.stats.comet) p.trail = [];
     p.cool = p.stats.cool;
     s.events.push("dash");
   }
@@ -133,6 +138,7 @@ function walk(s, p, i, dt, carry) {
   p.x = limit(p.x + dt * mx, -edge.x, edge.x);
   p.z = limit(p.z + dt * mz, -edge.z, edge.z);
   p.dash = Math.max(0, p.dash - dt);
+  if (fast && p.stats.comet && s.phase === "play") dashStrike(s, p);
   return { was, fast };
 }
 function advance(s, actors, inputs, dt) {
@@ -203,6 +209,7 @@ function advance(s, actors, inputs, dt) {
         catchBand(dist(m.was, source), dist(a.p, source), prev, r.r, m.fast)
       ) {
         a.note = true;
+        if (a.p.stats.milk) a.p.guard = Math.max(a.p.guard, a.p.stats.milk);
         r.spent = true;
         s.caught++;
         // Repeated drops and revives should not create unlimited scoring catches.

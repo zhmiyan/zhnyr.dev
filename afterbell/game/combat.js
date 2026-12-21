@@ -9,6 +9,12 @@ export const killCap = 6;
 export function hurt(s, p) {
   if (p.hp <= 0 || p.guard > 0 || p.dash > 0) return;
   p.hp--;
+  if (p.hp === 0 && p.spare) {
+    p.hp = 1;
+    p.spare = false;
+    p.savedAt = s.clock;
+    s.events.push("nine");
+  }
   p.hitAt = s.clock;
   loseEscort(s, s.crew ? s.crew.find((a) => a.p === p)?.slot : 0);
   s.hits++;
@@ -74,4 +80,14 @@ export function swat(s, pressed, dt, p = s.p) {
     }
     s.enemies = s.enemies.filter((e) => e.hp > 0);
   }
+}
+
+// The dash spans several simulation steps. A two-heart target must not take a hit per tick.
+export function dashStrike(s, p) {
+  for (const e of s.enemies) {
+    if (dist(p, e) > p.stats.comet || p.trail.includes(e.id)) continue;
+    p.trail.push(e.id);
+    hit(s, e, p);
+  }
+  s.enemies = s.enemies.filter((e) => e.hp > 0);
 }

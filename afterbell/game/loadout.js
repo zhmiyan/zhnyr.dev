@@ -57,6 +57,42 @@ export function outfit(role) {
 }
 
 export const upgrades = {
+  nine: {
+    title: "Nine lives",
+    detail: "Survive one knockout per keeper at 1 heart.",
+    price: 4,
+    shelf: "charms",
+    apply: (p) => {
+      p.spare = true;
+    },
+  },
+  encore: {
+    title: "Encore pin",
+    detail: "Every bell refills all skills.",
+    price: 3,
+    shelf: "charms",
+    apply: (p) => {
+      p.stats.encore = true;
+    },
+  },
+  milk: {
+    title: "Milk glass",
+    detail: "Catching a note shields you for 1.6s.",
+    price: 3,
+    shelf: "charms",
+    apply: (p) => {
+      p.stats.milk = 1.6;
+    },
+  },
+  comet: {
+    title: "Comet spurs",
+    detail: "Dash through moths to hit each one once.",
+    price: 4,
+    shelf: "charms",
+    apply: (p) => {
+      p.stats.comet = 0.95;
+    },
+  },
   stride: {
     title: "Spring heels",
     detail: "Dash recharges twice as fast.",
