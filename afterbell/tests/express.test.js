@@ -127,3 +127,17 @@ test("a keeper who already owns every item is never stranded at a free choice", 
   assert.equal(b.lit, 1);
   assert.equal(b.phase, "play");
 });
+test("release validation requires three distinct express stops with passengers", async () => {
+  const { validate } = await import("../scripts/validate.mjs");
+  for (const bad of [
+    ["mothline", "exchange", "oops"],
+    ["pier", "pier", "crown"],
+    ["apricot"],
+  ]) {
+    assert.throws(
+      () =>
+        validate({ tours: { ...tours, milk: { ...tours.milk, stops: bad } } }),
+      /milk/,
+    );
+  }
+});

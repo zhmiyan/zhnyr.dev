@@ -1,13 +1,16 @@
 import * as T from "three";
 import { batch, palette as C, part, hoop, label, mat } from "./models.js";
 import { stationFor } from "../game/station.js";
+import { drawSkyTiles } from "./paper.js";
 export function station(scene, level = stationFor()) {
   const { route } = level;
   const B = batch(scene),
     a = B.add,
     box = (...q) => a("box", ...q);
-  box(0x233f4d, 0, -2.0, -1, 120, 0.16, 95);
-  for (let n = 0; n < 93; n++) {
+  const night = level.scenery === "observatory",
+    skyStop = night || level.scenery === "kites";
+  box(night ? 0x10112f : 0x233f4d, 0, -2.0, -1, 120, 0.16, 95);
+  for (let n = 0; !night && n < 93; n++) {
     const x = ((n * 37) % 105) - 52,
       z = ((n * 23) % 65) - 37;
     box(
@@ -22,7 +25,7 @@ export function station(scene, level = stationFor()) {
       true,
     );
   }
-  for (let row = 0; row < 2; row++)
+  for (let row = 0; !night && row < 2; row++)
     for (let i = 0; i < 25; i++) {
       const x = i * 3.05 - 35.5,
         z = -13 - row * 6 - ((i * 17) % 9) * 0.26,
@@ -82,13 +85,13 @@ export function station(scene, level = stationFor()) {
     for (const j of [-0.38, 0.38])
       a("orb", C.gold, x + j, 3.02, -4.62, 0.26, 0.35, 0.29, 0, true);
   }
-  for (const x of [-6, 6]) {
+  for (const x of skyStop ? [-8.35, 8.35] : [-6, 6]) {
     box(C.deep, x, 2.3, -8.1, 0.23, 5.0, 0.26);
     box(0x8d9479, x, 4.46, -7.08, 0.15, 0.12, 2.3);
   }
   box(0x697774, 0, 4.46, -6.3, 45, 0.045, 0.035);
   // Station furniture sits beyond the playable rail line, not in the keeper's path.
-  for (const x of [-7.1, 6.45]) {
+  for (const x of skyStop ? [] : [-7.1, 6.45]) {
     box(C.coal, x, 0.29, -7.9, 2.7, 0.14, 0.62);
     box(0x986d4f, x, 0.67, -8.18, 2.7, 0.46, 0.12);
     for (const j of [-0.88, 0.88])
@@ -292,6 +295,187 @@ export function station(scene, level = stationFor()) {
       a("drum", C.gold, side * 8.95, 0.5, -4.95, 0.7, 0.025, 0.7, 0, true);
     }
   }
+  if (skyStop) {
+    if (night) observatory(scene, a);
+    else kiteMarket(a);
+    // Print the illustrated inlay once, above the grout but below feet and rings.
+    const canvas = document.createElement("canvas");
+    canvas.width = 1152;
+    canvas.height = 576;
+    const g = canvas.getContext("2d");
+    g.translate(canvas.width / 2, canvas.height / 2);
+    g.scale(64, 64);
+    drawSkyTiles(g, level.scenery);
+    const map = new T.CanvasTexture(canvas);
+    map.colorSpace = T.SRGBColorSpace;
+    const print = new T.Mesh(
+      new T.PlaneGeometry(18, 9),
+      new T.MeshBasicMaterial({ map, transparent: true, depthWrite: false }),
+    );
+    print.rotation.x = -Math.PI / 2;
+    print.position.y = 0.023;
+    scene.add(print);
+  }
   B.finish();
   return { lamps, clocks };
+}
+
+// Put the wares behind the tram. The carp fly over the water on the near side:
+// even the top of a mast projects below the platform lip on the keeper camera.
+function kiteMarket(add) {
+  const box = (...args) => add("box", ...args),
+    silk = [0xf25f69, 0x31bfbe, 0xffac45, 0xa486ed];
+  for (const side of [-1, 1]) {
+    for (const i of [0, 1]) {
+      const x = side * (2.23 + 3.62 * i),
+        fabric = silk[(side < 0 ? 0 : 2) + i];
+      box(C.ink, x, -0.12, -8.04, 3.5, 1.1, 1.06);
+      box(C.cream, x, 0.44, -8.04, 3.55, 0.11, 1.1);
+      for (const dx of [-1.58, 1.58])
+        box(C.amber, x + dx, 1, -8.15, 0.1, 2.2, 0.11);
+      for (let j = -3; j <= 3; j++) {
+        const u = x + 0.49 * j,
+          dye = j % 2 ? fabric : C.cream,
+          tilt = -0.14 * Math.sign(j),
+          h = 1.92 - 0.075 * Math.abs(j);
+        box(dye, u, h, -8.14, 0.51, 0.13, 1.45, tilt);
+        add("gem", dye, u, h - 0.15, -7.43, 0.5, 0.47, 0.13);
+        // Spools of ribbon with wooden end caps.
+        const height = 0.25 + ((j + 4 + i) % 3) * 0.11;
+        add(
+          "drum",
+          silk[(j + 4 + i) % 4],
+          u,
+          0.5 + height / 2,
+          -7.78,
+          0.36,
+          height,
+          0.36,
+        );
+        for (const y of [0.5, 0.5 + height])
+          add("drum", C.amber, u, y, -7.78, 0.43, 0.06, 0.43);
+      }
+    }
+    const x = side * 3.65,
+      z = 7.04,
+      dye = silk[side < 0 ? 0 : 1];
+    box(C.amber, x, -0.6, z, 0.1, 2.5, 0.1);
+    add("orb", C.gold, x, 0.71, z, 0.24, 0.24, 0.24);
+    add("orb", dye, x + side * 1.55, 0.05, z, 2.9, 1, 0.78);
+    add(
+      "drum",
+      C.cream,
+      x + side * 0.39,
+      0.05,
+      z,
+      0.76,
+      0.12,
+      0.76,
+      Math.PI / 2,
+    );
+    const eye = x + side * 0.87;
+    add("orb", C.cream, eye, 0.31, z + 0.28, 0.4, 0.4, 0.4, 0, true);
+    add("orb", C.ink, eye, 0.43, z + 0.42, 0.23, 0.23, 0.23, 0, true);
+    for (let i = 0; i < 3; i++) {
+      add(
+        "gem",
+        C.cream,
+        x + side * (1.4 + i * 0.4),
+        0.33,
+        z + 0.28,
+        0.31,
+        0.29,
+        0.18,
+      );
+      const u = x + side * (3.04 + 0.65 * i);
+      for (const fin of [-1, 1])
+        box(
+          fin < 0 ? dye : C.gold,
+          u,
+          0.05 + fin * (0.34 + 0.1 * i),
+          z,
+          0.78,
+          0.19,
+          0.19,
+          side * fin * (i === 1 ? -0.36 : 0.45),
+        );
+    }
+  }
+}
+
+function observatory(scene, add) {
+  const brass = 0xdda354,
+    glass = 0x83dafa,
+    blue = 0x5460ad;
+  // Stars instead of the waterfront, including the wide sky visible in portrait.
+  for (let i = 0; i < 270; i++) {
+    const x = ((i * 13.67) % 32) - 16,
+      z = ((i * 19.43) % 52) - 26;
+    if (Math.abs(x) < 9.5 && Math.abs(z) < 5.4) continue;
+    const r = i % 7 ? 0.09 : 0.22;
+    add("gem", i % 3 ? 0xc0caff : brass, x, -1.8, z, r, 0.08, r * 1.5, 0, true);
+  }
+  for (const x of [-5.9, 5.9]) {
+    add("drum", C.ink, x, -0.64, -9.1, 4, 2.15, 3.2);
+    add("orb", blue, x, 0.34, -9.1, 3.96, 3.95, 3.16);
+    add("drum", brass, x, 0.45, -9.1, 4.08, 0.16, 3.28);
+    for (let i = -3; i <= 3; i++) {
+      const t = i * 0.39;
+      add(
+        "box",
+        glass,
+        x + 1.98 * Math.sin(t),
+        -0.08,
+        -9.1 + 1.6 * Math.cos(t),
+        0.21,
+        0.42,
+        0.2,
+        0,
+        true,
+      );
+    }
+    add("cone", brass, x, 2.45, -9.1, 0.73, 0.85, 0.73);
+    add("gem", glass, x, 3, -9.1, 0.35, 0.53, 0.35, 0, true);
+  }
+  // An orrery on the left and a stepped brass refractor on a tripod on the right.
+  add("drum", brass, -5.3, -1, 7, 0.17, 1.8, 0.17);
+  add("orb", blue, -5.3, 0, 7, 1.6, 1.6, 1.6);
+  const orbit = hoop(brass, 0.1, 1.6);
+  orbit.position.set(-5.3, 0, 7);
+  orbit.rotation.set(-2, 0, 0.32, "ZXY");
+  scene.add(orbit);
+  add("orb", glass, -3.84, 0.5, 7, 0.38, 0.38, 0.38, 0, true);
+  for (const i of [-1, 0, 1])
+    add(
+      "drum",
+      brass,
+      5.2 + i * 0.37,
+      -0.94,
+      7 + (i ? -0.1 : 0.31),
+      0.16,
+      2,
+      0.16,
+      i * 0.38,
+    );
+  const angle = 1.12;
+  function barrel(color, t, length, diameter) {
+    add(
+      "drum",
+      color,
+      5.2 - t * Math.sin(angle),
+      t * Math.cos(angle),
+      7,
+      diameter,
+      length,
+      diameter,
+      angle,
+    );
+  }
+  barrel(C.ink, -0.29, 2.92, 0.32);
+  barrel(brass, 0.05, 2.52, 0.58);
+  barrel(blue, 0.77, 1.18, 0.76);
+  barrel(brass, 1.33, 0.22, 0.94);
+  barrel(glass, 1.45, 0.04, 0.75);
+  for (const t of [-1.1, -0.3, 0.19]) barrel(C.ink, t, 0.09, 0.69);
+  add("orb", brass, 5.2, -0.12, 7.36, 0.47, 0.47, 0.47);
 }

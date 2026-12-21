@@ -23,7 +23,9 @@ test("two sources alternate at Chime Exchange; Glassroof has a quick echo, diffe
   assert.equal(stations.nextLine("glassroof"), "pier");
   assert.equal(stations.nextLine("pier"), "moonrail");
   assert.equal(stations.nextLine("moonrail"), "apricot");
-  assert.equal(stations.nextLine("apricot"), null);
+  assert.equal(stations.nextLine("apricot"), "kite");
+  assert.equal(stations.nextLine("kite"), "crown");
+  assert.equal(stations.nextLine("crown"), null);
   assert.ok(stations.stationFor("glassroof").beats[0] < 1.2);
 });
 test("Lantern Pier rotates three clocks, resets waves and requires a fourth note, not a boss kill", async () => {
