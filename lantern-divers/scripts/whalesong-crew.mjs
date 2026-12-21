@@ -67,6 +67,13 @@ async function shot(p, id) {
 try {
   const a = await player(true),
     c = await player(false);
+  // This tab predates both discoveries. It must not use its original blank
+  // notebook when the player returns, even after a refused admission.
+  const retry = await a.context().newPage();
+  retry.on("pageerror", (e) => errors.push(e.message));
+  await retry.goto(url, { waitUntil: "domcontentloaded" });
+  await retry.locator("#whalesong").waitFor();
+  assert.match(await retry.locator("#song-tease").innerText(), /lost calf/);
   await a.bringToFront();
   await a.locator("#create").tap();
   await a.locator("#waiting").waitFor();
@@ -171,9 +178,11 @@ try {
   await a.locator("#waypoint").filter({ hasText: "Nightglass" }).waitFor();
   // A refused tab can retry on the same socket. Its current choice must win
   // over the button it pressed when the journal was still busy.
-  const retry = await a.context().newPage();
-  retry.on("pageerror", (e) => errors.push(e.message));
-  await retry.goto(url, { waitUntil: "domcontentloaded" });
+  await retry.bringToFront();
+  await retry
+    .locator("#song-tease")
+    .filter({ hasText: "2/3" })
+    .waitFor({ timeout: 5000 });
   await retry.locator("#solo").tap();
   await retry.locator("#notice").filter({ hasText: "another tab" }).waitFor();
   await leave(a);

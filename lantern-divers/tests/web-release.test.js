@@ -23,6 +23,7 @@ test("a new browser build pins local assets without packaging the room server or
       "chart.js",
       "sanctuary.js",
       "shared/whalesong.js",
+      "shared/notebook.js",
       "content/soundings.js",
     ]) {
       const src = path.includes("/") ? path : `client/${path}`;

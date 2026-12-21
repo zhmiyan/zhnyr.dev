@@ -1,35 +1,29 @@
 import { instruments as sites, well, coats } from "../content/soundings.js";
 import { dist, lineOpen, airSource } from "./world.js";
+import { notebook } from "./notebook.js";
 const key = "lantern-divers/whalesong-v1";
 export function whalesong(d, store) {
-  let saved;
-  try {
-    saved = JSON.parse(store.getItem(key));
-  } catch {}
-  const records = new Set(
-    sites
-      .filter((a) => Array.isArray(saved?.ids) && saved.ids.includes(a.id))
-      .map((a) => a.id),
-  );
+  const records = new Set();
   const complete = () => records.size === sites.length;
   const progress = (value, max) =>
     complete() && Number.isInteger(value) && value >= 0 && value <= max
       ? value
       : 0;
-  let wins = progress(saved?.wins, coats.length),
-    verse = progress(saved?.verse, sites.length - 1),
+  let wins = 0,
+    verse = 0,
+    step = 0,
+    coat = -1;
+  const book = notebook(store, key, sites, records, (saved) => {
+    wins = progress(saved.wins, coats.length);
+    verse = progress(saved.verse, sites.length - 1);
+    coat =
+      Number.isInteger(saved.coat) && saved.coat >= 0 && saved.coat < wins
+        ? saved.coat
+        : -1;
     step = 0;
-  let coat =
-    Number.isInteger(saved?.coat) && saved.coat >= 0 && saved.coat < wins
-      ? saved.coat
-      : -1;
+  });
   function save() {
-    try {
-      store.setItem(
-        key,
-        JSON.stringify({ ids: [...records], verse, wins, coat }),
-      );
-    } catch {}
+    book.save({ verse, wins, coat });
   }
   function dress(i) {
     if (!Number.isInteger(i) || i < -1 || i >= wins) return false;
@@ -112,6 +106,7 @@ export function whalesong(d, store) {
     sites,
     well,
     records,
+    refresh: book.refresh,
     near,
     record,
     next,

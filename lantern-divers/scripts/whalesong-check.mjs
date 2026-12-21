@@ -110,7 +110,19 @@ async function play() {
       await at('[data-note="1"]:enabled').waitFor();
       await shot("verse");
     }
-    for (const n of notes) await key(n);
+    // A clicked note has keyboard focus. Starting the next preview used to
+    // disable it and strand number-key events outside the dialog.
+    if (index === 0) {
+      for (const n of notes) await at(`[data-note="${n}"]`).click();
+    } else {
+      await key(notes[0]);
+      assert.equal(
+        await at("#phrase-slots .hit").count(),
+        1,
+        "number keys work after a clicked verse",
+      );
+      for (const n of notes.slice(1)) await key(n);
+    }
   }
   await at("#chorus").waitFor({ state: "hidden" });
   await at("#interact").filter({ hasText: "Play encore" }).waitFor();

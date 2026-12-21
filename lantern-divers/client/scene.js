@@ -130,6 +130,11 @@ export function ocean(stage, { input, move, failure, guide }) {
     for (const [key, model] of models)
       if (!ids.has(key)) {
         scene.remove(model.group);
+        // Each suit owns its instance buffers, but shares geometry and
+        // materials with the reef and the remaining crew.
+        model.group.traverse((part) => {
+          if (part.isInstancedMesh) part.dispose();
+        });
         models.delete(key);
       }
     if (s?.phase !== "dive") {

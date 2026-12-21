@@ -192,6 +192,9 @@ try {
   await click(desk, "pulse");
   await until(desk, (s) => s.beacon?.by === s.you, "lantern echo");
   await desk.locator("#waypoint").filter({ hasText: "Starlace" }).waitFor();
+  // The keyboard driver presses full axes, not the compass's exact diagonal.
+  // Clear the two pier pilings before strafing west to the ray.
+  await swimTo(desk, [0, -4, 0]);
   await swimTo(desk, [-3, -4, -0.35], 0.98);
   await desk.locator("#pulse:enabled").waitFor();
   await click(desk, "pulse");

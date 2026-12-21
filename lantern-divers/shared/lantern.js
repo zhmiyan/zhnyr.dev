@@ -2,6 +2,7 @@
 // the room, can make a discovery. No invented movement, pearls or save writes.
 import { dist, lineOpen, airSource, atDock } from "./world.js";
 import { whalesong } from "./whalesong.js";
+import { notebook } from "./notebook.js";
 import { routeTo, bearingTarget } from "./navigation.js";
 export const wildlife = [
   {
@@ -44,28 +45,28 @@ export function within(d, p) {
 export function lantern(d, store, clock = () => performance.now()) {
   const song = whalesong(d, store);
   let offset = 0;
-  let saved,
-    room,
+  let room,
     lastEcho,
-    lead = null;
-  try {
-    saved = JSON.parse(store.getItem(key));
-  } catch {}
-  let run = null,
-    best = Number.isFinite(saved?.best) && saved.best > 0 ? saved.best : null;
-  const found = new Set(
-    wildlife
-      .filter((a) => Array.isArray(saved?.ids) && saved.ids.includes(a.id))
-      .map((a) => a.id),
-  );
+    lead = null,
+    run = null,
+    best = null;
+  const found = new Set();
+  const atlas = notebook(store, key, wildlife, found, (saved) => {
+    best = Number.isFinite(saved.best) && saved.best > 0 ? saved.best : null;
+  });
   function save() {
-    try {
-      store.setItem(key, JSON.stringify({ ids: [...found], best }));
-    } catch {}
+    atlas.save({ best });
+  }
+  function refresh() {
+    atlas.refresh();
+    song.refresh();
   }
   function observe(s) {
     const result = {};
     if (room !== s?.id) {
+      // A suspended tab can miss the storage event. Read at admission before
+      // handling a beacon or picking the next guided course, never per tick.
+      if (s) refresh();
       room = s?.id;
       run = null;
       lead = null;
@@ -171,6 +172,7 @@ export function lantern(d, store, clock = () => performance.now()) {
   }
   return {
     observe,
+    refresh,
     song,
     elapsed() {
       return run?.started == null

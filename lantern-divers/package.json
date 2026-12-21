@@ -12,6 +12,7 @@
     "test:browser": "node scripts/playthrough.mjs",
     "test:mouse": "node scripts/mouse-check.mjs",
     "test:survey": "node scripts/survey-check.mjs",
+    "test:reentry": "node scripts/reentry-check.mjs",
     "test:song": "node scripts/whalesong-check.mjs",
     "test:song-crew": "node scripts/whalesong-crew.mjs"
   },

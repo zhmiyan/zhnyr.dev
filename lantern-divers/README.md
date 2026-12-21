@@ -38,13 +38,15 @@ For visual/interaction QA: `npx playwright install chromium --only-shell`, then 
 
 On a CPU-only test host, `QA_DPR=0.65 npm run test:browser` reduces drawing buffer demand for the full playthrough without changing the CSS viewport, touch targets or quest assertions. Default pixel ratio is 1. The map and logbook keep a still backdrop, but air and crew positions remain live. The concert still animates.
 
-Whalesong has two focused browser checks against a running game:
+Focused browser checks against a running game:
 
-- `npm run test:song` follows the instruments with normal swimming controls, retries a missed note, completes the concert and verifies the companion settings after a reload.
-- `npm run test:song-crew` uses two separate profiles. It verifies independent map pins, shared recordings, two-thumb input, host departure and resuming the missing call. Use a local test server by default; a crew in the live game is public.
+- `npm run test:reentry` leaves and rejoins solo dives on the same page, checks changing and clearing a course, and compares WebGL buffer and vertex array counts after warm-up.
+- `npm run test:song` follows the instruments with normal swimming controls, retries a missed note, switches from clicking the keys to playing by number, completes the concert and verifies the companion settings after a reload.
+- `npm run test:song-crew` uses two separate profiles. It verifies independent map pins, shared recordings, two-thumb input, host departure and resuming the missing call from a tab that was open before either discovery. Use a local test server by default; a crew in the live game is public.
 
 ## Code map
 
+- `shared/notebook.js` refreshes browser notes and rewards when joining a boat. Idle tabs also follow changes on shore. A private tab can play without storage, but its in-memory discoveries cannot travel to another tab.
 - `content/soundings.js` defines the sites, motifs and coat colors. `shared/whalesong.js` handles recordings and verse checkpoints. `client/chart.js` draws the map, `song-ui.js` runs playback and input, and `sanctuary.js` renders the instruments and moonwhales.
 
 - `content/tideglass.js` — authored district data, measured in metres. `shared/world.js` validates it and shares collision, line-of-sight, depth and air-pocket rules with clients.

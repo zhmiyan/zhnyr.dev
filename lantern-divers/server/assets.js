@@ -5,6 +5,7 @@ export const assets = new Map([
   ["/dive.css", "client/dive.css"],
   ["/song.css", "client/song.css"],
   ["/shared/whalesong.js", "shared/whalesong.js"],
+  ["/shared/notebook.js", "shared/notebook.js"],
   ["/content/soundings.js", "content/soundings.js"],
   ["/logbook.js", "client/logbook.js"],
   ["/look.js", "client/look.js"],

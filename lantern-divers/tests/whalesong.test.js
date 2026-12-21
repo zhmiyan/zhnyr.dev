@@ -26,6 +26,72 @@ const ping = (s, at, by = 0) => ({
   ...s,
   beacon: { at, by, until: s.now + 8000 },
 });
+test("an already-open tab takes over the latest calls, verse and companion before processing its first echo", () => {
+  const db = store(),
+    active = lantern(d, db),
+    idle = lantern(d, db);
+  const s = dive(active.song.well.at);
+  for (const a of active.song.sites) {
+    s.now += 3000;
+    active.observe(ping(s, a.at));
+  }
+  for (let i = 0; i < 4; i++) {
+    for (const n of active.song.sequence()) active.song.answer(s, n);
+  }
+  active.song.answer(s, active.song.sequence()[0]);
+  active.observe(null);
+  const later = { ...s, id: "next", now: s.now + 5000 };
+  const event = idle.observe(ping(later, active.song.sites[0].at));
+  assert.equal(
+    event.recording,
+    undefined,
+    "replaying a call cannot erase the saved finale",
+  );
+  assert.equal(idle.song.next(), idle.song.well);
+  assert.equal(idle.song.wins, 1);
+  assert.equal(idle.song.coat, 0);
+  assert.equal(idle.song.verse, 1);
+  assert.equal(
+    idle.song.step,
+    0,
+    "a partial phrase never travels between tabs",
+  );
+  assert.equal(idle.song.dress(-1), true);
+  idle.observe(null);
+  active.observe({ ...later, id: "return" });
+  assert.equal(
+    active.song.coat,
+    -1,
+    "latest choice sticks even with no more unlocks",
+  );
+  assert.equal(lantern(d, db).song.verse, 1);
+});
+
+test("a private tab with readable but unwritable saves does not roll back on the next dive", () => {
+  const db = store(),
+    { song } = lantern(d, db);
+  song.record(song.sites[0].at);
+  const locked = lantern(d, {
+    getItem: db.getItem,
+    setItem() {
+      throw Error("storage is full");
+    },
+  });
+  const s = dive(locked.song.well.at);
+  locked.observe(s);
+  for (const site of locked.song.sites.slice(1)) locked.song.record(site.at);
+  for (const n of locked.song.sequence()) locked.song.answer(s, n);
+  locked.observe(null);
+  locked.observe({ ...s, id: "new-room" });
+  assert.equal(locked.song.records.size, 3);
+  assert.equal(locked.song.verse, 1);
+  assert.equal(
+    lantern(d, db).song.records.size,
+    1,
+    "the original disk entry was never replaced",
+  );
+});
+
 test("a real crew echo gives both journals the same recording, even without a map pin", () => {
   const db = store(),
     g = lantern(d, db),

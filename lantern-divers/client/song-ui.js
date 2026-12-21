@@ -116,6 +116,10 @@ export function songUI({
     $("phrase").textContent = "Watch the keys. Then play them back.";
     const notes = song.sequence();
     let i = 0;
+    // Disabling a focused key sends focus to the document body. Keep number
+    // shortcuts in the score when a player switches from tapping to typing.
+    if (keys.includes(document.activeElement))
+      $("verse-title").focus({ preventScroll: true });
     keys.forEach((key) => (key.disabled = true));
     function beat() {
       if (!piano.open) return;

@@ -395,5 +395,10 @@ async function list() {
     }
   }
 }
+window.addEventListener("storage", (event) => {
+  if (s || (event.key && !event.key.startsWith("lantern-divers/"))) return;
+  guide.refresh();
+  voyage.refresh(null);
+});
 document.addEventListener("visibilitychange", list);
 update(null);
