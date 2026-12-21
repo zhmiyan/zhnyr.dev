@@ -1,14 +1,15 @@
+import { species } from "./bestiary.js";
 import { dist } from "./station.js";
 export function dropLoot(s, enemy) {
-  const rare = enemy.kind === "velvet";
+  const reward = species[enemy.kind];
   s.drops.push({
     id: ++s.serial,
     x: enemy.x,
     z: enemy.z,
     kind: "fare",
-    value: rare ? 2 : 1,
+    value: reward.fares,
   });
-  if (rare)
+  if (reward.repair)
     s.drops.push({
       id: ++s.serial,
       x: enemy.x + 0.27,

@@ -1,4 +1,5 @@
 import * as T from "three";
+import { drawMoth } from "./moths.js";
 import { station } from "./platform.js";
 import {
   makeKeeper,
@@ -207,29 +208,17 @@ export function makeStage(host) {
         o.material = mat(r.spent ? 0x93b9a1 : C.gold, true);
       }
     }
-    for (const [i, m] of mothPool.entries()) {
-      const e = s.enemies[i];
-      m.g.visible = !!e;
-      if (!e) continue;
-      const warn = e.mode === "warn";
-      m.g.position.set(e.x, 0.06, e.z);
-      m.body.position.y = 0.59 + (reduced ? 0 : 0.1 * Math.sin(t * 6 + i));
-      m.body.rotation.y = Math.atan2(p.x - e.x, p.z - e.z);
-      m.body.scale.setScalar(e.kind === "velvet" ? 1.4 : 1);
-      m.wings.forEach(
-        (w, j) =>
-          (w.rotation.z =
-            (j ? 1 : -1) * (0.28 + 0.57 * Math.sin(t * (warn ? 19 : 12) + i))),
-      );
-      m.tell.visible = warn || e.mode === "lunge";
-      m.tell.scale.setScalar(warn ? 1.1 - e.t * 0.48 : 0.9);
-    }
+    for (const [i, m] of mothPool.entries())
+      drawMoth(m, s.enemies[i], t, reduced);
     for (const [i, o] of sparks.entries()) {
       const e = s.effects[i];
       o.visible = !!e;
       if (e) {
         o.position.set(e.x, 0.3, e.z);
-        o.scale.setScalar(1.4 * (1 - e.life / 0.33) + 0.2);
+        o.material = mat(e.color ?? C.mint, true);
+        o.scale.setScalar(
+          (e.radius ?? 1.6) * (1 - (0.93 * e.life) / (e.duration ?? 0.33)),
+        );
       }
     }
     for (const [i, o] of tokens.entries()) {

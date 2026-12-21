@@ -1,4 +1,6 @@
 // The same shift is playable without WebGL; only projection and paint change.
+import { warning, species } from "../game/bestiary.js";
+const hex = (c) => "#" + c.toString(16).padStart(6, "0");
 import { stationFor } from "../game/station.js";
 export function paperStage(host) {
   const c = document.createElement("canvas");
@@ -75,8 +77,42 @@ export function paperStage(host) {
         0.5,
       );
     for (const e of s.enemies) {
-      if (e.mode === "warn") oval(e.x, e.z, 0.8, "#ff977b", true);
-      text(e.x, e.z, "◆", "#ffac9e", 0.85);
+      const warn = warning(e),
+        spec = species[e.kind];
+      if (warn) {
+        const { x, z, dx = 0, dz = 0, radius, progress } = warn;
+        oval(x + dx, z + dz, radius, "#ff745d", true);
+        oval(x + dx, z + dz, radius * progress, "#ffc2a8", true);
+        if (warn.shape === "lane") {
+          const d = Math.hypot(dx, dz) || 1;
+          for (const side of [-radius, radius]) {
+            const sx = x + (side * dz) / d,
+              sz = z - (side * dx) / d;
+            const a = project(sx, sz),
+              b = project(sx + dx, sz + dz);
+            g.beginPath();
+            g.moveTo(a.x, a.y);
+            g.lineTo(b.x, b.y);
+            g.strokeStyle = "#ff745d";
+            g.stroke();
+          }
+        }
+      }
+      const scale = spec.scale;
+      for (const side of [-1, 1])
+        oval(e.x + side * 0.31 * scale, e.z, 0.31 * scale, hex(spec.color));
+      oval(e.x, e.z, 0.23 * scale, "#261c31");
+      text(e.x, e.z + 0.13 * scale, String(e.hp), "#fff4ce", 0.35 * scale);
+    }
+    for (const effect of s.effects) {
+      oval(
+        effect.x,
+        effect.z,
+        (effect.radius ?? 1.6) *
+          (1 - (0.93 * effect.life) / (effect.duration ?? 0.33)),
+        hex(effect.color ?? 0x9df5ce),
+        true,
+      );
     }
     for (const a of s.peers ?? []) {
       oval(a.p.x, a.p.z, 0.44, a.p.hp ? "#f9be82" : "#e59291");

@@ -176,9 +176,15 @@ export function makeMoth() {
     part(pivot, "gem", 0x55445f, sign * 0.27, -0.11, -0.18, 0.55, 0.34, 0.39);
     return pivot;
   });
-  const tell = hoop(palette.coral, 0.08, 0.97);
+  const tell = new T.Group();
   g.add(tell);
-  return { g, body, wings, tell };
+  const target = hoop(0xff7155, 0.105),
+    timer = hoop(0xffc2a8, 0.075);
+  tell.add(target, timer);
+  const rails = [-1, 1].map((side) =>
+    part(tell, "box", 0xff7155, side, 0, 0, 0.07, 0.02, 1, true),
+  );
+  return { g, body, wings, tell, target, timer, rails };
 }
 export function hoop(c, width = 0.055, inner = 1, end = 2 * Math.PI) {
   const o = new T.Mesh(

@@ -1,6 +1,7 @@
 import { stationFor, edge, gate, dist, limit } from "./station.js";
 import { catchBand } from "./pulse.js";
-import { swat, moths } from "./moths.js";
+import { swat } from "./combat.js";
+import { moths } from "./moths.js";
 import { outfit, equip } from "./loadout.js";
 import { collect } from "./fares.js";
 function makeKeeperState(role) {
@@ -33,6 +34,7 @@ export function newShift({ role = "keeper", line = "mothline" } = {}) {
     nextRing: 0.8,
     spawn: 2.3,
     number: 0,
+    waveIndex: 0,
     lit: 0,
     note: false,
     caught: 0,
@@ -62,6 +64,7 @@ function delivery(s, a) {
   s.rings.length = 0;
   s.nextRing = 0.65;
   s.spawn = 1.7;
+  s.waveIndex = 0;
   s.events.push("bell");
   if (s.lit === 1) s.phase = "choice";
   else if (s.lit === 2 && s.lit < route.length) s.phase = "shop";

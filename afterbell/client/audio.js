@@ -44,6 +44,7 @@ export function stationAudio() {
       }
       if (id === "swat") tone(290, 0, 0.13, 0.035, "triangle", 110);
       if (id === "swing") tone(145, 0, 0.09, 0.021, "triangle", 290);
+      if (id === "flare") tone(390, 0, 0.23, 0.044, "triangle", 96);
       if (id === "hurt") tone(136, 0, 0.34, 0.07, "triangle", 66);
       if (id === "bell") {
         const f = [330, 415, 494][Math.max(0, lit - 1)] || 330;

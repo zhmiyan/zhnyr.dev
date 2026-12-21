@@ -1,5 +1,6 @@
-import { dist, limit, edge } from "./station.js";
-import { dropLoot } from "./fares.js";
+import { dist, limit, edge, stationFor } from "./station.js";
+import { species, attackFor } from "./bestiary.js";
+import { hurt } from "./combat.js";
 const arrivals = [
   [-8.3, -2],
   [8.35, 2.3],
@@ -8,108 +9,89 @@ const arrivals = [
   [7.9, -3.7],
   [-6.6, 3.8],
 ];
+
+function spawn(s, count) {
+  const wave = stationFor(s.line).waves[s.lit];
+  if (s.enemies.length < Math.min(9, 2 + count + s.lit)) {
+    const kind = wave[s.waveIndex++ % wave.length];
+    const [x, z] = arrivals[s.number++ % arrivals.length];
+    s.enemies.push({
+      id: ++s.serial,
+      kind,
+      hp: species[kind].hp,
+      x,
+      z,
+      mode: "drift",
+      t: 0,
+      turn: 0,
+      aimX: 0,
+      aimZ: 1,
+    });
+  }
+  s.spawn = Math.max(1.6, 3.35 - 0.43 * s.lit);
+}
+
+function approach(s, e, target, move, dt) {
+  const d = dist(e, target),
+    dx = (target.x - e.x) / (d || 1),
+    dz = (target.z - e.z) / (d || 1);
+  e.aimX = dx;
+  e.aimZ = d ? dz : 1;
+  if (d <= move.range) {
+    e.mode = "warn";
+    e.t = move.windup;
+    e.markX = target.x;
+    e.markZ = target.z;
+    return;
+  }
+  const speed = species[e.kind].speed,
+    flutter = Math.sin(s.clock * 2.6 + e.id) * 0.32;
+  e.x += (dx * speed - dz * flutter) * dt;
+  e.z += (dz * speed + dx * flutter) * dt;
+}
+function rest(e, move) {
+  e.mode = "rest";
+  e.t = move.rest;
+  e.turn = (e.turn ?? 0) + 1;
+}
 export function moths(s, dt, players = [s.p]) {
   s.spawn -= dt;
-  if (s.spawn <= 0) {
-    const [x, z] = arrivals[s.number++ % arrivals.length];
-    if (s.enemies.length < Math.min(9, 2 + players.length + s.lit))
-      s.enemies.push({
-        id: ++s.serial,
-        x,
-        z,
-        hp: s.lit > 0 && s.number % 3 === 0 ? 2 : 1,
-        kind: s.lit > 0 && s.number % 3 === 0 ? "velvet" : "ink",
-        mode: "drift",
-        t: 0,
-        aimX: 0,
-        aimZ: 1,
-      });
-    s.spawn = 3.35 - 0.43 * s.lit;
-  }
+  if (s.spawn <= 0) spawn(s, players.length);
   for (const e of s.enemies) {
+    const move = attackFor(e);
     e.t -= dt;
-    const target = players.reduce(
-      (best, p) =>
-        p.hp > 0 && (!best || dist(p, e) < dist(best, e)) ? p : best,
-      null,
-    );
-    if (!target) continue;
-    let d = dist(e, target);
-    let dx = (target.x - e.x) / (d || 1),
-      dz = (target.z - e.z) / (d || 1);
     if (e.mode === "drift") {
-      if (d < 1.55) {
-        e.mode = "warn";
-        e.t = 0.65;
-        e.aimX = dx;
-        e.aimZ = dz;
-      } else {
-        const speed = e.kind === "velvet" ? 1.35 : 1.68,
-          flutter = Math.sin(s.clock * 2.6 + e.id) * 0.32;
-        e.x += (dx * speed - dz * flutter) * dt;
-        e.z += (dz * speed + dx * flutter) * dt;
-      }
+      const target = players.reduce(
+        (best, p) =>
+          p.hp > 0 && (!best || dist(p, e) < dist(best, e)) ? p : best,
+        null,
+      );
+      if (target) approach(s, e, target, move, dt);
     } else if (e.mode === "warn" && e.t <= 0) {
-      e.mode = "lunge";
-      e.t = 0.23;
+      if (move.shape === "disc") {
+        const spot = { x: e.markX, z: e.markZ };
+        for (const p of players) if (dist(p, spot) < move.radius) hurt(s, p);
+        s.effects.push({
+          id: ++s.serial,
+          ...spot,
+          life: 0.32,
+          radius: move.radius,
+          color: 0xff694c,
+        });
+        s.events.push("flare");
+        rest(e, move);
+      } else {
+        e.mode = "lunge";
+        e.t = move.duration;
+      }
     } else if (e.mode === "lunge") {
-      e.x += e.aimX * 5.8 * dt;
-      e.z += e.aimZ * 5.8 * dt;
-      for (const p of players) {
-        if (p.hp > 0 && dist(p, e) < 0.84 && p.guard <= 0 && p.dash <= 0) {
-          p.hp = Math.max(0, p.hp - 1);
-          p.guard = p.stats.guard;
-          s.events.push("hurt");
-        }
-      }
-      if (e.t <= 0) {
-        e.mode = "rest";
-        e.t = 0.65;
-      }
+      const step = (Math.min(dt, e.t + dt) * move.distance) / move.duration;
+      e.x += e.aimX * step;
+      e.z += e.aimZ * step;
+      for (const p of players) if (dist(p, e) < move.radius) hurt(s, p);
+      if (e.t <= 0) rest(e, move);
     } else if (e.mode === "rest" && e.t <= 0) e.mode = "drift";
     e.x = limit(e.x, -edge.x, edge.x);
     e.z = limit(e.z, -edge.z, edge.z);
-  }
-}
-export function swat(s, pressed, dt, p = s.p) {
-  p.rest = Math.max(0, p.rest - dt);
-  if (pressed && p.rest <= 0 && !p.dash) {
-    p.swing = 0.34;
-    p.rest = p.stats.recovery;
-    const near = s.enemies
-      .filter((e) => dist(e, p) < 2.6)
-      .sort((a, b) => dist(a, p) - dist(b, p))[0];
-    if (near) {
-      const d = dist(near, p) || 1;
-      p.fx = (near.x - p.x) / d;
-      p.fz = (near.z - p.z) / d;
-    }
-    p.sx = p.fx;
-    p.sz = p.fz;
-    s.events.push("swing");
-  }
-  const before = p.swing;
-  p.swing = Math.max(0, p.swing - dt);
-  if (before > 0.235 && p.swing <= 0.235) {
-    for (const e of s.enemies) {
-      const x = e.x - p.x,
-        z = e.z - p.z,
-        d = Math.hypot(x, z),
-        reach = p.stats.reach;
-      if (d > reach || (d > 0.6 && (x * p.sx + z * p.sz) / d < -0.12)) continue;
-      e.hp--;
-      s.effects.push({ id: ++s.serial, x: e.x, z: e.z, life: 0.32 });
-      if (e.hp > 0) {
-        e.x += (x / (d || 1)) * 0.65;
-        e.z += (z / (d || 1)) * 0.65;
-        e.mode = "rest";
-        e.t = 0.55;
-      } else {
-        s.swats++;
-        dropLoot(s, e);
-      }
-      s.events.push("swat");
-    }
-    s.enemies = s.enemies.filter((e) => e.hp > 0);
   }
 }

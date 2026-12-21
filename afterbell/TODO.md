@@ -10,7 +10,16 @@
    - [x] **1.7 Online crews.** Public waiting crews, no codes/accounts. Host launches, selects shared gear and leads travel; hand over when the host leaves. Bound clients, rooms, input rate, idle lifetime and frame sizes.
    - [x] **1.8 Play through.** Cover keyboard, touch, non-WebGL, purchases, two independent browser clients and host departure; ship from a verified revision without interrupting existing solo shifts. Document how to add content and what capacity was actually tested.
 
-## Release evidence
+## Lantern Pier · expansion checks
+
+- [ ] **Encounters.** Spawn from a station score. Keep the Yard gentle; telegraph locked lanes and ground strikes. Dodging or interrupting must work. Pay each defeat once.
+- [ ] **Extension.** Board a fourth, four-bell station, with three clocks, its own scenery and an optional final guardian. No fixed third-bell ending or compulsory kills.
+- [ ] **Keepers.** Give all five roles a distinct skill. Show the effect, recovery, costume and input in solo and co-op. Introduce two gear choices and keep the shop exit reachable.
+- [ ] **Night pass.** Earn permanent station stamps on this browser. Preserve original solo records, keep crew results separate and teach enemy counters without pausing the crew.
+- [ ] **Authoring.** Prove data-only additions run on the real simulation. Fail the build on invalid references; document extension points.
+- [ ] **Playthrough.** Complete the route, exercise touch and illustrated mode, board as a two-browser crew, check host departure and verify the release on HTTPS.
+
+## Original Night Line · release evidence
 
 - All 14 automated rules and transport tests passed, including a four-client crew and host handoff.
 - On the public game, a desktop browser boarded at all three stations, and two independent browser players boarded together, shopped from one purse, advanced to Chime Exchange, and continued after the original host left.
@@ -25,6 +34,6 @@ These are acceptance checks, not a fixed design contract. If a mechanic is awkwa
 - [ ] **Blue crystals:** a player reported seeing blue crystals they could not collect. Identify the object in a separate playthrough before changing pickup rules. Not investigated as part of the fare-shop fix.
 
 ## Beyond this release (not prerequisites)
-- Playtest class balance with friends before adding a fourth class.
+- Gather player feedback on skill balance and the Pier’s final encounter.
 - Measure frame time, bandwidth and concurrent crews under load before promising more seats or servers.
 - Consider reconnectable crew seats and persistent campaign inventories only after seeing whether runs need them; no real-money economy.

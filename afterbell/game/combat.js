@@ -1,0 +1,59 @@
+import { dist, limit, edge } from "./station.js";
+import { dropLoot } from "./fares.js";
+
+export function hurt(s, p) {
+  if (p.hp <= 0 || p.guard > 0 || p.dash > 0) return;
+  p.hp--;
+  p.guard = p.stats.guard;
+  s.events.push("hurt");
+}
+
+// Shared hit resolution keeps interruptions, loot and counts identical across attacks.
+export function hit(s, e, p) {
+  if (e.hp <= 0) return;
+  e.hp--;
+  s.effects.push({ id: ++s.serial, x: e.x, z: e.z, life: 0.32 });
+  if (e.hp > 0) {
+    const d = dist(e, p) || 1;
+    e.x = limit(e.x + ((e.x - p.x) / d) * 0.65, -edge.x, edge.x);
+    e.z = limit(e.z + ((e.z - p.z) / d) * 0.65, -edge.z, edge.z);
+    e.mode = "rest";
+    e.t = 0.55;
+  } else {
+    s.swats++;
+    dropLoot(s, e);
+  }
+  s.events.push("swat");
+}
+
+export function swat(s, pressed, dt, p = s.p) {
+  p.rest = Math.max(0, p.rest - dt);
+  if (pressed && p.rest <= 0 && !p.dash) {
+    p.swing = 0.34;
+    p.rest = p.stats.recovery;
+    const near = s.enemies
+      .filter((e) => dist(e, p) < 2.6)
+      .sort((a, b) => dist(a, p) - dist(b, p))[0];
+    if (near) {
+      const d = dist(near, p) || 1;
+      p.fx = (near.x - p.x) / d;
+      p.fz = (near.z - p.z) / d;
+    }
+    p.sx = p.fx;
+    p.sz = p.fz;
+    s.events.push("swing");
+  }
+  const before = p.swing;
+  p.swing = Math.max(0, p.swing - dt);
+  if (before > 0.235 && p.swing <= 0.235) {
+    for (const e of s.enemies) {
+      const x = e.x - p.x,
+        z = e.z - p.z,
+        d = Math.hypot(x, z),
+        reach = p.stats.reach;
+      if (d > reach || (d > 0.6 && (x * p.sx + z * p.sz) / d < -0.12)) continue;
+      hit(s, e, p);
+    }
+    s.enemies = s.enemies.filter((e) => e.hp > 0);
+  }
+}

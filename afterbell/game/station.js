@@ -52,6 +52,7 @@ export const lines = {
     sources: [emitter],
     beats: [3.05],
     speed: 2.9,
+    waves: [["ink"], ["ink", "ink", "velvet"], ["ink", "velvet", "ink"]],
   },
   exchange: {
     id: "exchange",
@@ -72,6 +73,11 @@ export const lines = {
     ],
     beats: [2.45, 2.9],
     speed: 3.18,
+    waves: [
+      ["needle", "ink"],
+      ["ink", "needle", "velvet"],
+      ["needle", "velvet", "ink"],
+    ],
   },
   glassroof: {
     id: "glassroof",
@@ -89,6 +95,11 @@ export const lines = {
     sources: [{ x: 1.1, z: -1.45 }],
     beats: [1.05, 3.25],
     speed: 3.45,
+    waves: [
+      ["cinder", "ink"],
+      ["velvet", "cinder"],
+      ["ink", "needle", "cinder"],
+    ],
   },
 };
 export const stationFor = (id) =>
