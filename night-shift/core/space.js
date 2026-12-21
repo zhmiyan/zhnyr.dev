@@ -43,12 +43,15 @@ const surfaces = [
   ...STANDS.map((s) => box(s, 0, s.w, s.d, s.h)),
   ...PROPS.map((p) => box(p, p.base, p.w, p.w, p.h, p.id)),
 ];
-export function pick(pos, dir) {
+export function pick(pos, dir, ears = null) {
   const eye = [pos.x, SHOP.eye, pos.z];
   let closest = Infinity,
     hit = null;
   for (const s of surfaces) {
-    const t = entry(eye, dir, s.lo, s.hi);
+    // Extend only the peeking product. Nearer stock still blocks the shot.
+    const hi =
+      ears && s.id === ears ? [s.hi[0], s.hi[1] + 0.24, s.hi[2]] : s.hi;
+    const t = entry(eye, dir, s.lo, hi);
     if (t < closest) {
       closest = t;
       hit = s.id;

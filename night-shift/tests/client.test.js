@@ -16,6 +16,7 @@ test("the lobby and both role screens are served with local module imports", asy
     "the edge must not inject third-party scripts into the game lobby",
   );
   const html = await page.text();
+  assert.match(html, /id="solo"/, "an empty lobby still offers a solo hunt");
   for (const id of [
     "create",
     "open-rooms",

@@ -1,4 +1,3 @@
-import { randomInt } from "node:crypto";
 import { SHOP, PROPS, byId } from "./shop.js";
 import { pick, walk } from "./space.js";
 
@@ -12,9 +11,10 @@ export const RULES = Object.freeze({
 
 // No network, DOM, or timers here: the caller supplies time in milliseconds.
 export class Room {
-  constructor(id, name) {
+  constructor(id, name, roll = (n) => Math.floor(Math.random() * n)) {
     this.id = id;
     this.name = name;
+    this.roll = roll;
     this.seats = [];
     this.round = 0;
     this.phase = "waiting";
@@ -33,7 +33,7 @@ export class Room {
     this.phase = "hide";
     this.deadline = now + RULES.hideMs;
     this.hider = this.seats[(this.round - 1) % 2];
-    this.disguise = PROPS[randomInt(PROPS.length)].id;
+    this.disguise = PROPS[this.roll(PROPS.length)].id;
     this.position = { ...SHOP.spawn };
     this.darts = RULES.darts;
     this.ready = new Set();
@@ -82,7 +82,7 @@ export class Room {
     if (n > 0 && n !== (this.hint?.n || 0))
       this.hint = { n, zone: byId(this.disguise).zone };
   }
-  act(id, msg, now) {
+  act(id, msg, now, peeking = false) {
     if (!this.seats.includes(id) || !msg || typeof msg !== "object") return;
     this.step(now);
     const hiding = id === this.hider;
@@ -135,7 +135,8 @@ export class Room {
       if (d < 0.98 || d > 1.02) return;
       this.lastTag = now;
       this.darts--;
-      if (pick(this.position, msg.dir) === this.disguise) this.finish("found");
+      const hit = pick(this.position, msg.dir, peeking ? this.disguise : null);
+      if (hit === this.disguise) this.finish("found");
       else if (this.darts === 0) this.finish("out");
     }
   }

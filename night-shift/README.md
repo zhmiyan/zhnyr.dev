@@ -1,6 +1,10 @@
 # Prop Hunt: Night Shift
 
-A two-player first-person browser game in one after-hours convenience store. [Play](https://zhnyr.dev/night-shift/). Anyone can **Create room** or tap **Join** next to a waiting till under **Open rooms**. No account, code, invite link, or private-room mode. Desktop and touch controls; the hunter view requires WebGL 2.
+A first-person browser hunt for one or two people in an after-hours convenience store. [Play](https://zhnyr.dev/night-shift/). Desktop and touch controls; the hunter view requires WebGL 2.
+
+**Play solo → Catch Miso.** Follow the aisle caption and turning cue. Every 12 seconds the shop cat switches counters and meows. Watch for the ears, then tap the package or aim and press Space. Three darts, 60 seconds. **Hunt again** starts a fresh hunt. Your fastest catch stays in this browser when storage is available. Solo runs locally after the game loads, using the same room rules and shot geometry as multiplayer without opening a socket or listing a seat.
+
+**Two players.** Anyone can **Create room** or tap **Join** next to a waiting till under **Open rooms**. No account, code, invite link, or private-room mode.
 
 ## A shift
 
@@ -26,6 +30,8 @@ npm start
 ```
 
 Open `http://127.0.0.1:17931/` in two tabs. Set `PORT` and `PUBLIC_ORIGIN` for another origin (scheme and hostname, not the path). For browser QA, `npx playwright install chromium --only-shell`, start the server, then run `node scripts/browser-smoke.mjs`. Set `BASE` to your own game route, `QA_OUTPUT` for screenshots or `LONG_QA=1` to wait for a real meow. The script uses two players and a third lobby visitor using the actual UI; `npm test` runs fast fake-clock, geometry, asset and real-socket tests without installing a browser.
+
+`node scripts/solo-smoke.mjs` uses the same `BASE` and `QA_OUTPUT` as the multiplayer smoke test. It checks a catch, a three-miss replay, the saved record after reload and no WebSocket on desktop and touch.
 
 ## Deployment
 

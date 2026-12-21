@@ -1,4 +1,5 @@
-import { byId, GOODS } from "./shop.js";
+import { byId, GOODS, STANDS } from "./shop.js";
+import { soloHunt } from "./solo.js";
 import { roomDirectory } from "./lobby.js";
 import { controls } from "./controls.js";
 import { stockLedger } from "./ledger.js";
@@ -11,6 +12,7 @@ const text = (id, value) => {
   if (node.textContent !== value) node.textContent = value;
 };
 let socket = null,
+  solo = null,
   state = null,
   busy = false,
   world = null,
@@ -50,13 +52,73 @@ function meow() {
   };
 }
 function send(m) {
+  if (solo) return tickSolo(m);
   if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify(m));
 }
 function working(value) {
   busy = value;
+  el("solo").disabled = value;
   el("create").disabled = value;
   directory.setBusy(value);
 }
+const bestKey = "night-shift:miso-ms";
+const seconds = (ms) => `${(ms / 1000).toFixed(2)}s`;
+let best = Infinity;
+function personalBest(time = Infinity) {
+  try {
+    const saved = Number(localStorage.getItem(bestKey));
+    if (saved > 0 && saved <= 60000) best = Math.min(saved, best);
+  } catch {
+    /* session only */
+  }
+  const record = time < best;
+  if (record) {
+    best = time;
+    try {
+      localStorage.setItem(bestKey, String(best));
+    } catch {
+      /* session only */
+    }
+  }
+  show("best", Number.isFinite(best));
+  if (Number.isFinite(best)) text("best", `Fastest catch · ${seconds(best)}`);
+  return record;
+}
+personalBest();
+function startSolo(round) {
+  const now = performance.now();
+  solo = soloHunt(now, round);
+  render(solo(now));
+}
+function tickSolo(action) {
+  const next = solo(performance.now(), action);
+  // Draw motion every frame, but only touch the HUD when a reading changes.
+  if (
+    next.seconds !== state.seconds ||
+    next.darts !== state.darts ||
+    next.phase !== state.phase
+  )
+    render(next);
+  else state = next;
+}
+el("solo").onclick = async () => {
+  if (busy || state) return;
+  primeSound();
+  working(true);
+  // A failed join may have left an unseated connection open.
+  const ws = socket;
+  socket = null;
+  ws?.close();
+  text("notice", "Opening the shop…");
+  await prepareScene();
+  working(false);
+  if (!world) {
+    worldTask = null;
+    text("notice", el("stage-note").textContent);
+    return;
+  }
+  startSolo(1);
+};
 function connect(action) {
   if (busy) return;
   primeSound();
@@ -111,6 +173,7 @@ if (/^#[A-Z2-9]{8}$/i.test(location.hash))
   history.replaceState(null, "", location.pathname + location.search);
 directory.setVisible(true);
 el("leave").onclick = () => {
+  solo = null;
   const ws = socket;
   socket = null;
   ws?.close();
@@ -126,7 +189,8 @@ el("sound").onclick = () => {
   text("sound", muted ? "Sound off" : "Sound on");
 };
 el("lock").onclick = () => send({ type: "lock" });
-el("again").onclick = () => send({ type: "again" });
+el("again").onclick = () =>
+  solo ? startSolo(state.round + 1) : send({ type: "again" });
 const drawLedger = stockLedger(el("shelves"), el("map"), (id) =>
   send({ type: "choose", id }),
 );
@@ -139,11 +203,32 @@ const input = controls(el("stage"), el("touchpad"), {
   },
 });
 function frame(now) {
-  frameId = 0;
-  if (!world || !playing() || document.hidden) return;
+  if (!world || !playing() || document.hidden) {
+    frameId = 0;
+    return;
+  }
   const dt = Math.min(0.07, (now - lastFrame) / 1000);
   lastFrame = now;
   const look = input.frame(dt, now);
+  if (solo) {
+    tickSolo();
+    if (!playing()) {
+      frameId = 0;
+      return;
+    }
+    const stand = STANDS.find((s) => s.name === state.hint.zone);
+    const angle =
+      Math.atan2(state.position.x - stand.x, state.position.z - stand.z) -
+      look.yaw;
+    text(
+      "bearing",
+      Math.cos(angle) > 0.97
+        ? "Ahead"
+        : Math.sin(angle) > 0
+          ? "← Left"
+          : "Right →",
+    );
+  }
   world.draw(state, look.yaw, look.pitch, now);
   frameId = requestAnimationFrame(frame);
 }
@@ -155,7 +240,7 @@ function startFrames() {
 }
 document.addEventListener("visibilitychange", startFrames);
 function prepareScene() {
-  if (worldTask) return;
+  if (worldTask) return worldTask;
   worldTask = import("./scene.js")
     .then(({ shopScene }) => {
       world = shopScene(el("stage"));
@@ -167,6 +252,7 @@ function prepareScene() {
         "3D needs WebGL 2. Enable graphics acceleration or try another browser.",
       );
     });
+  return worldTask;
 }
 function render(next) {
   const prev = state;
@@ -174,7 +260,15 @@ function render(next) {
   const phase = state?.phase || "lobby",
     role = state?.role;
   const transition = phase !== prev?.phase || role !== prev?.role;
-  if (transition) text("notice", "");
+  if (transition) {
+    text("notice", "");
+    clearTimeout(noteTimer);
+    if (world) text("stage-note", "");
+    document.body.classList.toggle("solo-hunt", !!solo && playing());
+    text("leave", solo ? "Back to lobby" : "Leave room");
+    show("tracker", !!solo && playing());
+    show("receipt", !!solo && phase === "result");
+  }
   if (!state || prev?.round !== state.round || prev?.id !== state.id) {
     input.reset();
     lastHint = "";
@@ -195,7 +289,10 @@ function render(next) {
       text("notice", "The other player left. Your room is listed again.");
     return;
   }
-  text("round", `SHIFT ${String(state.round).padStart(2, "0")}`);
+  text(
+    "round",
+    `${solo ? "SOLO" : "SHIFT"} ${String(state.round).padStart(2, "0")}`,
+  );
   text("role", role === "hunter" ? "Hunter" : "Prop");
   text("time", phase === "result" ? "—" : `${state.seconds}s`);
   text("darts", String(state.darts));
@@ -238,14 +335,43 @@ function render(next) {
     startFrames();
   }
   const hint = state.hint;
-  show("hint", phase === "hunt");
-  text("hint", hint ? `Meow ${hint.n} · heard at the ${hint.zone}.` : "");
+  show("hint", !solo && phase === "hunt");
+  if (solo && playing()) {
+    text("aisle", `Meow! ${hint.zone}`);
+    text("next-hop", state.hopIn ? `Hop in ${state.hopIn}s` : "Last aisle");
+  } else
+    text("hint", hint ? `Meow ${hint.n} · heard at the ${hint.zone}.` : "");
   if (phase === "hunt" && hint && lastHint !== `${state.round}:${hint.n}`) {
     lastHint = `${state.round}:${hint.n}`;
     meow();
   }
   if (phase === "result") {
     const p = byId(state.reveal);
+    if (solo) {
+      const caught = state.result === "found";
+      const record = personalBest(caught ? state.elapsedMs : Infinity);
+      text(
+        "verdict",
+        caught
+          ? "Caught Miso!"
+          : state.result === "out"
+            ? "Out of darts."
+            : "Closing time.",
+      );
+      text(
+        "reveal",
+        `Miso was hiding in the ${GOODS[p.kind].name.toLowerCase()} at the ${p.zone} (${p.id}).`,
+      );
+      text(
+        "receipt",
+        caught
+          ? `${seconds(state.elapsedMs)} · ${record ? "New fastest catch!" : `Best ${seconds(best)}`}`
+          : "Watch for the ears. Tag them before Miso hops!",
+      );
+      el("again").disabled = false;
+      text("again", "Hunt again");
+      return;
+    }
     text(
       "verdict",
       state.result === "found"

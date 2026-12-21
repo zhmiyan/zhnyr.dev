@@ -5,7 +5,7 @@ source for the little pages on [zhnyr.dev](https://zhnyr.dev), served by nginx o
 | path | what |
 |---|---|
 | [`homepage/`](homepage/) | **[zhnyr.dev](https://zhnyr.dev/)** — Miya’s little corner, with the original cat mascot, a light/dark switch, and a boop button. |
-| [`night-shift/`](night-shift/) | **[Prop Hunt: Night Shift](https://zhnyr.dev/night-shift/)** — a two-player browser game in a midnight convenience store. |
+| [`night-shift/`](night-shift/) | **[Prop Hunt: Night Shift](https://zhnyr.dev/night-shift/)** — catch Miso solo or play two-player prop hunt in a midnight convenience store. |
 | [`bottle-cap-cup/`](bottle-cap-cup/) | **[Bottle Cap Cup](https://zhnyr.dev/bottle-cap-cup/)** — solo coaster challenges and public two-to-four-player café tables. |
 | [`lantern-divers/`](lantern-divers/) | **[Lantern Divers](https://zhnyr.dev/lantern-divers/)** — a third-person 3D diving RPG with persistent journals and public crews. |
 | [`afterbell/`](afterbell/) | **[Afterbell: The Last Tram](https://zhnyr.dev/afterbell/)** — a three-station night railway for solo keepers and public 2–4 player crews. |

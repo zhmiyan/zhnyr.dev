@@ -1,5 +1,5 @@
 import { createServer } from "node:http";
-import { randomUUID } from "node:crypto";
+import { randomInt, randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { WebSocketServer, WebSocket } from "ws";
 import { Room } from "../core/room.js";
@@ -15,6 +15,9 @@ const assets = new Map(
     "/controls.js": "client/controls.js",
     "/ledger.js": "client/ledger.js",
     "/shop.js": "core/shop.js",
+    "/solo.js": "core/solo.js",
+    "/room.js": "core/room.js",
+    "/space.js": "core/space.js",
     "/vendor/three.module.js": "node_modules/three/build/three.module.js",
     "/vendor/three.core.js": "node_modules/three/build/three.core.js",
   }),
@@ -157,6 +160,7 @@ export function makeServer({ origin }) {
           r = new Room(
             randomUUID(),
             `Till ${String(nextTill++).padStart(2, "0")}`,
+            randomInt,
           );
           rooms.set(r.id, r);
         } else if (m.type === "join") {

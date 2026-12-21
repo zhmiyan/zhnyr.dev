@@ -9,7 +9,7 @@
     <meta name="theme-color" content="#112a29" />
     <meta
       name="description"
-      content="A two-player hide-and-seek shift in a tiny midnight shop."
+      content="Hunt Miso the shop cat solo or play hide-and-seek for two in a midnight convenience store."
     />
     <title>Prop Hunt: Night Shift · Nite Mart</title>
     <link rel="icon" href="data:," />
@@ -26,24 +26,36 @@
       <section id="lobby" class="ticket">
         <div class="stripe"></div>
         <div class="ticket-body">
-          <p class="eyebrow">TWO-PLAYER PROP HUNT &nbsp; / &nbsp; STORE 01</p>
+          <p class="eyebrow">PROP HUNT &nbsp; / &nbsp; STORE 01</p>
           <h1>Night <i>Shift.</i></h1>
           <p class="lede">One of the groceries is lying.</p>
-          <p>
-            Be the prop or walk the shop. The hunter has 60 seconds and three
-            foam darts. Every 20 seconds, the prop meows.
-          </p>
+          <p>60 seconds. Three foam darts. Find the impostor before closing.</p>
+          <section class="solo-slip" aria-labelledby="solo-title">
+            <div class="lobby-head">
+              <h2 id="solo-title">Catch Miso</h2>
+              <button id="solo" class="primary">Play solo</button>
+            </div>
+            <p>
+              The shop cat changes aisles every 12 seconds. Follow the meow and
+              tag the item with twitching ears.
+            </p>
+            <p id="best" hidden></p>
+          </section>
           <section id="open-rooms" aria-labelledby="rooms-heading">
             <div class="lobby-head">
               <h2 id="rooms-heading">Open rooms</h2>
-              <button id="create" class="primary">Create room</button>
+              <button id="create">Create room</button>
             </div>
+            <p>
+              Two players. Hide as a product or hunt your friend. The prop meows
+              every 20 seconds.
+            </p>
             <p id="room-status" role="status">Looking for open seats…</p>
             <ul id="room-list" aria-label="Joinable rooms"></ul>
           </section>
         </div>
         <footer class="tear">
-          1 SHOP &nbsp;·&nbsp; 2 PLAYERS &nbsp;·&nbsp; NO ACCOUNT
+          1 SHOP &nbsp;·&nbsp; 1–2 PLAYERS &nbsp;·&nbsp; NO ACCOUNT
         </footer>
       </section>
       <section id="waiting" class="ticket" hidden>
@@ -98,6 +110,11 @@
             tabindex="0"
             aria-label="First-person shop. WASD moves, arrow keys look, space tags at the crosshair."
           >
+            <div id="tracker" hidden>
+              <span id="aisle" role="status"></span>
+              <span id="bearing"></span>
+              <span id="next-hop"></span>
+            </div>
             <span id="reticle" aria-hidden="true">+</span
             ><output id="stage-note" aria-live="polite"></output>
           </div>
@@ -119,6 +136,7 @@
           <p class="eyebrow">END OF SHIFT / RECEIPT</p>
           <h2 id="verdict"></h2>
           <p id="reveal"></p>
+          <p id="receipt" hidden></p>
           <button id="again" class="primary">
             Swap roles &amp; play again
           </button>

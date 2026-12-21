@@ -218,6 +218,15 @@ export function shopScene(stage) {
       );
     }
   }
+  // A single pair of ears rides the current package during a solo peek.
+  const ears = new T.Group();
+  const tuft = new T.ConeGeometry(0.12, 0.23, 5);
+  for (const side of [-1, 1]) {
+    const ear = mesh(tuft, mat("#342432"), side * 0.15, 0.09, 0, ears);
+    ear.rotation.z = -side * 0.22;
+    const inside = mesh(tuft, mat("#ff9678"), 0, -0.02, 0.053, ear);
+    inside.scale.set(0.61, 0.72, 0.61);
+  }
   const caster = new T.Raycaster();
   const size = () => {
     const w = stage.clientWidth,
@@ -242,8 +251,19 @@ export function shopScene(stage) {
         p.rotation.z = 0;
         p.scale.setScalar(1);
       }
+      ears.visible = view.id === "solo" && !!view.wobble;
       if (view.wobble) {
         const p = products.get(view.wobble);
+        if (ears.visible) {
+          if (ears.parent !== p) {
+            p.add(ears);
+            ears.position.y = PROPS.find((item) => item.id === view.wobble).h;
+          }
+          ears.rotation.y = Math.atan2(
+            camera.position.x - p.position.x,
+            camera.position.z - p.position.z,
+          );
+        }
         if (reduced) p.scale.setScalar(1.09);
         else p.rotation.z = Math.sin(time * 0.026) * 0.18;
       }
