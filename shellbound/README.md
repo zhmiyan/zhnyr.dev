@@ -52,6 +52,10 @@ Run the full reduced-motion set with `npm run test:browser` or isolate `CHECK=fe
 
 `postcard` needs an active bridge, its current ID and a postmark the sender earned. Only fixed wishes from the catalog can cross. Each recipient keeps one card per port and earns one pearl per new card. Old bridge requests and duplicate deliveries are rejected. The owner’s book and inbox are private; the other traveler can see the equipped hat. Schema v3 upgrades in order, first v1 → v2 and then v2 → v3, without replacing any old bag balances.
 
+Grow sweetcorn in the empty bed. A trip ripens it immediately. Feed it to Puddle to reach Saltbell Cove, then gather conches on the trail. One befriends Button and the other completes his delivery. Pier chowder adds a pearl to each of three successful reels. Honey taffy covers two return trips.
+
+**Fish guide** records the best length of each of 12 regional species. Set a sunberry as bait for a guaranteed rare on the next successful reel. Claim rewards at 3, 6, 9 and 12 discoveries. `core/shoals.js` owns the journal and prizes. **Sandbar hunt** gives five digs. The clues count horizontal plus vertical steps. Tap a number to mark its range. A bridge lets both players dig; each active digger earns two pearls in the first three digs or one later. `core/sandbar.js` keeps the answer out of public views. Run `CHECK=tide` or `CHECK=post` with `npm run test:browser` for solo or paired coastal play.
+
 ## Operations
 
 [Play on zhnyr.dev](https://zhnyr.dev/shellbound/) · `deploy/nginx.conf` is scoped to this route; `deploy/shellbound.service` binds a room worker to loopback port 17981. `health` returns a player count; do not restart occupied rooms for static changes.

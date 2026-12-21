@@ -2,7 +2,7 @@
 
 Read this and [README](README.md) first. Keep this as the **one** progress file. From the repo root, check `git fetch origin main`, `git log --oneline origin/main -- shellbound`, `git status -sb` and `git log origin/main..HEAD`. Use milestone tags in commit subjects. Update this page alongside the work, verify the remote tree after each push, and drop obsolete notes.
 
-**Resume: S10 · Tidepost 1.2 in progress. Lanternwake 1.1 live at `200516c`.** [Play](https://zhnyr.dev/shellbound/) · [Push history](https://github.com/zhmiyan/zhnyr.dev/commits/main/shellbound/). Start new work from current `origin/main`. Saves use schema v2; do not roll the server back to a v1-only reader once any v2 journals are written.
+**Resume: Tidepost 1.2 deployed at `272de57`.** [Play](https://zhnyr.dev/shellbound/) · [Push history](https://github.com/zhmiyan/zhnyr.dev/commits/main/shellbound/). Start new work from current `origin/main`. Saves use schema v3; do not roll back to a server that cannot read v3 journals.
 
 ## First journey
 - [x] S1 · `da86204` Rules. Tested a first harvest → meal → new biome → picnic bench. One command engine, no server or renderer imports.
@@ -17,10 +17,10 @@ Read this and [README](README.md) first. Keep this as the **one** progress file.
 - [x] S8 · Release. All 24 tests passed. Verified the private SQLite snapshot and round-tripped every journal with the v2 reader. No players were connected at cutover. Verified S5–S7 on GitHub, all public assets against the build, the homepage link and the HTTPS solo and two-pilot flights. Both pilots kept their silk and dye after reconnecting; the visitor saw the moved bench. Phone checks used emulation.
 
 ## Tidepost · 1.2
-- [x] S9 · Seaside post. Grow corn, visit Saltbell Cove, meet Button, earn six postmarks, cook, buy hats, send keepsake mail and run daily deliveries. v1/v2 inventory and timers preserved in tests. Fresh solo garden → every postmark → crown. Two real sockets exchanged mail and reopened the inbox. Local milestone only until integration.
-- [ ] S10 · Sea life and sandbar. Record regional fish, earn pearls, hunt treasure by clues alone or with a friend. Check contribution, late join and replay rules.
-- [ ] S11 · Coast, models, art and touch UI. Check real actions, layout, solo restore and co-op including an occupied deck. Publish only together after integration.
-- [ ] S12 · Snapshot and validate journals, deploy when idle, verify public play, record pushes. Keep earlier stories and existing links.
+- [x] S9 · `f7204a0` Seaside post. Tested a fresh solo journey through all six deliveries to the Tide crown. Two real sockets exchanged mail and reopened the inbox.
+- [x] S10 · `1631f86` Fish guide and sandbar. Tested the twelve species, bait, records, pearl claims, clue visibility, contributions, departures and replay protection.
+- [x] S11 · `272de57` Saltbell Cove, Button, clothing, buildings and Tidepost panels. Emulated phone: grew sweetcorn, visited the cove, earned a hat, solved a dig and caught a rare fish.
+- [x] S12 · Release. 51 automated tests passed. Verified every journal in the private pre-release snapshot through the v3 reader. Switched the service when empty. After a local preview reload failed, two independent browsers on public HTTPS completed a shared dig and the recipient kept the postcard after reloading and changing rooms.
 
 **Later:** Preview selected decorations on the 3D deck. Keep six named spots and existing layouts.
 
