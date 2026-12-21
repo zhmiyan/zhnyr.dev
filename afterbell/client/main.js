@@ -1,3 +1,4 @@
+import { skillFor } from "../game/skills.js";
 import { species } from "../game/bestiary.js";
 import { online } from "./online.js";
 import { buy, canBuy, canAffordAnother, leaveShop } from "../game/fares.js";
@@ -71,7 +72,12 @@ try {
   $("role").value = roleId(localStorage.getItem("afterbell:role"));
 } catch {}
 function roleLabel() {
-  set("role-hint", classes[$("role").value].hint);
+  const id = $("role").value,
+    skill = skillFor(id);
+  set(
+    "role-hint",
+    `${classes[id].hint} · ${skill.name} (${skill.cooldown}s) — ${skill.detail}`,
+  );
 }
 roleLabel();
 $("role").onchange = () => {
@@ -81,8 +87,8 @@ $("role").onchange = () => {
 const active = () => mode === "play";
 function instructions() {
   return touch
-    ? "Left thumb moves. Tap Dash to catch a ring; hold Swing to shoo moths."
-    : "WASD or arrows to move. Space or Shift to dash. Hold J or the left mouse button to swing.";
+    ? "Move with the stick. Tap Dash, hold Swing or tap your skill."
+    : "WASD / arrows move · Space / Shift dash · Hold J or click to swing · E skill";
 }
 function enableTouch() {
   touch = true;
@@ -94,6 +100,7 @@ const input = controls({
   stick: $("stick"),
   dash: $("dash"),
   swing: $("swat"),
+  skill: $("skill"),
   active,
   pause: flipPause,
   touch: enableTouch,
@@ -150,10 +157,10 @@ const titleCopy = {
     "Choose more gear or keep walking. Bells pay 2 fares; moths leave extras on the floor.",
   ],
   menu: [
-    "NIGHT LINE · SOLO OR CO-OP",
+    "LANTERN PIER · NEW STOP",
     "Afterbell",
     "The last tram",
-    "The night tram has lost its way. Dash through a gold sound wave to catch its note. Carry notes to the station bells to call it home.",
+    "Dash through a gold ring to catch its note. Carry it to the marked bell. Wake every bell to bring the tram home.",
   ],
   paused: [
     "OFF DUTY FOR A MOMENT",
@@ -187,6 +194,8 @@ function sheet(m) {
   cancelAnimationFrame(raf);
   raf = 0;
   const menu = m === "menu";
+  $("sheet").dataset.mode = m;
+  $("sheet").scrollTop = 0;
   show("setup", menu || m === "lobby");
   show("depot", m === "lobby" || m === "waiting");
   show("create", m === "lobby");
@@ -222,7 +231,11 @@ function sheet(m) {
       : m === "won" || m === "lost"
         ? `${s.lit}/${stationFor(s.line).route.length} bells · ${s.swats} moths shooed · ${s.clock.toFixed(1)}s`
         : instructions();
-  set("guide-copy", extra);
+  if (m === "paused") {
+    const skill = skillFor(s.p.role);
+    set("subtitle", `${classes[s.p.role].name} · ${skill.name}`);
+    set("guide-copy", `${skill.detail} ${extra}`);
+  } else set("guide-copy", extra);
   for (const [id, yes] of Object.entries({
     start: menu,
     "co-op": menu,
@@ -450,6 +463,16 @@ function pin(id, v) {
 function paint() {
   const g = guide(s),
     b = stationFor(s.line).route[s.lit];
+  const skill = skillFor(s.p.role),
+    left = Math.ceil(s.p.skillCool);
+  show("skill", s.phase === "play");
+  $("skill").disabled = !s.p.hp || left > 0;
+  $("skill").title = skill.detail;
+  set("skill-name", skill.name);
+  set(
+    "skill-state",
+    !s.p.hp ? "Down" : left ? `${left}s` : touch ? "Ready" : "E · Ready",
+  );
   set("line-label", stationFor(s.line).name.toUpperCase());
   set("fares", s.fares + " fares");
   show("crew-state", !!crew);

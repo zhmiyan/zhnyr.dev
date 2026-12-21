@@ -137,11 +137,12 @@ export function makeStage(host) {
     lastX = p.x;
     lastZ = p.z;
     steps += Math.min(0.2, walk) * 3.4;
+    cat.dress(classes[p.role]);
     cat.g.position.set(p.x, 0, p.z);
     cat.g.rotation.y = Math.atan2(p.fx, p.fz);
     cat.body.position.y = walk > 0.001 ? Math.abs(Math.sin(steps)) * 0.07 : 0;
     cat.body.rotation.x = p.dash ? 0.31 : 0;
-    cat.body.visible = !(p.guard > 0 && Math.floor(p.guard * 10) % 2);
+    cat.body.rotation.z = p.hp ? 0 : 1.4;
     cat.feet.forEach(
       (f, i) => (f.position.z = 0.05 + (i ? 1 : -1) * Math.sin(steps) * 0.12),
     );
@@ -159,6 +160,7 @@ export function makeStage(host) {
       k.g.visible = ring.visible = !!a;
       if (!a) continue;
       const b = a.p;
+      k.dress(classes[b.role]);
       k.g.position.set(b.x, 0, b.z);
       k.g.rotation.y = Math.atan2(b.fx, b.fz);
       k.body.rotation.z = b.hp > 0 ? 0 : 1.4;
@@ -168,9 +170,9 @@ export function makeStage(host) {
       ring.material = mat(b.hp > 0 ? classes[b.role].color : C.coral, true);
     }
     foot.position.set(p.x, 0.03, p.z);
-    mark.material = mat(classes[p.role].color, true);
+    mark.material = mat(p.guard > 0 ? C.cream : classes[p.role].color, true);
     mark.position.set(p.x, 0.054, p.z);
-    mark.scale.setScalar(p.dash ? 1.3 : 1);
+    mark.scale.setScalar(p.dash || p.guard || p.haste ? 1.3 : 1);
     slash.visible = p.swing > 0.025 && p.swing < 0.252;
     slash.position.set(p.x, 0.43, p.z);
     slash.rotation.set(

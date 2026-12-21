@@ -109,7 +109,7 @@ export function makeKeeper() {
   const feet = [-1, 1].map((a) =>
     p("box", C.coal, 0.135 * a, 0.14, 0.06, 0.2, 0.28, 0.3),
   );
-  p("bell", C.teal, 0, 0.55, 0, 0.77, 0.67, 0.63);
+  const coat = p("bell", C.teal, 0, 0.55, 0, 0.77, 0.67, 0.63);
   p("box", C.amber, -0.26, 0.5, -0.13, 0.28, 0.31, 0.25);
   p("drum", C.gold, 0, 0.8, 0, 0.5, 0.12, 0.47);
   p("orb", C.cream, 0, 1.11, 0.02, 0.72, 0.62, 0.64);
@@ -139,7 +139,43 @@ export function makeKeeper() {
   const tail = p("orb", C.amber, 0, 0.52, -0.34, 0.17, 0.21, 0.65);
   tail.rotation.x = -0.47;
   const note = p("gem", C.gold, -0.55, 1.18, 0.08, 0.29, 0.44, 0.29, true);
-  return { g, body, arm, feet, note, tail };
+  const hats = {};
+  for (const id of ["scarf", "helm", "medic", "moon"]) {
+    const accessory = new T.Group();
+    body.add(accessory);
+    accessory.visible = false;
+    hats[id] = accessory;
+  }
+  part(hats.scarf, "box", C.coral, 0, 0.84, -0.5, 0.23, 0.11, 1.04).rotation.y =
+    -0.4;
+  part(hats.helm, "bell", 0x926aba, 0, 1.48, 0, 0.83, 0.32, 0.76);
+  part(hats.helm, "box", C.gold, 0, 1.67, 0, 0.1, 0.17, 0.5);
+  part(hats.medic, "drum", C.cream, 0, 1.47, 0, 0.69, 0.2, 0.61);
+  for (const side of [0, 1])
+    part(
+      hats.medic,
+      "box",
+      0xef4f6d,
+      0,
+      1.58,
+      0,
+      side ? 0.11 : 0.41,
+      0.035,
+      side ? 0.41 : 0.11,
+      true,
+    );
+  part(hats.moon, "cone", 0x3f467e, 0, 1.66, 0, 0.79, 0.76, 0.73).rotation.z =
+    0.18;
+  part(hats.moon, "gem", C.gold, -0.065, 2.03, 0, 0.2, 0.26, 0.2, true);
+  let current;
+  function dress(uniform) {
+    if (current === uniform) return;
+    current = uniform;
+    coat.material = mat(uniform.color);
+    for (const [id, accessory] of Object.entries(hats))
+      accessory.visible = id === uniform.costume;
+  }
+  return { g, body, arm, feet, note, tail, coat, hats, dress };
 }
 export function makeMoth() {
   const g = new T.Group(),

@@ -61,6 +61,7 @@ async function newPage(w, h, touch = false, flat = false) {
     });
   const p = await c.newPage();
   p.setDefaultTimeout(9000);
+  p.on("websocket", () => errors.push("Unexpected solo socket"));
   p.on("pageerror", (e) => errors.push(e.message));
   p.on("response", (r) => {
     if (r.status() >= 400 && r.url().startsWith(base))
@@ -71,7 +72,11 @@ async function newPage(w, h, touch = false, flat = false) {
 }
 const vis = (p, id) => p.locator("#" + id).isVisible(),
   snap = async (p, n) => {
-    if (shots) await p.screenshot({ path: path.join(shots, n + ".png") });
+    if (shots)
+      await p.screenshot({
+        timeout: 30000,
+        path: path.join(shots, n + ".png"),
+      });
   };
 async function launch(p, touch = false, flat = false) {
   await p.locator("#start")[touch ? "tap" : "click"]();
@@ -237,8 +242,12 @@ async function win(p) {
 }
 try {
   const [p, c] = await newPage(940, 620);
+  assert.match(await p.locator("#role-hint").innerText(), /Peal/);
   await snap(p, "menu");
   await launch(p);
+  await p.keyboard.press("e");
+  await p.waitForFunction(() => document.querySelector("#skill").disabled);
+  assert.match(await p.locator("#skill").innerText(), /Peal/i);
   await snap(p, "shift");
   await p.keyboard.press("Escape");
   await p.getByRole("heading", { name: "Paused", exact: true }).waitFor();
@@ -281,7 +290,11 @@ try {
   assert.match(await p.locator("#record").innerText(), /Best/);
   await c.close();
   const [ph, pc] = await newPage(390, 844, true);
+  await ph.locator("#role").selectOption("pip");
   await launch(ph, true);
+  await ph.locator("#skill").tap();
+  await ph.waitForFunction(() => document.querySelector("#skill").disabled);
+  assert.match(await ph.locator("#skill").innerText(), /Mend/i);
   const cd = await pc.newCDPSession(ph);
   const bbox = async (id) => {
     const r = await ph.locator("#" + id).boundingBox();
@@ -367,7 +380,12 @@ try {
   assert.ok(await ph.locator("#dash").isVisible());
   await pc.close();
   const [flat, fc] = await newPage(760, 550, false, true);
+  await flat.locator("#line").selectOption("pier");
+  await flat.locator("#role").selectOption("nox");
   await launch(flat, false, true);
+  await flat.locator("#skill").click();
+  await flat.waitForFunction(() => document.querySelector("#skill").disabled);
+  assert.match(await flat.locator("#skill").innerText(), /Hush/i);
   await flat.keyboard.press("Escape");
   await flat.locator("#restart").click();
   await flat.locator("#hud").waitFor();

@@ -4,6 +4,7 @@ export function controls({
   stick,
   dash,
   swing,
+  skill,
   active,
   pause,
   touch,
@@ -14,13 +15,14 @@ export function controls({
     vx = 0,
     vz = 0,
     edge = false,
+    cast = false,
     tap = false;
   function reset() {
     held.clear();
     pointers.clear();
     drag = null;
     vx = vz = 0;
-    tap = edge = false;
+    cast = tap = edge = false;
     stick.firstElementChild.style.transform = "";
     swing.classList.remove("down");
     dash.classList.remove("down");
@@ -44,7 +46,7 @@ export function controls({
     if (!active()) return;
     if (
       !movement.has(e.code) &&
-      !["Space", "ShiftLeft", "ShiftRight", "KeyJ"].includes(e.code)
+      !["Space", "ShiftLeft", "ShiftRight", "KeyJ", "KeyE"].includes(e.code)
     )
       return;
     e.preventDefault();
@@ -52,6 +54,7 @@ export function controls({
     if (!e.repeat && ["Space", "ShiftLeft", "ShiftRight"].includes(e.code))
       edge = true;
     if (!e.repeat && e.code === "KeyJ") tap = true;
+    if (!e.repeat && e.code === "KeyE") cast = true;
   });
   window.addEventListener("keyup", (e) => held.delete(e.code));
   function key(...names) {
@@ -111,6 +114,9 @@ export function controls({
   handle(swing, false);
   handle(dash, true);
   handle(surface, false);
+  skill.onclick = () => {
+    if (active()) cast = true;
+  };
   window.addEventListener(
     "pointerdown",
     (e) => {
@@ -126,9 +132,10 @@ export function controls({
         x: key("KeyD", "ArrowRight") - key("KeyA", "ArrowLeft") + vx,
         z: key("KeyS", "ArrowDown") - key("KeyW", "ArrowUp") + vz,
         dash: edge,
+        skill: cast,
         swing: Boolean(tap || pointers.size || key("KeyJ")),
       };
-      edge = tap = false;
+      cast = edge = tap = false;
       return v;
     },
   };

@@ -1,4 +1,5 @@
 // The same shift is playable without WebGL; only projection and paint change.
+import { classes } from "../game/loadout.js";
 import { warning, species } from "../game/bestiary.js";
 const hex = (c) => "#" + c.toString(16).padStart(6, "0");
 import { stationFor } from "../game/station.js";
@@ -122,10 +123,17 @@ export function paperStage(host) {
       );
     }
     for (const a of s.peers ?? []) {
-      oval(a.p.x, a.p.z, 0.44, a.p.hp ? "#f9be82" : "#e59291");
+      oval(
+        a.p.x,
+        a.p.z,
+        0.44,
+        a.p.hp ? hex(classes[a.p.role].color) : "#e59291",
+      );
       text(a.p.x, a.p.z + 0.14, a.note ? "♫" : String(a.slot), "#183740", 0.44);
     }
-    oval(s.p.x, s.p.z, 0.48, "#aeedd0");
+    if (s.p.guard > 0 || s.p.haste > 0)
+      oval(s.p.x, s.p.z, 0.7, "#fff1ba", true);
+    oval(s.p.x, s.p.z, 0.48, hex(classes[s.p.role].color));
     text(s.p.x, s.p.z + 0.19, "▲", "#173e49", 0.6);
     if (s.p.swing) oval(s.p.x, s.p.z, s.p.stats.reach * 0.75, "#a7edcc", true);
     if (s.note) text(s.p.x + 0.53, s.p.z, "♫", "#ffd074", 0.75, 0.65);

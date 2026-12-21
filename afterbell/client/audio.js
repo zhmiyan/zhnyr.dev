@@ -39,6 +39,10 @@ export function stationAudio() {
       if (id === "fare" || id === "repair") tone(740, 0, 0.1, 0.035);
       if (id === "pulse") tone(196, 0, 0.42, 0.036);
       if (id === "dash") tone(190, 0, 0.14, 0.045, "triangle", 480);
+      if (id === "skill") {
+        tone(392, 0, 0.23, 0.055, "triangle", 784);
+        tone(988, 0.09, 0.38, 0.038);
+      }
       if (id === "catch") {
         tone(587, 0, 0.24);
         tone(880, 0.1, 0.37);
