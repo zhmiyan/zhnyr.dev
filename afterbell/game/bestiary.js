@@ -1,5 +1,14 @@
 // A species can reuse an attack, or cycle through several during one encounter.
 export const attacks = {
+  halo: {
+    shape: "disc",
+    at: "self",
+    range: 3.25,
+    windup: 1.2,
+    inner: 1.5,
+    radius: 3.4,
+    rest: 1.4,
+  },
   burst: {
     shape: "disc",
     at: "self",
@@ -29,6 +38,29 @@ export const attacks = {
   },
 };
 export const species = {
+  halo: {
+    name: "Halo moth",
+    tip: "Only the coral band burns. Step into the mint center or stay outside the ring.",
+    color: 0x69dcf5,
+    scale: 1.24,
+    wing: [1.32, 0.86, 1.22],
+    hp: 2,
+    speed: 1.65,
+    fares: 2,
+    pattern: ["halo"],
+  },
+  eclipse: {
+    name: "Eclipse Queen",
+    tip: "Step inside her ring, then sidestep her rush. You can deliver the last note without fighting her.",
+    color: 0xb392ff,
+    scale: 1.78,
+    wing: [1.08, 1.72, 1.22],
+    hp: 6,
+    speed: 2.1,
+    fares: 5,
+    repair: true,
+    pattern: ["halo", "rush"],
+  },
   tallow: {
     name: "Tallow moth",
     tip: "Its wax glows, then bursts all round it. Back out of the circle or strike first.",
@@ -109,6 +141,7 @@ export function warning(e) {
     progress: 1 - e.t / a.windup,
     shape: a.shape,
   };
+  if (a.inner !== undefined) info.inner = a.inner;
   return a.shape === "lane"
     ? {
         ...info,

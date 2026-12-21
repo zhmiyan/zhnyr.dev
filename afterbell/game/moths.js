@@ -80,7 +80,10 @@ export function moths(s, dt, players = [s.p]) {
     } else if (e.mode === "warn" && e.t <= 0) {
       if (move.shape === "disc") {
         const spot = { x: e.markX, z: e.markZ };
-        for (const p of players) if (dist(p, spot) < move.radius) hurt(s, p);
+        for (const p of players) {
+          const d = dist(p, spot);
+          if (d >= (move.inner ?? 0) && d < move.radius) hurt(s, p);
+        }
         s.effects.push({
           id: ++s.serial,
           ...spot,

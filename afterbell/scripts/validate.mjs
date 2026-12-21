@@ -44,6 +44,11 @@ export function validate({ lines = stations, classes = roster } = {}) {
       id,
     );
     assert.ok(["target", "self", undefined].includes(move.at), id);
+    if (move.inner !== undefined)
+      assert.ok(
+        move.shape === "disc" && positive(move.inner) && move.inner < move.radius,
+        `${id}: inner radius must be positive and smaller than the disc`,
+      );
     assert.ok(
       move.shape === "disc" ||
         (move.shape === "lane" &&
