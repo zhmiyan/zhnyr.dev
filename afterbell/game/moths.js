@@ -48,8 +48,9 @@ function approach(s, e, target, move, dt) {
   if (d <= move.range) {
     e.mode = "warn";
     e.t = move.windup;
-    e.markX = target.x;
-    e.markZ = target.z;
+    const mark = move.at === "self" ? e : target;
+    e.markX = mark.x;
+    e.markZ = mark.z;
     return;
   }
   const speed = species[e.kind].speed,

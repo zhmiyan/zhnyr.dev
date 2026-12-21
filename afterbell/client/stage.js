@@ -13,9 +13,18 @@ import {
 import { classes } from "../game/loadout.js";
 import { limit, stationFor } from "../game/station.js";
 export function makeStage(host) {
+  const canvas = document.createElement("canvas");
+  const context = canvas.getContext("webgl2", {
+    antialias: true,
+    powerPreference: "low-power",
+    alpha: false,
+  });
+  if (!context) return null;
   const scene = new T.Scene(),
     camera = new T.OrthographicCamera(-10, 10, 7, -7, 0.1, 125),
     renderer = new T.WebGLRenderer({
+      canvas,
+      context,
       antialias: true,
       powerPreference: "low-power",
       alpha: false,

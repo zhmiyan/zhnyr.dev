@@ -1,5 +1,13 @@
 // A species can reuse an attack, or cycle through several during one encounter.
 export const attacks = {
+  burst: {
+    shape: "disc",
+    at: "self",
+    range: 2.2,
+    windup: 0.9,
+    radius: 2.1,
+    rest: 1.3,
+  },
   flare: { shape: "disc", range: 6.8, windup: 1.12, radius: 1.38, rest: 1.5 },
   nip: {
     shape: "lane",
@@ -21,6 +29,17 @@ export const attacks = {
   },
 };
 export const species = {
+  tallow: {
+    name: "Tallow moth",
+    tip: "Its wax glows, then bursts all round it. Back out of the circle or strike first.",
+    color: 0xe9b44c,
+    scale: 1.3,
+    wing: [0.9, 1.15, 1],
+    hp: 2,
+    speed: 1.3,
+    fares: 2,
+    pattern: ["burst"],
+  },
   regent: {
     name: "Lantern Regent",
     tip: "It alternates blasts and rushes. Strike during the rest, or carry the fourth note past it.",

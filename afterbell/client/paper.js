@@ -66,6 +66,18 @@ export function paperStage(host) {
         text(i, z + 0.43, "│", "#ffcba3", 0.21);
       }
     }
+    if (level.scenery === "moon") {
+      oval(0.4, 0.2, 3.5, "#7281ab");
+      oval(2.1, 0, 3.05, "#" + level.floor.toString(16).padStart(6, "0"));
+      for (let n = 0; n < 46; n++) {
+        const p = project(
+          ((n * 37) % 170) / 10 - 8.5,
+          ((n * 23) % 92) / 10 - 4.6,
+        );
+        g.fillStyle = n % 5 ? "#dbe7ff" : "#ffd9a0";
+        g.fillRect(p.x, p.y, 2, 2);
+      }
+    }
     for (const [i, b] of route.entries()) {
       oval(b.x, b.z, 0.84, i < s.lit ? "#95edc6" : "#b78856");
       text(b.x, b.z + 0.22, b.mark, "#122f37", 0.5);

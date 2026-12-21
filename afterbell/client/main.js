@@ -326,7 +326,7 @@ async function ensureView() {
     if (!view) {
       try {
         const { makeStage } = await import("./stage.js");
-        view = makeStage($("world"));
+        view = makeStage($("world")) ?? paperStage($("world"));
       } catch {
         view = paperStage($("world"));
       }

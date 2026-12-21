@@ -21,7 +21,8 @@ test("two sources alternate at Chime Exchange; Glassroof has a quick echo, diffe
   assert.equal(stations.nextLine("mothline"), "exchange");
   assert.equal(stations.nextLine("exchange"), "glassroof");
   assert.equal(stations.nextLine("glassroof"), "pier");
-  assert.equal(stations.nextLine("pier"), null);
+  assert.equal(stations.nextLine("pier"), "moonrail");
+  assert.equal(stations.nextLine("moonrail"), null);
   assert.ok(stations.stationFor("glassroof").beats[0] < 1.2);
 });
 test("Lantern Pier rotates three clocks, resets waves and requires a fourth note, not a boss kill", async () => {
@@ -56,4 +57,12 @@ test("Lantern Pier rotates three clocks, resets waves and requires a fourth note
   Object.assign(s.p, stations.gate);
   for (let i = 0; i < 65; i++) tick(s);
   assert.equal(s.phase, "won");
+});
+test("Moonrail clocks clear the starting keeper and its head marker", () => {
+  const s = newShift({ line: "moonrail" });
+  assert.ok(
+    stations
+      .stationFor(s.line)
+      .sources.every((c) => stations.dist(s.p, c) > 2.5),
+  );
 });

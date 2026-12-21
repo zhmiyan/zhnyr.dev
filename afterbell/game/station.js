@@ -137,6 +137,38 @@ export const lines = {
     ],
     guardian: { kind: "regent", x: 0.5, z: 1.4 },
   },
+  moonrail: {
+    id: "moonrail",
+    par: 30,
+    name: "Moonrail Overpass",
+    sign: "MOONRAIL",
+    scenery: "moon",
+    brief:
+      "Five bells under a tall moon. Wax moths burst when you stand too close.",
+    sky: 0x28365f,
+    floor: 0x39466f,
+    route: stops([
+      ["Star Gate", "Star", -7.2, -2.9, 349],
+      ["Cloud Stair", "Stair", 7.3, 2.8, 392],
+      ["Comet Switch", "Comet", -3.2, -3.0, 466],
+      ["Orrery Arch", "Orrery", -6.4, 3.4, 523],
+      ["Moon Door", "Door", 6.6, -2.6, 698],
+    ]),
+    sources: [
+      { x: -5.2, z: -0.2 },
+      { x: 5.2, z: -0.2 },
+      { x: 0, z: -1.55 },
+    ],
+    beats: [1.6, 1.6, 2.8],
+    speed: 3.35,
+    waves: [
+      ["tallow", "ink"],
+      ["ink", "needle", "tallow"],
+      ["cinder", "tallow", "needle"],
+      ["velvet", "tallow", "cinder"],
+      ["needle", "tallow", "cinder", "velvet"],
+    ],
+  },
 };
 export const stationFor = (id) =>
   Object.hasOwn(lines, id) ? lines[id] : lines.mothline;

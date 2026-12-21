@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { newShift, tick } from "../game/shift.js";
+import { attackFor, warning } from "../game/bestiary.js";
+import { nextLine, stationFor } from "../game/station.js";
 
 const step = (s, n) => {
   for (let i = 0; i < n; i++) tick(s);
@@ -102,4 +104,41 @@ test("a single Regent cycles spells; killing it pays once and does not gate the 
     tick(s);
   }
   assert.ok(s.enemies.every((e) => !e.boss));
+});
+
+test("Tallow bursts around itself after its warning; walking out or interrupting prevents the hit", () => {
+  const s = spawn("moonrail"),
+    e = s.enemies[0];
+  assert.equal(e.kind, "tallow");
+  assert.equal(e.hp, 2);
+  Object.assign(e, { x: s.p.x + 1.5, z: s.p.z });
+  tick(s);
+  assert.equal(e.mode, "warn");
+  const w = warning(e);
+  assert.deepEqual([w.shape, w.x, w.z], ["disc", e.x, e.z]);
+  assert.equal(w.radius, attackFor(e).radius);
+  const walker = structuredClone(s),
+    still = structuredClone(s),
+    cut = structuredClone(s);
+  walker.p.x -= 5;
+  cut.p.x = e.x - 1;
+  tick(cut, { swing: true });
+  step(cut, 8);
+  assert.equal(cut.enemies[0].mode, "rest", "a hit cancels the wax burst");
+  for (const run of [walker, still]) step(run, 70);
+  step(cut, 62);
+  assert.equal(walker.p.hp, 4);
+  assert.equal(still.p.hp, 3);
+  assert.equal(cut.p.hp, 4);
+  assert.equal(cut.swats, 0, "the first hit only interrupts its two-hp body");
+});
+
+test("a new line is playable through the shared loop with all five bells and no guardian", () => {
+  const level = stationFor("moonrail");
+  assert.equal(level.route.length, 5);
+  assert.equal(level.waves.length, 5);
+  assert.equal(level.guardian, undefined);
+  assert.equal(nextLine("pier"), "moonrail");
+  assert.equal(nextLine("moonrail"), null);
+  assert.ok(level.waves.flat().includes("tallow"));
 });

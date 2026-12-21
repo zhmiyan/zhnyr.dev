@@ -204,6 +204,22 @@ export function station(scene, level = stationFor()) {
       }
     }
   }
+  if (level.scenery === "moon") {
+    // The visible camera band is the platform, so the moon is inlaid in the floor below the playable rings.
+    part(scene, "drum", 0x7884ae, 0.4, 0.03, 0.2, 7.6, 0.02, 7.6);
+    part(scene, "drum", level.floor, 2.1, 0.038, 0.0, 6.7, 0.02, 6.7);
+    for (let n = 0; n < 46; n++) {
+      const x = ((n * 37) % 170) / 10 - 8.5,
+        z = ((n * 23) % 92) / 10 - 4.6,
+        r = 0.09 + (n % 4) * 0.025;
+      a("gem", n % 5 ? 0xdbe7ff : 0xffd9a0, x, 0.07, z, r, 0.05, r, 0, true);
+    }
+    for (const side of [-1, 1]) {
+      a("drum", C.coal, side * 8.95, 0.12, -4.95, 0.62, 0.24, 0.62);
+      a("orb", 0xdbe7ff, side * 8.95, 0.5, -4.95, 0.36, 0.36, 0.36, 0, true);
+      a("drum", C.gold, side * 8.95, 0.5, -4.95, 0.7, 0.025, 0.7, 0, true);
+    }
+  }
   B.finish();
   return { lamps, clocks };
 }

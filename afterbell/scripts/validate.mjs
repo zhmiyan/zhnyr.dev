@@ -23,6 +23,7 @@ export function validate({ lines = stations, classes = roster } = {}) {
       [move.range, move.radius, move.windup, move.rest].every(positive),
       id,
     );
+    assert.ok(["target", "self", undefined].includes(move.at), id);
     assert.ok(
       move.shape === "disc" ||
         (move.shape === "lane" &&
