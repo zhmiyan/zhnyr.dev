@@ -188,8 +188,11 @@ function advance(s, actors, inputs, dt) {
   }
   s.nextRing -= dt;
   if (s.nextRing <= 0) {
-    const source = level.sources[s.beat % level.sources.length];
-    s.rings.push({ id: ++s.serial, ...source, r: 0.18, spent: false });
+    const sources = level.duet
+      ? level.sources
+      : [level.sources[s.beat % level.sources.length]];
+    for (const source of sources)
+      s.rings.push({ id: ++s.serial, ...source, r: 0.18, spent: false });
     s.nextRing += Math.max(
       0.85,
       level.beats[s.beat % level.beats.length] - 0.15 * s.lit,

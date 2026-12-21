@@ -204,6 +204,78 @@ export function station(scene, level = stationFor()) {
       }
     }
   }
+  if (level.scenery === "cafe") {
+    // A bakery cart on each side of the track. Low-contrast paw tiles leave the gold rings legible.
+    const jam = 0xba5156,
+      custard = 0xffe1a0,
+      wood = 0x693c3e;
+    for (const sign of [-1, 1]) {
+      const cx = sign * 5.6;
+      for (const edge of [-1, 1]) {
+        box(wood, cx + edge * 1.86, 1.1, -7.75, 0.16, 2.5, 0.18);
+        a(
+          "orb",
+          custard,
+          cx + edge * 1.86,
+          1.8,
+          -7.54,
+          0.22,
+          0.32,
+          0.22,
+          0,
+          true,
+        );
+      }
+      box(wood, cx, 0.36, -7.9, 4.05, 1.05, 1.05);
+      box(custard, cx, 0.93, -7.86, 4.13, 0.16, 1.1);
+      for (let i = -4; i <= 4; i++) {
+        const x = cx + 0.48 * i,
+          paint = i % 2 === 0 ? jam : custard;
+        box(paint, x, 2.22, -7.8, 0.48, 0.16, 1.46);
+        a("orb", paint, x, 2.08, -7.1, 0.52, 0.55, 0.22);
+        a(
+          "orb",
+          i % 3 === 0 ? 0xff9153 : 0xe7ac67,
+          x,
+          1.16,
+          -7.65,
+          0.4,
+          0.34,
+          0.46,
+        );
+        a(
+          "orb",
+          i % 3 === 0 ? C.mint : custard,
+          x + 0.06,
+          1.3,
+          -7.66,
+          0.13,
+          0.08,
+          0.22,
+        );
+      }
+      for (let i = -4; i <= 4; i++) {
+        const x = i * 1.93,
+          z = sign * 4.41;
+        a("drum", 0x976b69, x, 0.03, z, 0.83, 0.014, 0.39);
+      }
+    }
+    for (const x of [-4.9, 0, 4.9]) {
+      a("drum", 0x966765, x, 0.028, 0.55, 1.35, 0.012, 1.06);
+      for (const side of [-1, 1])
+        for (const outer of [true, false])
+          a(
+            "drum",
+            0x966765,
+            x + side * (outer ? 0.78 : 0.29),
+            0.028,
+            outer ? -0.05 : -0.52,
+            0.42,
+            0.012,
+            0.51,
+          );
+    }
+  }
   if (level.scenery === "moon") {
     // The visible camera band is the platform, so the moon is inlaid in the floor below the playable rings.
     part(scene, "drum", 0x7884ae, 0.4, 0.03, 0.2, 7.6, 0.02, 7.6);

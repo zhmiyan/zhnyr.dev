@@ -66,6 +66,25 @@ export function paperStage(host) {
         text(i, z + 0.43, "│", "#ffcba3", 0.21);
       }
     }
+    if (level.scenery === "cafe") {
+      for (const x of [-4.9, 0, 4.9]) {
+        oval(x, 0.55, 0.66, "#966765");
+        for (const side of [-1, 1]) {
+          oval(x + side * 0.78, -0.05, 0.21, "#966765");
+          oval(x + side * 0.29, -0.52, 0.23, "#966765");
+        }
+      }
+      for (const sign of [-1, 1])
+        for (let i = -4; i <= 4; i++) {
+          const x = sign * 5.6 + 0.48 * i,
+            p = project(x - 0.24, -6.96),
+            color = i % 2 === 0 ? "#db6361" : "#ffe1a0";
+          g.fillStyle = color;
+          g.fillRect(p.x, p.y, 0.49 * k, 0.59 * k);
+          oval(x, -6.18, 0.25, color);
+          oval(x, -5.62, 0.16, i % 3 === 0 ? "#fa8966" : "#ffd587");
+        }
+    }
     if (level.scenery === "moon") {
       oval(0.4, 0.2, 3.5, "#7281ab");
       oval(2.1, 0, 3.05, "#" + level.floor.toString(16).padStart(6, "0"));

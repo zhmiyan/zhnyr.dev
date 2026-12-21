@@ -54,7 +54,7 @@ export function makeStage(host) {
   scene.add(mark);
   const slash = hoop(C.mint, 0.16, 1.7, 2.7);
   scene.add(slash);
-  const wavePool = Array.from({ length: 5 }, () => {
+  const wavePool = Array.from({ length: 8 }, () => {
     const o = hoop(C.gold, 0.047);
     scene.add(o);
     return o;

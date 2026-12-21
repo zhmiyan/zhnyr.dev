@@ -107,6 +107,15 @@ export function validate({ lines = stations, classes = roster } = {}) {
         `${id}: outside platform`,
       );
     }
+    if (line.duet !== undefined) {
+      assert.equal(typeof line.duet, "boolean", id);
+      if (line.duet)
+        assert.equal(
+          line.sources.length,
+          2,
+          `${id}: a duet needs exactly two clocks`,
+        );
+    }
     if (line.stray) {
       const { name, story, coat, bib } = line.stray;
       assert.ok(

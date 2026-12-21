@@ -139,6 +139,6 @@ test("a new line is playable through the shared loop with all five bells and no 
   assert.equal(level.waves.length, 5);
   assert.equal(level.guardian, undefined);
   assert.equal(nextLine("pier"), "moonrail");
-  assert.equal(nextLine("moonrail"), null);
+  assert.equal(nextLine("moonrail"), "apricot");
   assert.ok(level.waves.flat().includes("tallow"));
 });

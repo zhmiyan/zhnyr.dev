@@ -22,7 +22,8 @@ test("two sources alternate at Chime Exchange; Glassroof has a quick echo, diffe
   assert.equal(stations.nextLine("exchange"), "glassroof");
   assert.equal(stations.nextLine("glassroof"), "pier");
   assert.equal(stations.nextLine("pier"), "moonrail");
-  assert.equal(stations.nextLine("moonrail"), null);
+  assert.equal(stations.nextLine("moonrail"), "apricot");
+  assert.equal(stations.nextLine("apricot"), null);
   assert.ok(stations.stationFor("glassroof").beats[0] < 1.2);
 });
 test("Lantern Pier rotates three clocks, resets waves and requires a fourth note, not a boss kill", async () => {
@@ -64,5 +65,56 @@ test("Moonrail clocks clear the starting keeper and its head marker", () => {
     stations
       .stationFor(s.line)
       .sources.every((c) => stations.dist(s.p, c) > 2.5),
+  );
+});
+
+test("Apricot Café sends two simultaneous independent waves; solo still needs just one note", async () => {
+  const { newCrew, tickCrew, choose } = await import("../game/shift.js");
+  const { leaveShop } = await import("../game/fares.js");
+  const line = "apricot",
+    l = stations.stationFor(line);
+  assert.equal(l.name, "Apricot Café");
+  const s = newCrew(line, [{ slot: 1 }, { slot: 2 }]);
+  s.nextRing = 0;
+  tickCrew(s);
+  assert.equal(s.rings.length, 2);
+  assert.notEqual(s.rings[0].id, s.rings[1].id);
+  for (const [i, a] of s.crew.entries()) {
+    a.p.x = l.sources[i].x;
+    a.p.z = l.sources[i].z + 0.45;
+  }
+  tickCrew(s, { 1: { dash: true }, 2: { dash: true } });
+  assert.ok(s.crew.every((a) => a.note));
+  assert.equal(s.chain, 2);
+  const one = newShift({ line });
+  for (const b of l.route) {
+    one.nextRing = 0;
+    one.p.cool = one.p.dash = 0;
+    one.p.x = l.sources[1].x;
+    one.p.z = l.sources[1].z + 0.44;
+    tick(one, { dash: true, z: -1 });
+    assert.ok(one.note);
+    assert.equal(one.rings.filter((r) => r.spent).length, 1);
+    one.p.dash = 0;
+    Object.assign(one.p, b);
+    tick(one);
+    if (one.phase === "choice") choose(one, "milk");
+    if (one.phase === "shop") leaveShop(one);
+  }
+  assert.equal(one.phase, "boarding");
+  assert.equal(one.rescue.safe, false);
+  Object.assign(one.p, stations.gate);
+  for (let i = 0; i < 65; i++) tick(one);
+  assert.equal(one.phase, "won");
+});
+
+test("a duet requires exactly two clocks", async () => {
+  const { validate } = await import("../scripts/validate.mjs");
+  assert.throws(
+    () =>
+      validate({
+        lines: { mothline: { ...stations.lines.mothline, duet: true } },
+      }),
+    /two clocks/,
   );
 });

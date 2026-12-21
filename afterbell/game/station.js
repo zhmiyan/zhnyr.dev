@@ -213,6 +213,45 @@ export const lines = {
       ["needle", "tallow", "cinder", "velvet"],
     ],
   },
+  apricot: {
+    id: "apricot",
+    name: "Apricot Café",
+    sign: "APRICOT CAFÉ",
+    scenery: "cafe",
+    par: 23,
+    brief:
+      "Two clocks chime together. Catch either ring, or split up and take both.",
+    stray: {
+      name: "Soufflé",
+      x: 0,
+      z: -2.5,
+      coat: 0xffe2ac,
+      bib: 0xbf6cb2,
+      story:
+        "Soufflé fell asleep in the bread basket. The baker put up a SOLD OUT sign.",
+    },
+    floor: 0x77565e,
+    sky: 0x965765,
+    route: stops([
+      ["Marmalade Lane", "Jam", -6.65, 2.9, 392],
+      ["Sugar Loft", "Loft", 6.65, -2.7, 494],
+      ["Cocoa Corner", "Cocoa", -6.7, -2.6, 587],
+      ["Sunrise Table", "Sun", 5.9, 2.85, 784],
+    ]),
+    duet: true,
+    sources: [
+      { x: -3.15, z: 0 },
+      { x: 3.15, z: 0 },
+    ],
+    beats: [2.2, 2.7],
+    speed: 3.5,
+    waves: [
+      ["tallow", "ink"],
+      ["needle", "cinder", "ink"],
+      ["cinder", "velvet", "tallow"],
+      ["needle", "tallow", "cinder"],
+    ],
+  },
 };
 export const stationFor = (id) =>
   Object.hasOwn(lines, id) ? lines[id] : lines.mothline;
