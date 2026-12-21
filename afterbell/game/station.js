@@ -43,6 +43,7 @@ const stops = (rows) =>
 export const lines = {
   mothline: {
     id: "mothline",
+    par: 18,
     name: "Mothline Yard",
     sign: "MOTHLINE · 03",
     brief: "One brass clock, one steady beat. Learn the route here.",
@@ -56,6 +57,7 @@ export const lines = {
   },
   exchange: {
     id: "exchange",
+    par: 20,
     name: "Chime Exchange",
     sign: "CHIME EXCHANGE",
     scenery: "hall",
@@ -82,6 +84,7 @@ export const lines = {
   },
   glassroof: {
     id: "glassroof",
+    par: 19,
     name: "Glassroof Terminus",
     sign: "GLASSROOF",
     scenery: "garden",
@@ -105,6 +108,7 @@ export const lines = {
   },
   pier: {
     id: "pier",
+    par: 24,
     name: "Lantern Pier",
     sign: "LANTERN PIER",
     scenery: "lanterns",

@@ -38,6 +38,7 @@ if (!base) {
 }
 const b = await chromium.launch({
   args: [
+    ...(process.env.PAPER ? ["--disable-webgl", "--disable-gpu"] : []),
     "--use-angle=swiftshader",
     "--enable-unsafe-swiftshader",
     "--disable-dev-shm-usage",
@@ -50,6 +51,8 @@ async function open() {
   p.setDefaultTimeout(6000);
   p.on("pageerror", (e) => errors.push(e.message));
   await p.goto(base);
+  if ((await p.locator("#sound").getAttribute("aria-pressed")) === "true")
+    await p.locator("#sound").click();
   return p;
 }
 const delay = (ms) => new Promise((ok) => setTimeout(ok, ms));
@@ -108,21 +111,33 @@ async function driver(p) {
 }
 try {
   const host = await open();
-  await host.locator("#role").selectOption("courier");
+  await host.locator("#role").selectOption("nox");
   await host.locator("#co-op").click();
   await host.locator("#create").click();
   await host.locator("#launch").waitFor();
   const id = await host.locator("#depot").getAttribute("data-room");
   assert.ok(id);
   const guest = await open();
-  await guest.locator("#role").selectOption("bellguard");
+  await guest.locator("#role").selectOption("pip");
   await guest.locator("#co-op").click();
   await guest.locator('button[data-join="' + id + '"]').click();
   await host.locator("#launch:enabled").click();
   for (const p of [host, guest]) {
     await p.locator("#hud").waitFor();
     assert.match(await p.locator("#crew-state").innerText(), /2 keepers/);
+    if (process.env.PAPER)
+      assert.match(
+        await p.locator("canvas").getAttribute("aria-label"),
+        /Illustrated/,
+      );
   }
+  assert.match(await host.locator("#skill").innerText(), /Hush/i);
+  assert.match(await guest.locator("#skill").innerText(), /Mend/i);
+  await guest.keyboard.press("e");
+  await guest.waitForFunction(() => document.querySelector("#skill").disabled);
+  assert.ok(await host.locator("#skill").isEnabled());
+  await host.keyboard.press("e");
+  await host.waitForFunction(() => document.querySelector("#skill").disabled);
   const actors = [await driver(host), await driver(guest)];
   const stop = Date.now() + 105000;
   let free = false,
@@ -130,6 +145,7 @@ try {
     won = false;
   let last = [];
   while (Date.now() < stop) {
+    assert.deepEqual(errors, []);
     last = await Promise.all(actors.map((a) => a.see()));
     if (last.every((v) => v.mode === "All aboard!")) {
       won = true;
@@ -157,6 +173,7 @@ try {
 
       paid = true;
     }
+
     await delay(55);
   }
   await Promise.all(actors.map((a) => a.stop()));
@@ -164,6 +181,16 @@ try {
     won && free && paid,
     "shared trip did not finish: " + JSON.stringify(last),
   );
+  for (const page of [host, guest]) {
+    assert.match(await page.locator("#earned").innerText(), /Board the tram/);
+    assert.ok(
+      await page.evaluate(
+        () =>
+          Number(localStorage.getItem("afterbell:crew:best:mothline")) > 0 &&
+          !localStorage.getItem("afterbell:best"),
+      ),
+    );
+  }
   await host.locator("#next").click();
   await guest.waitForFunction(() =>
     document
@@ -183,7 +210,9 @@ try {
     JSON.stringify({
       base,
       publicJoin: true,
-      roles: ["courier", "bellguard"],
+      roles: ["nox", "pip"],
+      independentSkills: true,
+      crewStamp: true,
       twoKeepersBoarded: true,
       sharedGearAndShop: true,
       nextStation: true,

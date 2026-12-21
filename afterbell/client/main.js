@@ -1,3 +1,5 @@
+import { records, mountPass } from "./pass.js";
+import { challenges, earned } from "../game/stamps.js";
 import { skillFor } from "../game/skills.js";
 import { species } from "../game/bestiary.js";
 import { online } from "./online.js";
@@ -15,6 +17,7 @@ const $ = (id) => document.getElementById(id),
   };
 const show = (id, v) => ($(id).hidden = !v);
 const snd = stationAudio();
+const book = records();
 let s = null,
   view = null,
   mode = "menu",
@@ -31,7 +34,6 @@ let crew = null,
   directoryEpoch = 0;
 try {
   muted = localStorage.getItem("afterbell:muted") === "yes";
-  best = Math.max(0, Number(localStorage.getItem("afterbell:best")) || 0);
 } catch {}
 function store(k, v) {
   try {
@@ -52,18 +54,14 @@ function lineLabel() {
     if (el.dataset.stop === l.id) el.setAttribute("aria-current", "step");
     else el.removeAttribute("aria-current");
   }
-  try {
-    best =
-      Number(
-        localStorage.getItem(
-          "afterbell:best" + (l.id === "mothline" ? "" : ":" + l.id),
-        ),
-      ) || 0;
-  } catch {
-    best = 0;
-  }
+  best = book.read(l.id).best;
   prefs();
 }
+mountPass(book, (id) => {
+  $("line").value = id;
+  lineLabel();
+  $("start").focus();
+});
 $("line").onchange = lineLabel;
 lineLabel();
 for (const [id, r] of Object.entries(classes))
@@ -114,7 +112,12 @@ function prefs() {
   );
   show("full", supports);
   set("full", document.fullscreenElement ? "Exit fullscreen" : "Fullscreen");
-  set("record", best ? "Best " + best.toFixed(1) + "s" : "");
+  set(
+    "record",
+    best && mode !== "lobby"
+      ? (crew ? "Crew best " : "Best ") + best.toFixed(1) + "s"
+      : "",
+  );
 }
 prefs();
 snd.enable(
@@ -196,6 +199,19 @@ function sheet(m) {
   const menu = m === "menu";
   $("sheet").dataset.mode = m;
   $("sheet").scrollTop = 0;
+  show("pass-open", menu);
+  show("earned", m === "won");
+  if (m === "won") {
+    best = book.save(s).best;
+    const text = challenges(stationFor(s.line));
+    set(
+      "earned",
+      `${crew ? "Crew" : "Solo"} stamps · ` +
+        earned(s)
+          .map((k) => text[k])
+          .join(" · "),
+    );
+  }
   show("setup", menu || m === "lobby");
   show("depot", m === "lobby" || m === "waiting");
   show("create", m === "lobby");
@@ -544,10 +560,6 @@ function frame(now) {
   view.render(s, ms);
   paint();
   if (!["play", "boarding"].includes(s.phase)) {
-    if (s.phase === "won" && (!best || s.clock < best)) {
-      best = s.clock;
-      store("best" + (s.line === "mothline" ? "" : ":" + s.line), best);
-    }
     sheet(s.phase);
     return;
   }
@@ -666,6 +678,7 @@ const net = online({
   room(m) {
     crew = m;
     $("line").value = m.line;
+    best = book.read(m.line, true).best;
     if (!m.playing) sheet("waiting");
     else if (!active() && mode !== "waiting") sheet(mode);
   },

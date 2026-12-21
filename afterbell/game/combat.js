@@ -4,6 +4,7 @@ import { dropLoot } from "./fares.js";
 export function hurt(s, p) {
   if (p.hp <= 0 || p.guard > 0 || p.dash > 0) return;
   p.hp--;
+  s.hits++;
   p.guard = p.stats.guard;
   s.events.push("hurt");
 }

@@ -288,6 +288,19 @@ try {
   }
   await p.reload();
   assert.match(await p.locator("#record").innerText(), /Best/);
+  await p.locator("#pass-open").click();
+  assert.match(
+    await p.locator('#pass-stations [data-line="mothline"]').innerText(),
+    /Board the tram/,
+  );
+  assert.ok(
+    (await p
+      .locator('#pass-stations [data-line="mothline"] .stamped')
+      .count()) > 0,
+  );
+  await p.locator("#pass-mode").click();
+  assert.equal(await p.locator("#pass-stations .stamped").count(), 0);
+  await p.keyboard.press("Escape");
   await c.close();
   const [ph, pc] = await newPage(390, 844, true);
   await ph.locator("#role").selectOption("pip");

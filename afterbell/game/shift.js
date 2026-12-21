@@ -42,6 +42,7 @@ export function newShift({ role = "keeper", line = "mothline" } = {}) {
     note: false,
     caught: 0,
     swats: 0,
+    hits: 0,
     guardianDefeated: false,
     kit: null,
     gear: [],

@@ -87,6 +87,7 @@
               ><button id="leave-crew" hidden>Leave crew</button>
             </div>
           </div>
+          <p id="earned" hidden></p>
           <div id="actions">
             <button id="start" class="primary">
               Play solo <span aria-hidden="true">→</span></button
@@ -98,6 +99,7 @@
             ><button id="menu" hidden>Main menu</button>
           </div>
           <div class="prefs">
+            <button id="pass-open" aria-haspopup="dialog">Night pass</button>
             <button id="sound" aria-pressed="true">Sound: on</button
             ><button id="full" hidden>Fullscreen</button
             ><small id="record"></small>
@@ -110,6 +112,13 @@
           </div>
         </div>
       </section>
+      <dialog id="pass" aria-labelledby="pass-title">
+        <header><h2 id="pass-title">Night pass</h2><button id="pass-close" autofocus>Close</button></header>
+        <div class="pass-row"><span id="pass-count"></span><button id="pass-mode">Show crew</button></div>
+        <p>Board to keep stamps in this browser. Pick a station to play it.</p>
+        <div id="pass-stations"></div>
+        <h3>Moth guide</h3><dl id="moth-guide"></dl>
+      </dialog>
       <div id="announce" role="status" class="sr-only"></div>
       <noscript>This game needs JavaScript.</noscript>
     </main>

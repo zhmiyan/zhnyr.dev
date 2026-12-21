@@ -18,10 +18,12 @@ const groups = {
     "skills.js",
     "protocol.js",
     "guide.js",
+    "stamps.js",
   ],
   client: [
     "style.css",
     "main.js",
+    "pass.js",
     "input.js",
     "audio.js",
     "online.js",

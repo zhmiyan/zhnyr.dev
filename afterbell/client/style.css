@@ -786,3 +786,98 @@ h2 {
     display: none;
   }
 }
+#earned {
+  color: var(--mint);
+  margin-top: 0.7rem;
+  font-size: 0.9rem;
+}
+#pass {
+  color: var(--ivory);
+  background: var(--ink);
+  border: 1px solid #92b6a7;
+  border-block: 4px solid var(--gold);
+  padding: 0 18px 16px;
+  max-height: 90dvh;
+  width: min(94vw, 570px);
+  touch-action: pan-y;
+  overscroll-behavior: contain;
+}
+#pass::backdrop {
+  background: #081d29cf;
+}
+#pass header,
+.pass-row,
+#pass-stations button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+}
+#pass header {
+  position: sticky;
+  top: 0;
+  padding: 9px 0;
+  background: var(--ink);
+  border-bottom: 1px solid #56756c;
+}
+#pass h2,
+#pass h3 {
+  margin: 0;
+  font: bold italic 1.65rem Georgia;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--gold);
+}
+#pass h3 {
+  font-size: 1.25rem;
+}
+#pass-count,
+#pass-stations strong {
+  color: var(--mint);
+  font-weight: bold;
+}
+#pass-mode {
+  border: none;
+  background: none;
+  font-size: 0.85rem;
+  text-decoration: underline;
+}
+#pass p,
+#pass dl {
+  font-size: 0.85rem;
+}
+#pass-stations {
+  display: grid;
+  gap: 7px;
+  margin: 12px 0 18px;
+}
+#pass-stations button {
+  flex-wrap: wrap;
+  text-align: left;
+  padding: 10px;
+}
+#pass-stations button > span {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 14px;
+  font-size: 0.78rem;
+  font-weight: 400;
+  color: #ceddd6;
+}
+#pass-stations .stamped {
+  font-weight: bold;
+  color: var(--gold);
+}
+#pass dl {
+  display: grid;
+  grid-template-columns: minmax(85px, 25%) 1fr;
+  gap: 8px;
+}
+#pass dt {
+  color: var(--mint);
+  font-weight: bold;
+}
+#pass dd {
+  margin: 0;
+}
