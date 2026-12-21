@@ -1,0 +1,221 @@
+import {
+  Group,
+  Scene,
+  WebGLRenderer,
+  HemisphereLight,
+  DirectionalLight,
+  OrthographicCamera,
+  Raycaster,
+  Vector2,
+  MathUtils,
+} from 'three';
+import { workshop, discard } from './shapes.js';
+import { landscape } from './valley.js';
+import { village, bridge } from './deck.js';
+import { critter } from './puddle.js';
+const clamp = MathUtils.clamp;
+export function mount(world, open) {
+  const renderer = new WebGLRenderer({ antialias: true, powerPreference: 'low-power' }),
+    canvas = renderer.domElement;
+  world.classList.remove('paper');
+  world.replaceChildren(canvas);
+  canvas.setAttribute(
+    'aria-label',
+    'Drag to orbit. Tap the shell to travel, the cottage to build or the beds to garden.',
+  );
+  const scene = new Scene(),
+    camera = new OrthographicCamera(-8, 8, 6, -6, 0.1, 78),
+    kit = workshop(),
+    sun = new DirectionalLight();
+  sun.position.set(-6, 11, 7);
+  scene.add(sun, new HemisphereLight(0xfff5eb, 0xffc4bb, 1.9));
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const ray = new Raycaster();
+  let yaw = 0.24,
+    pitch = 0.32,
+    zoom = 1,
+    drag,
+    focus = 0.15,
+    goal = 0.15,
+    span = 11,
+    aspect = 1;
+  let dirty = true,
+    paints = 0,
+    last = 0,
+    time = 0,
+    frame,
+    ratio = 1,
+    slow = 0,
+    land,
+    decks,
+    key,
+    place,
+    animals = [],
+    animate = [],
+    at = Infinity,
+    current,
+    offset = 0;
+  function resize() {
+    const w = world.clientWidth,
+      h = world.clientHeight;
+    if (!w || !h) return;
+    dirty = true;
+    aspect = w / h;
+    renderer.setPixelRatio(Math.min(devicePixelRatio, ratio, Math.sqrt(1600000 / (w * h))));
+    renderer.setSize(w, h, false);
+  }
+  const observer = new ResizeObserver(resize);
+  observer.observe(world);
+  resize();
+  function sync(state, now) {
+    current = state;
+    offset = now - Date.now();
+    const { home, peer, linked, visiting, seat } = state;
+    const here = visiting[seat] ? peer : home;
+    if (place !== here.place) {
+      dirty = true;
+      if (land) discard(land.root);
+      place = here.place;
+      land = landscape(scene, kit.part, place, sun);
+    }
+    const paired = !!peer,
+      positions = paired ? [-5.45, 5.45] : [0];
+    const model = (h) => [h.shown, h.pet, h.beds.map((b) => b && [b.id, b.ready <= now])];
+    const next = JSON.stringify([model(home), peer && model(peer), linked]);
+    const oldX = animals.map((cat) => cat.userData.x);
+    at = Math.min(
+      ...[home, peer]
+        .filter(Boolean)
+        .flatMap((h) => h.beds.filter((b) => b?.ready > now).map((b) => b.ready)),
+    );
+    if (key !== next) {
+      dirty = true;
+      key = next;
+      if (decks) discard(decks);
+      decks = new Group();
+      scene.add(decks);
+      animals = [];
+      animate = [];
+      positions.forEach((x, i) => {
+        animate.push(village(decks, kit.part, i ? peer : home, i === 1, x, now));
+        const cat = critter(decks, kit.part, i ? 'neighbor' : 'kit');
+        cat.position.set(x + 0.053, 4.27, 1.42);
+        animals.push(cat);
+      });
+      if (linked) bridge(decks, kit.part);
+    }
+    animals.forEach((cat, i) => {
+      const away = visiting[i ? 1 - seat : seat];
+      cat.userData.x = positions[away ? 1 - i : i] + (away ? 0.74 : 0);
+      if (oldX[i] !== cat.userData.x) dirty = true;
+    });
+  }
+  function render(timestamp) {
+    frame = requestAnimationFrame(render);
+    const elapsed = timestamp - last;
+    if (document.hidden || !current || (!drag && elapsed < (still ? 100 : 30))) return;
+    if (!still && elapsed > 57 && !document.hidden && ratio > 0.62 && ++slow > 12) {
+      ratio *= 0.82;
+      slow = 0;
+      resize();
+    }
+    const dt = Math.min(elapsed * 0.001, 0.12);
+    last = timestamp;
+    if (!still) time += dt;
+    const now = Date.now() + offset;
+    if (now >= at) sync(current, now);
+    if (still && !dirty) return;
+    dirty = false;
+    const together = current.peer && aspect > 1.26,
+      visit = current.visiting[current.seat];
+    goal = current.peer ? (together ? 0.1 : visit ? 4.55 : -4.45) : 0.1;
+    const targetSpan =
+      Math.max(aspect > 1.88 ? 11.6 : 10.48, (together ? 21.6 : 10.36) / aspect) * zoom;
+    const smoothing = still || !canvas.dataset.paint ? 1 : 1 - Math.exp(-dt * 5);
+    span += (targetSpan - span) * smoothing;
+    focus += (goal - focus) * smoothing;
+    camera.top = span / 2;
+    camera.bottom = -span / 2;
+    camera.right = (span * aspect) / 2;
+    camera.left = -camera.right;
+    camera.updateProjectionMatrix();
+    const height = 3.22;
+    camera.position.set(
+      focus + Math.sin(yaw) * Math.cos(pitch) * 25,
+      height + Math.sin(pitch) * 25,
+      Math.cos(yaw) * Math.cos(pitch) * 25,
+    );
+    camera.lookAt(focus, height, 0);
+    land.animate(time);
+    animate.forEach((fn) => fn(time));
+    animals.forEach((cat) => {
+      const d = cat.userData.x - cat.position.x;
+      cat.position.x += still ? d : clamp(d, -dt * 6, dt * 6);
+      const moving = Math.abs(d) > 0.06;
+      cat.rotation.y = moving ? Math.sign(d) * 1.3 : 0.18 + 0.22 * Math.sin(time);
+      cat.position.z = moving
+        ? Math.min(1.42, Math.max(0, Math.abs(cat.position.x) - 2) * 0.55)
+        : 1.42;
+      cat.position.y =
+        4.27 + (moving ? 0.16 * Math.abs(Math.sin(time * 13)) : 0.026 * Math.sin(time * 2.5));
+    });
+    renderer.render(scene, camera);
+    if (still) canvas.dataset.frames = ++paints;
+    if (!canvas.dataset.paint) canvas.dataset.paint = 'ready';
+  }
+  canvas.onpointerdown = (e) => {
+    if (drag) return;
+    canvas.setPointerCapture(e.pointerId);
+    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, yaw, pitch, moved: false };
+  };
+  canvas.onpointermove = (e) => {
+    if (drag?.id !== e.pointerId) return;
+    const dx = e.clientX - drag.x,
+      dy = e.clientY - drag.y;
+    if (Math.hypot(dx, dy) > 6) drag.moved = true;
+    if (!drag.moved) return;
+    dirty = true;
+    yaw = clamp(drag.yaw - dx * 0.005, -0.66, 0.94);
+    pitch = clamp(drag.pitch + dy * 0.004, 0.15, 0.83);
+  };
+  canvas.onpointerup = (e) => {
+    if (drag?.id !== e.pointerId) return;
+    const tap = !drag.moved;
+    drag = null;
+    if (!tap) return;
+    ray.setFromCamera(
+      new Vector2(
+        (e.clientX / canvas.clientWidth) * 2 - 1,
+        1 - (e.clientY / canvas.clientHeight) * 2,
+      ),
+      camera,
+    );
+    let label;
+    for (let n = ray.intersectObject(decks)[0]?.object; n; n = n.parent) {
+      if (n.userData.panel) label = n.userData.panel;
+      if (n.userData.neighbor) label = 'crew';
+    }
+    if (label) open(label);
+  };
+  canvas.onlostpointercapture = canvas.onpointercancel = (e) => {
+    if (drag?.id === e.pointerId) drag = null;
+  };
+  canvas.onwheel = (e) => {
+    e.preventDefault();
+    dirty = true;
+    zoom = clamp(zoom + e.deltaY * 0.001, 0.65, 1.22);
+  };
+  frame = requestAnimationFrame(render);
+  return {
+    sync,
+    dispose() {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      discard(scene);
+      kit.dispose();
+      renderer.dispose();
+      renderer.forceContextLoss();
+      canvas.remove();
+    },
+  };
+}
