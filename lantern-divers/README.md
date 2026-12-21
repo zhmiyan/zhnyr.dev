@@ -6,7 +6,15 @@ A third-person 3D browser diving RPG. The lobby uses an illustrated harbor postc
 
 **Solo** launches immediately. For a **crew**, create a public boat; others open the same page and click Join before the host launches with 2–4 divers. Everyone sees the same request and carrier, can signal an air pocket, and benefits from the strongest lens aboard. The carrier must bring the object back. Each eligible guest gets its reward once. If a carrier disconnects, the object returns to its site; remaining divers keep their expedition. Empty boats close.
 
-**Lanternsong update**
+## Whalesong · an optional voyage
+
+Choose **Whalesong** on shore to begin or continue solo. To play together, create or join a crew, launch and choose **Map** (`M`, also in Logbook) between requests. Each diver can pick a different pin. The chart shows the crew, the dock, air pockets and your next bearing. Clear the pin to resume normal commissions. Opening the map releases the mouse but does not pause air use.
+
+- Follow the compass to the **Rose Organ**, **Kelp Harp** and **Nightglass** in any order. Use `R` (or tap the compass) to face the next bearing, then swim. Pulse with `F` or tap **Record** within 3 m in clear water. A real beacon shares that call with everyone currently aboard. You can revisit a recorded site to help a friend.
+- Once you have the three calls, surface at the **Moonwell** on the northern edge. Choose **Answer song**. Watch the keys light up, then repeat the phrase with `1`, `2`, `3` or the on-screen keys. **Hear again** replays it. **Show notes** works even with sound off. There is no time limit at the surface. A miss only resets the current phrase. Each diver answers individually.
+- Finish all three verses to unlock **Pip**, a little moonwhale who swims alongside you. Two longer encores unlock Peach and Eclipse. Pick a color or switch Pip off on the map. Recordings, completed verses and Pip are local to this browser (`lantern-divers/whalesong-v1`), separate from the field guide and server journal. No pearls or upgraded lens required.
+
+## Lanternsong
 
 - **F / Pulse** sends a crew beacon. Between requests it can also point you to an uncharted animal. Swim within 3.4 m with an unobstructed view and pulse again to record it for everyone aboard. Look in **Logbook → Field guide** to track or unpin a habitat. A quest takes priority over a habitat, and below 25% air the compass temporarily points to air instead.
 - **Starwake** unlocks at the solo mooring after all three returns. Swim to start the clock, light seven gates in order and finish at the dock. Recall or running out of air ends the attempt. Use **Logbook → Stop Starwake** to go back to exploring. The clock uses server snapshots; this is a personal challenge, not a competitive ranking.
@@ -28,7 +36,16 @@ Node 24+ (built-in `node:sqlite`), `npm ci --ignore-scripts`, `npm test`, `npm s
 
 For visual/interaction QA: `npx playwright install chromium --only-shell`, then `npm run test:browser` against a running game. `npm run test:survey` follows the compass, charts each animal while the swim stick is held, and checks the notes after a reload. `npm run test:mouse` checks actual pointer lock, button-free steering, release and menu focus, and drag fallback when permission is denied. `CHROMIUM_EXECUTABLE_PATH` optionally selects a full Chromium-family browser (useful if the headless shell sends synthetic recentering movements during lock). `BASE` selects the game URL; `QA_OUTPUT` saves screenshots. The playthrough uses normal keyboard, pointer and touch controls, completes all three quests, reloads the saved journal and performs a cooperative recovery. It checks the actual canvas area, thumb targets, opening/dismissing the log, and rotating a phone mid-dive without losing its boat. Mobile and tablet tests are Chromium emulations, not physical Safari certification.
 
+On a CPU-only test host, `QA_DPR=0.65 npm run test:browser` reduces drawing buffer demand for the full playthrough without changing the CSS viewport, touch targets or quest assertions. Default pixel ratio is 1. The map and logbook keep a still backdrop, but air and crew positions remain live. The concert still animates.
+
+Whalesong has two focused browser checks against a running game:
+
+- `npm run test:song` follows the instruments with normal swimming controls, retries a missed note, completes the concert and verifies the companion settings after a reload.
+- `npm run test:song-crew` uses two separate profiles. It verifies independent map pins, shared recordings, two-thumb input, host departure and resuming the missing call. Use a local test server by default; a crew in the live game is public.
+
 ## Code map
+
+- `content/soundings.js` defines the sites, motifs and coat colors. `shared/whalesong.js` handles recordings and verse checkpoints. `client/chart.js` draws the map, `song-ui.js` runs playback and input, and `sanctuary.js` renders the instruments and moonwhales.
 
 - `content/tideglass.js` — authored district data, measured in metres. `shared/world.js` validates it and shares collision, line-of-sight, depth and air-pocket rules with clients.
 - `domain/progress.js`, `expedition.js` — journal version, rewards and upgrades, runtime mission and crew state. No sockets, SQLite, Three.js or DOM in the rules.

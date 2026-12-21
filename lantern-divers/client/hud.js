@@ -102,6 +102,11 @@ export function makeHud(guide) {
         tar = guide.target(s),
         lens = d.lenses[s.profile.lens - 1],
         available = d.lenses[s.profile.lens];
+      const song = guide.song,
+        site = song.near(me.pos),
+        recording = site && !song.records.has(site.id) && !guide.run,
+        following = song.pin && !s.quest && !guide.run,
+        canSing = !guide.run && song.canPlay(s);
       const near = within(d, me.pos),
         run = guide.run,
         air = airSource(d, me.pos);
@@ -110,9 +115,15 @@ export function makeHud(guide) {
       text("refill", air && me.air < 100 ? "+ REFILL" : "");
       text(
         "pulse-label",
-        near && !guide.found.has(near.id) ? "Chart" : "Pulse",
+        recording
+          ? "Record"
+          : near && !guide.found.has(near.id)
+            ? "Chart"
+            : "Pulse",
       );
-      $("pulse").dataset.near = String(!!near && !guide.found.has(near.id));
+      $("pulse").dataset.near = String(
+        !!recording || (!!near && !guide.found.has(near.id)),
+      );
       $("face").dataset.danger = String(!!tar.air);
       const dx = tar.at[0] - me.pos[0],
         dz = tar.at[2] - me.pos[2];
@@ -122,17 +133,19 @@ export function makeHud(guide) {
         "mission",
         tar.air
           ? "LOW AIR · SWIM TO REFILL"
-          : run
-            ? "STARWAKE"
-            : q
-              ? s.carrier === s.you
-                ? `Carrying ${q.item}`
-                : q.name
-              : guide.lead
-                ? fieldHint(tar)
-                : s.chapterDone && !next
-                  ? "Harbor restored"
-                  : next?.name || d.title,
+          : following
+            ? `Whalesong ${song.records.size}/${song.sites.length} · ${tar.via ? song.pin.name : canSing ? "Answer" : recording ? "Record" : song.pin === song.well ? "Surface" : "Pulse at 3 m"}`
+            : run
+              ? "STARWAKE"
+              : q
+                ? s.carrier === s.you
+                  ? `Carrying ${q.item}`
+                  : q.name
+                : guide.lead
+                  ? fieldHint(tar)
+                  : s.chapterDone && !next
+                    ? "Harbor restored"
+                    : next?.name || d.title,
       );
       text(
         "atlas-count",
@@ -234,16 +247,27 @@ export function makeHud(guide) {
         call = "Open workshop";
         actionable = true;
       }
-      const start = trial && dock && !run && !guide.lead;
+      // Keep a pinned voyage from accidentally accepting a request at spawn.
+      if (following) {
+        actionable = false;
+        description = `Whalesong: ${song.pin.name}. Use Map to change or clear this course.`;
+      }
+      if (canSing) {
+        call = song.wins ? "Play encore" : "Answer song";
+        actionable = true;
+      }
+      const start = trial && dock && !run && !guide.lead && !following;
       if (start) {
         call = "Start Starwake";
         actionable = true;
       }
-      $("interact").dataset.action = start
-        ? "trial"
-        : workshop
-          ? "workshop"
-          : "interact";
+      $("interact").dataset.action = canSing
+        ? "sing"
+        : start
+          ? "trial"
+          : workshop
+            ? "workshop"
+            : "interact";
       show("interact", actionable);
       text("objective", description);
       text("interact", call);

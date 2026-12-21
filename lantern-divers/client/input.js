@@ -151,12 +151,19 @@ export function controls(stage, stick, rise, sink, { active, act }) {
         held.add(e.code);
         if (!e.code.startsWith("Shift")) look.keyboard();
       }
-    } else if (!e.repeat && ["KeyE", "KeyF", "KeyR", "KeyJ"].includes(e.code)) {
+    } else if (
+      !e.repeat &&
+      ["KeyE", "KeyF", "KeyR", "KeyJ", "KeyM"].includes(e.code)
+    ) {
       e.preventDefault();
       act(
-        { KeyE: "interact", KeyF: "ping", KeyR: "face", KeyJ: "logbook" }[
-          e.code
-        ],
+        {
+          KeyE: "interact",
+          KeyF: "ping",
+          KeyR: "face",
+          KeyJ: "logbook",
+          KeyM: "map",
+        }[e.code],
       );
     }
   });

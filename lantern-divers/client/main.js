@@ -1,3 +1,4 @@
+import { songUI } from "./song-ui.js";
 import { bindDiveAction, controls } from "./input.js";
 import { district as d, airSource } from "./shared/world.js";
 import { lantern, seconds } from "./shared/lantern.js";
@@ -17,12 +18,17 @@ let s = null,
   render = null,
   sceneTask = null,
   intent = 0,
+  guideOnEntry = false,
   lastAction = 0;
 const send = (m) => {
   if (ws?.readyState === WebSocket.OPEN) ws.send(JSON.stringify(m));
 };
 function act(type) {
   if (!s) return;
+  if (type === "map") {
+    voyage.openChart();
+    return;
+  }
   if (type === "logbook") {
     book.open();
     return;
@@ -30,6 +36,10 @@ function act(type) {
   if (type === "interact") {
     const button = $("interact");
     if (button.hidden || button.disabled) return;
+    if (button.dataset.action === "sing") {
+      voyage.sing();
+      return;
+    }
     if (button.dataset.action === "trial") {
       trial();
       return;
@@ -53,10 +63,20 @@ function act(type) {
   send({ type });
 }
 const input = controls($("stage"), $("stick"), $("rise"), $("sink"), {
-  active: () => s?.phase === "dive" && !book.showing,
+  active: () => s?.phase === "dive" && !book.showing && !voyage.showing,
   act,
 });
 const book = logbook({ stage: $("stage"), clearInput: input.clear });
+const voyage = songUI({
+  guide,
+  book,
+  input,
+  sound,
+  hud,
+  state: () => s,
+  face: () => act("face"),
+  announce,
+});
 function loadScene() {
   if (!render) {
     show("loading", true);
@@ -93,7 +113,7 @@ function loadScene() {
 }
 function working(value) {
   busy = value;
-  for (const id of ["solo", "create"]) $(id).disabled = value;
+  for (const id of ["solo", "create", "whalesong"]) $(id).disabled = value;
   for (const b of $("crews").querySelectorAll("button")) b.disabled = value;
 }
 function update(next) {
@@ -105,14 +125,18 @@ function update(next) {
   if (s?.phase === "dive") feedback(s, old, event);
   if (s?.phase !== "dive") book.ashore();
   render?.ingest(s);
+  voyage.refresh(s);
   if (!old && s) stopList();
   if (!s) list();
   if (next?.phase === "dive" && old?.phase !== "dive")
     $("stage").focus({ preventScroll: true });
 }
-async function enter(m) {
+async function enter(m, guided = false) {
   if (busy || s) return;
   sound.unlock();
+  // A refused admission leaves a usable socket. The new button, not the
+  // original socket's callback, owns the choice of solo course.
+  guideOnEntry = guided;
   const token = ++intent;
   working(true);
   announce("Opening your logbook…");
@@ -155,7 +179,11 @@ async function enter(m) {
       if (next.type === "motion") {
         if (s)
           update({ ...s, crew: next.crew, beacon: next.beacon, now: next.now });
-      } else update(next);
+      } else {
+        const first = !s && next.phase === "dive";
+        update(next);
+        if (first && guideOnEntry) voyage.follow();
+      }
     };
     w.onerror = () => {
       if (ws === w) announce("The harbor connection failed.");
@@ -237,7 +265,8 @@ function feedback(s, old, event) {
   } else if (me.air < 95 && airSource(d, me.pos) && !airSource(d, before.pos))
     sound.cue("air");
   if (event.echo) {
-    sound.cue(event.discovery ? "discovery" : "echo");
+    if (event.recording) sound.playCall(event.recording.call);
+    else sound.cue(event.discovery ? "discovery" : "echo");
     const mine = event.echo.by === s.you;
     if (mine) {
       clearTimeout(charge);
@@ -246,11 +275,22 @@ function feedback(s, old, event) {
         $("pulse").disabled = $("ping").disabled = false;
       }, 2450);
     }
-    if (event.discovery)
+    if (event.recording) {
+      const a = event.recording,
+        who = mine ? "You" : `Diver ${event.echo.by + 1}`;
+      const next = guide.song.pin;
+      const tip =
+        next && !s.quest
+          ? `Next: ${next.name}. Tap the compass or press R.`
+          : a.line;
+      announce(`${who} recorded ${a.name}. ${tip}`);
+    } else if (event.discovery)
       announce(
         `Field guide · ${event.discovery.name} charted! ${event.discovery.note}`,
       );
     else if (!mine) announce(`Diver ${event.echo.by + 1} sent a beacon.`);
+    else if (!s.quest && guide.song.pin)
+      announce("Follow the compass to the next call. Pulse within 3 m.");
     else if (!s.quest && guide.lead)
       announce(
         `${guide.lead.name} · Follow the compass. Pulse again within 3.4 m.`,
@@ -265,9 +305,11 @@ function feedback(s, old, event) {
   } else if (event.gate) sound.cue("gate");
   if (event.cancelled) announce("Back at the dock. Starwake stopped.");
 }
+$("whalesong").onclick = () => enter({ type: "solo" }, true);
 $("solo").onclick = () => enter({ type: "solo" });
 $("create").onclick = () => enter({ type: "create" });
 for (const [id, event] of [
+  ["open-map", "map"],
   ["interact", "interact"],
   ["face", "face"],
   ["pulse", "ping"],
@@ -336,7 +378,7 @@ async function list() {
       "directory-note",
       crews.length
         ? "Pick a crew before it launches."
-        : "No crews boarding. Dive solo or open a crew.",
+        : "No crews yet. Dive solo or create one.",
     );
   } catch {
     if (c === req) {

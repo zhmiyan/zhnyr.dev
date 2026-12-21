@@ -15,6 +15,7 @@
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="./style.css" />
     <link rel="stylesheet" href="./dive.css" />
+    <link rel="stylesheet" href="./song.css" />
     <script type="module" src="./main.js"></script>
   </head>
   <body>
@@ -54,16 +55,27 @@
                 <span aria-hidden="true" id="compass-needle"></span>
                 <span id="waypoint"></span>
               </button>
-              <button
-                id="log-toggle"
-                title="Open logbook (J)"
-                aria-keyshortcuts="J"
-                aria-haspopup="dialog"
-                aria-controls="logbook"
-                aria-expanded="false"
-              >
-                <span aria-hidden="true">☰</span> Logbook
-              </button>
+              <div class="dive-tools">
+                <button
+                  id="open-map"
+                  title="Dive map (M)"
+                  aria-haspopup="dialog"
+                  aria-controls="chart"
+                  aria-keyshortcuts="M"
+                >
+                  Map
+                </button>
+                <button
+                  id="log-toggle"
+                  title="Open logbook (J)"
+                  aria-keyshortcuts="J"
+                  aria-haspopup="dialog"
+                  aria-controls="logbook"
+                  aria-expanded="false"
+                >
+                  <span aria-hidden="true">☰</span> Logbook
+                </button>
+              </div>
               <button
                 id="pulse"
                 title="Pulse lantern (F or right click while steering)"
@@ -105,6 +117,29 @@
                 <button class="primary" id="solo">Dive solo</button
                 ><button id="create">Create crew</button>
               </div>
+              <button id="whalesong" type="button">
+                <svg
+                  width="54"
+                  height="33"
+                  viewBox="0 0 72 44"
+                  aria-hidden="true"
+                  fill="currentColor"
+                >
+                  <path
+                    d="M4 23Q4 10 23 10C42 10 43 27 56 23C59 21 57 17 52 12Q58 11 61 16Q65 10 71 11Q70 18 64 20C61 41 32 38 16 35Q4 32 4 23ZM17 23a2 2 0 1 0 4 0 2 2 0 1 0-4 0"
+                    fill-rule="evenodd"
+                  />
+                  <path
+                    d="M23 31Q28 43 41 42L33 30M38 1L40 5 44 7 40 9 38 13 36 9 32 7 36 5Z"
+                  />
+                </svg>
+                <span
+                  >Whalesong
+                  <small id="song-tease"
+                    >A solo voyage · find the lost calf</small
+                  ></span
+                ><span aria-hidden="true">›</span>
+              </button>
               <h3>Open crews <small>2–4 divers</small></h3>
               <p class="fine" id="directory-note" role="status">
                 Checking the pier…
@@ -131,7 +166,8 @@
                 Shift to swim fast, Space to rise and C to dive. Esc frees the
                 cursor. On touch, drag to look, swim with the left stick and use
                 Up or Dive for depth. Tap the compass or press R to face the
-                next marker.
+                next marker. Open Map (M) on any dive to play Whalesong with
+                your crew.
               </p>
             </details>
           </div>
@@ -148,6 +184,9 @@
         <button id="close-log" autofocus>Back to dive</button>
       </div>
       <div class="log-pages">
+        <button id="log-map" aria-haspopup="dialog" aria-controls="chart">
+          Dive map · Whalesong
+        </button>
         <p id="log-feedback" role="status" hidden></p>
         <section id="dive">
           <p class="over" id="issuer"></p>
@@ -214,14 +253,76 @@
             Hold Shift to swim fast. Space rises; C or Q dives. Turn off “Swim
             where I look” to keep a level course. R faces the next marker. Left
             click or E uses the gold action; right click or F pulses. Esc
-            releases the mouse. J toggles this logbook. Drag or use the arrow
-            keys if mouse lock is unavailable.
+            releases the mouse. M opens the dive map. J toggles this logbook.
+            Drag or use the arrow keys if mouse lock is unavailable.
           </p>
         </details>
         <div class="actions utility">
           <button id="sound" aria-pressed="true">Sound on</button>
           <button id="native-full" hidden>Fullscreen</button
           ><button id="leave">Leave voyage</button>
+        </div>
+      </div>
+    </dialog>
+    <dialog id="chart" aria-labelledby="chart-title" class="folio">
+      <div class="rim">
+        <div>
+          <p class="over">TIDEGLASS / SOUNDINGS</p>
+          <h2 id="chart-title">Dive map</h2>
+        </div>
+        <span id="chart-air"></span
+        ><button autofocus id="chart-close">Back</button>
+      </div>
+      <div class="sheets">
+        <section class="plate" aria-label="Live positions">
+          <canvas
+            id="bathymetry"
+            width="640"
+            height="744"
+            aria-label="North at top. White arrow: you. Numbered dots: your crew. Mint rings: air."
+            role="img"
+          ></canvas>
+          <p id="map-key">▲ You &nbsp; ○ Air &nbsp; ◆ Bearing</p>
+          <p id="map-party"></p>
+        </section>
+        <section class="itinerary">
+          <p class="over" id="song-count"></p>
+          <h3>Whalesong</h3>
+          <p id="song-info"></p>
+          <div id="site-list"></div>
+          <button id="clear-route">Clear pin</button>
+          <section id="closet" hidden>
+            <h3>Pip’s colors</h3>
+            <div id="coats"></div>
+            <p id="next-coat"></p>
+          </section>
+          <p class="chart-foot">
+            The dive continues on the map. Calls and companions stay in this
+            browser.
+          </p>
+        </section>
+      </div>
+    </dialog>
+    <dialog id="chorus" aria-labelledby="verse-title" class="folio">
+      <div class="rim">
+        <div>
+          <p class="over" id="verse-number"></p>
+          <h2 id="verse-title">Moonwell</h2>
+        </div>
+        <span id="song-air"></span
+        ><button id="song-close" autofocus>Back</button>
+      </div>
+      <div class="score">
+        <p id="phrase" role="status"></p>
+        <div id="phrase-slots" aria-hidden="true"></div>
+        <div id="keys">
+          <button data-note="1" aria-keyshortcuts="1"><b>1</b> Reef</button
+          ><button data-note="2" aria-keyshortcuts="2"><b>2</b> Tide</button
+          ><button data-note="3" aria-keyshortcuts="3"><b>3</b> Star</button>
+        </div>
+        <div class="tools">
+          <button id="repeat-call">Hear again</button
+          ><button id="show-notes" aria-pressed="false">Show notes</button>
         </div>
       </div>
     </dialog>

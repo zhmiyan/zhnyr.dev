@@ -1,6 +1,7 @@
 // Optional field notes live on this device. Only a real crew beacon, received from
 // the room, can make a discovery. No invented movement, pearls or save writes.
 import { dist, lineOpen, airSource, atDock } from "./world.js";
+import { whalesong } from "./whalesong.js";
 import { routeTo, bearingTarget } from "./navigation.js";
 export const wildlife = [
   {
@@ -41,6 +42,7 @@ export function within(d, p) {
   return wildlife.find((a) => dist(a.at, p) <= 3.4 && lineOpen(d, p, a.at));
 }
 export function lantern(d, store, clock = () => performance.now()) {
+  const song = whalesong(d, store);
   let offset = 0;
   let saved,
     room,
@@ -68,6 +70,8 @@ export function lantern(d, store, clock = () => performance.now()) {
       run = null;
       lead = null;
       lastEcho = null;
+      song.plot(null);
+      song.resetPhrase();
     }
     if (s?.phase !== "dive") return result;
     const echo = s.beacon;
@@ -75,12 +79,20 @@ export function lantern(d, store, clock = () => performance.now()) {
       lastEcho = `${echo.by}:${echo.until}`;
       result.echo = echo;
       const near = within(d, echo.at);
+      if (!run) result.recording = song.record(echo.at);
       if (near && !found.has(near.id)) {
         found.add(near.id);
         save();
         result.discovery = near;
         if (lead === near) lead = null;
-      } else if (echo.by === s.you && !s.quest && !lead && !run) {
+      } else if (
+        echo.by === s.you &&
+        !s.quest &&
+        !lead &&
+        !run &&
+        !song.pin &&
+        !song.near(echo.at)
+      ) {
         lead =
           wildlife
             .filter((a) => !found.has(a.id))
@@ -129,6 +141,7 @@ export function lantern(d, store, clock = () => performance.now()) {
     )
       return false;
     lead = null;
+    song.plot(null);
     run = { index: 0, origin: me.pos, started: null, warp: me.warp };
     return true;
   }
@@ -150,12 +163,15 @@ export function lantern(d, store, clock = () => performance.now()) {
         at: gates[run.index],
         label: `Gate ${run.index + 1}/${gates.length}`,
       });
+    if (song.pin && !s.quest)
+      return routeTo(d, p, { at: song.pin.at, label: song.pin.name });
     if (lead && !s.quest)
       return routeTo(d, p, { at: lead.at, label: lead.name });
     return bearingTarget(d, s);
   }
   return {
     observe,
+    song,
     elapsed() {
       return run?.started == null
         ? null
@@ -176,7 +192,13 @@ export function lantern(d, store, clock = () => performance.now()) {
     get lead() {
       return lead;
     },
+    sail(id) {
+      if (run || !song.plot(id)) return false;
+      lead = null;
+      return true;
+    },
     track(id) {
+      song.plot(null);
       lead = wildlife.find((a) => a.id === id) || null;
     },
   };
