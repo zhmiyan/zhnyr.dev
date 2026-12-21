@@ -92,5 +92,8 @@ test("Pip mends one heart without reviving or overhealing; Nox cancels a windup 
   assert.equal(nox.hp, nox.stats.maxHp);
   assert.equal(s.enemies[0].mode, "rest");
   assert.ok(s.enemies[0].t > 2);
-  assert.equal(new Set(Object.values(classes).map((c) => c.skill)).size, 5);
+  assert.equal(
+    new Set(Object.values(classes).map((c) => c.skill)).size,
+    Object.keys(classes).length,
+  );
 });

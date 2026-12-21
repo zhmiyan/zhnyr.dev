@@ -13,7 +13,7 @@
     />
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="./style.css" />
-    <title>Afterbell · The Last Tram</title>
+    <title>Afterbell · Starfall Express</title>
   </head>
   <body>
     <main
@@ -84,8 +84,25 @@
           </p>
           <div id="setup">
             <ol id="itinerary" aria-label="Night Line route"></ol>
-            <label for="line">Station</label
-            ><select id="line"></select
+            <button
+              id="service"
+              type="button"
+              aria-pressed="false"
+              aria-controls="line tour"
+            >
+              ★ Express
+            </button>
+            <select
+              id="tour"
+              aria-label="Express ticket"
+              aria-describedby="line-hint"
+              hidden
+            ></select>
+            <select
+              id="line"
+              aria-label="Station"
+              aria-describedby="line-hint"
+            ></select
             ><small id="line-hint"></small
             ><label for="role">Keeper class</label>
             <select id="role"></select
@@ -110,6 +127,10 @@
               <strong id="pet-name"></strong><small id="pet-note"></small>
             </div>
           </div>
+          <section id="stub" hidden aria-label="Express ticket">
+            <strong id="stub-name"></strong><span id="stub-stops"></span>
+            <span id="stub-total"></span><span id="stub-bonus"></span>
+          </section>
           <p id="results" hidden></p>
           <p id="earned" hidden></p>
           <div
@@ -173,6 +194,21 @@
             <button id="car-go">Pick station</button>
           </div>
         </section>
+        <section id="garage" aria-label="Express collection">
+          <h3>Express tickets</h3>
+          <p>
+            Earn stars for finishing, rescuing all three kittens and beating the
+            combined time. Tap a ticket to ride.
+          </p>
+          <div id="punches"></div>
+          <h3>Paint your tram</h3>
+          <p>
+            Finish a ticket solo or in a crew to unlock its colors on this
+            browser.
+          </p>
+          <div id="fleet"></div>
+        </section>
+        <h3>Station stamps</h3>
         <div id="pass-stations"></div>
         <h3>Moth guide</h3>
         <dl id="moth-guide"></dl>

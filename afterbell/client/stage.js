@@ -287,5 +287,5 @@ export function makeStage(host) {
     if (spark.visible) spark.position.set(p.x, 0.25, p.z);
     renderer.render(scene, camera);
   }
-  return { render, project, mode: "3D" };
+  return { render, project, mode: "3D", paint: tram.paint };
 }

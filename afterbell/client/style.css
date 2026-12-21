@@ -1077,7 +1077,7 @@ h2 {
 }
 #car-windows {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(8, minmax(0, 1fr));
   gap: 5px;
   margin: 0.6rem 0;
   background: #b2543c;
@@ -1140,9 +1140,9 @@ h2 {
   color: var(--mint);
   font-size: 0.8rem;
 }
-@media (max-width: 520px) {
+@media (max-width: 630px) {
   #car-windows {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
   #car-windows img {
     max-width: 44px;
@@ -1161,7 +1161,7 @@ h2 {
 /* Physical shelves: four cards fit at once, with availability on every tab. */
 #shelves:not([hidden]) {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 4px;
   margin-top: 12px;
   border-bottom: 2px solid var(--mint);
@@ -1253,5 +1253,128 @@ h2 {
   }
   #sheet:is([data-mode="shop"], [data-mode="choice"]) .placard {
     padding-top: 6px;
+  }
+}
+/* The Night Line's two-tone, punch-out tickets. */
+#service {
+  padding-inline: 4px;
+  border: 1px dashed var(--gold);
+  color: var(--gold);
+  font-size: 0.8rem;
+  min-height: 44px;
+}
+#service[aria-pressed="true"] {
+  background: var(--gold);
+  color: var(--ink);
+}
+#setup #tour {
+  color: var(--gold);
+  border-color: var(--gold);
+}
+#setup:has(#tour:not([hidden])) #line-hint {
+  color: var(--ivory);
+  font-weight: bold;
+}
+#stub:not([hidden]) {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  margin: 10px 0;
+  padding: 9px 12px;
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 6px;
+  border-left: 9px solid var(--car);
+  border-right: 4px solid var(--roof);
+  font-size: 0.85rem;
+  gap: 3px;
+}
+#stub-total,
+#stub-bonus {
+  grid-column: 1/-1;
+}
+#stub-name {
+  font-size: 1.02rem;
+}
+#stub-stops {
+  font-size: 1.2rem;
+  letter-spacing: 0.16em;
+  color: var(--roof);
+}
+#stub-bonus {
+  border-top: 1px dashed #9e8b64;
+  padding-top: 4px;
+}
+#car-windows {
+  background: var(--car);
+  border-top-color: var(--roof);
+}
+#hud.custom-tram .ticket {
+  border-bottom: 3px solid var(--car);
+}
+#garage p {
+  font-size: 0.86rem;
+  margin: 6px 0 10px;
+}
+#punches,
+#fleet {
+  display: grid;
+  gap: 7px;
+}
+#punches button {
+  color: var(--ivory);
+  text-align: left;
+  border-radius: 5px;
+  border-left: 9px solid var(--car);
+  padding: 9px 12px;
+  font-size: 0.95rem;
+}
+#punches small {
+  display: block;
+  color: var(--mint);
+  font-weight: normal;
+  margin-top: 3px;
+}
+#fleet {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+#fleet button {
+  font-size: 0.9rem;
+  padding: 6px 3px;
+}
+#fleet button::before {
+  content: "";
+  display: inline-block;
+  vertical-align: middle;
+  margin: 0 6px 3px 0;
+  width: 1.9rem;
+  height: 1.1rem;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 6px, var(--car) 6px 8px)
+      center/100% 5px no-repeat,
+    linear-gradient(
+      to bottom,
+      var(--roof) 0 24%,
+      #fff0c8 24% 62%,
+      var(--car) 62%
+    );
+  border-radius: 5px 5px 2px 2px;
+  box-shadow: 0 2px #081c22;
+}
+#fleet [aria-pressed="true"] {
+  background: var(--gold);
+  color: var(--ink);
+}
+@media (max-width: 420px) {
+  #shelves button {
+    font-size: 0.72rem;
+  }
+  #fleet button {
+    font-size: 0.8rem;
+  }
+}
+@media (max-height: 700px) and (max-width: 620px) {
+  #sheet[data-mode="menu"] #guide-copy {
+    display: none;
   }
 }

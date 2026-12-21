@@ -24,5 +24,8 @@ export function earned(s) {
     guardian: s.guardianDefeated,
     clean: s.hits === 0,
   };
-  return Object.keys(challenges(line)).filter((k) => checks[k]);
+  // Carried equipment can help rescue passengers, but never sets a regular challenge record.
+  return Object.keys(challenges(line)).filter(
+    (k) => checks[k] && (!s.trip || k === "board" || k === "rescue"),
+  );
 }

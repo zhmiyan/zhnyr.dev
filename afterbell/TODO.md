@@ -10,6 +10,16 @@
    - [x] **1.7 Online crews.** Public waiting crews, no codes/accounts. Host launches, selects shared gear and leads travel; hand over when the host leaves. Bound clients, rooms, input rate, idle lifetime and frame sizes.
    - [x] **1.8 Play through.** Cover keyboard, touch, non-WebGL, purchases, two independent browser clients and host departure; ship from a verified revision without interrupting existing solo shifts. Document how to add content and what capacity was actually tested.
 
+## Starfall Express · acceptance checks
+
+- [x] **Express tickets.** Three optional three-stop runs for solo or crew. Carry gear and up to four fares, restore keepers between stops, collect one total. No skipping a stop or smuggling gear into a regular trip. A restart begins a new ticket.
+- [x] **Souvenirs.** Earn a tram paint job for each finished ticket. Track three stars per route for finishing, all three rescues and aggregate par. Keep route scores separate from ordinary records. Save rescued passengers, even on a short trip.
+- [x] **New crew.** Add Lumi, Rook, two active skills and a fourth shelf of four relics. Use the same rules for every seat and test owned items on a through trip.
+- [x] **Sky line.** Add Kite Market and Crown Observatory with two new passengers. Read the Halo moth’s safe center and circle the Eclipse Queen, an optional new guardian. Play in both projections.
+- [x] **Release.** Exercise real browser trips and mobile layouts, verify the server controls the itinerary, ship only Afterbell with an empty depot, then play through HTTPS and compare the GitHub tree.
+
+**Starfall checks:** 84 tests passed on a clean build. Rook finished the illustrated Starfall Express in 53.6s with 10,968 points and two stars. Blue Comet stayed selected after reload. Lumi boarded at Crown Observatory in 3D in 16.4s. Local two-client Milk Run checked the first connection and host departure. Five emulated layouts passed the ticket check. The broader ordinary browser check stopped at an empty initial role hint; a focused packaged check showed Peal, seven classes, and a working Starfall cast.
+
 ## Whisker Line · acceptance checks
 
 - [x] **Strays.** A keeper with a note can take an optional detour for one named cat per stop. Escort until the next bell; the team earns two fares and one score bonus. Damage or a departing escort lets another keeper retry. A missed cat never blocks boarding.

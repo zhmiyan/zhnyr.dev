@@ -10,6 +10,7 @@ const root = fileURLToPath(new URL("..", import.meta.url)),
 const groups = {
   game: [
     "fares.js",
+    "express.js",
     "loadout.js",
     "station.js",
     "pulse.js",
@@ -29,6 +30,8 @@ const groups = {
     "style.css",
     "main.js",
     "pass.js",
+    "tickets.js",
+    "board.js",
     "passenger.js",
     "kiosk.js",
     "input.js",

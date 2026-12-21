@@ -1,3 +1,5 @@
+import { depart, onward, destination, tours, parFor } from "../game/express.js";
+import { pathFor, receipt, paintPreview } from "./board.js";
 import { mountShelves } from "./kiosk.js";
 import { portrait } from "./passenger.js";
 import { tip } from "../game/rescue.js";
@@ -9,10 +11,10 @@ import { skillFor } from "../game/skills.js";
 import { species } from "../game/bestiary.js";
 import { online } from "./online.js";
 import { buy, canBuy, canAffordAnother, leaveShop } from "../game/fares.js";
-import { newShift, tick, choose } from "../game/shift.js";
+import { tick, choose } from "../game/shift.js";
 import { classes, roleId, upgrades } from "../game/loadout.js";
 import { guide } from "../game/guide.js";
-import { lines, stationFor, nextLine, limit } from "../game/station.js";
+import { lines, stationFor, limit } from "../game/station.js";
 import { controls } from "./input.js";
 import { stationAudio } from "./audio.js";
 import { paperStage } from "./paper.js";
@@ -23,6 +25,14 @@ const $ = (id) => document.getElementById(id),
 const show = (id, v) => ($(id).hidden = !v);
 const snd = stationAudio();
 const book = records();
+let colors;
+function updatePaint() {
+  const id = book.paint();
+  colors = tours[id];
+  paintPreview(id);
+  view?.paint?.(colors);
+}
+
 const shelves = mountShelves($("shelves"), $("tools"));
 let s = null,
   view = null,
@@ -53,37 +63,77 @@ for (const l of Object.values(lines)) {
   stop.textContent = l.name;
   $("itinerary").append(stop);
 }
+for (const [id, tour] of Object.entries(tours))
+  $("tour").add(new Option(tour.name, id));
+const selectedTour = () => ($("tour").hidden ? "" : $("tour").value);
+function service(id) {
+  show("line", !id);
+  show("tour", !!id);
+  $("service").setAttribute("aria-pressed", String(!!id));
+  if (id) $("tour").value = id;
+  set("service", id ? "← Local" : "★ Express");
+  lineLabel();
+}
+$("service").onclick = () => service(selectedTour() ? "" : $("tour").value);
+$("tour").onchange = lineLabel;
 for (const rule of Object.values(rules))
   $("rule").add(new Option(`${rule.name} · ×${rule.score}`, rule.id));
 function ruleLabel() {
   const rule = ruleFor($("rule").value),
-    limit = timeLimit(stationFor($("line").value), rule);
+    tour = tours[selectedTour()],
+    limit = timeLimit(stationFor(tour?.stops[0] ?? $("line").value), rule);
   set(
     "rule-hint",
     limit
-      ? `Board in ${limit}s. The clock stops for gear and shopping.`
+      ? tour
+        ? `Board in ${tour.stops.map((k) => timeLimit(stationFor(k), rule)).join(" / ")}s. Shops pause time.`
+        : `Board in ${limit}s. The clock stops for gear and shopping.`
       : rule.detail,
   );
 }
 $("rule").onchange = ruleLabel;
 function lineLabel() {
   ruleLabel();
-  const l = stationFor($("line").value);
-  set("line-hint", `${l.route.length} bells · ${l.brief}`);
+  const tour = tours[selectedTour()],
+    l = stationFor($("line").value);
+  show("itinerary", !tour);
+  set(
+    "line-hint",
+    tour
+      ? pathFor(tour) + ` · ${parFor(tour)}s`
+      : `${l.route.length} bells · ${l.brief}`,
+  );
+  if (mode === "menu") serviceStory();
   for (const el of $("itinerary").children) {
     if (el.dataset.stop === l.id) el.setAttribute("aria-current", "step");
     else el.removeAttribute("aria-current");
   }
-  best = book.read(l.id).best;
+  best = tour ? book.ticket(selectedTour()).ms / 1000 : book.read(l.id).best;
   prefs();
 }
-mountPass(book, (id) => {
-  $("line").value = id;
-  lineLabel();
-  $("start").focus();
-});
+function serviceStory() {
+  const tour = tours[selectedTour()];
+  set("subtitle", tour ? tour.name : "The last tram");
+  set(
+    "story",
+    tour
+      ? `Keep gear and up to 4 fares between stops. Board all three to earn ${tour.paint} tram paint.`
+      : titleCopy.menu[3],
+  );
+}
+mountPass(
+  book,
+  (id) => {
+    $("line").value = id;
+    service("");
+    $("start").focus();
+  },
+  (id) => {
+    service(id);
+    $("start").focus();
+  },
+);
 $("line").onchange = lineLabel;
-lineLabel();
 for (const [id, r] of Object.entries(classes))
   $("role").add(new Option(r.name, id));
 try {
@@ -180,10 +230,10 @@ const titleCopy = {
     "Shelf numbers show how many tools you can afford.",
   ],
   menu: [
-    "WHISKER LINE · APRICOT CAFÉ",
+    "STARFALL EXPRESS · NIGHT LINE",
     "Afterbell",
     "The last tram",
-    "Dash through gold rings. Deliver notes to bells. Visit a kitten on the way to bring it aboard!",
+    "Dash through gold rings, then take notes to bells. Try ★ Express to carry gear across three stops.",
   ],
   paused: [
     "OFF DUTY FOR A MOMENT",
@@ -238,6 +288,7 @@ function sheet(m) {
       );
     }
   }
+  receipt(s, m);
   show("earned", m === "won");
   show("results", m === "won" || m === "lost");
   if (m === "won" || m === "lost") {
@@ -248,11 +299,12 @@ function sheet(m) {
     set(
       "results",
       `${ruleFor(s.rule).name} · ${s.score.toLocaleString("en-US")} pts · best chain ${s.bestChain}${bonus}` +
-        (m === "won" && s.score > prior ? " · new best!" : ""),
+        (m === "won" && !s.trip && s.score > prior ? " · new best!" : ""),
     );
   }
   if (m === "won") {
-    best = book.save(s).best;
+    const saved = book.save(s);
+    best = s.trip ? book.ticket(s.trip.id, !!crew).ms / 1000 : saved.best;
     const text = challenges(stationFor(s.line));
     set(
       "earned",
@@ -291,6 +343,33 @@ function sheet(m) {
         ? "The crew gets one free upgrade. The host chooses for everyone."
         : story,
   );
+  if (menu) {
+    updatePaint();
+    lineLabel();
+  }
+  if (m === "lobby" && selectedTour())
+    set(
+      "story",
+      "Create a three-stop crew with the selected ticket, or join a host’s route.",
+    );
+  if (m === "won" && s.trip) {
+    set(
+      "eyebrow",
+      destination(s) ? "EXPRESS · CONNECTION" : "EXPRESS · TICKET COMPLETE",
+    );
+    set(
+      "subtitle",
+      destination(s)
+        ? `Next: ${stationFor(destination(s)).name}`
+        : "All three stops!",
+    );
+    set(
+      "story",
+      destination(s)
+        ? "Your gear travels with you. Everyone starts the next stop at full health."
+        : "Stars: finish · all three cats · beat the combined time.",
+    );
+  }
   if (m === "lost" && s.expired) {
     set("subtitle", "The tram left without you");
     set(
@@ -326,7 +405,7 @@ function sheet(m) {
   for (const [id, yes] of Object.entries({
     start: menu,
     "co-op": menu,
-    next: m === "won" && !!nextLine(s?.line) && (!crew || isHost()),
+    next: m === "won" && !!destination(s) && (!crew || isHost()),
     resume: m === "paused",
     restart: crew
       ? ["won", "lost"].includes(m) && isHost()
@@ -341,6 +420,7 @@ function sheet(m) {
   }))
     show(id, yes);
   set("menu", crew ? "Leave crew" : "Main menu");
+  set("restart", s?.trip ? "Restart ticket" : "Restart shift");
   if (m === "waiting" && crew) {
     $("depot").dataset.room = crew.id;
     $("launch").disabled = crew.seats.length < 2;
@@ -373,6 +453,7 @@ function playing() {
   show("hud", true);
   $("field").tabIndex = -1;
   $("field").focus({ preventScroll: true });
+  updatePaint();
   view.render(s, 0);
   paint();
   prev = performance.now();
@@ -422,7 +503,8 @@ async function start() {
   try {
     snd.enable(!muted);
     await ensureView();
-    s = newShift({
+    s = depart({
+      tour: selectedTour(),
       role: $("role").value,
       line: $("line").value,
       rule: $("rule").value,
@@ -455,11 +537,15 @@ $("next").onclick = () => {
     net.send({ type: "next" });
     return;
   }
-  const id = nextLine(s?.line);
-  if (s?.phase !== "won" || !id) return;
-  $("line").value = id;
-  lineLabel();
-  start();
+  if (s?.phase !== "won") return;
+  const next = onward(s);
+  if (!next) return;
+  s = next;
+  if (!s.trip) {
+    $("line").value = s.line;
+    lineLabel();
+  }
+  playing();
 };
 $("menu").onclick = () => exitToMenu();
 $("resume").onclick = () => playing();
@@ -568,7 +654,12 @@ function paint() {
     "skill-state",
     !s.p.hp ? "Down" : left ? `${left}s` : touch ? "Ready" : "E · Ready",
   );
-  set("line-label", stationFor(s.line).name.toUpperCase());
+  set(
+    "line-label",
+    (s.trip
+      ? `★ ${s.trip.index + 1}/${tours[s.trip.id].stops.length} · `
+      : "") + stationFor(s.line).name.toUpperCase(),
+  );
   set("fares", s.fares + " fares");
   const night = ruleFor(s.rule),
     leftOnClock = Math.max(0, Math.ceil(s.deadline - s.clock));
@@ -725,7 +816,7 @@ function roster() {
     ? "Crew " +
         crew.id +
         " · " +
-        stationFor(crew.line).name +
+        (tours[crew.tour]?.name ?? stationFor(crew.line).name) +
         " · " +
         ruleFor(crew.rule).name +
         " · " +
@@ -766,7 +857,7 @@ async function refresh() {
     for (const r of list) {
       const b = document.createElement("button");
       b.dataset.join = r.id;
-      b.textContent = `Join ${stationFor(r.line).name} · ${ruleFor(r.rule).name} · ${r.count}/4 · ${r.id}`;
+      b.textContent = `Join ${tours[r.tour]?.name ?? stationFor(r.line).name} · ${ruleFor(r.rule).name} · ${r.count}/4 · ${r.id}`;
       b.onclick = () => enter({ type: "join", id: r.id });
       $("rooms").append(b);
     }
@@ -781,6 +872,7 @@ function enter(intent) {
   set("depot-note", "Connecting…");
   net.connect({
     ...intent,
+    tour: selectedTour(),
     role: $("role").value,
     line: $("line").value,
     rule: $("rule").value,
@@ -820,8 +912,11 @@ const net = online({
   room(m) {
     crew = m;
     $("line").value = m.line;
+    service(m.tour);
     $("rule").value = m.rule;
-    best = book.read(m.line, true).best;
+    best = m.tour
+      ? book.ticket(m.tour, true).ms / 1000
+      : book.read(m.line, true).best;
     if (!m.playing) sheet("waiting");
     else if (!active() && mode !== "waiting") sheet(mode);
   },

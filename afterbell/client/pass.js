@@ -1,3 +1,5 @@
+import { collection } from "./board.js";
+import { tickets } from "./tickets.js";
 import { portrait } from "./passenger.js";
 import { challenges, earned } from "../game/stamps.js";
 import { species } from "../game/bestiary.js";
@@ -5,7 +7,8 @@ import { lines, stationFor } from "../game/station.js";
 
 // Solo bests retain all three original keys. A crew stamp never changes a solo record.
 export function records(storage) {
-  const cache = new Map();
+  const cache = new Map(),
+    album = tickets(storage);
   const keys = (id, crew) => [
     crew
       ? `afterbell:crew:best:${id}`
@@ -45,23 +48,24 @@ export function records(storage) {
     const crew = !!s.you,
       old = read(s.line, crew);
     if (s.phase !== "won") return old;
+    album.stamp(s);
     const [time, key, points] = keys(s.line, crew);
-    const best = Math.min(old.best || s.clock, s.clock),
-      score = Math.max(old.score, s.score),
+    const best = s.trip ? old.best : Math.min(old.best || s.clock, s.clock),
+      score = s.trip ? old.score : Math.max(old.score, s.score),
       stamps = [...new Set([...old.stamps, ...earned(s)])];
     cache.set(key, { best, stamps, score });
     try {
       const db = storage ?? localStorage;
-      db.setItem(time, String(best));
+      if (!s.trip) db.setItem(time, String(best));
       db.setItem(key, JSON.stringify(stamps));
-      db.setItem(points, String(score));
+      if (!s.trip) db.setItem(points, String(score));
     } catch {}
     return { best, score, stamps };
   }
-  return { read, save };
+  return { read, save, ticket: album.ticket, paint: album.paint };
 }
 
-export function mountPass(book, select) {
+export function mountPass(book, select, express) {
   const $ = (id) => document.getElementById(id);
   const dialog = $("pass");
   let crew = false;
@@ -125,6 +129,10 @@ export function mountPass(book, select) {
   }
   function draw() {
     carriage();
+    collection(book, crew, (id) => {
+      dialog.close();
+      express(id);
+    });
     const list = $("pass-stations");
     list.replaceChildren();
     let completed = 0,
@@ -139,7 +147,9 @@ export function mountPass(book, select) {
         button,
         best
           ? `${best.toFixed(1)}s · ${score.toLocaleString("en-US")} pts`
-          : "No trip yet",
+          : stamps.includes("board")
+            ? "Express · aboard"
+            : "No trip yet",
       );
       const marks = row("span", button, "");
       for (const [id, text] of Object.entries(challenges(line))) {

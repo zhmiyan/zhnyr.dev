@@ -1,3 +1,4 @@
+import { tours as services } from "../game/express.js";
 import assert from "node:assert/strict";
 import { lines as stations, edge, dist } from "../game/station.js";
 import { classes as roster, upgrades } from "../game/loadout.js";
@@ -6,7 +7,11 @@ import { rules } from "../game/rules.js";
 import { species, attacks } from "../game/bestiary.js";
 
 // Run before the build touches dist. None of this module is served to browsers.
-export function validate({ lines = stations, classes = roster } = {}) {
+export function validate({
+  lines = stations,
+  classes = roster,
+  tours = services,
+} = {}) {
   const positive = (n) => Number.isFinite(n) && n > 0;
   const list = (a) => Array.isArray(a) && a.length > 0;
   function link(table, key, id) {
@@ -17,6 +22,7 @@ export function validate({ lines = stations, classes = roster } = {}) {
   }
   for (const table of [
     lines,
+    tours,
     classes,
     skills,
     upgrades,
@@ -44,6 +50,13 @@ export function validate({ lines = stations, classes = roster } = {}) {
       id,
     );
     assert.ok(["target", "self", undefined].includes(move.at), id);
+    if (move.inner !== undefined)
+      assert.ok(
+        move.shape === "disc" &&
+          positive(move.inner) &&
+          move.inner < move.radius,
+        `${id}: inner radius must be positive and smaller than the disc`,
+      );
     assert.ok(
       move.shape === "disc" ||
         (move.shape === "lane" &&
@@ -145,5 +158,25 @@ export function validate({ lines = stations, classes = roster } = {}) {
       for (const key of wave) link(species, key, id);
     }
     if (line.guardian) link(species, line.guardian.kind, id);
+  }
+  for (const [id, tour] of Object.entries(tours)) {
+    assert.ok(
+      tour.name &&
+        tour.paint &&
+        [tour.body, tour.roof].every(
+          (n) => Number.isInteger(n) && n >= 0 && n <= 0xffffff,
+        ),
+      id,
+    );
+    assert.ok(
+      list(tour.stops) &&
+        tour.stops.length === 3 &&
+        new Set(tour.stops).size === 3,
+      `${id}: need three different stops`,
+    );
+    for (const stop of tour.stops) {
+      link(lines, stop, id);
+      assert.ok(lines[stop].stray, `${id}: ${stop} needs a passenger`);
+    }
   }
 }

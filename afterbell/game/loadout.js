@@ -38,6 +38,22 @@ export const classes = {
     costume: "moon",
     stats: { maxHp: 3, reach: 2.65, speed: 4.85 },
   },
+  lumi: {
+    name: "Lumi · Starcaller",
+    hint: "Quick, short swing · 3 hearts",
+    color: 0xffec94,
+    skill: "starfall",
+    costume: "star",
+    stats: { maxHp: 3, speed: 5.1, reach: 1.85 },
+  },
+  rook: {
+    name: "Rook · Tinker",
+    hint: "Heavy boots · 5 hearts",
+    color: 0xff895f,
+    skill: "salvage",
+    costume: "wrench",
+    stats: { maxHp: 5, speed: 4.3, reach: 2 },
+  },
 };
 const standard = {
   maxHp: 4,
@@ -150,6 +166,38 @@ export const upgrades = {
     detail: "Collect drops within 2.6 m.",
     price: 3,
     apply: (p) => (p.stats.pickup = 2.6),
+  },
+  pennant: {
+    shelf: "relics",
+    title: "Tailwind pennant",
+    detail: "Skills give you and allies within 3 m a 1s sprint.",
+    price: 4,
+    apply: (p) => (p.stats.pennant = 3),
+  },
+  alarm: {
+    shelf: "relics",
+    title: "Alarm spring",
+    detail: "Skills cast at one heart recharge 25% sooner.",
+    price: 3,
+    apply: (p) => (p.stats.alarm = 0.75),
+  },
+  mitt: {
+    shelf: "relics",
+    title: "Duelist mitt",
+    detail: "Walk 10% faster, swing 15% sooner. Lose 0.35 m reach.",
+    price: 3,
+    apply(p) {
+      p.stats.reach -= 0.35;
+      p.stats.speed *= 1.1;
+      p.stats.recovery *= 0.85;
+    },
+  },
+  brake: {
+    shelf: "relics",
+    title: "Brake lantern",
+    detail: "Cast while dash recharges for a 1s shield.",
+    price: 3,
+    apply: (p) => (p.stats.brake = 1),
   },
 };
 export function equip(s, id, players = s.crew?.map((a) => a.p) ?? [s.p]) {

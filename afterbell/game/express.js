@@ -1,0 +1,97 @@
+import { newShift, newCrew } from "./shift.js";
+import { nextLine, stationFor } from "./station.js";
+import { equip } from "./loadout.js";
+
+// Ticket IDs are the only input. Itineraries, connections and luggage come from here.
+export const tours = {
+  milk: {
+    name: "Milk Run",
+    stops: ["mothline", "exchange", "apricot"],
+    paint: "Strawberry",
+    body: 0xe85b78,
+    roof: 0x7b2949,
+  },
+  fair: {
+    name: "Kite Festival",
+    stops: ["glassroof", "kite", "pier"],
+    paint: "Jade Ribbon",
+    body: 0x259e86,
+    roof: 0x114d59,
+  },
+  star: {
+    name: "Starfall Express",
+    stops: ["moonrail", "kite", "crown"],
+    paint: "Blue Comet",
+    body: 0x536ad8,
+    roof: 0x352964,
+  },
+};
+export const knownTour = (id) =>
+  typeof id === "string" && Object.hasOwn(tours, id);
+export const pocket = 4;
+export function depart({ line, role, rule, tour, seats }) {
+  const service = knownTour(tour) ? tours[tour] : null;
+  return board(
+    service?.stops[0] ?? line,
+    rule,
+    role,
+    seats,
+    service ? { id: tour, index: 0, score: 0, ms: 0, cats: 0 } : null,
+  );
+}
+function board(line, rule, role, seats, trip) {
+  const s = seats ? newCrew(line, seats, rule) : newShift({ line, role, rule });
+  if (trip) s.trip = trip;
+  return s;
+}
+export function destination(s) {
+  return s.trip
+    ? (tours[s.trip.id].stops[s.trip.index + 1] ?? null)
+    : nextLine(s.line);
+}
+export const goals = ["finish", "family", "speed"];
+export const parFor = (tour) =>
+  tour.stops.reduce((sum, id) => sum + stationFor(id).par, 0);
+export function tally(s) {
+  const trip = s.trip;
+  if (!trip) return null;
+  const tour = tours[trip.id],
+    won = s.phase === "won",
+    ms = trip.ms + Math.round(s.clock * 1000),
+    cats = trip.cats + Number(won && s.rescue?.safe === true);
+  const done = won && !destination(s);
+  const earned = {
+    finish: done,
+    family: done && cats === tour.stops.length,
+    speed: done && ms <= parFor(tour) * 1000,
+  };
+  return {
+    ...trip,
+    score: trip.score + s.score,
+    ms,
+    cats,
+    stars: goals.filter((k) => earned[k]),
+  };
+}
+// Construct fresh actors, then apply each item exactly once. Do not copy transient combat state.
+export function onward(s) {
+  const line = destination(s);
+  if (s.phase !== "won" || !line) return null;
+  const trip = tally(s);
+  if (trip) {
+    trip.index++;
+    delete trip.stars;
+  }
+  const next = board(
+    line,
+    s.rule,
+    s.p.role,
+    s.crew?.map(({ slot, p }) => ({ slot, role: p.role })),
+    trip,
+  );
+  if (trip) {
+    next.fares = Math.min(pocket, s.fares);
+    for (const id of s.gear) equip(next, id);
+  }
+  return next;
+}

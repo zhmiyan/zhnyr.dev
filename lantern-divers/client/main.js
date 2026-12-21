@@ -1,3 +1,4 @@
+import { viewfinder } from "./viewfinder.js";
 import { songUI } from "./song-ui.js";
 import { bindDiveAction, controls } from "./input.js";
 import { district as d, airSource } from "./shared/world.js";
@@ -18,13 +19,15 @@ let s = null,
   render = null,
   sceneTask = null,
   intent = 0,
-  guideOnEntry = false,
+  guideOnEntry = null,
   lastAction = 0;
 const send = (m) => {
   if (ws?.readyState === WebSocket.OPEN) ws.send(JSON.stringify(m));
 };
 function act(type) {
   if (!s) return;
+  if (s.phase === "dive" && finder.act(type)) return;
+  if (type === "shutter") return;
   if (type === "map") {
     voyage.openChart();
     return;
@@ -63,7 +66,8 @@ function act(type) {
   send({ type });
 }
 const input = controls($("stage"), $("stick"), $("rise"), $("sink"), {
-  active: () => s?.phase === "dive" && !book.showing && !voyage.showing,
+  active: () =>
+    s?.phase === "dive" && !book.showing && !voyage.showing && !finder.showing,
   act,
 });
 const book = logbook({ stage: $("stage"), clearInput: input.clear });
@@ -77,6 +81,16 @@ const voyage = songUI({
   face: () => act("face"),
   announce,
 });
+const finder = viewfinder({
+  guide,
+  input,
+  book,
+  hud,
+  sound,
+  state: () => s,
+  face: () => act("face"),
+});
+$("log-map").addEventListener("click", () => finder.stow(), { capture: true });
 function loadScene() {
   if (!render) {
     show("loading", true);
@@ -89,6 +103,7 @@ function loadScene() {
           input,
           move: send,
           guide,
+          finder,
           failure: (msg) => {
             input.clear();
             show("loading", !!msg);
@@ -113,7 +128,8 @@ function loadScene() {
 }
 function working(value) {
   busy = value;
-  for (const id of ["solo", "create", "whalesong"]) $(id).disabled = value;
+  for (const id of ["solo", "create", "whalesong", "afterglow", "shore-album"])
+    $(id).disabled = value;
   for (const b of $("crews").querySelectorAll("button")) b.disabled = value;
 }
 function update(next) {
@@ -126,12 +142,13 @@ function update(next) {
   if (s?.phase !== "dive") book.ashore();
   render?.ingest(s);
   voyage.refresh(s);
+  finder.refresh(s);
   if (!old && s) stopList();
   if (!s) list();
   if (next?.phase === "dive" && old?.phase !== "dive")
     $("stage").focus({ preventScroll: true });
 }
-async function enter(m, guided = false) {
+async function enter(m, guided = null) {
   if (busy || s) return;
   sound.unlock();
   // A refused admission leaves a usable socket. The new button, not the
@@ -182,7 +199,8 @@ async function enter(m, guided = false) {
       } else {
         const first = !s && next.phase === "dive";
         update(next);
-        if (first && guideOnEntry) voyage.follow();
+        if (first && guideOnEntry === "song") voyage.follow();
+        if (first && guideOnEntry === "photo") finder.follow();
       }
     };
     w.onerror = () => {
@@ -205,6 +223,7 @@ async function enter(m, guided = false) {
   }
 }
 function trial() {
+  finder.stow();
   if (guide.run) {
     guide.cancel();
     announce("Starwake stopped.");
@@ -224,6 +243,7 @@ $("atlas").addEventListener("toggle", () => {
 $("species").onclick = (e) => {
   const button = e.target.closest("button[data-track]");
   if (!button) return;
+  finder.stow();
   guide.track(
     guide.lead?.id === button.dataset.track ? null : button.dataset.track,
   );
@@ -275,6 +295,7 @@ function feedback(s, old, event) {
         $("pulse").disabled = $("ping").disabled = false;
       }, 2450);
     }
+    if (finder.active && !event.discovery && !event.recording) return;
     if (event.recording) {
       const a = event.recording,
         who = mine ? "You" : `Diver ${event.echo.by + 1}`;
@@ -305,11 +326,16 @@ function feedback(s, old, event) {
   } else if (event.gate) sound.cue("gate");
   if (event.cancelled) announce("Back at the dock. Starwake stopped.");
 }
-$("whalesong").onclick = () => enter({ type: "solo" }, true);
+$("whalesong").onclick = () => enter({ type: "solo" }, "song");
+$("afterglow").onclick = () => enter({ type: "solo" }, "photo");
 $("solo").onclick = () => enter({ type: "solo" });
 $("create").onclick = () => enter({ type: "create" });
 for (const [id, event] of [
   ["open-map", "map"],
+  ["camera", "camera"],
+  ["open-album", "album"],
+  ["zoom", "zoom"],
+  ["shutter", "shutter"],
   ["interact", "interact"],
   ["face", "face"],
   ["pulse", "ping"],
@@ -399,6 +425,7 @@ window.addEventListener("storage", (event) => {
   if (s || (event.key && !event.key.startsWith("lantern-divers/"))) return;
   guide.refresh();
   voyage.refresh(null);
+  finder.refresh(null);
 });
 document.addEventListener("visibilitychange", list);
 update(null);

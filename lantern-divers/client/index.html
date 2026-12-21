@@ -16,13 +16,25 @@
     <link rel="stylesheet" href="./style.css" />
     <link rel="stylesheet" href="./dive.css" />
     <link rel="stylesheet" href="./song.css" />
+    <link rel="stylesheet" href="./finder.css" />
+    <link rel="stylesheet" href="./album.css" />
     <script type="module" src="./main.js"></script>
   </head>
   <body>
     <main>
       <header>
         <a href="/" class="brand">‹ &nbsp; Game shelf</a>
-        <button id="sound-shore" aria-pressed="true">Sound on</button>
+        <div class="shore-tools">
+          <button
+            id="shore-album"
+            aria-controls="album"
+            aria-haspopup="dialog"
+            hidden
+          >
+            Album
+          </button>
+          <button id="sound-shore" aria-pressed="true">Sound on</button>
+        </div>
       </header>
       <div class="shell">
         <section class="viewport" aria-label="Tideglass Harbor">
@@ -57,6 +69,39 @@
               </button>
               <div class="dive-tools">
                 <button
+                  id="camera"
+                  aria-pressed="false"
+                  aria-keyshortcuts="V"
+                  title="Take out or stow the camera (V)"
+                  aria-label="Camera"
+                >
+                  <svg
+                    width="21"
+                    height="17"
+                    viewBox="0 0 24 19"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M2 5h5l2-3h6l2 3h5v12H2Z"
+                      stroke-linejoin="round"
+                    />
+                    <circle cx="12" cy="10.5" r="4" /></svg
+                  ><span id="camera-label">Camera</span>
+                </button>
+                <button
+                  id="open-album"
+                  title="Photo album (B)"
+                  aria-keyshortcuts="B"
+                  aria-haspopup="dialog"
+                  aria-controls="album"
+                  hidden
+                >
+                  Album
+                </button>
+                <button
                   id="open-map"
                   title="Dive map (M)"
                   aria-haspopup="dialog"
@@ -84,6 +129,38 @@
                 <span aria-hidden="true">◉</span>
                 <span id="pulse-label">Pulse</span>
               </button>
+              <div id="finder" hidden>
+                <div class="brackets" aria-hidden="true">
+                  <i></i><i></i><i></i><i></i>
+                </div>
+                <div id="meter">
+                  <b id="focus-name"></b
+                  ><span id="rating" aria-hidden="true"></span
+                  ><small id="focus-tip"></small>
+                </div>
+                <div id="print" role="status" hidden>
+                  <img id="proof" alt="" />
+                  <div><b id="result"></b><small id="next-print"></small></div>
+                </div>
+                <div class="exposure">
+                  <button
+                    id="shutter"
+                    aria-keyshortcuts="E"
+                    title="Take a picture (E)"
+                  >
+                    <span aria-hidden="true"></span>Snap
+                  </button>
+                  <button
+                    id="zoom"
+                    aria-keyshortcuts="Z"
+                    title="Toggle zoom (Z)"
+                    aria-label="Zoom"
+                    aria-pressed="false"
+                  >
+                    1×
+                  </button>
+                </div>
+              </div>
               <span id="trial-clock" hidden></span><span id="mission"></span>
               <button id="interact" class="dive-action" hidden>
                 Take request
@@ -140,6 +217,28 @@
                   ></span
                 ><span aria-hidden="true">›</span>
               </button>
+              <button id="afterglow" type="button">
+                <svg
+                  width="54"
+                  height="35"
+                  viewBox="0 0 72 46"
+                  aria-hidden="true"
+                  fill="currentColor"
+                >
+                  <path
+                    d="M7 14h8v-3h7l3-6h17l5 6h8q4 0 4 5v20q0 5-5 5H9q-4 0-4-5V18q0-4 2-4Zm14 11a13 13 0 1 0 26 0 13 13 0 1 0-26 0Zm29-7h5v-3h-5Z"
+                    fill-rule="evenodd"
+                  />
+                  <path
+                    d="M24 25a10 10 0 0 1 16-8 9 9 0 0 0-8 16q-8-1-8-8M61 0l2 6 6 2-6 2-2 6-2-6-6-2 6-2Zm-23 19 1.4 4.6L44 25l-4.6 1.4L38 31l-1.4-4.6L32 25l4.6-1.4Z"
+                  />
+                </svg>
+                <span
+                  >Afterglow<small id="film-tease"
+                    >A solo night dive · photograph the reef</small
+                  ></span
+                ><span aria-hidden="true">›</span>
+              </button>
               <h3>Open crews <small>2–4 divers</small></h3>
               <p class="fine" id="directory-note" role="status">
                 Checking the pier…
@@ -167,7 +266,9 @@
                 cursor. On touch, drag to look, swim with the left stick and use
                 Up or Dive for depth. Tap the compass or press R to face the
                 next marker. Open Map (M) on any dive to play Whalesong with
-                your crew.
+                your crew. Take out the camera (V) for Afterglow. Aim at a
+                creature, pulse from within 6 m, then snap (E). View your photos
+                with B.
               </p>
             </details>
           </div>
@@ -175,6 +276,7 @@
       </div>
       <p id="notice" role="status" aria-live="polite"></p>
     </main>
+    <dialog id="album" aria-label="Afterglow photo album"></dialog>
     <dialog id="logbook" aria-labelledby="log-title">
       <div class="log-heading">
         <div>
@@ -186,6 +288,9 @@
       <div class="log-pages">
         <button id="log-map" aria-haspopup="dialog" aria-controls="chart">
           Dive map · Whalesong
+        </button>
+        <button id="log-album" aria-haspopup="dialog" aria-controls="album">
+          Photo album · Afterglow
         </button>
         <p id="log-feedback" role="status" hidden></p>
         <section id="dive">

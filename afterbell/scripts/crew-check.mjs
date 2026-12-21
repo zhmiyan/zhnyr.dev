@@ -114,6 +114,11 @@ async function driver(p) {
 }
 try {
   const host = await open();
+  const express = process.env.TOUR === "milk";
+  if (express) {
+    await host.locator("#service").click();
+    await host.locator("#tour").selectOption("milk");
+  }
   await host.locator("#role").selectOption("nox");
   await host.locator("#rule").selectOption("cargo");
   await host.locator("#co-op").click();
@@ -126,9 +131,12 @@ try {
   await guest.locator("#co-op").click();
   const listing = guest.locator(`button[data-join="${id}"]`);
   assert.match(await listing.innerText(), /Heavy Mail/);
+  if (express) assert.match(await listing.innerText(), /Milk Run/);
   await listing.click();
   await guest.locator("#leave-crew").waitFor();
   assert.match(await guest.locator("#depot-note").innerText(), /Heavy Mail/);
+  if (express)
+    assert.match(await guest.locator("#depot-note").innerText(), /Milk Run/);
   await host.locator("#launch:enabled").click();
   for (const p of [host, guest]) {
     await p.locator("#hud").waitFor();
@@ -221,19 +229,29 @@ try {
           !localStorage.getItem("afterbell:pass:mothline"),
       ),
     );
-    assert.ok(
+    assert.equal(
       await page.evaluate(
-        () =>
-          Number(localStorage.getItem("afterbell:crew:best:mothline")) > 0 &&
-          !localStorage.getItem("afterbell:best"),
+        () => Number(localStorage.getItem("afterbell:crew:best:mothline")) > 0,
       ),
+      !express,
     );
+    assert.ok(
+      await page.evaluate(() => !localStorage.getItem("afterbell:best")),
+    );
+    if (express)
+      assert.match(await page.locator("#stub").innerText(), /Milk Run/);
   }
   const totals = await Promise.all(
-    [host, guest].map((p) =>
-      p.evaluate(() =>
-        Number(localStorage.getItem("afterbell:crew:score:mothline")),
-      ),
+    [host, guest].map(async (p) =>
+      express
+        ? Number(
+            (await p.locator("#stub-total").textContent())
+              .split(" ")[0]
+              .replaceAll(",", ""),
+          )
+        : p.evaluate(() =>
+            Number(localStorage.getItem("afterbell:crew:score:mothline")),
+          ),
     ),
   );
   assert.ok(totals[0] > 0 && totals[1] === totals[0]);
@@ -244,6 +262,17 @@ try {
       .textContent.includes("CHIME EXCHANGE"),
   );
   assert.match(await guest.locator("#night").innerText(), /Heavy Mail/);
+  if (express) {
+    for (const page of [host, guest]) {
+      assert.match(await page.locator("#line-label").innerText(), /2\/3/);
+      await page.locator("#pause").click();
+      assert.match(
+        await page.locator("#story").innerText(),
+        /Nine lives · Milk glass · Encore pin/,
+      );
+      await page.locator("#resume").click();
+    }
+  }
   await host.locator("#pause").click();
   await host.locator("#menu").click();
   await guest.waitForFunction(() =>
@@ -257,6 +286,7 @@ try {
     JSON.stringify({
       base,
       publicJoin: true,
+      carriedGear: express,
       roles: ["nox", "pip"],
       independentSkills: true,
       crewStamp: true,

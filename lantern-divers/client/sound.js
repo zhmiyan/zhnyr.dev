@@ -91,6 +91,8 @@ export function soundscape(...buttons) {
       gate: [659, 988],
       air: [294, 392],
       rescue: [247, 196, 147],
+      shutter: [1568, 784],
+      afterglow: [523, 784, 988, 1175, 1568],
     }[name];
     notes?.forEach((hz, index) => {
       const t = ctx.currentTime + index * 0.115,

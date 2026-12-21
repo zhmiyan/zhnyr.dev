@@ -6,11 +6,30 @@
 - **With friends:** **Online co-op → Create crew**. Friends select their classes and tap **Join** on the same page; the host selects **Launch shift**. No login or invite code. If a partner goes down, stand beside them to revive them. Gear and fares belong to the whole crew. The host chooses gear, shops and starts the next station. A local pause releases your controls, not the crew clock. If the host leaves, another keeper inherits the host role. Closing a tab releases its seat; mid-shift reconnect is not supported.
 - **Controls:** WASD / arrows to walk, Space / Shift to dash, hold J or the left mouse button to swing. Press **E** or tap your named skill to use it; seconds show the cooldown. Touch has a separate stick, Swing and Dash. Fullscreen and sound are optional; the same rules work in illustrated mode without WebGL.
 
+## Starfall Express
+
+Tap **★ Express** beside the station picker for a three-stop ticket. Tap **← Local** to return to ordinary shifts. Pick a Night Rule and keeper as usual. A crew takes its host’s ticket. On every connection, pack all your equipment and up to four fares; health, skills and Nine lives refresh. The first bell still offers a free item you don’t own. A wipe or a missed deadline ends the ticket. Restart takes you back to stop one.
+
+- **Milk Run:** Mothline Yard → Chime Exchange → Apricot Café. Unlock Strawberry.
+- **Kite Festival:** Glassroof Terminus → Kite Market → Lantern Pier. Unlock Jade Ribbon.
+- **Starfall Express:** Moonrail Overpass → Kite Market → Crown Observatory. Unlock Blue Comet.
+
+Finish to bank your total and earn a star. Rescue all three passengers for another, or beat the combined par (shown on the ticket) for the speed star. Earn them together or across several trips. **Night pass → Express tickets** shows separate solo and crew records. Tap a ticket to select it, or choose **Paint your tram** to wear a color unlocked in either mode. Paint is local and cosmetic. A connection never inflates regular station scores, times or challenge stamps: only boarding and passenger stamps cross over. Closing the tab ends a run, not the collection.
+
+### New keepers and relics
+
+- **Lumi · Starcaller** calls a real gold ring at her feet. Press E and dash through the wave, or let a partner take it. Calling the wave alone doesn't earn a note.
+- **Rook · Tinker** pulls nearby drops to his feet and knocks ordinary moths away. Salvage reaches four meters and cannot move a guardian.
+- **Tailwind pennant** (4 fares) adds a one-second sprint for the caster and allies within three meters. **Alarm spring** (3) shortens the skill cooldown by 25% when cast with one heart left.
+- **Duelist mitt** (3) gives 10% faster walking and 15% shorter swing recovery in exchange for 0.35 m of reach. **Brake lantern** (3) gives a one-second shield if you cast a skill while dash recharges.
+
+The **Halo moth** burns only the coral band. Step inside its mint center or outside the outer rim. The six-heart **Eclipse Queen** alternates the ring with a rush. Defeating her earns a stamp on a local ticket, but the last bell always calls the tram.
+
 ## Ride the Whisker Line
 
 Every station has a lost kitten. Catch a note, take it into the pink circle under the kitten’s name, then ring a bell without the escort getting hit. You keep the note. A teammate can ring the bell for you. If the escort takes damage or leaves before that bell, the kitten heads back to its spot. Wait a second and try again with a note, or keep playing the regular route.
 
-A rescue pays **two extra fares** and **300 base points** once per shift, at the current multiplier and Night Rule rate. It does not extend your chain. Rescue early to spend those fares at the second bell. Board the tram to keep the new passenger. In **Night pass → Cat Car**, pick a window to see a rescued passenger’s story or find the stop where a missing one waits. There are six passengers and 30 stamps in each mode, stored in this browser.
+A rescue pays **two extra fares** and **300 base points** once per shift, at the current multiplier and Night Rule rate. It does not extend your chain. Rescue early to spend those fares at the second bell. Board the tram to keep the new passenger. In **Night pass → Cat Car**, pick a window to see a rescued passenger’s story or find the stop where a missing one waits. There are eight passengers and 40 stamps in each mode, stored in this browser.
 
 At **Apricot Café**, both clocks chime together. Dash through either ring for one note. In co-op, split up to catch both and have a second keeper ready for the next bell. Look for Soufflé between the clocks on the tram side of the platform.
 
@@ -22,14 +41,14 @@ At **Apricot Café**, both clocks chime together. Dash through either ring for o
 - **Night pass** tracks boarding, speed, an eight-link chain and clean runs (or the Pier guardian) on this browser. Solo and crew stamps, best times and high scores are separate. All rules contribute to the same record per station and mode. Select a station from the pass or consult its moth guide. The original solo times still count.
 - At the first bell, take a free tool. Try the **Clockwork key** for quicker skills or the **Lodestone** to collect drops from further away. Tools stack with each other but not with themselves.
 
-The **Charms** shelf sits beside Tools and Field kit. Pick any one item free, then use the shop at the second bell. The counters show how many items you can afford. Pause to check your gear.
+The **Charms** shelf sits beside Tools, Field kit and Relics. Pick any one item free, then use the shop at the second bell. The counters show how many items you can afford. Pause to check your gear.
 
 - **Comet spurs** (4 fares): dash through a moth to hit it once per dash. Try adding Spring heels.
 - **Milk glass** (3): catching a note shields you for 1.6 seconds. Handy for a Static rescue.
 - **Encore pin** (3): every bell makes everyone’s skill ready again.
 - **Nine lives** (4): each keeper survives one knockout with one heart. It still counts as a hit, so a kitten can run back.
 
-A defeated moth drops collectible brass fares. Velvet moths also drop a repair pickup. Each bell pays two fares, so there is a shopping choice even without fighting. At the second bell, the fare kiosk shows cost, ownership and purse balance. Buy another tool or leave without buying. Upgrades and fares start fresh at each station.
+A defeated moth drops collectible brass fares. Velvet moths also drop a repair pickup. Each bell pays two fares, so there is a shopping choice even without fighting. At the second bell, the fare kiosk shows cost, ownership and purse balance. Buy another tool or leave without buying. On local tickets, upgrades and fares start fresh at each station.
 
 **Mothline Yard** teaches one clock’s steady rhythm. **Chime Exchange** alternates between clocks across the floor. **Glassroof Terminus** pairs a fast echo with a longer rest. **Lantern Pier** has three clocks, four bells and the optional **Lantern Regent**. Defeat it and board for the special stamp, or slip past it. **Moonrail Overpass** runs through five bells. Its new Tallow moth bursts around itself, not under your feet: step outside the warning circle or swing to interrupt it. Each stop has its own bell route and landmarks; choose a starting stop or take **Next station** after boarding.
 

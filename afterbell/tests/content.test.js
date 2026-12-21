@@ -20,7 +20,7 @@ test("data-only one-bell stop, enemy, skill and character work together without 
     route: [lines.mothline.route[1]],
     waves: [["ember"]],
   });
-  assert.equal(nextLine("apricot"), "teststop");
+  assert.equal(nextLine("crown"), "teststop");
   for (const crew of [false, true]) {
     const s = crew
       ? newCrew("teststop", [{ slot: 1, role: "driver" }, { slot: 2 }])

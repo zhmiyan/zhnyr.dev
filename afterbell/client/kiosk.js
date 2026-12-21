@@ -3,7 +3,12 @@ import { canBuy } from "../game/fares.js";
 
 // Shelf selection is local. Only an actual pick or purchase goes to the depot.
 export function mountShelves(holder, offers) {
-  const labels = { charms: "Charms", tools: "Tools", kit: "Field kit" };
+  const labels = {
+    charms: "Charms",
+    tools: "Tools",
+    kit: "Field kit",
+    relics: "Relics",
+  };
   const groups = new Map();
   for (const [key, item] of Object.entries(upgrades)) {
     const shelf = item.shelf ?? "tools";
@@ -31,7 +36,9 @@ export function mountShelves(holder, offers) {
     const shopping = s.phase === "shop";
     let first;
     for (const [id, keys] of groups) {
-      const count = keys.filter((key) => !shopping || canBuy(s, key)).length;
+      const count = keys.filter((key) =>
+        shopping ? canBuy(s, key) : !s.gear.includes(key),
+      ).length;
       if (count && !first) first = id;
       const button = buttons.get(id);
       const label = labels[id] ?? id;
