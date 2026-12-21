@@ -133,19 +133,21 @@ export function makeHud(guide) {
         "mission",
         tar.air
           ? "LOW AIR · SWIM TO REFILL"
-          : following
-            ? `Whalesong ${song.records.size}/${song.sites.length} · ${tar.via ? song.pin.name : canSing ? "Answer" : recording ? "Record" : song.pin === song.well ? "Surface" : "Pulse at 3 m"}`
-            : run
-              ? "STARWAKE"
-              : q
-                ? s.carrier === s.you
-                  ? `Carrying ${q.item}`
-                  : q.name
-                : guide.lead
-                  ? fieldHint(tar)
-                  : s.chapterDone && !next
-                    ? "Harbor restored"
-                    : next?.name || d.title,
+          : guide.photo && !q
+            ? `AFTERGLOW · ${tar.via ? guide.photo.name : "NIGHT DIVE"}`
+            : following
+              ? `Whalesong ${song.records.size}/${song.sites.length} · ${tar.via ? song.pin.name : canSing ? "Answer" : recording ? "Record" : song.pin === song.well ? "Surface" : "Pulse at 3 m"}`
+              : run
+                ? "STARWAKE"
+                : q
+                  ? s.carrier === s.you
+                    ? `Carrying ${q.item}`
+                    : q.name
+                  : guide.lead
+                    ? fieldHint(tar)
+                    : s.chapterDone && !next
+                      ? "Harbor restored"
+                      : next?.name || d.title,
       );
       text(
         "atlas-count",
@@ -252,11 +254,16 @@ export function makeHud(guide) {
         actionable = false;
         description = `Whalesong: ${song.pin.name}. Use Map to change or clear this course.`;
       }
+      if (guide.photo && !q) {
+        actionable = false;
+        description = `Photograph ${guide.photo.name}. Aim from 3–6 m and pulse for a special pose. Stow the camera to return to requests.`;
+      }
       if (canSing) {
         call = song.wins ? "Play encore" : "Answer song";
         actionable = true;
       }
-      const start = trial && dock && !run && !guide.lead && !following;
+      const start =
+        trial && dock && !run && !guide.lead && !following && !guide.photo;
       if (start) {
         call = "Start Starwake";
         actionable = true;

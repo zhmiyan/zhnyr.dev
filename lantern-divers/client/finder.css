@@ -1,0 +1,368 @@
+/* Brass on the pier, the same brass around the field camera. */
+.shore-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#afterglow {
+  margin-top: 8px;
+  background: #192c3ee8;
+  border-color: #ffcd8385;
+  color: var(--amber);
+}
+#afterglow:hover {
+  background: #294052;
+}
+#afterglow small {
+  color: #ffdaaa;
+}
+#afterglow svg,
+#whalesong svg {
+  flex: none;
+}
+#log-album {
+  margin-bottom: 8px;
+}
+@media (max-width: 620px) {
+  #log-album {
+    width: 100%;
+  }
+}
+@media (max-width: 374px) {
+  .shore-tools :is(button, #sound-shore) {
+    padding-inline: 8px;
+  }
+  #afterglow small {
+    font-size: 0.76rem;
+  }
+}
+@media (min-aspect-ratio: 4/5) and (max-height: 800px) {
+  body:not(.dive) .shell {
+    padding-block: 10px 16px;
+  }
+  aside h1 {
+    font-size: clamp(3rem, 10vh, 5.2rem);
+    margin-block: 14px;
+  }
+  aside h3 {
+    margin-top: 13px;
+    padding-top: 11px;
+  }
+  aside .actions {
+    margin-block: 14px;
+  }
+}
+#play-ui #camera {
+  padding-inline: 11px;
+  color: var(--amber);
+}
+#play-ui #camera[aria-pressed="true"],
+#play-ui #zoom[aria-pressed="true"] {
+  color: var(--ink);
+  background: var(--amber);
+}
+#stage[data-lens] :is(#mouse-hint, #interact, #relic-tag),
+#stage[data-lens] #play-ui::before,
+body:has(#stage[data-lens]) #notice {
+  display: none;
+}
+#finder {
+  --accent: #fff4cf;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+#finder:is([data-stars="1"], [data-stars="2"]) {
+  --accent: #98ffe3;
+}
+#finder[data-stars="3"] {
+  --accent: #ffda84;
+}
+.brackets {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 48vmin;
+  height: 42vmin;
+  filter: drop-shadow(0 1px 2px #032331aa);
+}
+.brackets i {
+  position: absolute;
+  width: clamp(13px, 3vmin, 24px);
+  aspect-ratio: 1;
+  border: solid var(--accent);
+  border-width: 2px 0 0 2px;
+}
+.brackets i:nth-child(2) {
+  right: 0;
+  transform: rotate(90deg);
+}
+.brackets i:nth-child(3) {
+  right: 0;
+  bottom: 0;
+  transform: rotate(180deg);
+}
+.brackets i:nth-child(4) {
+  bottom: 0;
+  transform: rotate(270deg);
+}
+#meter,
+#print,
+.exposure {
+  position: absolute;
+  bottom: calc(var(--hud-b) + 68px);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+#meter,
+#print {
+  width: max-content;
+  max-width: min(93vw, 400px);
+  padding: 7px 14px;
+  border-radius: 7px;
+  background: #041b2ee8;
+  border: var(--trim);
+  gap: 4px 9px;
+  flex-wrap: wrap;
+  font-size: 0.97rem;
+  line-height: 1.15;
+  text-align: center;
+  color: var(--paper);
+}
+#meter b,
+#rating {
+  color: var(--accent);
+}
+#rating:empty {
+  display: none;
+}
+#rating {
+  font: 1.05rem/1 var(--mono);
+  letter-spacing: 0.09em;
+}
+#finder small {
+  display: block;
+  flex-basis: 100%;
+  font-size: 0.8rem;
+  color: #e3f6f6;
+}
+#finder:has(#print:not([hidden])) #meter {
+  visibility: hidden;
+}
+#print {
+  flex-wrap: nowrap;
+  text-align: left;
+  padding: 7px 13px 7px 9px;
+}
+#print b {
+  display: block;
+  color: var(--amber);
+  margin-bottom: 3px;
+}
+#proof {
+  width: 70px;
+  height: 48px;
+  object-fit: cover;
+  transform: rotate(-5deg);
+  border: 3px solid var(--paper);
+  border-bottom-width: 6px;
+}
+.exposure {
+  bottom: var(--hud-b);
+  gap: 12px;
+}
+#play-ui .exposure button {
+  position: static;
+  min-height: 48px;
+  border-radius: 26px;
+  font-size: 1rem;
+  touch-action: none;
+}
+#play-ui #shutter {
+  background: var(--paper);
+  border: 2px solid #fffbe7;
+  color: #142a3a;
+  padding-inline: 15px;
+  box-shadow: 0 2px 0 #bf9557;
+}
+#shutter span {
+  display: inline-block;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  border: 3px solid currentColor;
+  box-shadow: inset 0 0 0 2px var(--paper);
+  background: #c17641;
+}
+#play-ui #zoom {
+  min-width: 62px;
+  font: 700 0.95rem var(--mono);
+  padding-inline: 8px;
+}
+@media (pointer: fine) and (min-width: 721px) {
+  #camera:after,
+  #open-album:after,
+  #shutter:after,
+  #zoom:after {
+    font: 700 0.76rem var(--mono);
+    border: 1px solid currentColor;
+    border-radius: 4px;
+    padding: 2px 4px;
+    opacity: 0.85;
+  }
+  #camera:after {
+    content: "V";
+  }
+  #open-album:after {
+    content: "B";
+  }
+  #shutter:after {
+    content: "E";
+  }
+  #zoom:after {
+    content: "Z";
+  }
+  #play-ui #zoom {
+    padding-inline: 15px;
+  }
+}
+@media (max-width: 560px) {
+  #play-ui #camera {
+    padding: 6px;
+  }
+  #camera-label {
+    display: none;
+  }
+  .dive-tools {
+    gap: 5px;
+  }
+  #play-ui .dive-tools :is(#open-map, #log-toggle, #open-album) {
+    padding-inline: 7px;
+  }
+  #play-ui #log-toggle span {
+    display: none;
+  }
+}
+@media (max-width: 402px) {
+  #play-ui .dive-tools #camera {
+    position: absolute;
+    right: 0;
+    top: 100px;
+    min-width: 64px;
+  }
+  #camera-label {
+    display: inline;
+  }
+  #play-ui .dive-tools #camera svg {
+    width: 17px;
+  }
+  #play-ui #face {
+    max-width: calc(100% - 132px);
+  }
+}
+@media (max-width: 340px) {
+  #play-ui #log-toggle {
+    padding-inline: 5px;
+    font-size: 0.78rem;
+  }
+  #play-ui #open-album {
+    padding-inline: 5px;
+    font-size: 0.78rem;
+  }
+  .dive .instruments {
+    min-width: 139px;
+    font-size: 0.72rem;
+  }
+}
+@media (pointer: coarse), (max-width: 720px) {
+  #meter,
+  #print {
+    bottom: calc(var(--hud-b) + 106px);
+  }
+  #play-ui #shutter {
+    padding-inline: 10px;
+  }
+  #play-ui #zoom {
+    min-width: 48px;
+    padding-inline: 5px;
+    font-size: 0.8rem;
+  }
+  .exposure {
+    gap: 7px;
+    bottom: calc(var(--hud-b) + 20px);
+  }
+}
+@media (max-width: 379px) {
+  #shutter span {
+    display: none;
+  }
+  .exposure {
+    left: 52%;
+    gap: 4px;
+  }
+  #play-ui #shutter {
+    padding-inline: 6px;
+    font-size: 0.85rem;
+  }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  #meter,
+  #print {
+    bottom: calc(var(--hud-b) + 54px);
+    max-width: calc(100vw - 236px);
+    padding: 5px 9px;
+    font-size: 0.85rem;
+    gap: 2px 6px;
+  }
+  .exposure {
+    bottom: var(--hud-b);
+  }
+  #play-ui .exposure button {
+    min-height: 44px;
+  }
+  #finder small {
+    font-size: 0.76rem;
+  }
+  #proof {
+    width: 48px;
+    height: 35px;
+  }
+  .brackets {
+    height: 35vmin;
+  }
+}
+@media (max-height: 400px) and (min-width: 610px) {
+  #meter,
+  #print {
+    bottom: auto;
+    top: var(--hud-t);
+    max-width: calc(100vw - 405px);
+  }
+  #play-ui #camera {
+    padding-inline: 8px;
+  }
+  #camera-label {
+    display: none;
+  }
+}
+@media (max-height: 400px) and (min-width: 610px) and (max-width: 730px) {
+  #meter,
+  #print {
+    max-width: calc(100vw - 460px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #print:not([hidden]) #proof {
+    animation: develop 0.3s ease-out;
+  }
+  @keyframes develop {
+    from {
+      opacity: 0.25;
+      transform: translateY(5px) rotate(-10deg);
+    }
+  }
+}

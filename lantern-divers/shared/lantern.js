@@ -1,6 +1,7 @@
 // Optional field notes live on this device. Only a real crew beacon, received from
 // the room, can make a discovery. No invented movement, pearls or save writes.
 import { dist, lineOpen, airSource, atDock } from "./world.js";
+import { darkroom, subjects, rare } from "./afterglow.js";
 import { whalesong } from "./whalesong.js";
 import { notebook } from "./notebook.js";
 import { routeTo, bearingTarget } from "./navigation.js";
@@ -44,6 +45,8 @@ export function within(d, p) {
 }
 export function lantern(d, store, clock = () => performance.now()) {
   const song = whalesong(d, store);
+  const film = darkroom(store);
+  let photo = null;
   let offset = 0;
   let room,
     lastEcho,
@@ -58,6 +61,7 @@ export function lantern(d, store, clock = () => performance.now()) {
     atlas.save({ best });
   }
   function refresh() {
+    film.refresh();
     atlas.refresh();
     song.refresh();
   }
@@ -68,6 +72,7 @@ export function lantern(d, store, clock = () => performance.now()) {
       // handling a beacon or picking the next guided course, never per tick.
       if (s) refresh();
       room = s?.id;
+      photo = null;
       run = null;
       lead = null;
       lastEcho = null;
@@ -90,6 +95,7 @@ export function lantern(d, store, clock = () => performance.now()) {
         echo.by === s.you &&
         !s.quest &&
         !lead &&
+        !photo &&
         !run &&
         !song.pin &&
         !song.near(echo.at)
@@ -142,6 +148,7 @@ export function lantern(d, store, clock = () => performance.now()) {
     )
       return false;
     lead = null;
+    photo = null;
     song.plot(null);
     run = { index: 0, origin: me.pos, started: null, warp: me.warp };
     return true;
@@ -164,6 +171,8 @@ export function lantern(d, store, clock = () => performance.now()) {
         at: gates[run.index],
         label: `Gate ${run.index + 1}/${gates.length}`,
       });
+    if (photo && !s.quest)
+      return routeTo(d, p, { at: photo.at, label: photo.name });
     if (song.pin && !s.quest)
       return routeTo(d, p, { at: song.pin.at, label: song.pin.name });
     if (lead && !s.quest)
@@ -194,12 +203,30 @@ export function lantern(d, store, clock = () => performance.now()) {
     get lead() {
       return lead;
     },
+    film,
+    get photo() {
+      return photo;
+    },
+    photoCourse(id) {
+      if (id === null) {
+        photo = null;
+        return true;
+      }
+      const item = subjects.find((a) => a.id === id);
+      if (run || !item || (item === rare && !film.rareUnlocked)) return false;
+      lead = null;
+      song.plot(null);
+      photo = item;
+      return true;
+    },
     sail(id) {
       if (run || !song.plot(id)) return false;
+      photo = null;
       lead = null;
       return true;
     },
     track(id) {
+      photo = null;
       song.plot(null);
       lead = wildlife.find((a) => a.id === id) || null;
     },

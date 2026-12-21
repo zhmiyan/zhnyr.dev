@@ -153,7 +153,9 @@ export function controls(stage, stick, rise, sink, { active, act }) {
       }
     } else if (
       !e.repeat &&
-      ["KeyE", "KeyF", "KeyR", "KeyJ", "KeyM"].includes(e.code)
+      ["KeyE", "KeyF", "KeyR", "KeyJ", "KeyM", "KeyV", "KeyB", "KeyZ"].includes(
+        e.code,
+      )
     ) {
       e.preventDefault();
       act(
@@ -163,6 +165,9 @@ export function controls(stage, stick, rise, sink, { active, act }) {
           KeyR: "face",
           KeyJ: "logbook",
           KeyM: "map",
+          KeyV: "camera",
+          KeyB: "album",
+          KeyZ: "zoom",
         }[e.code],
       );
     }

@@ -1,0 +1,175 @@
+import { dist, lineOpen } from "./world.js";
+
+// Radii include the lantern pose. The same centres guide the compass, animation
+// and photographer; none of these cosmetic rewards modify a server journal.
+export const subjects = [
+  {
+    id: "puffer",
+    name: "Honeydrop puffer",
+    at: [1.9, -3.5, -1.4],
+    radius: 0.84,
+    color: "#ffbc54",
+    hint: "Just beyond the pier · 4 m",
+    note: "The pier kids count its freckles to tell the time. It always says five past supper.",
+  },
+  {
+    id: "cuttle",
+    name: "Silkfin cuttle",
+    at: [10, -7.6, -7.6],
+    radius: 1,
+    color: "#ff7996",
+    hint: "East of the keel · 8 m",
+    note: "Two ripples mean hello. Three mean it’s already seen its reflection in your lens.",
+  },
+  {
+    id: "horse",
+    name: "Comet seahorse",
+    at: [1, -15.5, -18.4],
+    radius: 1.07,
+    color: "#66ffe3",
+    hint: "Beyond the stern · 16 m",
+    note: "Every winter a string of these little comets retraces the old ferry route.",
+  },
+  {
+    id: "dragon",
+    name: "Crown sea dragon",
+    at: [-11.5, -7.8, -0.5],
+    radius: 1.32,
+    color: "#d9acff",
+    hint: "The western garden · 8 m",
+    note: "That crown is a nursery. Each little light will swim away on the first tide of spring.",
+  },
+];
+export const rare = subjects.at(-1);
+export function illuminated(d, s, unlocked) {
+  const b = s?.beacon;
+  if (!b || b.until <= s.now) return null;
+  let best = 6,
+    lit = null;
+  for (const a of subjects) {
+    if (a === rare && !unlocked) continue;
+    const gap = dist(a.at, b.at);
+    if (gap <= best && lineOpen(d, b.at, a.at)) {
+      lit = a.id;
+      best = gap;
+    }
+  }
+  return lit;
+}
+// projection is the real camera's normalized device coordinate, including
+// zoom. fill is the diameter relative to the shorter edge of the photo.
+export function grade(d, a, from, { x, y, z }, fill, litId) {
+  const off = Math.max(Math.abs(x), Math.abs(y)),
+    gap = dist(from, a.at);
+  if (
+    !(
+      z >= -1 &&
+      z <= 1 &&
+      off <= 0.78 &&
+      fill >= 0.13 &&
+      fill <= 1.04 &&
+      gap >= 1.6 &&
+      gap <= 7
+    ) ||
+    !lineOpen(d, from, a.at)
+  )
+    return 0;
+  if (off > 0.31 || fill < 0.25 || fill > 0.77) return 1;
+  return litId === a.id ? 3 : 2;
+}
+// One key per plate: a snapshot from an older tab can't replace the book.
+// Up to four compressed portraits and one rolling postcard, never raw pixels.
+const prefix = "lantern-divers/afterglow-v1/";
+const slots = [...subjects, { id: "postcard", name: "Tideglass Harbor" }];
+export const maxImage = 320000;
+function valid(plate, a) {
+  return (
+    plate?.id === a.id &&
+    (a.id === "postcard"
+      ? plate.stars === 0
+      : [1, 2, 3].includes(plate.stars)) &&
+    Number.isFinite(plate.depth) &&
+    plate.depth >= 0 &&
+    plate.depth <= 22 &&
+    typeof plate.image === "string" &&
+    plate.image.length <= maxImage &&
+    /^data:image\/jpeg;base64,\/9j\/[a-z0-9+/]+=*$/i.test(plate.image)
+  );
+}
+export function darkroom(store) {
+  const shots = new Map(),
+    unsaved = new Set();
+  const rareUnlocked = () =>
+    subjects.every((a) => a === rare || shots.has(a.id));
+  const complete = () => rareUnlocked() && shots.has(rare.id);
+  let enabled = true;
+  function save(id, text) {
+    try {
+      store.setItem(prefix + id, text);
+      unsaved.delete(id);
+    } catch {
+      unsaved.add(id);
+    }
+  }
+  function restore(a) {
+    if (unsaved.has(a.id)) return;
+    try {
+      const shot = JSON.parse(store.getItem(prefix + a.id) || "null");
+      if (valid(shot, a)) shots.set(a.id, { ...shot, name: a.name });
+      else shots.delete(a.id);
+    } catch {} // Storage may be disabled or contain an incomplete record.
+  }
+  function refresh() {
+    for (const a of slots) restore(a);
+    if (!rareUnlocked()) shots.delete(rare.id);
+    if (!unsaved.has("wake"))
+      try {
+        enabled = store.getItem(prefix + "wake") !== "off";
+      } catch {}
+  }
+  refresh();
+  return {
+    shots,
+    refresh,
+    get temporary() {
+      return unsaved.size > 0;
+    },
+    get complete() {
+      return complete();
+    },
+    get rareUnlocked() {
+      return rareUnlocked();
+    },
+    get wake() {
+      return complete() && enabled;
+    },
+    wear(value) {
+      if (complete()) {
+        enabled = !!value;
+        save("wake", enabled ? "on" : "off");
+      }
+    },
+    next() {
+      return subjects.find((a) => !shots.has(a.id)) || null;
+    },
+    keep(plate) {
+      let a = slots.find((item) => item.id === plate.id);
+      if (!a || !valid(plate, a) || (a === rare && !rareUnlocked()))
+        return null;
+      restore(a);
+      if (shots.get(a.id)?.stars > plate.stars) a = slots.at(-1);
+      const shot = {
+        id: a.id,
+        name: a.name,
+        depth: plate.depth,
+        lit: !!plate.lit,
+        crew: !!plate.crew,
+        stars: a.id === "postcard" ? 0 : plate.stars,
+        image: plate.image,
+      };
+      shots.set(a.id, shot);
+      save(a.id, JSON.stringify(shot));
+      return a.id;
+    },
+  };
+}

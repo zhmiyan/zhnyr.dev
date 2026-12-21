@@ -6,6 +6,14 @@ A third-person 3D browser diving RPG. The lobby uses an illustrated harbor postc
 
 **Solo** launches immediately. For a **crew**, create a public boat; others open the same page and click Join before the host launches with 2–4 divers. Everyone sees the same request and carrier, can signal an air pocket, and benefits from the strongest lens aboard. The carrier must bring the object back. Each eligible guest gets its reward once. If a carrier disconnects, the object returns to its site; remaining divers keep their expedition. Empty boats close.
 
+## Afterglow · night photography
+
+Choose **Afterglow** on shore to take the first assignment. In any ordinary solo or crew dive, take out your **Camera** (`V`) and use **Album** (`B`) to pick a subject. Track between requests. Tap the compass (`R`) to aim, swim to about 4 m and stop. If it reads “Clear passage”, swim to the turn and aim again. Stowing the camera ends the photo course and brings back the normal action button.
+
+- **Snap** (`E` or left click while steering) takes the photo. Zoom (`Z`) changes the actual lens. A visible subject within 7 m earns a star. Center it at a good size for two. For three, use **Pulse** (`F`) in clear water within 6 m and catch its glowing pose before the beacon fades. A crewmate can light the scene for you. The shutter and album are yours alone.
+- Three different portraits reveal a fourth subject. Photograph all four to unlock the **aurora wake**. Stow the camera and swim to see it. You can switch it off in the album. Low air or recall puts the camera away. The dive continues while you read.
+- The album keeps the best rating per subject (a tie replaces the photo) and one rolling postcard for other shots, including crew pictures or a lower-rated retake. **Download** prints the actual shot without the HUD. The camera only reads game pixels. Nothing is uploaded. Photos and the wake live in this browser, separately from server journals. If storage is unavailable, download your pictures before leaving the tab.
+
 ## Whalesong · an optional voyage
 
 Choose **Whalesong** on shore to begin or continue solo. To play together, create or join a crew, launch and choose **Map** (`M`, also in Logbook) between requests. Each diver can pick a different pin. The chart shows the crew, the dock, air pockets and your next bearing. Clear the pin to resume normal commissions. Opening the map releases the mouse but does not pause air use.
@@ -41,10 +49,14 @@ On a CPU-only test host, `QA_DPR=0.65 npm run test:browser` reduces drawing buff
 Focused browser checks against a running game:
 
 - `npm run test:reentry` leaves and rejoins solo dives on the same page, checks changing and clearing a course, and compares WebGL buffer and vertex array counts after warm-up.
+- `npm run test:photo` uses the camera through a full night route, checks the saved frames, downloads a postcard and returns to normal quests.
+- `npm run test:photo-crew` takes a crew-lit photo on an emulated phone and checks separate albums after rotating and leaving the boat.
 - `npm run test:song` follows the instruments with normal swimming controls, retries a missed note, switches from clicking the keys to playing by number, completes the concert and verifies the companion settings after a reload.
 - `npm run test:song-crew` uses two separate profiles. It verifies independent map pins, shared recordings, two-thumb input, host departure and resuming the missing call from a tab that was open before either discovery. Use a local test server by default; a crew in the live game is public.
 
 ## Code map
+
+- `shared/afterglow.js` defines subjects, beacon range, composition and bounded photo storage. `client/viewfinder.js` copies a rendered frame on demand. `client/album.js` handles the prints. `client/flashfin.js` and `client/nightreef.js` build the animals and their gardens.
 
 - `shared/notebook.js` refreshes browser notes and rewards when joining a boat. Idle tabs also follow changes on shore. A private tab can play without storage, but its in-memory discoveries cannot travel to another tab.
 - `content/soundings.js` defines the sites, motifs and coat colors. `shared/whalesong.js` handles recordings and verse checkpoints. `client/chart.js` draws the map, `song-ui.js` runs playback and input, and `sanctuary.js` renders the instruments and moonwhales.

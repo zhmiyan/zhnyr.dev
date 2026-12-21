@@ -15,11 +15,25 @@ test("a new browser build pins local assets without packaging the room server or
   try {
     assert.equal(run().status, 0, "build the browser-only delivery");
     const html = await readFile(join(out, "entry.html"), "utf8");
-    for (const f of ["main.js", "style.css", "dive.css", "song.css"])
+    for (const f of [
+      "main.js",
+      "style.css",
+      "dive.css",
+      "song.css",
+      "finder.css",
+      "album.css",
+    ])
       assert.ok(html.includes(`"./ui/${rev}/${f}"`));
     for (const path of [
       "song.css",
       "song-ui.js",
+      "viewfinder.js",
+      "album.js",
+      "nightreef.js",
+      "flashfin.js",
+      "shared/afterglow.js",
+      "finder.css",
+      "album.css",
       "chart.js",
       "sanctuary.js",
       "shared/whalesong.js",

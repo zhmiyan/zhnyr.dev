@@ -350,7 +350,7 @@ export function buildDistrict(scene, d) {
   pin.visible = false;
   return {
     items,
-    tick(time, state, local, right, camera, racing) {
+    tick(time, state, local, right, camera, racing, photographing) {
       sea.material.uniforms.t.value = time;
       const lens = state?.beam || 1,
         reach = d.lenses[Math.min(lens, d.lenses.length) - 1].reach;
@@ -374,7 +374,7 @@ export function buildDistrict(scene, d) {
         if (pose !== q.at) mesh.lookAt(camera.position);
         else mesh.rotation.set(0, 0.35 + time * 0.85, 0);
       }
-      moor.visible = !racing && local.y > -5;
+      moor.visible = !photographing && !racing && local.y > -5;
       for (let i = 0; i < 60; i++) {
         const p = d.pockets[i % d.pockets.length].at,
           a = i * 2.4 + time * 0.34;
@@ -406,8 +406,12 @@ export function buildDistrict(scene, d) {
         dummy.updateMatrix();
         tails.setMatrixAt(i, dummy.matrix);
       }
+      // The schooling fish pass straight through the puffer's display. Give
+      // the portrait a clean silhouette without removing the shoal by day.
+      fish.visible = tails.visible = !photographing;
       fish.instanceMatrix.needsUpdate = tails.instanceMatrix.needsUpdate = true;
-      pin.visible = !!state?.beacon && state.beacon.by !== state.you;
+      pin.visible =
+        !photographing && !!state?.beacon && state.beacon.by !== state.you;
       if (pin.visible) {
         pin.position.fromArray(state.beacon.at);
         pin.rotation.y = time;

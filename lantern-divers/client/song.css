@@ -1,5 +1,5 @@
 /* The chart and score share the logbook's paper, type and ink. */
-#whalesong {
+:is(#whalesong, #afterglow) {
   width: 100%;
   color: #b0f6e3;
   justify-content: flex-start;
@@ -11,21 +11,21 @@
   margin: -5px 0 0;
   box-shadow: inset 0 0 26px #33e8ea0d;
 }
-#whalesong:hover {
+:is(#whalesong, #afterglow):hover {
   background: #144558;
 }
-#whalesong > span {
+:is(#whalesong, #afterglow) > span {
   font:
     italic bold 1.35rem/1.15 Georgia,
     serif;
   color: var(--paper);
 }
-#whalesong > span:last-child {
+:is(#whalesong, #afterglow) > span:last-child {
   margin-left: auto;
   color: var(--amber);
   font-size: 1.7rem;
 }
-#whalesong small {
+:is(#whalesong, #afterglow) small {
   display: block;
   font:
     normal 0.8rem/1.4 "Trebuchet MS",
@@ -57,7 +57,7 @@
     opacity: 0.85;
   }
 }
-body:has(#chart[open], #chorus[open])
+body:has(#chart[open], #chorus[open], #album[open])
   :is(#play-ui, .instruments, #touch, #notice, #relic-tag) {
   visibility: hidden;
 }
@@ -396,7 +396,7 @@ body:has(#chart[open], #chorus[open])
   .score {
     padding-inline: 10px;
   }
-  #whalesong {
+  :is(#whalesong, #afterglow) {
     gap: 6px;
     padding-inline: 9px;
   }
@@ -430,7 +430,7 @@ body:has(#chart[open], #chorus[open])
     padding: 10px 15px;
     gap: 15px;
   }
-  #whalesong {
+  :is(#whalesong, #afterglow) {
     margin-top: 0;
   }
 }
