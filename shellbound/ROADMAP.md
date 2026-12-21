@@ -2,7 +2,7 @@
 
 Read this and [README](README.md) first. Keep this as the **one** progress file. From the repo root, check `git fetch origin main`, `git log --oneline origin/main -- shellbound`, `git status -sb` and `git log origin/main..HEAD`. Use milestone tags in commit subjects. Update this page alongside the work, verify the remote tree after each push, and drop obsolete notes.
 
-**Resume: Lanternwake 1.1 live at `200516c`.** [Play](https://zhnyr.dev/shellbound/) · [Push history](https://github.com/zhmiyan/zhnyr.dev/commits/main/shellbound/). Start new work from current `origin/main`. Saves use schema v2; do not roll the server back to a v1-only reader once any v2 journals are written.
+**Resume: S10 · Tidepost 1.2 in progress. Lanternwake 1.1 live at `200516c`.** [Play](https://zhnyr.dev/shellbound/) · [Push history](https://github.com/zhmiyan/zhnyr.dev/commits/main/shellbound/). Start new work from current `origin/main`. Saves use schema v2; do not roll the server back to a v1-only reader once any v2 journals are written.
 
 ## First journey
 - [x] S1 · `da86204` Rules. Tested a first harvest → meal → new biome → picnic bench. One command engine, no server or renderer imports.
@@ -16,7 +16,13 @@ Read this and [README](README.md) first. Keep this as the **one** progress file.
 - [x] S7 · `200516c` Playable update. Emulated phone solo trip, seven moves, dye, bench relocation and reload. Two profiles shared a flight and retained their dyes and balances. Existing solo, touch and crew flows passed. Checked the animated Hollow on reload after a reduced-motion trip.
 - [x] S8 · Release. All 24 tests passed. Verified the private SQLite snapshot and round-tripped every journal with the v2 reader. No players were connected at cutover. Verified S5–S7 on GitHub, all public assets against the build, the homepage link and the HTTPS solo and two-pilot flights. Both pilots kept their silk and dye after reconnecting; the visitor saw the moved bench. Phone checks used emulation.
 
-**Next candidate:** preview the selected decoration on the 3D deck before placing it. Keep the six named spots and preserve saved layouts.
+## Tidepost · 1.2
+- [x] S9 · Seaside post. Grow corn, visit Saltbell Cove, meet Button, earn six postmarks, cook, buy hats, send keepsake mail and run daily deliveries. v1/v2 inventory and timers preserved in tests. Fresh solo garden → every postmark → crown. Two real sockets exchanged mail and reopened the inbox. Local milestone only until integration.
+- [ ] S10 · Sea life and sandbar. Record regional fish, earn pearls, hunt treasure by clues alone or with a friend. Check contribution, late join and replay rules.
+- [ ] S11 · Coast, models, art and touch UI. Check real actions, layout, solo restore and co-op including an occupied deck. Publish only together after integration.
+- [ ] S12 · Snapshot and validate journals, deploy when idle, verify public play, record pushes. Keep earlier stories and existing links.
+
+**Later:** Preview selected decorations on the 3D deck. Keep six named spots and existing layouts.
 
 ## Decisions
 - Shared simulation, separate solo and online journals. Online clients send intent, never inventory. No account required. Never discard an unreadable save to start fresh.

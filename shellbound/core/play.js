@@ -5,8 +5,9 @@ import { lookup, check } from './rules.js';
 import { caravan } from './caravan.js';
 import { ruins, visibleRuin } from './ruins.js';
 import { flights } from './flight.js';
-const personal = { ...actions, ...kitchen, ...workshop };
-const shared = { ...caravan, ...ruins, ...flights };
+import { post, letters } from './post.js';
+const personal = { ...actions, ...kitchen, ...workshop, ...post };
+const shared = { ...caravan, ...ruins, ...flights, ...letters };
 export function room(homes) {
   return {
     homes,
@@ -25,6 +26,7 @@ export function view(state, seat) {
     seat,
     peer: peer
       ? {
+          hat: peer.hat,
           dye: peer.dye,
           lanterns: peer.lanterns,
           positions: layout(peer),
@@ -36,6 +38,7 @@ export function view(state, seat) {
       : null,
     visiting: state.visiting,
     linked: state.linked,
+    bridgeId: state.linked ? state.bridgeId : null,
     offer: state.offer,
     flight: state.flight,
     ruin: visibleRuin(state.ruin),

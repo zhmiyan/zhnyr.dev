@@ -54,6 +54,7 @@ export function directory(store, draw) {
           'bridge',
           'offer',
           'accept',
+          'postcard',
           'cancel',
           'enter',
           'flip',

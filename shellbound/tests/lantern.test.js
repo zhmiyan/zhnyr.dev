@@ -23,7 +23,7 @@ const act = (s, seat, type, data = {}, now = 1000) =>
 test('v1 upgrades idempotently: preserve a running garden, companion, bag and packed pieces', () => {
   const old = legacy(),
     h = restore(old);
-  assert.equal(h.version, 2);
+  assert.equal(h.version, 3);
   assert.deepEqual(old, legacy());
   for (const key of Object.keys(old).filter((k) => k !== 'version' && k !== 'bag'))
     assert.deepEqual(h[key], old[key]);
@@ -102,13 +102,13 @@ test('a visitor sees only displayed spots, moves cost nothing, collisions and in
   h.positions.mill = 'bank';
   assert.throws(() => restore(h));
 });
-test('a full deck packs the seventh blueprint, still owned and placeable later', () => {
+test('a full deck packs excess blueprints, still owned and placeable later', () => {
   const h = fresh(1);
   for (const k in h.bag) h.bag[k] = 99;
   let s = room([h]);
   for (const id of Object.keys(plans)) s = act(s, 0, 'make', { id });
   const full = restore(s.homes[0]);
-  assert.equal(full.built.length, 7);
+  assert.equal(full.built.length, Object.keys(plans).length);
   assert.equal(full.shown.length, 6);
   assert.throws(() => act(s, 0, 'toggle', { id: 'balloon' }));
   s = act(s, 0, 'toggle', { id: 'mill' });

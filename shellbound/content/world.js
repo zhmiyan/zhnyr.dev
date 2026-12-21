@@ -4,6 +4,7 @@ export const crops = {
   carrot: { name: 'Carrot', seconds: 22 },
   berry: { name: 'Sunberry', seconds: 30 },
   mint: { name: 'Dewmint', seconds: 20 },
+  corn: { name: 'Sweetcorn', seconds: 18 },
 };
 export const places = {
   meadow: {
@@ -51,6 +52,15 @@ export const places = {
     perk: 'Cook two servings for the price of one',
     sky: 'Fireflies',
   },
+  cove: {
+    name: 'Saltbell Cove',
+    meal: 'corn',
+    find: 'conch',
+    buddy: 'Button',
+    treat: 'conch',
+    perk: 'One extra pearl per postal delivery',
+    sky: 'Sea breeze',
+  },
 };
 export const items = {
   ...Object.fromEntries(Object.entries(crops).map(([id, c]) => [id, c.name])),
@@ -62,6 +72,8 @@ export const items = {
   relic: 'Star shard',
   cap: 'Glowcap',
   silk: 'Glimmer silk',
+  conch: 'Conch',
+  pearl: 'Pearl',
   ...Object.fromEntries(Object.entries(recipes).map(([id, r]) => [id, r.name])),
 };
 export const plans = {
@@ -82,4 +94,16 @@ export const plans = {
   },
   lily: { name: 'Moon lily pond', spot: 'bank', cost: { cap: 2, reed: 1, silk: 2 } },
   balloon: { name: 'Wish balloon', spot: 'sky', cost: { silk: 4, wood: 2, mint: 2 } },
+  postbox: {
+    name: 'Gull postbox',
+    spot: 'porch',
+    cost: { wood: 2, conch: 1 },
+    effect: 'One express delivery per travel day.',
+  },
+  light: {
+    name: 'Saltbell light',
+    spot: 'ridge',
+    cost: { pearl: 4, opal: 2, reed: 2 },
+    effect: 'An extra pearl for every express delivery.',
+  },
 };

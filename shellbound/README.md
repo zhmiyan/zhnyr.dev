@@ -46,6 +46,12 @@ After one visit to Glowcap Hollow, launch a lantern from any biome. Tap the outl
 
 Run the full reduced-motion set with `npm run test:browser` or isolate `CHECK=festival` (solo, touch, move and reload) and `CHECK=relay` (paired flight, bonus, dye, visitor and rejoin). Run `CHECK=motion npm run test:browser` separately for the moving scene and stable trail controls. `client/festival.js` owns the new pages; `client/scene/cottage.js` owns anchor coordinates and local models. The art and sky are bundled, no external requests required.
 
+## Tidepost · seaside post
+
+`content/post.js` holds the six local errands, postcard wishes, express rotation and hat prices. `core/post.js` verifies the address and costs before it awards a stamp. Each in-game day (a trip, not a real date) offers one express order after building a Gull postbox. A Saltbell light adds a pearl to express orders; Button adds one to every delivery while traveling with you. Packed buildings keep their perks. **Tidepost → Hats** spends pearls once per hat. You can wear purchased hats again for free.
+
+`postcard` needs an active bridge, its current ID and a postmark the sender earned. Only fixed wishes from the catalog can cross. Each recipient keeps one card per port and earns one pearl per new card. Old bridge requests and duplicate deliveries are rejected. The owner’s book and inbox are private; the other traveler can see the equipped hat. Schema v3 upgrades in order, first v1 → v2 and then v2 → v3, without replacing any old bag balances.
+
 ## Operations
 
 [Play on zhnyr.dev](https://zhnyr.dev/shellbound/) · `deploy/nginx.conf` is scoped to this route; `deploy/shellbound.service` binds a room worker to loopback port 17981. `health` returns a player count; do not restart occupied rooms for static changes.

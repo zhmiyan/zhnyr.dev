@@ -47,7 +47,12 @@ export const actions = {
     const n = home.pet === 'lake' ? 2 : 1;
     home.bag.fish += n;
     home.stats.fish += n;
-    return `+${n} Moonfin!`;
+    const extra = home.chowder > 0;
+    if (extra) {
+      home.chowder--;
+      home.bag.pearl++;
+    }
+    return `+${n} Moonfin!${extra ? ' +1 pearl.' : ''}`;
   },
   harvest(home, { slot }, now) {
     const bed = home.beds[slot];
@@ -61,7 +66,8 @@ export const actions = {
   travel(home, { id }, now) {
     const dest = lookup(places, id);
     check(id !== home.place, 'Already here.');
-    spend(home, { [dest.meal]: 1 });
+    if (freeTrip(home, id)) home.pass--;
+    else spend(home, { [dest.meal]: 1 });
     home.place = id;
     home.day++;
     home.lanterns = false;
@@ -72,3 +78,7 @@ export const actions = {
     return `Puddle carried you to ${dest.name}!`;
   },
 };
+
+export function freeTrip(home, id) {
+  return home.pass > 0 && home.visited.includes(id);
+}

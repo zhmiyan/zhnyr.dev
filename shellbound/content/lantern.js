@@ -1,5 +1,15 @@
 // IDs in this catalog persist in both kinds of journal.
 export const recipes = {
+  chowder: {
+    name: 'Pier chowder',
+    cost: { corn: 1, fish: 1 },
+    effect: 'A bonus pearl on each of your next three successful reels.',
+  },
+  taffy: {
+    name: 'Honey taffy',
+    cost: { corn: 1, honey: 1 },
+    effect: 'Your next two trips to familiar places cost no food.',
+  },
   pie: {
     name: 'Pocket pie',
     cost: { potato: 1, carrot: 1 },

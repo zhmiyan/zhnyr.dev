@@ -9,6 +9,7 @@ export const caravan = {
   bridge(state) {
     check(state.homes.length === 2 && !state.linked, 'Wait for a neighbor.');
     state.linked = true;
+    state.bridgeId = state.serial = (state.serial ?? 0) + 1;
     return 'A bridge between two homes!';
   },
   cross(state, seat) {

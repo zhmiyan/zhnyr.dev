@@ -18,7 +18,7 @@ test(
       app.close();
     });
     const rooms = async () => (await fetch(base + 'rooms')).json();
-    async function join(id, cookie, version = 2) {
+    async function join(id, cookie, version = 3) {
       cookie ??= (
         await fetch(base + 'session', { method: 'POST', headers: { Origin: origin } })
       ).headers
@@ -60,7 +60,12 @@ test(
     };
     await both(a, 'harvest', { slot: 0 });
     await both(b, 'harvest', { slot: 1 });
-    await both(a, 'bridge');
+    const linked = await both(a, 'bridge');
+    await both(b, 'gather');
+    await both(b, 'deliver', { id: 'meadow' });
+    const card = { id: 'meadow', wish: 'snacks', bridge: linked.bridgeId };
+    await both(b, 'postcard', card);
+    assert.equal((await b.act('postcard', card)).kind, 'error');
     assert.ok((await both(b, 'cross')).visiting[1]);
     const swap = { give: 'potato', want: 'carrot' };
     const order = await both(a, 'offer', swap);
@@ -82,6 +87,13 @@ test(
     assert.equal((await rooms())[0].id, room.id);
     const again = await join(room.id, a.cookie);
     assert.equal(again.state.home.bag.relic, 1);
+    assert.equal(again.state.home.bag.pearl, 1);
+    assert.deepEqual(again.state.home.inbox, [{ id: 'meadow', wish: 'snacks' }]);
+    const connected = b.read();
+    const bridge = await again.act('bridge');
+    await connected;
+    assert.notEqual(bridge.bridgeId, card.bridge);
+    assert.equal((await b.act('postcard', card)).kind, 'error');
     assert.equal(again.state.home.bag.carrot, 1);
     assert.equal((await again.act('accept', { id: order.offer.id })).kind, 'error');
   },

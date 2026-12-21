@@ -1,6 +1,29 @@
 import { items, places, plans, crops } from '../content/world.js';
 import { dyes, spots } from '../content/lantern.js';
-export const journalVersion = 2;
+import { hats, routes, wishes } from '../content/post.js';
+export const journalVersion = 3;
+function seaside() {
+  return {
+    hat: 'none',
+    hats: ['none'],
+    stamps: [],
+    inbox: [],
+    hunts: 0,
+    orders: 0,
+    orderDay: 0,
+    pass: 0,
+    chowder: 0,
+  };
+}
+function toV3(old) {
+  return {
+    ...old,
+    ...seaside(),
+    version: 3,
+    bag: { ...old.bag, corn: 0, conch: 0, pearl: 0, chowder: 0, taffy: 0 },
+  };
+}
+
 function additions() {
   return {
     positions: {},
@@ -20,7 +43,7 @@ function upgrade(old) {
     ...old,
     ...additions(),
     positions,
-    version: journalVersion,
+    version: 2,
     bag: { ...old.bag, mint: 0, cap: 0, pie: 0, tea: 0, bun: 0, soup: 0, silk: 0 },
   };
 }
@@ -28,6 +51,7 @@ export function fresh(now) {
   return {
     version: journalVersion,
     ...additions(),
+    ...seaside(),
     day: 1,
     place: 'meadow',
     bag: Object.fromEntries(Object.keys(items).map((id) => [id, 0])),
@@ -49,12 +73,31 @@ export function restore(record) {
     record.built.every((id) => typeof id === 'string')
   )
     record = upgrade(record);
+  if (record?.version === 2) record = toV3(record);
   const count = (n) => Number.isSafeInteger(n) && n >= 0;
   const list = (arr, table) =>
     Array.isArray(arr) && arr.every((x) => typeof x === 'string' && Object.hasOwn(table, x));
   if (
     !(
       record?.version === journalVersion &&
+      list(record.hats, hats) &&
+      record.hats.includes('none') &&
+      record.hats.includes(record.hat) &&
+      new Set(record.hats).size === record.hats.length &&
+      list(record.stamps, routes) &&
+      new Set(record.stamps).size === record.stamps.length &&
+      record.stamps.every((id) => record.visited?.includes(id)) &&
+      Array.isArray(record.inbox) &&
+      record.inbox.every((c) => list([c?.id], routes) && list([c?.wish], wishes)) &&
+      new Set(record.inbox.map((c) => c.id)).size === record.inbox.length &&
+      count(record.hunts) &&
+      count(record.orders) &&
+      count(record.orderDay) &&
+      record.orderDay <= record.day &&
+      count(record.pass) &&
+      record.pass <= 2 &&
+      count(record.chowder) &&
+      record.chowder <= 3 &&
       count(record.tea) &&
       record.tea <= 3 &&
       typeof record.warm === 'boolean' &&
