@@ -34,13 +34,22 @@ import { needsWorkshop } from "./shared/navigation.js";
 export function makeHud(guide) {
   const species = wildlife.map((a) => {
     const li = document.createElement("li"),
+      entry = document.createElement("span"),
+      name = document.createElement("strong"),
       info = document.createElement("span"),
       button = document.createElement("button");
+    entry.append(name, info);
     button.dataset.track = a.id;
-    li.append(info, button);
+    li.append(entry, button);
     $("species").append(li);
-    return { a, info, button };
+    return { a, name, info, button };
   });
+  function fieldHint(target) {
+    if (target.via) return `Tracking · ${guide.lead.name}`;
+    return guide.found.has(guide.lead.id)
+      ? "Field guide · charted"
+      : "Field guide · pulse up close";
+  }
   let clockId;
   function syncClock() {
     const ms = guide.elapsed();
@@ -120,7 +129,7 @@ export function makeHud(guide) {
                 ? `Carrying ${q.item}`
                 : q.name
               : guide.lead
-                ? "Field guide · pulse up close"
+                ? fieldHint(tar)
                 : s.chapterDone && !next
                   ? "Harbor restored"
                   : next?.name || d.title,
@@ -129,12 +138,19 @@ export function makeHud(guide) {
         "atlas-count",
         `Field guide · ${guide.found.size}/${wildlife.length}`,
       );
-      for (const { a, info, button } of species) {
-        const value = `${a.name} — ${guide.found.has(a.id) ? a.note : a.hint}`;
-        if (info.textContent !== value) info.textContent = value;
+      for (const { a, name, info, button } of species) {
+        const found = guide.found.has(a.id),
+          value = found ? a.note : a.hint;
+        if (info.textContent !== value) {
+          name.textContent = found ? `${a.name} · charted` : a.name;
+          info.textContent = value;
+        }
         const tracking = guide.lead === a,
           label = tracking ? "Unpin" : "Track";
-        if (button.textContent !== label) button.textContent = label;
+        if (button.textContent !== label) {
+          button.textContent = label;
+          button.setAttribute("aria-label", `${label} ${a.name}`);
+        }
         button.disabled = !!(q || run) && !tracking;
       }
       const trial = s.mode === "solo" && s.chapterDone;

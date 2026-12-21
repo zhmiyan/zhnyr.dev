@@ -10,7 +10,8 @@
     "start": "node server/main.js",
     "test": "node --test tests/*.test.js",
     "test:browser": "node scripts/playthrough.mjs",
-    "test:mouse": "node scripts/mouse-check.mjs"
+    "test:mouse": "node scripts/mouse-check.mjs",
+    "test:survey": "node scripts/survey-check.mjs"
   },
   "dependencies": {
     "three": "0.187.0",

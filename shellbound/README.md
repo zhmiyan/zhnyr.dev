@@ -1,0 +1,41 @@
+# Shellbound
+
+A small traveling village on a giant snail. [Milestones and resume point](ROADMAP.md) · route `/shellbound/`.
+
+## Module boundaries
+
+- `content/` — authored items, creatures, routes and blueprints. Stable IDs, no UI or runtime state.
+- `core/` — JSON state transitions, time and randomness supplied by the caller. Solo and the online host use the very same rules. No DOM, sockets, database or wall clock.
+- `server/` — public room directory, identity and persistence. Keep transient membership out of saves. Never send private browser identifiers to other players.
+- `client/` — input, views, sound and rendering. Only the session adapter knows where commands run. Art reads state, never grants loot.
+- `tests/` — Node tests for rules and adapters. `scripts/` holds the build and browser checks. Ship the build only, not these directories.
+
+Use Node 24. Work from this folder. Make the smallest change at the appropriate boundary, test through a real action, then update the handoff in the same commit.
+
+## Working with rules
+
+`npm ci` then `npm test`. `play(state, seat, command, nowMs, draw)` either returns a fresh state or throws. A room holds `homes` in seat order. A home is the only durable unit. `fresh` and `restore` in `core/save.js` own the schema; for a change in shape, add an explicit migration and a test restoring the previous version. Never change the meaning of an ID in a released save.
+
+`content/world.js` owns ingredients, routes and costs. Register new commands in the narrowest action table. Grant rewards in rules, never on a button click or after a network send. Seeds are free so spending the last meal cannot strand a traveler. Crops use elapsed time even while away; changing places ripens all beds. No hunger timer while offline.
+
+## Caravan lifecycle
+
+`POST session` sets a path-scoped, HttpOnly same-browser key. `GET rooms` lists only single-seat caravans by public trail ID. `socket` accepts `start` with an optional ID, then small commands. The server derives seat, time and rolls. One active socket per journal. `core/play.js` projects a player's own inventory, the other deck and only exposed stones. Trade IDs and both balances are checked on acceptance. The store commits changed homes together **before** publish. A departing player takes their save; pending trade and bridge disappear. The last player can finish the vault alone or let someone else join. The last departure drops the room, not the journals.
+
+This is a bounded, single-writer room service (48 rooms × 2 seats configured; not a load benchmark). To scale beyond one process, first partition ownership of both rooms and active journals; never put independent writers behind round robin. Sessions are browser-local, not accounts. SQLite uses WAL. With the service identity, `node scripts/backup.mjs source.sqlite unused.sqlite` takes an online snapshot. Restore to a **separate** location and verify it before cutting over; never copy a live DB without its WAL or overwrite a running database.
+
+## Play and test
+
+`npm run build && npm start` → <http://127.0.0.1:18783/shellbound/>. Development uses `local.sqlite` (or `SAVE_DB=:memory:`) and a flat preview of `dist/`. No online endpoint is contacted when playing solo. `npm run test:browser` spins up its own in-memory service; install Playwright Chromium or set `CHROME` to a local Chromium binary. Use `CHECK=solo`, `touch` or `crew` for one scenario; use `BASE=https://zhnyr.dev/shellbound/` only for a deliberate live smoke with isolated profiles. Screenshots go to ignored `qa/` or `SHOTS`. The suite uses reduced motion for software GPUs. Test the moving scene separately.
+
+Tap the garden, cottage or snail, or use the six toolbar actions. Drag to orbit; wheel zooms. The book hint leads to the next goal; the backpack holds a journal and inventory. Menu → Return to title leaves a caravan. Keyboard: Tab and Enter for buttons, Esc to close a page. In Play together, create or join a public two-player trail. Use the travelers button to bridge, visit and trade. Open Ruins on both devices. Misses cost light; losing never destroys a home. Solo saves and online saves are separate; clearing site data loses access to both.
+
+`client/session.js` supplies the same projected state to `main.js` from storage or the network. `homestead.js` and `expedition.js` compose views, `guide.js` suggests the next task. `scene/` is a lazy, replaceable Three.js diorama; use `shapes.js` batches for geometry, `deck.js` for deck layout and `valley.js` for biome palettes. A new recipe using `plans` already has cost, journal, action and workshop support; add its visible model in `cottage.js` and exercise it in `tests/journey.test.js`. The data-only fixture there checks the boundary. Keep asset URLs relative. The title illustration is original generated key art, separate from the playable meshes; the build includes the font, three.js and icon licenses.
+
+## Operations
+
+[Play on zhnyr.dev](https://zhnyr.dev/shellbound/) · `deploy/nginx.conf` is scoped to this route; `deploy/shellbound.service` binds a room worker to loopback port 17981. `health` returns a player count; do not restart occupied rooms for static changes.
+
+1. Build and test from a reviewed revision. Only `dist/` is public. Install its hashed files and licenses into `/var/www/zhnyr.dev/shellbound/` first; replace `index.html` by a same-filesystem rename last. Keep the last entry and hashed assets available for rollback and already open pages.
+2. For server changes, stage `core/`, `content/`, `server/`, the package manifests and production-only dependencies (`npm ci --omit=dev --ignore-scripts` in a separate staging directory) in `/opt/shellbound/releases/<revision>/`. Keep each release read-only to the service. Snapshot `/var/lib/shellbound/villages.sqlite` first. Change the `current` symlink atomically when empty. Keep the previous release; roll back the link only with a compatible schema. If the schema changed, test a restore before releasing.
+3. Validate nginx before reload. Verify the slash redirect, public headers, `health`, a solo trip and an isolated two-profile trade with reload. Update the handoff and compare the shipped source against the pushed game tree. Never publish QA, dependencies or save files through nginx.

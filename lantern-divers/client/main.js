@@ -1,4 +1,4 @@
-import { controls } from "./input.js";
+import { bindDiveAction, controls } from "./input.js";
 import { district as d, airSource } from "./shared/world.js";
 import { lantern, seconds } from "./shared/lantern.js";
 import { soundscape } from "./sound.js";
@@ -269,14 +269,12 @@ $("solo").onclick = () => enter({ type: "solo" });
 $("create").onclick = () => enter({ type: "create" });
 for (const [id, event] of [
   ["interact", "interact"],
-  ["upgrade", "upgrade"],
   ["face", "face"],
-  ["recall", "recall"],
-  ["ping", "ping"],
   ["pulse", "ping"],
-  ["launch", "launch"],
 ])
-  $(id).onclick = () => act(event);
+  bindDiveAction($(id), () => act(event));
+for (const id of ["upgrade", "recall", "ping", "launch"])
+  $(id).onclick = () => act(id);
 $("cancel-crew").onclick = $("leave").onclick = () => {
   intent++;
   const w = ws;

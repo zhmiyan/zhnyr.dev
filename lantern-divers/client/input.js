@@ -18,6 +18,27 @@ export function stickAxes(x, y) {
   const gain = Math.min(1, (r - dead) / (1 - dead)) / r;
   return [x * gain, y * gain];
 }
+// Browsers may omit the second finger's click while the swim stick is held.
+// Only that finger acts on contact. Single taps can still slide off to cancel.
+export function bindDiveAction(button, fire) {
+  let handled = null;
+  button.addEventListener("pointerdown", (e) => {
+    handled = null;
+    if (e.pointerType !== "touch" || e.isPrimary || button.disabled) return;
+    handled = e.pointerId;
+    e.preventDefault();
+    fire();
+  });
+  button.addEventListener("click", (e) => {
+    if (
+      button.disabled ||
+      (e.pointerType === "touch" && e.pointerId === handled)
+    )
+      return;
+    fire();
+  });
+}
+
 // Translation and heading are shared across desktop, keyboard-only and touch input.
 export function controls(stage, stick, rise, sink, { active, act }) {
   const held = new Set();

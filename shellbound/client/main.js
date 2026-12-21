@@ -1,0 +1,292 @@
+import { places } from '../content/world.js';
+import { biteWindow } from '../core/home.js';
+import { solo, online } from './session.js';
+import { goal } from './guide.js';
+import { crew, ruin } from './expedition.js';
+import { garden, trail, map, shop, bag, fish } from './homestead.js';
+import { toggleSound, chime } from './sound.js';
+import { $, icon, detail, el, button, tool, link, command, note, row } from './ui.js';
+const pages = { garden, trail, map, shop, bag, fish, crew, ruin, menu };
+const titles = {
+  garden: 'Kitchen garden',
+  trail: 'Along the trail',
+  map: 'Feed Puddle',
+  fish: 'Go fishing',
+  bag: 'Field journal',
+  shop: 'Workshop',
+  ruin: 'Starlight ruins',
+  crew: 'Caravan',
+  menu: 'Field notes',
+  lobby: 'Play together',
+};
+const dialog = $('dialog'),
+  body = $('#pages'),
+  world = $('#world'),
+  message = $('#message');
+let session,
+  state,
+  scene,
+  current,
+  offset = 0,
+  sound = false,
+  draft = {},
+  timer,
+  busy = false,
+  lastTick,
+  refreshing = false;
+const now = () => Date.now() + offset;
+const send = (cmd) => session?.send(cmd);
+const act = command(send);
+function notify(text) {
+  if (!text) return;
+  clearTimeout(timer);
+  const node = dialog.open ? message : $('#notice');
+  node.textContent = text;
+  timer = setTimeout(() => (node.textContent = ''), 3200);
+}
+function dismiss() {
+  dialog.close();
+  current = null;
+  message.textContent = '';
+}
+function show(id) {
+  current = id;
+  message.textContent = '';
+  $('#notice').textContent = '';
+  $('#heading').textContent = titles[id];
+  if (id === 'lobby') lobby();
+  else renderPage();
+  if (!dialog.open) dialog.showModal();
+  body.scrollTop = 0;
+}
+function renderPage() {
+  if (!current || !state || !pages[current]) return;
+  const scroll = body.scrollTop,
+    focus = [...body.querySelectorAll('button,select')].indexOf(document.activeElement);
+  body.replaceChildren(...pages[current]({ h: state.home, state, act, send, now: now(), draft }));
+  body.scrollTop = scroll;
+  if (focus >= 0) body.querySelectorAll('button,select')[focus]?.focus({ preventScroll: true });
+}
+function menu() {
+  const controls = [
+    note(
+      'Tap the garden, cottage or Puddle. Drag to look around. Use the trail hint for your next task.',
+    ),
+    note(
+      state.room
+        ? `Public caravan ${state.room}. Online progress saves in this browser, separate from solo. Each traveler keeps their own home.`
+        : 'Solo progress saves in this browser, separate from your online village.',
+    ),
+    link('Field journal', 'bag', 'bag'),
+  ];
+  if (document.fullscreenEnabled)
+    controls.push(
+      button(
+        document.fullscreenElement ? 'Exit fullscreen' : 'Fullscreen',
+        async () => {
+          try {
+            if (document.fullscreenElement) await document.exitFullscreen();
+            else await document.documentElement.requestFullscreen();
+            renderPage();
+          } catch {
+            notify('Fullscreen isn’t available here.');
+          }
+        },
+        '',
+        'screen',
+      ),
+    );
+  controls.push(button('Return to title', () => leave(), '', 'leave'));
+  return controls;
+}
+function paint() {
+  const h = state.home,
+    [text, next] = goal(h);
+  $('#place').replaceChildren(
+    icon(h.place),
+    detail(places[h.place].name, `Day ${h.day} · ${places[h.place].sky}`),
+    icon('next'),
+  );
+  $('#quest').replaceChildren(icon('book'), text);
+  $('#quest').dataset.panel = next;
+  const tools = [];
+  if (state.room) {
+    const b = tool('Caravan', () => show('crew'), 'crew');
+    b.id = 'crew';
+    b.classList.toggle('ping', !!state.offer || (!!state.peer && !state.linked));
+    tools.push(b);
+  }
+  tools.push(
+    tool('Field journal', () => show('bag'), 'bag'),
+    tool(
+      sound ? 'Mute' : 'Sound on',
+      () => {
+        sound = toggleSound();
+        paint();
+      },
+      sound ? 'on' : 'off',
+    ),
+    tool('Menu', () => show('menu'), 'menu'),
+  );
+  $('#tools').replaceChildren(...tools);
+  $('#dock [data-panel=ruin]').classList.toggle('ping', !!state.ruin && !state.ruin.end);
+}
+async function display() {
+  world.hidden = false;
+  $('#title').hidden = true;
+  $('#hud').hidden = false;
+  world.dataset.place = state.home.place;
+  try {
+    const { mount } = await import('./scene/stage.js');
+    if (state && !scene) {
+      scene = mount(world, show);
+      scene.sync(state, now());
+    }
+  } catch (e) {
+    world.classList.add('paper');
+    notify('Illustrated mode · all actions are in the toolbar.');
+    console.warn('3D not available:', e.message);
+  }
+}
+function update(next) {
+  const start = !state,
+    travel = state && state.home.day !== next.home.day,
+    cross = state && state.visiting[state.seat] !== next.visiting[next.seat];
+  offset = next.now ? next.now - Date.now() : 0;
+  state = next;
+  // Leaving a caravan can also send a visitor home. Keep unrelated tasks open.
+  if (start || travel || (cross && current === 'crew' && next.linked)) dismiss();
+  if (start) {
+    busy = false;
+    display();
+  }
+  world.dataset.place = state.home.place;
+  scene?.sync(next, now());
+  paint();
+  renderPage();
+  notify(next.notice);
+  if (next.notice) chime(travel ? [392, 494, 587, 784] : [659, 880]);
+}
+function leave(why) {
+  dismiss();
+  busy = false;
+  session?.close();
+  scene?.dispose();
+  scene = session = state = null;
+  draft = {};
+  world.replaceChildren();
+  world.hidden = true;
+  $('#hud').hidden = true;
+  $('#title').hidden = false;
+  $('#notice').textContent = '';
+  notify(why);
+}
+async function join(id) {
+  if (busy) return;
+  busy = true;
+  notify('Opening your caravan…');
+  try {
+    session = await online(id, update, notify, leave);
+  } catch (e) {
+    leave(e.message);
+  }
+}
+async function lobby() {
+  const list = el('div', 'rooms', note('Looking for open trails…'));
+  body.replaceChildren(
+    note('Two travelers, two snails. Public caravans have a separate save from your solo village.'),
+    button('Create caravan', () => join(), 'green', 'snail'),
+    el('h3', '', 'Open caravans'),
+    list,
+  );
+  async function refresh() {
+    if (current !== 'lobby' || !list.isConnected || document.hidden || refreshing || busy) return;
+    refreshing = true;
+    try {
+      const res = await fetch('rooms', { cache: 'no-store', signal: AbortSignal.timeout(6000) });
+      if (!res.ok) throw Error();
+      const rooms = await res.json();
+      if (list.dataset.rooms === JSON.stringify(rooms)) return;
+      list.dataset.rooms = JSON.stringify(rooms);
+      list.replaceChildren(
+        ...rooms.map(({ id }) =>
+          row(
+            detail(id, '1 / 2 travelers'),
+            button('Join', () => join(id), 'green'),
+          ),
+        ),
+      );
+      if (!rooms.length) list.append(note('No open trails yet. Start one above.'));
+    } catch {
+      delete list.dataset.rooms;
+      list.replaceChildren(note('Can’t reach the trail. Retrying…'));
+    } finally {
+      refreshing = false;
+    }
+  }
+  await refresh();
+  const interval = setInterval(() => {
+    if (!list.isConnected || current !== 'lobby') clearInterval(interval);
+    else refresh();
+  }, 3000);
+}
+// Only redraw timed controls at a visible transition, never every animation frame.
+setInterval(() => {
+  if (!state || !current || document.hidden) return;
+  const h = state.home,
+    t = now();
+  let tick;
+  if (current === 'fish')
+    tick = !h.bite ? 'idle' : t < h.bite ? 'wait' : t <= h.bite + biteWindow ? 'bite' : 'miss';
+  else if (current === 'trail' || current === 'garden')
+    tick = [h.forage, ...h.beds.map((b) => b?.ready || 0)]
+      .map((r) => Math.max(0, Math.ceil((r - t) / 1000)))
+      .join();
+  else return;
+  if (tick !== lastTick) {
+    if (tick === 'bite') chime([880, 1175]);
+    lastTick = tick;
+    renderPage();
+  }
+}, 140);
+$('#solo').prepend(icon('snail'));
+$('#online').prepend(icon('crew'));
+$('#close').append(icon('close'));
+$('#solo').onclick = () => {
+  if (busy) return;
+  try {
+    session = solo(update, notify);
+  } catch (e) {
+    leave(e.message);
+  }
+};
+$('#online').onclick = () => show('lobby');
+$('#close').onclick = () => {
+  if (!busy) dismiss();
+};
+dialog.oncancel = (e) => {
+  e.preventDefault();
+  if (!busy) dismiss();
+};
+dialog.onclick = (e) => {
+  if (e.target === dialog && !busy && !dialog.matches(':hover')) dismiss();
+};
+document.addEventListener('click', (e) => {
+  const id = e.target.closest('[data-panel]')?.dataset.panel;
+  if (id && state) show(id);
+});
+document.addEventListener('keydown', (e) => {
+  if (state && !dialog.open && e.key === 'Escape') {
+    e.preventDefault();
+    show('menu');
+  }
+});
+for (const [id, name] of Object.entries({
+  garden: 'Garden',
+  trail: 'Trail',
+  fish: 'Fish',
+  shop: 'Build',
+  map: 'Travel',
+  ruin: 'Ruins',
+}))
+  $('#dock').append(link(name, id, id));

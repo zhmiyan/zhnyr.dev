@@ -537,6 +537,10 @@ body.dive {
   padding-block: 9px;
   border-top: 1px dotted var(--edge);
 }
+#species strong {
+  display: block;
+  color: #174e51;
+}
 #species li button {
   flex-shrink: 0;
 }
