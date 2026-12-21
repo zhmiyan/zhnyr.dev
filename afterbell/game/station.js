@@ -38,7 +38,7 @@ const stops = (rows) =>
     x,
     z,
     pitch,
-    mark: ["I", "II", "III"][i],
+    mark: ["I", "II", "III", "IV", "V", "VI"][i] ?? String(i + 1),
   }));
 export const lines = {
   mothline: {
@@ -58,6 +58,7 @@ export const lines = {
     id: "exchange",
     name: "Chime Exchange",
     sign: "CHIME EXCHANGE",
+    scenery: "hall",
     brief:
       "Two clocks on opposite sides take turns. Watch which ring is coming.",
     sky: 0x685984,
@@ -83,6 +84,7 @@ export const lines = {
     id: "glassroof",
     name: "Glassroof Terminus",
     sign: "GLASSROOF",
+    scenery: "garden",
     brief:
       "The greenhouse clock sends a quick second ring, then takes a breath.",
     sky: 0x69837e,
@@ -100,6 +102,36 @@ export const lines = {
       ["velvet", "cinder"],
       ["ink", "needle", "cinder"],
     ],
+  },
+  pier: {
+    id: "pier",
+    name: "Lantern Pier",
+    sign: "LANTERN PIER",
+    scenery: "lanterns",
+    brief:
+      "Three clocks play a waltz. Dodge the Regent or fight for its stamp.",
+    sky: 0x61446a,
+    floor: 0x474465,
+    route: stops([
+      ["Koi Bridge", "Bridge", 6.35, -2.55, 330],
+      ["Lantern Row", "Lanterns", -6.5, 2.55, 392],
+      ["Sail Loft", "Loft", -4.7, -3.4, 494],
+      ["Moon Ferry", "Ferry", 5.5, 3.35, 659],
+    ]),
+    sources: [
+      { x: 0, z: -1.65 },
+      { x: 3.95, z: 0.5 },
+      { x: -3.8, z: 0.4 },
+    ],
+    beats: [1.7, 1.7, 2.85],
+    speed: 3.25,
+    waves: [
+      ["needle", "ink"],
+      ["cinder", "ink"],
+      ["velvet", "needle", "cinder"],
+      ["ink", "cinder", "needle"],
+    ],
+    guardian: { kind: "regent", x: 0.5, z: 1.4 },
   },
 };
 export const stationFor = (id) =>

@@ -184,7 +184,23 @@ export function makeMoth() {
   const rails = [-1, 1].map((side) =>
     part(tell, "box", 0xff7155, side, 0, 0, 0.07, 0.02, 1, true),
   );
-  return { g, body, wings, tell, target, timer, rails };
+  const crown = new T.Group();
+  body.add(crown);
+  for (const i of [-1, 0, 1])
+    part(
+      crown,
+      "cone",
+      palette.gold,
+      i * 0.15,
+      0.36,
+      0,
+      0.21,
+      i ? 0.28 : 0.42,
+      0.16,
+      true,
+    );
+  part(crown, "drum", palette.amber, 0, 0.25, 0, 0.45, 0.08, 0.38);
+  return { g, body, wings, tell, target, timer, rails, crown };
 }
 export function hoop(c, width = 0.055, inner = 1, end = 2 * Math.PI) {
   const o = new T.Mesh(

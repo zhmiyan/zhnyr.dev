@@ -128,14 +128,14 @@ export function station(scene, level = stationFor()) {
     scene.add(halo);
     return { clock, halo };
   });
-  if (level.id === "exchange") {
+  if (level.scenery === "hall") {
     for (const x of [-5, 5]) {
       box(C.deep, x, 1.6, -8.5, 0.22, 3.2, 0.22);
       box(0xb87b6d, x, 3.1, -8.3, 3.4, 0.22, 1.5);
       label(scene, "TICKET HALL", x, 2.75, -7.9, 2.8, 0.44);
     }
   }
-  if (level.id === "glassroof") {
+  if (level.scenery === "garden") {
     for (let x = -8; x < 9; x += 2) {
       for (const side of [-1, 1]) {
         box(C.teal, x, 1.15, -8.5 + side * 0.9, 0.09, 2.3, 0.09);
@@ -144,6 +144,65 @@ export function station(scene, level = stationFor()) {
       box(C.cream, x, 2.38, -8.5, 0.11, 0.1, 2.2);
     }
     box(C.teal, 0, 2.52, -8.5, 17, 0.13, 0.11);
+  }
+  if (level.scenery === "lanterns") {
+    // Festival lantern strings along the waterfront and mooring posts along the apron.
+    for (const side of [-1, 1]) {
+      for (const x of [1.25, 8.7]) {
+        box(0x632f47, side * x, 1.62, -7.52, 0.21, 3.8, 0.23);
+        box(C.gold, side * x, 3.55, -7.52, 0.34, 0.11, 0.34);
+      }
+      for (let i = 0; i <= 12; i++) {
+        const angle = (Math.PI * i) / 12,
+          x = side * (1.25 + i * 0.62),
+          y = 3.3 - 0.78 * Math.sin(angle);
+        box(
+          C.coal,
+          x,
+          y,
+          -7.52,
+          0.67,
+          0.055,
+          0.06,
+          -side * 0.31 * Math.cos(angle),
+        );
+        if (i % 2 === 1) {
+          a(
+            "orb",
+            i % 4 === 1 ? 0xff8170 : 0xffcf7a,
+            x,
+            y - 0.35,
+            -7.52,
+            0.45,
+            0.62,
+            0.45,
+            0,
+            true,
+          );
+          for (const end of [0.08, 0.61])
+            a("drum", C.coal, x, y - end, -7.52, 0.25, 0.07, 0.25);
+          box(C.gold, x, y - 0.78, -7.52, 0.045, 0.29, 0.04, 0, true);
+        }
+      }
+      for (const x of [2, 5.6, 8.65]) {
+        a("drum", 0x673c4e, side * x, -0.6, 5.45, 0.34, 1.95, 0.34);
+        a("drum", C.amber, side * x, 0.37, 5.45, 0.5, 0.12, 0.5);
+        a("orb", 0xff846c, side * x, 0.65, 5.45, 0.41, 0.51, 0.41, 0, true);
+        a("drum", C.coal, side * x, 0.93, 5.45, 0.34, 0.08, 0.34);
+        for (let j = 0; j < 9; j++)
+          box(
+            j % 2 ? 0xe77862 : 0x9a5557,
+            side * x + 0.12 * Math.sin(j * 2),
+            -1.87,
+            5.4 + 0.42 * j,
+            0.3 + 0.35 * Math.cos(j) ** 2,
+            0.015,
+            0.075,
+            0,
+            true,
+          );
+      }
+    }
   }
   B.finish();
   return { lamps, clocks };

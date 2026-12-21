@@ -39,6 +39,7 @@ export function newShift({ role = "keeper", line = "mothline" } = {}) {
     note: false,
     caught: 0,
     swats: 0,
+    guardianDefeated: false,
     kit: null,
     gear: [],
     train: 0,
@@ -62,16 +63,16 @@ function delivery(s, a) {
   a.p.hp = Math.min(a.p.stats.maxHp, a.p.hp + 1);
   s.enemies.length = 0;
   s.rings.length = 0;
+  s.effects.length = 0;
   s.nextRing = 0.65;
-  s.spawn = 1.7;
+  s.spawn = s.lit === route.length - 1 && stationFor(s.line).guardian ? 0 : 1.7;
   s.waveIndex = 0;
   s.events.push("bell");
-  if (s.lit === 1) s.phase = "choice";
-  else if (s.lit === 2 && s.lit < route.length) s.phase = "shop";
-  else if (s.lit === route.length) {
+  if (s.lit === route.length) {
     s.phase = "boarding";
     s.events.push("tram");
-  }
+  } else if (s.lit === 1) s.phase = "choice";
+  else if (s.lit === 2) s.phase = "shop";
 }
 // Both runtimes use exactly one world step per tick, regardless of crew size.
 function walk(s, p, i, dt) {
@@ -169,7 +170,7 @@ function advance(s, actors, inputs, dt) {
   for (const a of live) {
     const n = s.lit;
     delivery(s, a);
-    if (s.lit !== n) break;
+    if (s.lit !== n) return;
   }
   if (s.phase !== "play") return;
   const bodies = live.map((a) => a.p);

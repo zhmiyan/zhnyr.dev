@@ -1,3 +1,4 @@
+import { species } from "../game/bestiary.js";
 import { online } from "./online.js";
 import { buy, canBuy, canAffordAnother, leaveShop } from "../game/fares.js";
 import { newShift, tick, choose } from "../game/shift.js";
@@ -45,7 +46,7 @@ for (const l of Object.values(lines)) {
 }
 function lineLabel() {
   const l = stationFor($("line").value);
-  set("line-hint", l.brief);
+  set("line-hint", `${l.route.length} bells · ${l.brief}`);
   for (const el of $("itinerary").children) {
     if (el.dataset.stop === l.id) el.setAttribute("aria-current", "step");
     else el.removeAttribute("aria-current");
@@ -152,7 +153,7 @@ const titleCopy = {
     "NIGHT LINE · SOLO OR CO-OP",
     "Afterbell",
     "The last tram",
-    "The night tram has lost its way. Dash through a gold sound wave to catch its note. Carry notes to three station bells to call it home.",
+    "The night tram has lost its way. Dash through a gold sound wave to catch its note. Carry notes to the station bells to call it home.",
   ],
   paused: [
     "OFF DUTY FOR A MOMENT",
@@ -170,13 +171,13 @@ const titleCopy = {
     "SERVICE RESTORED",
     "All aboard!",
     "The last tram made it",
-    "Three bells are ringing. The driver swings the doors open and saves you the warm seat.",
+    "All the bells are ringing. The driver swings the doors open and saves you the warm seat.",
   ],
   lost: [
     "END OF THE LINE",
     "Shift over",
     "The platform fell silent",
-    "The moths got past your fork. Their coral ring appears just before they lunge. Swing early or dash through them.",
+    "Step out of coral circles and lanes. Swing early to interrupt a moth, or dash through the hit.",
   ],
 };
 function sheet(m) {
@@ -219,7 +220,7 @@ function sheet(m) {
     m === "choice"
       ? "The platform waits while you choose."
       : m === "won" || m === "lost"
-        ? `${s.lit}/3 bells · ${s.swats} moths shooed · ${s.clock.toFixed(1)}s`
+        ? `${s.lit}/${stationFor(s.line).route.length} bells · ${s.swats} moths shooed · ${s.clock.toFixed(1)}s`
         : instructions();
   set("guide-copy", extra);
   for (const [id, yes] of Object.entries({
@@ -453,7 +454,10 @@ function paint() {
   set("fares", s.fares + " fares");
   show("crew-state", !!crew);
   if (crew) set("crew-state", crew.seats.length + " keepers · You: " + s.you);
-  set("count", `${s.lit} / 3 bells`);
+  const boss = s.enemies.find((e) => e.boss);
+  show("guardian", !!boss);
+  if (boss) set("guardian", `${species[boss.kind].name} · ${boss.hp} HP`);
+  set("count", `${s.lit} / ${stationFor(s.line).route.length} bells`);
   set("hearts", "♥".repeat(s.p.hp) + "♡".repeat(s.p.stats.maxHp - s.p.hp));
   $("hearts").setAttribute("aria-label", s.p.hp + " hearts");
   set("goal", g.text);
@@ -510,7 +514,7 @@ function frame(now) {
   while (carry >= step) {
     tick(s, input.sample(), step);
     carry -= step;
-    for (const ev of s.events) snd.play(ev, s.lit);
+    for (const ev of s.events) snd.play(ev, s.lit, s.line);
     s.events.length = 0;
     if (!["play", "boarding"].includes(s.phase)) break;
   }
@@ -617,7 +621,7 @@ async function receive(m) {
     return;
   }
   if (!crew || !s) return;
-  for (const ev of m.events || []) snd.play(ev, s.lit);
+  for (const ev of m.events || []) snd.play(ev, s.lit, s.line);
   const activePhase = s.phase === "play" || s.phase === "boarding";
   if (activePhase) {
     if (localPause && mode === "paused") return;

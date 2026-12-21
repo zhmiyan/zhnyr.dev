@@ -1,4 +1,5 @@
 // Browser checks only: screen cues, real controls, public page. No game-state injection or debug switches.
+import { lines } from "../game/station.js";
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
@@ -256,10 +257,15 @@ try {
   await snap(p, "arrival");
   assert.match(await p.locator("#record").innerText(), /Best/);
   if (process.env.FULL_LINE === "1") {
-    for (const id of ["exchange", "glassroof"]) {
+    for (const id of Object.keys(lines).slice(1)) {
       await p.locator("#next").click();
       await p.locator("#hud").waitFor();
       assert.equal(await p.locator("#line").inputValue(), id);
+      assert.equal(
+        await p.locator("#count").innerText(),
+        `0 / ${lines[id].route.length} bells`,
+      );
+      await snap(p, id);
       await win(p);
       await p
         .getByRole("heading", { name: "All aboard!", exact: true })
@@ -374,7 +380,8 @@ try {
       touch:
         "simultaneous movement and swing, caught and delivered a note, picked a kit, rotated and resumed",
       fallback: "without WebGL: start, pause, restart",
-      stationsCompleted: process.env.FULL_LINE === "1" ? 3 : 1,
+      stationsCompleted:
+        process.env.FULL_LINE === "1" ? Object.keys(lines).length : 1,
       pageErrors: errors,
     }),
   );

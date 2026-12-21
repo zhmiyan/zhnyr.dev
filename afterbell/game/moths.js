@@ -11,13 +11,21 @@ const arrivals = [
 ];
 
 function spawn(s, count) {
-  const wave = stationFor(s.line).waves[s.lit];
+  const { waves, guardian } = stationFor(s.line);
+  const wave = waves[s.lit];
   if (s.enemies.length < Math.min(9, 2 + count + s.lit)) {
-    const kind = wave[s.waveIndex++ % wave.length];
-    const [x, z] = arrivals[s.number++ % arrivals.length];
+    const finale = guardian && s.lit === waves.length - 1;
+    const boss = finale && s.waveIndex === 0;
+    const index = s.waveIndex - (finale ? 1 : 0);
+    const kind = boss ? guardian.kind : wave[index % wave.length];
+    const [x, z] = boss
+      ? [guardian.x, guardian.z]
+      : arrivals[s.number++ % arrivals.length];
+    s.waveIndex++;
     s.enemies.push({
       id: ++s.serial,
       kind,
+      boss: !!boss,
       hp: species[kind].hp,
       x,
       z,

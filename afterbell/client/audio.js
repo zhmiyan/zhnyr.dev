@@ -1,4 +1,5 @@
 // A small original station chime. No samples or background tracks to fetch.
+import { stationFor } from "../game/station.js";
 export function stationAudio() {
   let ctx,
     on = true;
@@ -34,7 +35,7 @@ export function stationAudio() {
       on = !!v;
       if (v) wake();
     },
-    play(id, lit) {
+    play(id, lit, line) {
       if (id === "fare" || id === "repair") tone(740, 0, 0.1, 0.035);
       if (id === "pulse") tone(196, 0, 0.42, 0.036);
       if (id === "dash") tone(190, 0, 0.14, 0.045, "triangle", 480);
@@ -47,9 +48,11 @@ export function stationAudio() {
       if (id === "flare") tone(390, 0, 0.23, 0.044, "triangle", 96);
       if (id === "hurt") tone(136, 0, 0.34, 0.07, "triangle", 66);
       if (id === "bell") {
-        const f = [330, 415, 494][Math.max(0, lit - 1)] || 330;
+        const f = stationFor(line).route[lit - 1]?.pitch ?? 330;
         [1, 1.5, 2].forEach((k, i) => tone(f * k, i * 0.12, 0.62, 0.06));
       }
+      if (id === "guardian")
+        [523, 659, 784, 1046].forEach((f, i) => tone(f, i * 0.09, 0.54));
       if (id === "tram" || id === "win") {
         [392, 494, 587, 784].forEach((f, i) => tone(f, i * 0.14, 0.6, 0.06));
       }

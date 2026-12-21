@@ -73,3 +73,33 @@ test("the painted warning follows the locked attack rather than the nearest play
     assert.ok(book.warning(e).progress > w.progress);
   }
 });
+test("a single Regent cycles spells; killing it pays once and does not gate the tram", () => {
+  const s = spawn("pier", 3),
+    e = s.enemies[0];
+  assert.equal(e.boss, true);
+  s.p.guard = 20;
+  step(s, 165);
+  assert.equal(e.turn, 1);
+  assert.equal(e.mode, "warn");
+  step(s, 60);
+  assert.equal(e.mode, "lunge");
+  for (let i = 0; i < 6; i++) {
+    s.p.x = e.x + 1;
+    s.p.z = e.z;
+    tick(s, { swing: true });
+    step(s, 28);
+  }
+  assert.ok(s.guardianDefeated);
+  assert.equal(s.swats, 1);
+  assert.equal(s.phase, "play");
+  assert.equal(
+    s.fares +
+      s.drops.filter((d) => d.kind === "fare").reduce((n, d) => n + d.value, 0),
+    4,
+  );
+  for (let i = 0; i < 10; i++) {
+    s.spawn = 0;
+    tick(s);
+  }
+  assert.ok(s.enemies.every((e) => !e.boss));
+});

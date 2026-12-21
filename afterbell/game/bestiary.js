@@ -21,6 +21,18 @@ export const attacks = {
   },
 };
 export const species = {
+  regent: {
+    name: "Lantern Regent",
+    tip: "It alternates blasts and rushes. Strike during the rest, or carry the fourth note past it.",
+    color: 0xf56c95,
+    scale: 1.8,
+    wing: [1.14, 1.42, 1],
+    hp: 5,
+    speed: 2,
+    fares: 4,
+    repair: true,
+    pattern: ["flare", "rush"],
+  },
   ink: {
     name: "Ink moth",
     tip: "Swing before it lunges.",

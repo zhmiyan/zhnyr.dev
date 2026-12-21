@@ -58,6 +58,13 @@ export function paperStage(host) {
         g.fillStyle = "#698282";
         g.fillRect(p.x, p.y, 2, 2);
       }
+    if (level.scenery === "lanterns") {
+      for (let i = -8; i <= 8; i++) {
+        const z = -6 + 0.5 * Math.sin(i * 0.75);
+        oval(i, z, 0.22, i % 2 ? "#ff9475" : "#ffcf7a");
+        text(i, z + 0.43, "│", "#ffcba3", 0.21);
+      }
+    }
     for (const [i, b] of route.entries()) {
       oval(b.x, b.z, 0.84, i < s.lit ? "#95edc6" : "#b78856");
       text(b.x, b.z + 0.22, b.mark, "#122f37", 0.5);

@@ -20,6 +20,10 @@ export function hit(s, e, p) {
     e.mode = "rest";
     e.t = 0.55;
   } else {
+    if (e.boss) {
+      s.guardianDefeated = true;
+      s.events.push("guardian");
+    }
     s.swats++;
     dropLoot(s, e);
   }

@@ -11,6 +11,7 @@ export function drawMoth(m, e, t, reduced) {
   m.body.position.y = 0.59 + (reduced ? 0 : 0.1 * Math.sin(t * 6 + e.id));
   m.body.rotation.y = Math.atan2(e.aimX, e.aimZ);
   m.body.scale.setScalar(kind.scale);
+  m.crown.visible = !!e.boss;
   m.wings.forEach((wing, j) => {
     wing.children[0].material = mat(kind.color);
     wing.scale.set(...(kind.wing ?? [1, 1, 1]));
