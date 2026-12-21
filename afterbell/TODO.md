@@ -10,6 +10,14 @@
    - [x] **1.7 Online crews.** Public waiting crews, no codes/accounts. Host launches, selects shared gear and leads travel; hand over when the host leaves. Bound clients, rooms, input rate, idle lifetime and frame sizes.
    - [x] **1.8 Play through.** Cover keyboard, touch, non-WebGL, purchases, two independent browser clients and host departure; ship from a verified revision without interrupting existing solo shifts. Document how to add content and what capacity was actually tested.
 
+## Whisker Line · acceptance checks
+
+- [ ] **Strays.** A keeper with a note can take an optional detour for one named cat per stop. Escort until the next bell; the team earns two fares and one score bonus. Damage or a departing escort lets another keeper retry. A missed cat never blocks boarding.
+- [ ] **Charms.** Four new tools trigger on dash, catch, bell and a fatal hit. Test stacked items, guards, per-keeper limits, shared purchases and run resets.
+- [ ] **Apricot Café.** Reach a sixth, four-bell stop with a pair of clocks chiming together. Either wave works, including two simultaneous catches by different keepers. Validate authored content before publishing.
+- [ ] **Cat Car.** Completing a rescue and boarding unlocks a portrait, a story and a stamp in the right solo or crew pass. Preserve old saves. Show the same detour, escort, gear choices and rewards in 3D and illustrated play.
+- [ ] **Playthrough.** Check all routes, a rescue with a saved record, reachable gear and exit buttons on touch, real two-player co-op and public HTTPS. Ship only Afterbell, with an empty depot and verified remote tree.
+
 ## Moonrail update · acceptance checks
 
 - [x] **Score.** Catches, defeats and bells build a chain that expires or breaks when any keeper is hurt. Score is shared in solo and crew, awarded by rules, shown on HUD and results, and saved per station and mode.

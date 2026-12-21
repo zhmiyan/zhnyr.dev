@@ -45,6 +45,15 @@ export const lines = {
     id: "mothline",
     par: 18,
     name: "Mothline Yard",
+    stray: {
+      name: "Biscuit",
+      x: -4.35,
+      z: -1.8,
+      coat: 0xffba65,
+      bib: 0xe55447,
+      story:
+        "Biscuit punched six tiny holes in the conductor’s ticket. It’s valid now.",
+    },
     sign: "MOTHLINE · 03",
     brief: "One brass clock, one steady beat. Learn the route here.",
     sky: 0x586c80,
@@ -59,6 +68,14 @@ export const lines = {
     id: "exchange",
     par: 20,
     name: "Chime Exchange",
+    stray: {
+      name: "Chai",
+      x: 1.2,
+      z: -3.45,
+      coat: 0xf3d6ae,
+      bib: 0x6098fa,
+      story: "Chai can tell the two clocks apart. One ticks. The other tocks.",
+    },
     sign: "CHIME EXCHANGE",
     scenery: "hall",
     brief:
@@ -86,6 +103,15 @@ export const lines = {
     id: "glassroof",
     par: 19,
     name: "Glassroof Terminus",
+    stray: {
+      name: "Fig",
+      x: -5.85,
+      z: 2.1,
+      coat: 0x93e4b1,
+      bib: 0xde725a,
+      story:
+        "Fig curled up in a seed tray. Three days later, a single whisker sprouted.",
+    },
     sign: "GLASSROOF",
     scenery: "garden",
     brief:
@@ -110,6 +136,15 @@ export const lines = {
     id: "pier",
     par: 24,
     name: "Lantern Pier",
+    stray: {
+      name: "Koi",
+      x: 2.7,
+      z: 3.3,
+      coat: 0xff9074,
+      bib: 0x8ff3ea,
+      story:
+        "Koi counted every fish under the pier. Then one winked, so she started over.",
+    },
     sign: "LANTERN PIER",
     scenery: "lanterns",
     brief:
@@ -141,6 +176,15 @@ export const lines = {
     id: "moonrail",
     par: 30,
     name: "Moonrail Overpass",
+    stray: {
+      name: "Nova",
+      x: 2.25,
+      z: 3.35,
+      coat: 0xb7afff,
+      bib: 0xfad678,
+      story:
+        "Nova saved the seat beside her for the moon. It rode all the way home.",
+    },
     sign: "MOONRAIL",
     scenery: "moon",
     brief:

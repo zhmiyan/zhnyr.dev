@@ -1,6 +1,7 @@
 import { dist, limit, edge } from "./station.js";
 import { dropLoot } from "./fares.js";
 import { award, breakChain, guardianBonus } from "./score.js";
+import { loseEscort } from "./rescue.js";
 import { species } from "./bestiary.js";
 
 // Waiting in a corner for moths must not beat delivering notes.
@@ -9,6 +10,7 @@ export function hurt(s, p) {
   if (p.hp <= 0 || p.guard > 0 || p.dash > 0) return;
   p.hp--;
   p.hitAt = s.clock;
+  loseEscort(s, s.crew ? s.crew.find((a) => a.p === p)?.slot : 0);
   s.hits++;
   breakChain(s);
   p.guard = p.stats.guard;

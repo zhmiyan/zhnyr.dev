@@ -84,6 +84,8 @@ test("four actual clients fill a public lobby, play independently and keep their
       skillCool: 42,
       hp: 25,
       score: 9900,
+      rescue: { safe: true, lead: 2 },
+      gear: ["comet"],
       rule: "swarm",
     });
     const untouched = await b.until(
@@ -92,6 +94,8 @@ test("four actual clients fill a public lobby, play independently and keep their
     assert.equal(untouched.state.p.skillCool, 0);
     assert.equal(untouched.state.p.hp, 3);
     assert.equal(untouched.state.score, 0);
+    assert.equal(untouched.state.rescue?.safe, false);
+    assert.deepEqual(untouched.state.gear, []);
     assert.equal(untouched.state.rule, "lastcall");
     b.send({ type: "input", x: 1, z: 0, skill: true });
     const cast = await a.until(

@@ -1,4 +1,5 @@
 import { stationFor, edge, gate, dist, limit } from "./station.js";
+import { meetStray, settleStray } from "./rescue.js";
 import { stepSkill } from "./skills.js";
 import { catchBand } from "./pulse.js";
 import { swat } from "./combat.js";
@@ -32,6 +33,7 @@ export function newShift({ role = "keeper", line = "mothline", rule } = {}) {
     rule: night.id,
     deadline: timeLimit(level, night),
     expired: false,
+    rescue: level.stray ? { lead: null, safe: false } : null,
     legCatches: 0,
     score: 0,
     chain: 0,
@@ -78,6 +80,7 @@ function delivery(s, a) {
   a.note = false;
   s.lit++;
   s.fares += 2;
+  settleStray(s);
   award(s, 250);
   a.p.hp = Math.min(a.p.stats.maxHp, a.p.hp + 1);
   s.enemies.length = 0;
@@ -209,6 +212,7 @@ function advance(s, actors, inputs, dt) {
     }
   }
   s.rings = s.rings.filter((r) => r.r < 15);
+  meetStray(s, live, level.stray);
   for (const a of live) {
     const n = s.lit;
     delivery(s, a);

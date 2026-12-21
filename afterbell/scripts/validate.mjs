@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { lines as stations, edge } from "../game/station.js";
+import { lines as stations, edge, dist } from "../game/station.js";
 import { classes as roster, upgrades } from "../game/loadout.js";
 import { skills, effects } from "../game/skills.js";
 import { rules } from "../game/rules.js";
@@ -98,12 +98,32 @@ export function validate({ lines = stations, classes = roster } = {}) {
       ...line.route,
       ...line.sources,
       ...(line.guardian ? [line.guardian] : []),
+      ...(line.stray ? [line.stray] : []),
     ]) {
       assert.ok(
         [point.x, point.z].every(Number.isFinite) &&
           Math.abs(point.x) <= edge.x &&
           Math.abs(point.z) <= edge.z,
         `${id}: outside platform`,
+      );
+    }
+    if (line.stray) {
+      const { name, story, coat, bib } = line.stray;
+      assert.ok(
+        [name, story].every((s) => typeof s === "string" && s.trim()),
+        id,
+      );
+      assert.ok(
+        [coat, bib].every(
+          (c) => Number.isInteger(c) && c >= 0 && c <= 0xffffff,
+        ),
+        id,
+      );
+      assert.ok(
+        [...line.route, ...line.sources].every(
+          (p) => dist(p, line.stray) > 2.3,
+        ),
+        `${id}: separate rescue from mandatory targets`,
       );
     }
     for (const bell of line.route)

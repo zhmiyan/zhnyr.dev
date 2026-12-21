@@ -7,6 +7,7 @@ export function challenges(line) {
     board: "Board the tram",
     express: `Finish in ${line.par}s or less`,
     chain: `Build a chain of ${chainGoal}`,
+    ...(line.stray ? { rescue: `Bring ${line.stray.name} aboard` } : {}),
     ...(line.guardian
       ? { guardian: `Defeat the ${species[line.guardian.kind].name}` }
       : { clean: "No hearts lost" }),
@@ -17,6 +18,7 @@ export function earned(s) {
   const line = stationFor(s.line);
   const checks = {
     board: true,
+    rescue: s.rescue?.safe === true,
     express: s.clock <= line.par,
     chain: s.bestChain >= chainGoal,
     guardian: s.guardianDefeated,
