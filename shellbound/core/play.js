@@ -4,10 +4,19 @@ import { layout, workshop } from './workshop.js';
 import { lookup, check } from './rules.js';
 import { caravan } from './caravan.js';
 import { ruins, visibleRuin } from './ruins.js';
+import { flights } from './flight.js';
 const personal = { ...actions, ...kitchen, ...workshop };
-const shared = { ...caravan, ...ruins };
+const shared = { ...caravan, ...ruins, ...flights };
 export function room(homes) {
-  return { homes, visiting: [false, false], linked: false, offer: null, ruin: null, serial: 0 };
+  return {
+    homes,
+    visiting: [false, false],
+    linked: false,
+    offer: null,
+    ruin: null,
+    flight: null,
+    serial: 0,
+  };
 }
 export function view(state, seat) {
   const peer = state.homes[1 - seat];
@@ -16,6 +25,8 @@ export function view(state, seat) {
     seat,
     peer: peer
       ? {
+          dye: peer.dye,
+          lanterns: peer.lanterns,
           positions: layout(peer),
           shown: peer.shown,
           pet: peer.pet,
@@ -26,6 +37,7 @@ export function view(state, seat) {
     visiting: state.visiting,
     linked: state.linked,
     offer: state.offer,
+    flight: state.flight,
     ruin: visibleRuin(state.ruin),
   };
 }

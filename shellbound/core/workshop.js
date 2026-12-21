@@ -1,5 +1,5 @@
 import { plans } from '../content/world.js';
-import { spots } from '../content/lantern.js';
+import { spots, dyes } from '../content/lantern.js';
 import { check, lookup, spend } from './rules.js';
 export function layout(home) {
   return Object.fromEntries(home.shown.map((id) => [id, home.positions[id]]));
@@ -13,6 +13,16 @@ function display(home, id) {
   return true;
 }
 export const workshop = {
+  dye(home, { id }) {
+    const finish = lookup(dyes, id);
+    check(home.dye !== id, 'Already wearing it.');
+    if (!home.dyes.includes(id)) {
+      spend(home, finish.cost);
+      home.dyes.push(id);
+    }
+    home.dye = id;
+    return `Puddle wears ${finish.name}!`;
+  },
   make(home, { id }) {
     const plan = lookup(plans, id);
     check(!home.built.includes(id), 'Already made.');

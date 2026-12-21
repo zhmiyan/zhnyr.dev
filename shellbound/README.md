@@ -24,9 +24,11 @@ Version 2 keeps the same localStorage key and SQLite table. `core/save.js` expli
 
 ## Caravan lifecycle
 
-`POST session` sets a path-scoped, HttpOnly same-browser key. `GET rooms` lists only single-seat caravans by public trail ID. `socket` accepts `start` with an optional ID, then small commands. The server derives seat, time and rolls. One active socket per journal. `core/play.js` projects a player's own inventory, the other deck and only exposed stones. Trade IDs and both balances are checked on acceptance. The store commits changed homes together **before** publish. A departing player takes their save; pending trade and bridge disappear. The last player can finish the vault alone or let someone else join. The last departure drops the room, not the journals.
+`POST session` sets a path-scoped, HttpOnly same-browser key. `GET rooms` lists only single-seat caravans by public trail ID. `socket` accepts `start` with the journal version and optional room ID, then small commands. Stale clients must refresh. The server derives seat, time and rolls. One active socket per journal. `core/play.js` projects a player's own inventory, the other deck and only exposed stones. Trade IDs and both balances are checked on acceptance. The store commits changed homes together **before** publish. A departing player takes their save; pending trade and bridge disappear. The last player can finish the vault alone or let someone else join. The last departure drops the room, not the journals.
 
 This is a bounded, single-writer room service (48 rooms × 2 seats configured; not a load benchmark). To scale beyond one process, first partition ownership of both rooms and active journals; never put independent writers behind round robin. Sessions are browser-local, not accounts. SQLite uses WAL. With the service identity, `node scripts/backup.mjs source.sqlite unused.sqlite` takes an online snapshot. Restore to a **separate** location and verify it before cutting over; never copy a live DB without its WAL or overwrite a running database.
+
+`core/flight.js` generates one seven-row sky per room. Every board has a reachable 11-light path even without the gust. `steer` includes the launch ID, expected step and lane. Either linked pilot can move; a stale move is refused. Only pilots who steered get a payout, and both steering twice adds one silk each on a win. Departures re-index contributions before another member can join. Only the finish, dye collection and record persist, not the board.
 
 ## Play and test
 
