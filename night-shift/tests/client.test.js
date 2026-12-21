@@ -29,7 +29,17 @@ test("the lobby and both role screens are served with local module imports", asy
   ])
     assert.ok(html.includes(`id="${id}"`));
   assert.doesNotMatch(html, /copy invite|room code|invite.only/i);
-  for (const id of ["zoom", "aim-tag", "fullscreen"])
+  for (const id of [
+    "zoom",
+    "aim-tag",
+    "fullscreen",
+    "menu",
+    "pause",
+    "sensitivity",
+    "resume",
+    "thumb",
+    "fire",
+  ])
     assert.ok(html.includes(`id="${id}"`), `missing hunter affordance ${id}`);
   const seen = new Set();
   async function module(path) {

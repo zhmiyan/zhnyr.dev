@@ -52,7 +52,7 @@ try {
   ]);
   await b.getByRole("heading", { name: "Open rooms" }).waitFor();
   await visitor.waitForFunction(() => location.hash === "");
-  assert.equal(await b.locator("input").count(), 0, "no code entry");
+  assert.equal(await b.locator("#lobby input").count(), 0, "no code entry");
   await capture(a, "lobby");
   await a.locator("#create").tap();
   await a.locator("#room-name").waitFor();
@@ -92,6 +92,15 @@ try {
   await capture(a, "stock");
   await a.locator("#lock").tap();
   await b.locator("#hunt canvas").waitFor({ state: "visible" });
+  // The menu releases the hunter but must not stop the server clock.
+  await b.click("#menu");
+  const left = latest.get(b).seconds;
+  await b.waitForFunction(
+    (t) => parseInt(document.getElementById("time").textContent) < t,
+    left,
+  );
+  await b.uncheck("#mouse-look");
+  await b.click("#resume");
   await b.locator("#stage").focus();
   await b.keyboard.down("w");
   await b.waitForTimeout(280);

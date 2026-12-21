@@ -119,6 +119,7 @@ export class Room {
       this.input = {
         front: clamp(msg.front),
         side: clamp(msg.side),
+        sprint: msg.sprint === true,
         yaw: msg.yaw % (2 * Math.PI),
         until: now + 280,
       };

@@ -11,8 +11,23 @@ export function soloHunt(start, round = 1, roll) {
   room.act("miso", { type: "lock" }, start);
   let receipt,
     hops = 0;
-  return (now, action) => {
+  // Wall time is never fed to the simulation while the menu is open. This
+  // freezes hops, deadlines, tells, cooldowns and the fastest-catch clock together.
+  let pausedAt = null,
+    stoppedMs = 0;
+  return (wall, action) => {
     if (receipt) return receipt;
+    if (pausedAt !== null) {
+      if (action?.type === "resume") {
+        stoppedMs += wall - pausedAt;
+        pausedAt = null;
+      }
+      action = null;
+    } else if (action?.type === "pause") {
+      pausedAt = wall;
+      action = { type: "move", front: 0, side: 0, yaw: room.position.yaw };
+    }
+    const now = (pausedAt ?? wall) - stoppedMs;
     // Resolve each scheduled hop before the shot, even after a suspended tab.
     while (
       (hops + 1) * aisleMs < RULES.huntMs &&

@@ -118,7 +118,7 @@
           <div
             id="stage"
             tabindex="0"
-            aria-label="First-person shop. WASD moves, arrow keys look, space tags at the crosshair."
+            aria-label="Click to aim. WASD moves, Shift sprints, arrows look, Space tags. Escape opens the menu."
           >
             <div id="tracker" hidden>
               <span id="aisle" role="status"></span>
@@ -129,18 +129,22 @@
             <span id="aim-tag" aria-hidden="true"></span>
             <output id="stage-note" aria-live="polite"></output>
           </div>
+          <button id="menu" aria-haspopup="dialog" aria-controls="pause">
+            Menu
+          </button>
+          <p id="look-tip">Click the shop to aim · Esc for menu</p>
           <div class="controls">
-            <p>
-              WASD walk · drag or arrows to look · tap or Space to tag · Z zoom
-            </p>
-            <div id="touchpad" aria-label="Movement">
-              <button data-key="KeyA" aria-label="Walk left">◀</button
-              ><button data-key="KeyW" aria-label="Walk forward">▲</button
-              ><button data-key="KeyS" aria-label="Walk backward">▼</button
-              ><button data-key="KeyD" aria-label="Walk right">▶</button>
+            <div
+              id="touchpad"
+              role="group"
+              aria-label="Movement stick. Push to the rim to sprint."
+            >
+              <span id="thumb"></span>
             </div>
-            <button id="zoom" aria-pressed="false">Zoom</button>
-            <button id="fullscreen" hidden>Fullscreen</button>
+            <div id="touch-actions">
+              <button id="zoom" aria-pressed="false">Zoom</button>
+              <button id="fire">Tag</button>
+            </div>
           </div>
         </section>
         <p id="hint" role="status"></p>
@@ -157,5 +161,49 @@
       <p id="notice" role="status" aria-live="polite"></p>
       <noscript>Turn on JavaScript to play Night Shift.</noscript>
     </main>
+    <dialog
+      id="pause"
+      aria-labelledby="pause-title"
+      aria-describedby="pause-status"
+    >
+      <div class="stripe"></div>
+      <div class="menu-body">
+        <p class="eyebrow">Nite Mart · Hunter controls</p>
+        <h2 id="pause-title">Shift paused</h2>
+        <p id="pause-status"></p>
+        <button id="resume" class="primary" autofocus>Resume</button>
+        <div class="tuning">
+          <label for="sensitivity"
+            >Look sensitivity
+            <output id="gain" for="sensitivity">100%</output></label
+          >
+          <input
+            type="range"
+            id="sensitivity"
+            min="25"
+            max="200"
+            value="100"
+            step="5"
+          />
+          <label class="mouse-option"
+            ><input id="mouse-look" type="checkbox" checked /> Mouse look</label
+          >
+          <p class="desktop-help">
+            Click once to aim, then left-click to tag. Hold right-click to zoom.
+            WASD walks, Shift sprints. Arrows look, Space tags, Z toggles zoom.
+            Turn off mouse look to drag and click instead.
+          </p>
+          <p class="touch-help">
+            Move with your left thumb. Push to the rim to sprint. Swipe the shop
+            to look, tap a package or use Tag at the crosshair.
+          </p>
+        </div>
+        <div class="menu-options">
+          <button id="menu-sound" aria-pressed="true">Sound on</button>
+          <button id="fullscreen" hidden>Fullscreen</button>
+        </div>
+        <button id="quit">Back to lobby</button>
+      </div>
+    </dialog>
   </body>
 </html>

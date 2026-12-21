@@ -6,6 +6,12 @@ A first-person browser hunt for one or two people in an after-hours convenience 
 
 **Two players.** Anyone can **Create room** or tap **Join** next to a waiting till under **Open rooms**. No account, code, invite link, or private-room mode.
 
+## Hunter controls
+
+- **Mouse and keyboard:** click the shop once to capture the mouse, without spending a dart. Move to turn, left-click to tag at the crosshair, hold right-click to zoom. WASD walks and Shift sprints. Arrows, Space and Z still look, tag and toggle zoom. Drag-and-click remains available if mouse capture is unsupported, denied or switched off.
+- **Phones and tablets:** steer with the left stick; push it to the rim to sprint. Swipe the shop to look while moving. Tap a product directly or use **Tag** to fire at the crosshair. Tap **Zoom** to toggle.
+- **Esc / P / Menu:** release the mouse and adjust look sensitivity, sound, fullscreen (if available), or mouse look. **Resume** returns to the shop without grabbing the mouse; click inside to aim again. Leaving focus also releases controls. Solo pauses the clock and Miso. Online only your controls stop; the shift carries on.
+
 ## Reading the shop
 
 The 12 products on **gold pads** are playable. Aim to see the stock code and product name. The rest of the groceries are scenery: tapping a fridge, a shelf or the floor does not spend a dart. Three wrong product shots still end the hunt. Use **Zoom** or **Z** to check a far counter, drag or use the arrows to look, and click, tap or press Space to tag. Desktop and touch hunters get a viewport-sized shop. **Fullscreen** is optional on browsers that support it.
@@ -38,6 +44,8 @@ npm start
 Open `http://127.0.0.1:17931/` in two tabs. Set `PORT` and `PUBLIC_ORIGIN` for another origin (scheme and hostname, not the path). For browser QA, `npx playwright install chromium --only-shell`, start the server, then run `node scripts/browser-smoke.mjs`. Set `BASE` to your own game route, `QA_OUTPUT` for screenshots or `LONG_QA=1` to wait for a real meow. The script uses two players and a third lobby visitor using the actual UI; `npm test` runs fast fake-clock, geometry, asset and real-socket tests without installing a browser.
 
 `node scripts/solo-smoke.mjs` uses the same `BASE` and `QA_OUTPUT` as the multiplayer smoke test. It checks a catch, a three-miss replay, the saved record after reload and no WebSocket on desktop and touch.
+
+`node scripts/controls-smoke.mjs` checks browser input on the same `BASE`, including actual mouse capture and release, unheld turns and a clock check. Use the optional `QA_OUTPUT` directory for viewport captures.
 
 ## Deployment
 

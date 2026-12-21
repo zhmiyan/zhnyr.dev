@@ -59,6 +59,14 @@ try {
     await page.goto(base);
     await page.waitForSelector("#solo");
     await capture("lobby");
+    // Exercise the drag fallback while controls-smoke checks native mouse look.
+    if (!touch)
+      await page.evaluate(() => {
+        document.getElementById("mouse-look").checked = false;
+        document
+          .getElementById("mouse-look")
+          .dispatchEvent(new Event("change"));
+      });
     await click("#solo");
     await page.waitForSelector("#stage canvas");
     await page.waitForFunction(() =>
@@ -109,9 +117,11 @@ try {
       "3",
       "empty floor is not an item",
     );
-    await click("#zoom");
+    if (touch) await click("#zoom");
+    else await page.keyboard.press("z");
     assert.equal(await page.getAttribute("#zoom", "aria-pressed"), "true");
-    await click("#zoom");
+    if (touch) await click("#zoom");
+    else await page.keyboard.press("z");
     assert.equal(await page.getAttribute("#zoom", "aria-pressed"), "false");
     // The button changes right away; the world uses the new projection on its next draw.
     await page.evaluate(

@@ -187,6 +187,8 @@ el("sound").onclick = () => {
   muted = !muted;
   el("sound").setAttribute("aria-pressed", String(!muted));
   text("sound", muted ? "Sound off" : "Sound on");
+  text("menu-sound", el("sound").textContent);
+  el("menu-sound").setAttribute("aria-pressed", String(!muted));
 };
 el("lock").onclick = () => send({ type: "lock" });
 el("again").onclick = () =>
@@ -195,13 +197,53 @@ const drawLedger = stockLedger(el("shelves"), el("map"), (id) =>
   send({ type: "choose", id }),
 );
 const playing = () => state?.phase === "hunt" && state.role === "hunter";
-const focus = { x: 0, y: 0 };
+const menu = el("pause");
+const inControl = () => playing() && !menu.open;
+function openMenu() {
+  if (!inControl()) return;
+  if (solo) tickSolo({ type: "pause" });
+  else
+    send({
+      type: "move",
+      side: 0,
+      front: 0,
+      yaw: state.position.yaw,
+      sprint: false,
+    });
+  if (!playing()) return;
+  text("pause-title", solo ? "Shift paused" : "Hunter menu");
+  text(
+    "pause-status",
+    solo
+      ? "Miso and the clock are on break."
+      : "Online game · The clock is still running.",
+  );
+  text("quit", solo ? "Back to lobby" : "Leave room");
+  menu.showModal();
+  input.release();
+  clearTimeout(noteTimer);
+  text("stage-note", "");
+}
+el("menu").onclick = openMenu;
+menu.addEventListener("cancel", (event) => event.preventDefault());
+el("resume").onclick = () => {
+  menu.close();
+  if (!playing()) return;
+  if (solo) tickSolo({ type: "resume" });
+  el("stage").focus({ preventScroll: true });
+  startFrames();
+};
+el("quit").onclick = () => el("leave").click();
+el("menu-sound").onclick = () => el("sound").click();
+window.addEventListener("blur", openMenu);
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) openMenu();
+});
 let zoom = false;
 function setZoom(value) {
   zoom = value;
   text("zoom", zoom ? "Zoom out" : "Zoom");
   el("zoom").setAttribute("aria-pressed", String(zoom));
-  focus.x = focus.y = 0;
 }
 function flash(note) {
   text("stage-note", note);
@@ -218,9 +260,8 @@ el("fullscreen").onclick = async () => {
     if (document.fullscreenElement) await document.exitFullscreen();
     else await document.documentElement.requestFullscreen();
   } catch {
-    flash("Fullscreen unavailable here.");
+    text("pause-status", "Fullscreen unavailable here.");
   }
-  el("stage").focus({ preventScroll: true });
 };
 document.addEventListener("fullscreenchange", () =>
   text(
@@ -228,25 +269,12 @@ document.addEventListener("fullscreenchange", () =>
     document.fullscreenElement ? "Exit fullscreen" : "Fullscreen",
   ),
 );
-window.addEventListener("keydown", (e) => {
-  if (!playing() || e.altKey || e.ctrlKey || e.metaKey) return;
-  if (e.code === "KeyZ" && !e.repeat) setZoom(!zoom);
-  if (e.code === "Space" || e.code.startsWith("Arrow")) focus.x = focus.y = 0;
-});
-el("stage").addEventListener("pointermove", (e) => {
-  if (e.pointerType !== "mouse" || e.buttons) {
-    focus.x = focus.y = 0;
-    return;
-  }
-  const r = el("stage").getBoundingClientRect();
-  focus.x = (2 * (e.clientX - r.left)) / r.width - 1;
-  focus.y = 1 - (2 * (e.clientY - r.top)) / r.height;
-});
-el("stage").addEventListener("pointerleave", () => {
-  focus.x = focus.y = 0;
-});
 const input = controls(el("stage"), el("touchpad"), {
-  active: playing,
+  active: inControl,
+  pause: openMenu,
+  zoom: setZoom,
+  zoomed: () => zoom,
+  flash,
   move: send,
   tag: (x, y) => {
     if (!world) return;
@@ -256,7 +284,7 @@ const input = controls(el("stage"), el("touchpad"), {
   },
 });
 function frame(now) {
-  if (!world || !playing() || document.hidden) {
+  if (!world || !inControl() || document.hidden) {
     frameId = 0;
     return;
   }
@@ -282,13 +310,14 @@ function frame(now) {
           : "Right →",
     );
   }
+  const focus = input.focus;
   const id = world.draw(state, look.yaw, look.pitch, now, zoom, focus);
   text("aim-tag", id ? `${id} · ${stockName(byId(id))}` : "");
   el("reticle").classList.toggle("locked", !!id && !focus.x && !focus.y);
   frameId = requestAnimationFrame(frame);
 }
 function startFrames() {
-  if (!frameId && world && playing() && !document.hidden) {
+  if (!frameId && world && inControl() && !document.hidden) {
     lastFrame = performance.now();
     frameId = requestAnimationFrame(frame);
   }
@@ -320,6 +349,10 @@ function render(next) {
     text("notice", "");
     clearTimeout(noteTimer);
     if (world) text("stage-note", "");
+    if (!playing()) {
+      if (menu.open) menu.close();
+      input.release();
+    }
     document.body.classList.toggle("hunting", playing());
     if (!playing() && document.fullscreenElement === document.documentElement)
       document.exitFullscreen().catch(() => {});

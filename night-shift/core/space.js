@@ -1,9 +1,9 @@
 import { SHOP, SOLIDS, PROPS } from "./shop.js";
 
 // Two axes are resolved separately so walking into a counter slides along it.
-export function walk(pos, { side, front, yaw }, seconds) {
+export function walk(pos, { side, front, yaw, sprint }, seconds) {
   const size = Math.max(1, Math.hypot(side, front));
-  const step = (3.4 * seconds) / size;
+  const step = ((sprint === true ? 5.1 : 3.4) * seconds) / size;
   const dx = (side * Math.cos(yaw) - front * Math.sin(yaw)) * step;
   const dz = (-side * Math.sin(yaw) - front * Math.cos(yaw)) * step;
   const clear = (x, z) =>
