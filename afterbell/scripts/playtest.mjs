@@ -305,9 +305,6 @@ try {
   const [ph, pc] = await newPage(390, 844, true);
   await ph.locator("#role").selectOption("pip");
   await launch(ph, true);
-  await ph.locator("#skill").tap();
-  await ph.waitForFunction(() => document.querySelector("#skill").disabled);
-  assert.match(await ph.locator("#skill").innerText(), /Mend/i);
   const cd = await pc.newCDPSession(ph);
   const bbox = async (id) => {
     const r = await ph.locator("#" + id).boundingBox();
@@ -321,6 +318,12 @@ try {
     arr.map(([id, x, y]) => ({ id, x, y, radiusX: 4, radiusY: 4 }));
   const send = (type, touchPoints) =>
     cd.send("Input.dispatchTouchEvent", { type, touchPoints });
+  const ability = await bbox("skill");
+  await send("touchStart", points([1, a.x, a.y]));
+  await send("touchStart", points([1, a.x, a.y], [2, ability.x, ability.y]));
+  await ph.waitForFunction(() => document.querySelector("#skill").disabled);
+  assert.match(await ph.locator("#skill").innerText(), /Mend/i);
+  await send("touchEnd", []);
   const at = (await position(ph)).me;
   await send("touchStart", points([1, a.x, a.y], [2, v.x, v.y]));
   await send("touchMove", points([1, a.x + 29, a.y], [2, v.x, v.y]));

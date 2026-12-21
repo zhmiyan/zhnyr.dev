@@ -114,8 +114,14 @@ export function controls({
   handle(swing, false);
   handle(dash, true);
   handle(surface, false);
-  skill.onclick = () => {
-    if (active()) cast = true;
+  // Browsers don't synthesize a click for the second finger on a joystick.
+  skill.onpointerdown = (e) => {
+    if (!active() || skill.disabled || e.button !== 0) return;
+    e.preventDefault();
+    cast = true;
+  };
+  skill.onclick = (e) => {
+    if (!e.detail && active() && !skill.disabled) cast = true; // keyboard and assistive technology
   };
   window.addEventListener(
     "pointerdown",
