@@ -1,4 +1,6 @@
 import * as T from "./vendor/three.module.js";
+import { inspectAt } from "./shared/navigation.js";
+import { glowMap } from "./reef.js";
 import { builder, piece, keepsake } from "./models.js";
 function seed(s) {
   return () => (s = (Math.imul(1664525, s) + 1013904223) >>> 0) / 4294967296;
@@ -206,7 +208,12 @@ export function buildDistrict(scene, d) {
       true,
     );
   }
-  const pocketMeshes = [];
+  const rimMaterial = new T.MeshBasicMaterial({
+    color: "#81f8dd",
+    transparent: true,
+    opacity: 0.37,
+    depthWrite: false,
+  });
   for (const p of d.pockets) {
     const mat = new T.MeshBasicMaterial({
       color: "#95f1da",
@@ -226,21 +233,27 @@ export function buildDistrict(scene, d) {
       "ring",
       "#a4f4df",
       p.at,
-      [p.r, p.r, p.r],
+      [p.r, p.r, 0.33],
       [Math.PI / 2, 0, 0],
       true,
     );
-    pocketMeshes.push([p, dome, rim]);
+    rim.material = rimMaterial;
   }
   const moor = piece(
     scene,
     "ring",
     "#ffd98a",
-    [...d.dock],
-    [1.18, 1.18, 1.18],
+    [d.dock[0], d.dock[1] - 0.93, d.dock[2]],
+    [1.76, 1.76, 0.36],
     [Math.PI / 2, 0, 0],
     true,
   );
+  moor.material = new T.MeshBasicMaterial({
+    color: "#ffcf72",
+    transparent: true,
+    opacity: 0.74,
+    depthWrite: false,
+  });
   piece(scene, "drum", "#ad7151", [0.98, -0.02, 6.35], [0.21, 0.67, 0.21]);
   piece(
     scene,
@@ -253,13 +266,19 @@ export function buildDistrict(scene, d) {
   );
   const sea = new T.Mesh(
     new T.PlaneGeometry(120, 120),
-    new T.MeshPhongMaterial({
-      color: "#55b2ae",
-      transparent: true,
-      opacity: 0.34,
-      side: T.DoubleSide,
+    new T.ShaderMaterial({
+      uniforms: { t: { value: 0 } },
       depthWrite: false,
-      shininess: 75,
+      transparent: true,
+      side: T.DoubleSide,
+      vertexShader: `varying vec2 p; varying float depth; void main(){p=position.xy;vec4 v=modelViewMatrix*vec4(position,1.);depth=-v.z;gl_Position=projectionMatrix*v;}`,
+      fragmentShader: `varying vec2 p; varying float depth;uniform float t;
+       void main(){vec2 a=p+vec2(.31*sin(p.y*1.4+t*.65),.18*sin(p.x*1.1-t*.4));
+       float v=sin(a.x*2.+a.y+t*.52)*sin(a.y*4.-t*.61)+.32*sin(a.x*3.-a.y*4.+t*.46);
+       float glint=1.-smoothstep(.02,.13,abs(v-.34));
+       vec3 c=mix(vec3(.055,.43,.53),vec3(.34,.85,.88),.5+.27*v);
+       c+=glint*vec3(.31,.26,.19);float fog=1.-smoothstep(5.,23.,depth);
+       gl_FragColor=vec4(c,(gl_FrontFacing?.39:.79)*fog);}`,
     }),
   );
   sea.rotation.x = -Math.PI / 2;
@@ -291,8 +310,9 @@ export function buildDistrict(scene, d) {
   const cloud = new T.Points(
     geo,
     new T.PointsMaterial({
+      map: glowMap(true),
       color: "#c0f6eb",
-      size: 0.075,
+      size: 0.135,
       transparent: true,
       opacity: 0.72,
       depthWrite: false,
@@ -308,6 +328,16 @@ export function buildDistrict(scene, d) {
     dummy = new T.Object3D();
   fish.frustumCulled = false;
   scene.add(fish);
+  const tails = new T.InstancedMesh(
+    new T.ConeGeometry(1, 1, 3),
+    new T.MeshLambertMaterial({ color: "#ffd171", flatShading: true }),
+    20,
+  );
+  tails.frustumCulled = false;
+  scene.add(tails);
+  for (let i = 0; i < 20; i++)
+    fish.setColorAt(i, new T.Color(i % 3 ? "#ffba4e" : "#9bfff5"));
+  fish.material.color.set("#ffffff");
   const pin = piece(
     scene,
     "ring",
@@ -319,7 +349,9 @@ export function buildDistrict(scene, d) {
   );
   pin.visible = false;
   return {
-    tick(time, state, local) {
+    items,
+    tick(time, state, local, right, camera, racing) {
+      sea.material.uniforms.t.value = time;
       const lens = state?.beam || 1,
         reach = d.lenses[Math.min(lens, d.lenses.length) - 1].reach;
       for (const [lev, a] of arches) a.visible = lev <= lens;
@@ -328,16 +360,21 @@ export function buildDistrict(scene, d) {
       );
       for (const q of d.requests) {
         const mesh = items.get(q.id);
+        mesh.position.fromArray(q.at);
         mesh.visible =
           !!state &&
           state.quest === q.id &&
           state.carrier === null &&
           lens >= q.lens &&
           mesh.position.distanceTo(local) < reach + 1.3;
-        mesh.position.y = q.at[1] + Math.sin(time * 1.8) * 0.12;
-        mesh.rotation.y = 0.35 + time * 0.85;
+        if (!mesh.visible) continue;
+        const pose = inspectAt(d, local.toArray(), q.at, right.toArray());
+        mesh.position.fromArray(pose);
+        mesh.position.y += Math.sin(time * 1.8) * 0.08;
+        if (pose !== q.at) mesh.lookAt(camera.position);
+        else mesh.rotation.set(0, 0.35 + time * 0.85, 0);
       }
-      moor.material.opacity = 1;
+      moor.visible = !racing && local.y > -5;
       for (let i = 0; i < 60; i++) {
         const p = d.pockets[i % d.pockets.length].at,
           a = i * 2.4 + time * 0.34;
@@ -362,13 +399,19 @@ export function buildDistrict(scene, d) {
         dummy.scale.set(0.11, 0.135, 0.34);
         dummy.updateMatrix();
         fish.setMatrixAt(i, dummy.matrix);
+        dummy.translateZ(-0.312);
+        dummy.rotateX(Math.PI / 2);
+        dummy.rotateZ(time * 3 + i);
+        dummy.scale.set(0.073, 0.17, 0.161);
+        dummy.updateMatrix();
+        tails.setMatrixAt(i, dummy.matrix);
       }
-      fish.instanceMatrix.needsUpdate = true;
-      pin.visible = !!state?.beacon;
+      fish.instanceMatrix.needsUpdate = tails.instanceMatrix.needsUpdate = true;
+      pin.visible = !!state?.beacon && state.beacon.by !== state.you;
       if (pin.visible) {
         pin.position.fromArray(state.beacon.at);
         pin.rotation.y = time;
-        pin.scale.setScalar(0.62 + 0.14 * Math.sin(time * 4));
+        pin.scale.setScalar(0.42 + 0.09 * Math.sin(time * 4));
       }
     },
   };

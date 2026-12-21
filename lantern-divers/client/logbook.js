@@ -35,8 +35,11 @@ export function logbook({ stage, clearInput }) {
   }
   toggle.onclick = () => open();
   close.onclick = dismiss;
+  // The close event is queued: a new stroke may already have started after
+  // the modal disappeared. Inputs were neutralized synchronously on open.
   el.addEventListener("close", () => {
-    clearInput();
+    if (el.open) return;
+    document.getElementById("log-feedback").hidden = true;
     sync();
     if (document.body.classList.contains("dive"))
       stage.focus({ preventScroll: true });
@@ -58,6 +61,7 @@ export function logbook({ stage, clearInput }) {
   sync();
   return {
     open,
+    dismiss,
     ashore,
     get showing() {
       return el.open;

@@ -42,7 +42,7 @@ export function cameraControls(
         ? "Drag to look · Arrow keys also turn"
         : denied
           ? "Drag to look · Click water to retry mouse look"
-          : "Click water for mouse look";
+          : "WASD swim · Q dive · Space rise · Click water to look";
   }
   function look(dx, dy, mouse) {
     if (!Number.isFinite(dx) || !Number.isFinite(dy)) return;

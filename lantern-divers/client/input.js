@@ -5,7 +5,7 @@ export function controls(stage, stick, rise, sink, { active, act }) {
   let pad = null,
     axis = [0, 0],
     yaw = 0,
-    pitch = -0.08;
+    pitch = -0.18;
   const vertical = new Map(),
     cap = (v, a, b) => Math.max(a, Math.min(b, v));
   function padAt(e) {
@@ -88,9 +88,13 @@ export function controls(stage, stick, rise, sink, { active, act }) {
     )
       return;
     if (moveKeys.has(e.code)) {
-      if (e.code === "Space" && e.target.closest("button,summary")) return;
+      if (
+        e.code === "Space" &&
+        e.target.closest("button:focus-visible,summary")
+      )
+        return;
       e.preventDefault();
-      held.add(e.code);
+      if (!e.repeat) held.add(e.code);
     } else if (!e.repeat && ["KeyE", "KeyF", "KeyR", "KeyJ"].includes(e.code)) {
       e.preventDefault();
       act(
@@ -122,10 +126,12 @@ export function controls(stage, stick, rise, sink, { active, act }) {
     reset() {
       cancel();
       yaw = 0;
-      pitch = -0.08;
+      pitch = -0.18;
     },
     face(from, to) {
-      yaw = Math.atan2(-(to[0] - from[0]), -(to[2] - from[2]));
+      const flat = Math.hypot(to[0] - from[0], to[2] - from[2]);
+      if (Math.hypot(flat, to[1] - from[1]) < 0.1) return;
+      if (flat > 0.08) yaw = Math.atan2(-(to[0] - from[0]), -(to[2] - from[2]));
       pitch = cap(
         Math.atan2(
           to[1] - from[1],

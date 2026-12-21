@@ -41,6 +41,7 @@ export async function checkDiveView(p, touch = false) {
   const targets = [
     "#log-toggle",
     "#face",
+    "#pulse",
     ...(touch ? ["#stick", "#rise", "#sink"] : []),
   ];
   if (await p.locator("#interact").isVisible()) targets.push("#interact");
