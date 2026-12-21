@@ -1,4 +1,4 @@
-import { SHOP, STANDS, PROPS, GOODS, byId } from "./shop.js";
+import { SHOP, STANDS, SOLIDS, PROPS, stockName, byId } from "./shop.js";
 export function stockLedger(shelves, canvas, choose) {
   const buttons = new Map();
   for (const stand of STANDS) {
@@ -13,7 +13,7 @@ export function stockLedger(shelves, canvas, choose) {
       b.type = "button";
       b.dataset.prop = p.id;
       label.textContent = p.id;
-      b.append(label, document.createTextNode(GOODS[p.kind].name));
+      b.append(label, document.createTextNode(stockName(p)));
       b.onclick = () => choose(p.id);
       rack.append(b);
       buttons.set(p.id, b);
@@ -32,8 +32,8 @@ export function stockLedger(shelves, canvas, choose) {
       h = view.position;
     ctx.fillStyle = "#173f36";
     ctx.fillRect(0, 0, n, n);
-    for (const s of STANDS) {
-      ctx.fillStyle = "#63867b";
+    for (const s of SOLIDS) {
+      ctx.fillStyle = s.letter ? "#739789" : "#3d625c";
       ctx.fillRect(
         px(s.x - s.w / 2),
         px(s.z - s.d / 2),

@@ -12,6 +12,15 @@ const assets = new Map(
     "/app.js": "client/app.js",
     "/lobby.js": "client/lobby.js",
     "/scene.js": "client/scene.js",
+    "/store.js": "client/store.js",
+    "/surfaces.js": "client/surfaces.js",
+    "/art/labels.webp": "client/art/labels.webp",
+    "/art/flavors.webp": "client/art/flavors.webp",
+    "/art/shop.webp": "client/art/shop.webp",
+    "/art/ads.webp": "client/art/ads.webp",
+    "/art/rain.webp": "client/art/rain.webp",
+    "/art/chilled.webp": "client/art/chilled.webp",
+    "/art/pantry.webp": "client/art/pantry.webp",
     "/controls.js": "client/controls.js",
     "/ledger.js": "client/ledger.js",
     "/shop.js": "core/shop.js",
@@ -74,9 +83,11 @@ export function makeServer({ origin }) {
         "Content-Type":
           path === "/"
             ? "text/html; charset=utf-8"
-            : path.endsWith(".css")
-              ? "text/css"
-              : "text/javascript",
+            : path.endsWith(".webp")
+              ? "image/webp"
+              : path.endsWith(".css")
+                ? "text/css"
+                : "text/javascript",
         // Preserve the first-party-only HTML at the proxy; other assets can still be compressed.
         "Cache-Control":
           path === "/" ? "public, no-cache, no-transform" : "no-cache",

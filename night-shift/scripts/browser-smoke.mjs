@@ -30,7 +30,7 @@ try {
   const errors = [],
     latest = new Map();
   for (const p of [a, b, visitor]) {
-    p.setDefaultTimeout(10000);
+    p.setDefaultTimeout(25000);
     p.on("pageerror", (e) => errors.push(e.message));
     p.on("console", (m) => {
       if (m.type() === "error") errors.push(m.text());

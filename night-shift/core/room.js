@@ -133,9 +133,10 @@ export class Room {
     ) {
       const d = Math.hypot(...msg.dir);
       if (d < 0.98 || d > 1.02) return;
+      const hit = pick(this.position, msg.dir, peeking ? this.disguise : null);
+      if (!hit) return; // Decoration and empty space never consume a dart.
       this.lastTag = now;
       this.darts--;
-      const hit = pick(this.position, msg.dir, peeking ? this.disguise : null);
       if (hit === this.disguise) this.finish("found");
       else if (this.darts === 0) this.finish("out");
     }

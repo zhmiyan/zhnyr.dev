@@ -59,6 +59,10 @@ test("tapping Miso's ears only works when they are visible", () => {
   const ears = aim("B2", byId("B2").h / 2 + 0.12);
   const miss = tick(1900, ears);
   assert.equal(miss.phase, "hunt");
-  assert.equal(miss.darts, 2);
+  assert.equal(
+    miss.darts,
+    3,
+    "a tap above the stock is free while the ears are hidden",
+  );
   assert.equal(tick(3550, ears).result, "found");
 });

@@ -32,13 +32,18 @@ try {
       if (m.type() === "error") errors.push(m.text());
     });
     page.on("websocket", () => errors.push("solo opened a socket"));
-    page.setDefaultTimeout(8000);
-    // Fix only the initial stock draw. Still aim through the rendered camera.
+    page.setDefaultTimeout(22000);
+    // Fix both starting disguises; aim through the rendered camera.
     await page.addInitScript(() => {
+      // Control the local simulation clock, not the GPU or input events. A slow
+      // screenshot on software WebGL should not run past a 1.5s ear animation.
+      window.huntMs = 0;
+      performance.now = () => window.huntMs;
       const random = Math.random;
+      let draws = 0;
       Math.random = () => {
         if (!new Error().stack.includes("/room.js:")) return random();
-        Math.random = random;
+        if (++draws === 2) Math.random = random;
         return 5.5 / 12;
       };
     });
@@ -81,10 +86,13 @@ try {
       p.base + (touch ? p.h + 0.12 : p.h / 2),
       p.z,
     ).project(camera);
+    await page.evaluate(() => {
+      window.huntMs = 3350;
+    });
     await page.waitForFunction(
       () => document.querySelector("#time").textContent === "57s",
     );
-    if (!touch) await capture("peek");
+    await capture("peek");
     await shoot(
       r.x + (r.width * (1 + pt.x)) / 2,
       r.y + (r.height * (1 - pt.y)) / 2,
@@ -95,9 +103,29 @@ try {
     await capture("receipt");
     await click("#again");
     await page.waitForSelector("#stage canvas");
+    await shoot(r.x + r.width / 2, r.y + r.height * 0.78);
+    assert.equal(
+      await page.innerText("#darts"),
+      "3",
+      "empty floor is not an item",
+    );
+    await click("#zoom");
+    assert.equal(await page.getAttribute("#zoom", "aria-pressed"), "true");
+    await click("#zoom");
+    const wrong = byId("B3");
+    const miss = new Vector3(
+      wrong.x,
+      wrong.base + wrong.h / 2,
+      wrong.z,
+    ).project(camera);
     for (let i = 0; i < 3; i++) {
-      await page.waitForTimeout(460);
-      await shoot(r.x + r.width / 2, r.y + r.height * 0.78);
+      await page.evaluate(() => {
+        window.huntMs += 460;
+      });
+      await shoot(
+        r.x + (r.width * (1 + miss.x)) / 2,
+        r.y + (r.height * (1 - miss.y)) / 2,
+      );
     }
     await page.waitForSelector("#result");
     assert.match(await page.innerText("#verdict"), /out of darts/i);

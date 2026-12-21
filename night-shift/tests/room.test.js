@@ -66,16 +66,18 @@ test("automatic hiding, two area-only meows and the sixty-second deadline use th
 });
 test("only the hunter can spend valid darts; three misses end the shift", () => {
   const r = pair();
+  r.act("a", { type: "choose", id: "A2" }, 0);
   r.act("a", { type: "lock" }, 0);
   for (const [id, m] of [
     ["a", { type: "tag", dir: [0, 1, 0] }],
+    ["b", { type: "tag", dir: [0, 1, 0] }], // ceiling (not a product)
     ["b", { type: "tag", dir: [0, 0, 0] }],
     ["b", { type: "tag", dir: [null, 1, 0] }],
   ])
     r.act(id, m, 100);
   assert.equal(r.darts, 3);
   for (const t of [100, 800, 1500])
-    r.act("b", { type: "tag", dir: [0, 1, 0] }, t);
+    r.act("b", shoot(PROPS.find((p) => p.id === "B1")), t);
   assert.equal(r.view("a", 1500).result, "out");
   assert.equal(r.darts, 0);
 });

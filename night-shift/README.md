@@ -6,6 +6,12 @@ A first-person browser hunt for one or two people in an after-hours convenience 
 
 **Two players.** Anyone can **Create room** or tap **Join** next to a waiting till under **Open rooms**. No account, code, invite link, or private-room mode.
 
+## Reading the shop
+
+The 12 products on **gold pads** are playable. Aim to see the stock code and product name. The rest of the groceries are scenery: tapping a fridge, a shelf or the floor does not spend a dart. Three wrong product shots still end the hunt. Use **Zoom** or **Z** to check a far counter, drag or use the arrows to look, and click, tap or press Space to tag. Desktop and touch hunters get a viewport-sized shop. **Fullscreen** is optional on browsers that support it.
+
+`client/store.js` batches the stationary stock, produce, fixtures and signage. `client/surfaces.js` prepares the six local WebP textures (original illustrated stock, packaging, ads and rainy street), tile shading and labels. `core/shop.js` defines the fixture footprints used for the map, movement and shots. Only the game client, shared rules and named assets are available over HTTP.
+
 ## A shift
 
 The creator hides first. Pick a shelf item on the private stock ledger and lock in, or wait 12 seconds. The hunter gets 60 seconds and three foam darts. Walk with WASD (touch: directional buttons), drag or use the arrows to look, and click/tap a product or press Space to tag. A disguise hop makes the new item wobble and needs six seconds to recharge. A meow and a caption give away the aisle at 20 and 40 seconds. A hit wins for the hunter; three misses or time running out wins for the prop. Both players choose **Swap roles & play again** for another shift.

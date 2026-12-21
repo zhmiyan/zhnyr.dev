@@ -1,4 +1,4 @@
-import { byId, GOODS, STANDS } from "./shop.js";
+import { byId, stockName, STANDS } from "./shop.js";
 import { soloHunt } from "./solo.js";
 import { roomDirectory } from "./lobby.js";
 import { controls } from "./controls.js";
@@ -195,11 +195,64 @@ const drawLedger = stockLedger(el("shelves"), el("map"), (id) =>
   send({ type: "choose", id }),
 );
 const playing = () => state?.phase === "hunt" && state.role === "hunter";
+const focus = { x: 0, y: 0 };
+let zoom = false;
+function setZoom(value) {
+  zoom = value;
+  text("zoom", zoom ? "Zoom out" : "Zoom");
+  el("zoom").setAttribute("aria-pressed", String(zoom));
+  focus.x = focus.y = 0;
+}
+function flash(note) {
+  text("stage-note", note);
+  clearTimeout(noteTimer);
+  noteTimer = setTimeout(() => text("stage-note", ""), 1400);
+}
+el("zoom").onclick = () => {
+  setZoom(!zoom);
+  el("stage").focus({ preventScroll: true });
+};
+show("fullscreen", document.fullscreenEnabled);
+el("fullscreen").onclick = async () => {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await document.documentElement.requestFullscreen();
+  } catch {
+    flash("Fullscreen unavailable here.");
+  }
+  el("stage").focus({ preventScroll: true });
+};
+document.addEventListener("fullscreenchange", () =>
+  text(
+    "fullscreen",
+    document.fullscreenElement ? "Exit fullscreen" : "Fullscreen",
+  ),
+);
+window.addEventListener("keydown", (e) => {
+  if (!playing() || e.altKey || e.ctrlKey || e.metaKey) return;
+  if (e.code === "KeyZ" && !e.repeat) setZoom(!zoom);
+  if (e.code === "Space" || e.code.startsWith("Arrow")) focus.x = focus.y = 0;
+});
+el("stage").addEventListener("pointermove", (e) => {
+  if (e.pointerType !== "mouse" || e.buttons) {
+    focus.x = focus.y = 0;
+    return;
+  }
+  const r = el("stage").getBoundingClientRect();
+  focus.x = (2 * (e.clientX - r.left)) / r.width - 1;
+  focus.y = 1 - (2 * (e.clientY - r.top)) / r.height;
+});
+el("stage").addEventListener("pointerleave", () => {
+  focus.x = focus.y = 0;
+});
 const input = controls(el("stage"), el("touchpad"), {
   active: playing,
   move: send,
   tag: (x, y) => {
-    if (world) send({ type: "tag", dir: world.direction(x, y) });
+    if (!world) return;
+    const target = world.aim(x, y);
+    if (!target) return flash("Aim at a gold-pad item. Dart saved.");
+    send({ type: "tag", dir: target.dir });
   },
 });
 function frame(now) {
@@ -229,7 +282,9 @@ function frame(now) {
           : "Right →",
     );
   }
-  world.draw(state, look.yaw, look.pitch, now);
+  const id = world.draw(state, look.yaw, look.pitch, now, zoom, focus);
+  text("aim-tag", id ? `${id} · ${stockName(byId(id))}` : "");
+  el("reticle").classList.toggle("locked", !!id && !focus.x && !focus.y);
   frameId = requestAnimationFrame(frame);
 }
 function startFrames() {
@@ -242,14 +297,15 @@ document.addEventListener("visibilitychange", startFrames);
 function prepareScene() {
   if (worldTask) return worldTask;
   worldTask = import("./scene.js")
-    .then(({ shopScene }) => {
-      world = shopScene(el("stage"));
+    .then(async ({ shopScene }) => {
+      world = await shopScene(el("stage"));
+      text("stage-note", "");
       startFrames();
     })
     .catch(() => {
       text(
         "stage-note",
-        "3D needs WebGL 2. Enable graphics acceleration or try another browser.",
+        "Shop failed to load. Check your connection and enable WebGL 2, then retry.",
       );
     });
   return worldTask;
@@ -264,7 +320,11 @@ function render(next) {
     text("notice", "");
     clearTimeout(noteTimer);
     if (world) text("stage-note", "");
-    document.body.classList.toggle("solo-hunt", !!solo && playing());
+    document.body.classList.toggle("hunting", playing());
+    if (!playing() && document.fullscreenElement === document.documentElement)
+      document.exitFullscreen().catch(() => {});
+    setZoom(false);
+    text("aim-tag", "");
     text("leave", solo ? "Back to lobby" : "Leave room");
     show("tracker", !!solo && playing());
     show("receipt", !!solo && phase === "result");
@@ -303,7 +363,7 @@ function render(next) {
     drawLedger(state);
     text(
       "where",
-      `You: ${p.id} — ${GOODS[p.kind].name} · ${p.zone}. Triangle = hunter.`,
+      `You: ${p.id} — ${stockName(p)} · ${p.zone}. Triangle = hunter.`,
     );
     text(
       "stock-title",
@@ -321,16 +381,14 @@ function render(next) {
   }
   if (playing()) {
     if (transition) {
-      if (world) text("stage-note", "");
+      if (!world && !el("stage-note").textContent)
+        text("stage-note", "Stocking the shelves…");
       el("stage").focus({ preventScroll: true });
     }
     if (prev?.phase === "hunt" && prev.darts > state.darts) {
-      text(
-        "stage-note",
-        `Miss. ${state.darts} dart${state.darts === 1 ? "" : "s"} left.`,
+      flash(
+        `Wrong item. ${state.darts} dart${state.darts === 1 ? "" : "s"} left.`,
       );
-      clearTimeout(noteTimer);
-      noteTimer = setTimeout(() => text("stage-note", ""), 1300);
     }
     startFrames();
   }
@@ -360,7 +418,7 @@ function render(next) {
       );
       text(
         "reveal",
-        `Miso was hiding in the ${GOODS[p.kind].name.toLowerCase()} at the ${p.zone} (${p.id}).`,
+        `Miso was hiding in the ${stockName(p).toLowerCase()} at the ${p.zone} (${p.id}).`,
       );
       text(
         "receipt",
@@ -382,7 +440,7 @@ function render(next) {
     );
     text(
       "reveal",
-      `${state.result === "found" ? "Hunter wins" : "Prop wins"} · ${GOODS[p.kind].name}, ${p.id} at the ${p.zone}.`,
+      `${state.result === "found" ? "Hunter wins" : "Prop wins"} · ${stockName(p)}, ${p.id} at the ${p.zone}.`,
     );
     el("again").disabled = state.ready;
     text(

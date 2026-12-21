@@ -1,4 +1,4 @@
-import { SHOP, STANDS, PROPS } from "./shop.js";
+import { SHOP, SOLIDS, PROPS } from "./shop.js";
 
 // Two axes are resolved separately so walking into a counter slides along it.
 export function walk(pos, { side, front, yaw }, seconds) {
@@ -8,7 +8,7 @@ export function walk(pos, { side, front, yaw }, seconds) {
   const dz = (-side * Math.sin(yaw) - front * Math.cos(yaw)) * step;
   const clear = (x, z) =>
     Math.max(Math.abs(x), Math.abs(z)) < SHOP.half - 0.22 &&
-    STANDS.every(
+    SOLIDS.every(
       (s) =>
         Math.abs(x - s.x) > s.w / 2 + 0.22 ||
         Math.abs(z - s.z) > s.d / 2 + 0.22,
@@ -40,7 +40,7 @@ const box = (s, y, w, d, h, id = null) => ({
   id,
 });
 const surfaces = [
-  ...STANDS.map((s) => box(s, 0, s.w, s.d, s.h)),
+  ...SOLIDS.map((s) => box(s, 0, s.w, s.d, s.h)),
   ...PROPS.map((p) => box(p, p.base, p.w, p.w, p.h, p.id)),
 ];
 export function pick(pos, dir, ears = null) {

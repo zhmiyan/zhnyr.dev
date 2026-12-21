@@ -10,6 +10,18 @@ const aim = (pos, p) => {
 test("all 12 unique products can be tagged from their facing aisle, but a counter blocks a low pick", () => {
   assert.equal(typeof geo.pick, "function", "shared picking implemented");
   assert.equal(new Set(PROPS.map((p) => p.id)).size, 12);
+  for (const stand of STANDS) {
+    const items = PROPS.filter((p) => p.zone === stand.name);
+    assert.equal(
+      new Set(items.map((p) => p.kind + ":" + p.flavor)).size,
+      4,
+      "neighboring packs have distinct designs",
+    );
+    assert.ok(
+      items.every((item) => item.h <= 0.64 && item.w <= 0.48),
+      "display packs fit the shelving",
+    );
+  }
   for (const p of PROPS) {
     const position =
       p.id[0] === "B"
@@ -31,4 +43,20 @@ test("walking cannot clip a display or the walls; diagonal speed is bounded", ()
   for (let i = 0; i < 200; i++)
     b = geo.walk(b, { side: 0, front: -1, yaw: 0 }, 0.05);
   assert.ok(b.z < SHOP.half && b.z > pos.z);
+});
+test("the produce endcaps and register are solid, with a clear center lane", () => {
+  function across(pos, side) {
+    for (let i = 0; i < 50; i++)
+      pos = geo.walk(pos, { side, front: 0, yaw: 0 }, 0.025);
+    return Math.abs(pos.x);
+  }
+  for (const side of [-1, 1]) {
+    const endcap = across({ x: 0, z: 1.5 }, side);
+    assert.ok(endcap > 1 && endcap < 1.6, `endcap at ${endcap}`);
+  }
+  // A hunter walking through the rear alley needs more than a sliver of clearance.
+  assert.ok(across({ x: 0, z: -4.25 }, 1) > 3, "rear aisle blocked");
+  const till = across(SHOP.spawn, 1);
+  assert.ok(till > 1.7 && till < 2.3);
+  assert.equal(geo.pick(SHOP.spawn, aim(SHOP.spawn, PROPS[5])), "B2");
 });

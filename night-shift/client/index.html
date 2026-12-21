@@ -26,10 +26,20 @@
       <section id="lobby" class="ticket">
         <div class="stripe"></div>
         <div class="ticket-body">
+          <img
+            class="store-photo"
+            src="./art/shop.webp"
+            width="1024"
+            height="576"
+            alt="The Nite Mart aisles, produce bins and chilled drinks"
+          />
           <p class="eyebrow">PROP HUNT &nbsp; / &nbsp; STORE 01</p>
           <h1>Night <i>Shift.</i></h1>
           <p class="lede">One of the groceries is lying.</p>
-          <p>60 seconds. Three foam darts. Find the impostor before closing.</p>
+          <p>
+            Check the 12 items on gold pads. You have 60 seconds and three
+            darts.
+          </p>
           <section class="solo-slip" aria-labelledby="solo-title">
             <div class="lobby-head">
               <h2 id="solo-title">Catch Miso</h2>
@@ -115,13 +125,13 @@
               <span id="bearing"></span>
               <span id="next-hop"></span>
             </div>
-            <span id="reticle" aria-hidden="true">+</span
-            ><output id="stage-note" aria-live="polite"></output>
+            <span id="reticle" aria-hidden="true"></span>
+            <span id="aim-tag" aria-hidden="true"></span>
+            <output id="stage-note" aria-live="polite"></output>
           </div>
           <div class="controls">
             <p>
-              WASD: walk · drag or arrow keys: look · tap a prop or press Space:
-              tag
+              WASD walk · drag or arrows to look · tap or Space to tag · Z zoom
             </p>
             <div id="touchpad" aria-label="Movement">
               <button data-key="KeyA" aria-label="Walk left">◀</button
@@ -129,6 +139,8 @@
               ><button data-key="KeyS" aria-label="Walk backward">▼</button
               ><button data-key="KeyD" aria-label="Walk right">▶</button>
             </div>
+            <button id="zoom" aria-pressed="false">Zoom</button>
+            <button id="fullscreen" hidden>Fullscreen</button>
           </div>
         </section>
         <p id="hint" role="status"></p>
