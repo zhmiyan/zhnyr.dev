@@ -1,5 +1,12 @@
 # Lantern Divers
 
+## Afterglow · night photography
+
+- [ ] Dive from shore or take the camera out with a crew. Swim, aim, zoom, stow, and get back to requests without a stray action. Keep low-air guidance, dialog focus, and touch controls live.
+- [ ] Frame moving wildlife through clear water. Score the actual view. See a different pose after a nearby crew pulse and earn a third star. Three portraits bring out a hidden fourth animal.
+- [ ] Keep real frames in a bounded local album, revisit a photo across reloads, export a postcard with no HUD, and wear or hide an aurora wake after completing the set.
+- [ ] Test solo, two players, repeat dives and old stories. Match the public build to GitHub and preserve a dive through release.
+
 ## Whalesong · Tideglass outer reef
 
 - [x] Find the three musical reefs in any order. Share calls through crew beacons; reject blocked, distant or expired echoes. Revisit an old instrument to help a partner without receiving duplicate credit.

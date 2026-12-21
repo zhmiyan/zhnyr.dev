@@ -3,10 +3,13 @@ import { deck, cameraTip } from "./shared/navigation.js";
 import { quality } from "./quality.js";
 import { district as d, clear, swim, lineOpen, dist } from "./shared/world.js";
 import { diver, piece } from "./models.js";
+import { flashfin } from "./flashfin.js";
+import { nightReef } from "./nightreef.js";
+import { subjects, illuminated } from "./shared/afterglow.js";
 import { reef } from "./reef.js";
 import { sanctuary } from "./sanctuary.js";
 import { buildDistrict } from "./scenery.js";
-export function ocean(stage, { input, move, failure, guide }) {
+export function ocean(stage, { input, move, failure, guide, finder }) {
   const canvas = document.createElement("canvas");
   canvas.setAttribute("aria-hidden", "true");
   const smooth =
@@ -53,6 +56,8 @@ export function ocean(stage, { input, move, failure, guide }) {
   const set = buildDistrict(scene, d),
     living = reef(scene, d),
     music = sanctuary(scene, d),
+    animals = flashfin(scene, subjects),
+    gardens = nightReef(scene, subjects),
     models = new Map(),
     local = new T.Vector3(...d.dock),
     target = new T.Vector3(),
@@ -75,6 +80,9 @@ export function ocean(stage, { input, move, failure, guide }) {
   const sky = new T.Color("#edcea0"),
     surface = new T.Color("#107d91"),
     deep = new T.Color("#062043");
+  const twilight = new T.Color("#144360"),
+    abyss = new T.Color("#081739");
+  let lensOut = false;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const score = document.getElementById("chorus");
   const chart = document.getElementById("chart");
@@ -188,7 +196,7 @@ export function ocean(stage, { input, move, failure, guide }) {
     if (lost || document.hidden || s?.phase !== "dive") return;
     // Keep air, chart positions and the stroke sender live. Reuse the last
     // 3D frame behind paper dialogs until resize or return to the water.
-    if (!needsPaint && (chart.open || journal.open)) {
+    if (!needsPaint && (chart.open || journal.open || finder.showing)) {
       last = now;
       cameraReset = true;
       raf = requestAnimationFrame(frame);
@@ -207,6 +215,17 @@ export function ocean(stage, { input, move, failure, guide }) {
     time += dt;
     const diving = s?.phase === "dive";
     const concert = score.open || stage.hasAttribute("data-reunion");
+    const night = finder.active && !concert;
+    // Keep the short edge of a portrait phone as usable as a landscape lens.
+    const zoom = night ? Math.min(1, camera.aspect) * finder.zoom : 1;
+    if (zoom !== camera.zoom) {
+      camera.zoom = zoom;
+      camera.updateProjectionMatrix();
+    }
+    if (lensOut !== night) {
+      cameraReset = true;
+      lensOut = night;
+    }
     if (!concert && framing) {
       camera.clearViewOffset();
       framing = "";
@@ -226,41 +245,47 @@ export function ocean(stage, { input, move, failure, guide }) {
         Math.sin(u.pitch),
         -Math.cos(u.yaw) * Math.cos(u.pitch),
       );
-      // Frame the find beside the shoulder instead of hiding it in the helmet.
-      const relic =
-        s.carrier === null && d.requests.find((q) => q.id === s.quest);
-      const subject = relic || (!s.quest && (guide.lead || guide.song.pin));
-      const marvel =
-        !s.quest && guide.song.pin && guide.song.pin !== guide.song.well
-          ? Math.max(0, 1 - dist(pred, guide.song.pin.at) / 6)
-          : 0;
-      const shoulder = subject
-        ? Math.min(camera.aspect * 0.93, 1) *
-          (1.06 - Math.min(1, dist(pred, subject.at) / 8) * 0.6)
-        : 0.34;
       right.set(Math.cos(u.yaw), 0, -Math.sin(u.yaw));
-      target
-        .copy(local)
-        .addScaledVector(dir, 2.3)
-        .addScaledVector(right, shoulder);
-      target.y += 0.32 + marvel * 0.22;
-      camPos
-        .copy(local)
-        .addScaledVector(dir, -3.95 - 0.42 * marvel)
-        .addScaledVector(
-          right,
-          shoulder + Math.min(1.35, camera.aspect) * marvel,
-        );
-      camPos.y += 1.12;
-      if (local.y > -2.4 && camPos.y > -0.45 && u.pitch > -0.48) {
-        // Follow just below the surface instead of seesawing across the waterline.
-        camPos.y = Math.min(camPos.y, -0.18);
+      if (night) {
+        camera.position.copy(local);
+        target.copy(local).addScaledVector(dir, 4);
+        camera.lookAt(target);
+      } else {
+        // Frame the find beside the shoulder instead of hiding it in the helmet.
+        const relic =
+          s.carrier === null && d.requests.find((q) => q.id === s.quest);
+        const subject = relic || (!s.quest && (guide.lead || guide.song.pin));
+        const marvel =
+          !s.quest && guide.song.pin && guide.song.pin !== guide.song.well
+            ? Math.max(0, 1 - dist(pred, guide.song.pin.at) / 6)
+            : 0;
+        const shoulder = subject
+          ? Math.min(camera.aspect * 0.93, 1) *
+            (1.06 - Math.min(1, dist(pred, subject.at) / 8) * 0.6)
+          : 0.34;
+        target
+          .copy(local)
+          .addScaledVector(dir, 2.3)
+          .addScaledVector(right, shoulder);
+        target.y += 0.32 + marvel * 0.22;
+        camPos
+          .copy(local)
+          .addScaledVector(dir, -3.95 - 0.42 * marvel)
+          .addScaledVector(
+            right,
+            shoulder + Math.min(1.35, camera.aspect) * marvel,
+          );
+        camPos.y += 1.12;
+        if (local.y > -2.4 && camPos.y > -0.45 && u.pitch > -0.48) {
+          // Follow just below the surface instead of seesawing across the waterline.
+          camPos.y = Math.min(camPos.y, -0.18);
+        }
+        if (!cameraReset) camPos.lerp(camera.position, Math.exp(-dt * 16));
+        cameraReset = false;
+        camera.position.fromArray(cameraTip(blockers, pred, camPos.toArray()));
+        if (concert) concertCamera(score.open);
+        else camera.lookAt(target);
       }
-      if (!cameraReset) camPos.lerp(camera.position, Math.exp(-dt * 16));
-      cameraReset = false;
-      camera.position.fromArray(cameraTip(blockers, pred, camPos.toArray()));
-      if (concert) concertCamera(score.open);
-      else camera.lookAt(target);
       for (const actor of s.crew) {
         const m = models.get(actor.slot);
         if (!m) continue;
@@ -318,15 +343,36 @@ export function ocean(stage, { input, move, failure, guide }) {
       scene.fog.color.copy(sky);
       scene.fog.density = 0.026;
     } else {
-      scene.background.copy(surface).lerp(deep, Math.min(1, depth / 17));
+      scene.background
+        .copy(night ? twilight : surface)
+        .lerp(night ? abyss : deep, Math.min(1, depth / 17));
       scene.fog.color.copy(scene.background);
       scene.fog.density =
         0.063 + Math.min(0.032, depth * 0.002) - 0.008 * ((s?.beam || 1) - 1);
     }
-    set.tick(reduced ? 0 : time, s, local, right, camera, !!guide.run);
+    sun.intensity = night ? 1.2 : 2;
+    if (night) scene.fog.density += 0.017;
+    const litId = illuminated(d, s, guide.film.rareUnlocked);
+    animals(
+      reduced ? 0 : time,
+      camera,
+      litId,
+      guide.film.rareUnlocked,
+      reduced,
+    );
+    gardens(
+      reduced ? 0 : time,
+      camera,
+      local,
+      night,
+      guide.film.wake && !night && !concert,
+      reduced,
+    );
+    set.tick(reduced ? 0 : time, s, local, right, camera, !!guide.run, night);
     living.tick(reduced ? 0 : time, s, local, camera, guide, reduced);
     music(reduced ? 0 : time, local, right, camera, guide.song, dt, concert);
     renderer.render(scene, camera);
+    if (night) finder.frame(canvas, camera, projected, litId);
     needsPaint = false;
     const q =
       diving && s.carrier === null
@@ -383,6 +429,7 @@ export function ocean(stage, { input, move, failure, guide }) {
   }
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) {
+      finder.cancel();
       if (sender) sendStroke();
       stop();
     } else start();
@@ -390,6 +437,7 @@ export function ocean(stage, { input, move, failure, guide }) {
   canvas.addEventListener("webglcontextlost", (e) => {
     e.preventDefault();
     lost = true;
+    finder.cancel();
     stop();
     failure(
       "Restoring graphics… Your dive is still live. Refresh if the picture doesn’t return.",
