@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Supernova Rose</title>
+  <meta name="theme-color" content="#060409">
+  <meta name="description" content="A rose made entirely of numbers, turning slowly in the heart of a supernova. Look closer to read the light.">
+  <meta property="og:title" content="Supernova Rose">
+  <meta property="og:description" content="One rose. Ten digits. A two-minute turn in the heart of a supernova.">
+  <meta property="og:image" content="https://zhnyr.dev/supernova-rose/preview.jpg">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23ff7088' d='M16 0Q17 15 32 16Q17 17 16 32Q15 17 0 16Q15 15 16 0'/%3E%3C/svg%3E">
+  <style>@@STYLE@@</style>
+</head>
+<body>
+  <main aria-label="Supernova Rose">
+    <div class="remnant"></div>
+    <canvas id="bloom" role="img" aria-label="A rose made of digits rotates clockwise once every two minutes against a supernova. Zero marks the darkest folds and nine the brightest edges."></canvas>
+    <canvas id="lens" hidden aria-hidden="true"></canvas>
+  </main>
+  <header>
+    <h1>
+      <svg class="star" viewBox="0 0 50 50" aria-hidden="true">
+        <circle cx="25" cy="25" r="16" stroke-width=".65"/>
+        <path d="M11 11l28 28m-28 0 28-28" stroke-width=".8"/>
+        <path fill="currentColor" stroke="none" d="M25 0C27 22 28 23 50 25C28 27 27 28 25 50C23 28 22 27 0 25C22 23 23 22 25 0Z"/>
+      </svg>
+      <span>Supernova <em>Rose</em></span>
+    </h1>
+    <nav aria-label="Presentation">
+      <button id="hide" title="Hide controls (H). Tap anywhere to restore." aria-label="Hide controls. Tap anywhere to restore." aria-keyshortcuts="h">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12q10-16 20 0-10 16-20 0Z"/><circle cx="12" cy="12" r="3"/></svg>
+      </button>
+      <button id="fullscreen" title="Fullscreen" aria-label="Fullscreen" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M9 20H4v-5m11 5h5v-5"/></svg>
+      </button>
+    </nav>
+  </header>
+  <footer>
+    <div class="key" aria-label="Digit colors from shadow to light">
+      <div id="digits" aria-hidden="true"></div>
+      <div class="legend">Shadow <span></span> Light</div>
+    </div>
+    <div class="actions">
+      <button id="magnify" title="Magnify (M). Move or drag to inspect." aria-label="Magnify" aria-keyshortcuts="m" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.8"/><path d="m15.7 15.7 5 5M8 10.5h5m-2.5-2.5v5"/></svg>
+        <span>Magnify</span>
+      </button>
+      <button id="pause" title="Pause (Space)" aria-label="Pause" aria-keyshortcuts="Space">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path class="bars" d="M8.5 6v12m7-12v12" stroke-width="3"/><path class="play" d="m7 5 12 7-12 7Z" fill="currentColor"/></svg>
+        <span>Pause</span>
+      </button>
+    </div>
+  </footer>
+  <noscript>This moving study needs JavaScript to draw the number rose.</noscript>
+  <script>@@JS@@</script>
+  <!-- Embedded typefaces: @@LICENSES@@ -->
+</body>
+</html>

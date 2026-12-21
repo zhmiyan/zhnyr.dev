@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Counter · A 1v1 field guide</title>
+  <meta name="theme-color" content="#f6f0df">
+  <meta name="description" content="Walk through a 1v1 battle, one unit at a time. Change either lineup and see how a single missing counter turns a win into a loss.">
+  <meta property="og:title" content="Counter · A 1v1 field guide">
+  <meta property="og:description" content="Three units on each side. One missed counter decides the battle.">
+  <meta property="og:image" content="https://zhnyr.dev/counter/preview.jpg">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23cc361a' d='M1 1L7 2 23 20 20 23 2 7ZM23 1L17 2 1 20 4 23 22 7Z'/%3E%3C/svg%3E">
+  <style>@@STYLE@@</style>
+</head>
+<body>
+  <header>
+    <h1><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" stroke="none" d="M1 1l8 2 16 18-4 4L3 9zm30 0-8 2-6 7 5 5 7-6zM11 17l-4 4 4 4 4-4z"/><path d="m5 18 9 9m4 0 9-9M4 28l5-5m14 0 5 5" stroke-width="3.5"/></svg>Counter</h1>
+    <span class="kicker label">1v1 field guide</span>
+    <nav aria-label="Tools">
+      <button id="guide" aria-haspopup="dialog" aria-label="Unit guide" title="Unit guide">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1Zm0 0v14"/></svg><span>Unit guide</span>
+      </button>
+      <button id="edit" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h4m5 0h11M2 17h11m5 0h4"/><circle cx="8.5" cy="6" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg>Edit lineups
+      </button>
+      <button id="fullscreen" aria-pressed="false" title="Fullscreen" aria-label="Fullscreen">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M9 20H4v-5m11 5h5v-5"/></svg>
+      </button>
+    </nav>
+  </header>
+  <main aria-label="Battle walkthrough">
+    <section id="duel" aria-labelledby="rule">
+      <h2 id="rule">Counter every unit. <strong>Miss one and you lose.</strong></h2>
+      <div id="scene">
+        <figure class="enemy">
+          <div class="portrait" id="enemy-art"></div>
+          <figcaption><span class="label">Opponent</span><b id="enemy-name"></b></figcaption>
+        </figure>
+        <div class="versus" aria-hidden="true"><i>VS</i></div>
+        <figure class="reply">
+          <div class="portrait" id="reply-art"></div>
+          <figcaption><span class="label">Your counter</span><b id="reply-name"></b></figcaption>
+        </figure>
+      </div>
+      <div id="explanation"><b id="status" class="label"></b><span id="reason"></span></div>
+    </section>
+    <section id="summary" hidden aria-labelledby="verdict">
+      <div class="call">
+        <div id="score" class="label"></div>
+        <h2 id="verdict"></h2>
+        <p id="why"></p>
+        <button id="example"></button>
+      </div>
+      <div class="review">
+        <div class="row-labels label"><span>Opponent</span><span>Your counter</span></div>
+        <div id="pairs"></div>
+      </div>
+    </section>
+    <div role="status" class="sr" id="announcement"></div>
+  </main>
+  <footer>
+    <div class="track" role="group" aria-label="Presentation slides">
+      <button data-step="0"><span>01</span> <b></b></button>
+      <button data-step="1"><span>02</span> <b></b></button>
+      <button data-step="2"><span>03</span> <b></b></button>
+      <button data-step="3" id="result"><span>04</span> <b>Result</b></button>
+    </div>
+    <div class="controls">
+      <span id="count" aria-label="Slide number">1 / 4</span>
+      <button id="prev" title="Previous slide (←)" aria-label="Previous slide" aria-keyshortcuts="ArrowLeft"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4l7-7m-7 7 7 7"/></svg></button>
+      <button id="next" class="primary" aria-keyshortcuts="ArrowRight"><span>Next unit</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16l-7-7m7 7-7 7"/></svg></button>
+    </div>
+  </footer>
+  <dialog id="setup" aria-labelledby="edit-title">
+    <form>
+      <div class="dialog-head"><h2 id="edit-title">Edit lineups</h2><button type="button" class="close" aria-label="Cancel">×</button></div>
+      <p>Choose three units for each side. Each defender can fight once. The guide finds the best pairings, regardless of order.</p>
+      <div class="sides">
+        <fieldset><legend class="label">Opponent</legend></fieldset>
+        <fieldset><legend class="label">Your units</legend></fieldset>
+      </div>
+      <div class="presets"><span>Examples</span><button type="button" id="win">Full defense</button><button type="button" id="loss">One gap</button></div>
+      <button id="apply" class="primary" type="submit">Show matchups <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16l-7-7m7 7-7 7"/></svg></button>
+    </form>
+  </dialog>
+  <dialog id="reference" aria-labelledby="ref-title">
+    <div class="dialog-head"><h2 id="ref-title">Unit guide</h2><button type="button" class="close" aria-label="Close guide">×</button></div>
+    <p>Each unit can stop either of its two targets, but never both at once. Two identical attackers need two separate defenders.</p>
+    <ol></ol>
+  </dialog>
+  <template id="art">
+    <img data-id="cavalry" alt="" src="@@cavalry.webp@@">
+    <img data-id="archer" alt="" src="@@archer.webp@@">
+    <img data-id="pike" alt="" src="@@pike.webp@@">
+    <img data-id="guard" alt="" src="@@guard.webp@@">
+    <img data-id="mage" alt="" src="@@mage.webp@@">
+    <img data-id="rogue" alt="" src="@@rogue.webp@@">
+    <svg data-id="" viewBox="0 0 120 120" aria-hidden="true" class="missing"><path d="M60 8Q40 23 17 22C17 73 28 95 60 112C92 95 103 73 103 22Q80 23 60 8Z" stroke-width="3" stroke-dasharray="5 6"/><path d="m45 44 30 30m0-30L45 74" stroke-width="9"/></svg>
+  </template>
+  <noscript>Enable JavaScript to step through the battle.</noscript>
+  <script>@@JS@@</script>
+  <!-- Embedded typefaces: @@LICENSES@@ -->
+</body>
+</html>
