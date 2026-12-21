@@ -1,4 +1,5 @@
 // Browser checks only: screen cues, real controls, public page. No game-state injection or debug switches.
+import { checkNight } from "./night-check.mjs";
 import { lines } from "../game/station.js";
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
@@ -406,11 +407,13 @@ try {
   await flat.locator("#restart").click();
   await flat.locator("#hud").waitFor();
   await fc.close();
+  const night = await checkNight(base);
   assert.deepEqual(errors, []);
   console.log(
     JSON.stringify({
       base,
-      desktop: "three bells, upgrade, tram boarded, best survives reload",
+      night,
+      desktop: "upgrade, tram boarded, best survives reload",
       touch:
         "simultaneous movement and swing, caught and delivered a note, picked a kit, rotated and resumed",
       fallback: "without WebGL: start, pause, restart",

@@ -1,7 +1,7 @@
 import { records, mountPass } from "./pass.js";
 import { challenges, earned } from "../game/stamps.js";
 import { rules, ruleFor, timeLimit } from "../game/rules.js";
-import { multiplier } from "../game/score.js";
+import { multiplier, chainWindow } from "../game/score.js";
 import { skillFor } from "../game/skills.js";
 import { species } from "../game/bestiary.js";
 import { online } from "./online.js";
@@ -161,7 +161,7 @@ const titleCopy = {
     "MOTHLINE DEPOT · ONLINE",
     "Open crews",
     "2–4 keepers",
-    "Choose a class and join a waiting crew, or create one at your chosen station.",
+    "Choose your class. Join a crew under its host’s rule, or create your own.",
   ],
   waiting: [
     "MOTHLINE DEPOT · WAITING",
@@ -549,9 +549,14 @@ function paint() {
   show("guardian", !!boss);
   if (boss) set("guardian", `${species[boss.kind].name} · ${boss.hp} HP`);
   set("count", `${s.lit} / ${stationFor(s.line).route.length} bells`);
-  set("score", s.score.toLocaleString("en-US"));
-  show("chain", s.chain > 1);
-  if (s.chain > 1) {
+  set("score", s.score.toLocaleString("en-US") + " pts");
+  const running = s.chain > 0 && s.phase === "play";
+  show("chain", running);
+  show("track", running);
+  $("hud").classList.toggle("hurt", s.clock - s.p.hitAt < 0.45);
+  if (running) {
+    $("decay").style.transform =
+      `scaleX(${Math.max(0, s.chainLeft / chainWindow)})`;
     set("chain", `×${multiplier(s)} · ${s.chain} chain`);
     $("chain").dataset.up = multiplier(s) > 1 ? "yes" : "no";
   }
@@ -570,6 +575,13 @@ function paint() {
           ? "Dash recharging…"
           : `${touch ? "Tap Dash" : "Press Space"} as the ring reaches your feet`,
   );
+  if (
+    !s.note &&
+    !g.timing &&
+    s.phase === "play" &&
+    s.clock - s.p.droppedAt < 1.6
+  )
+    set("detail", "Note dropped · catch a new wave");
   $("hud").classList.toggle("timing", g.timing);
   $("dash").classList.toggle("ready", s.p.cool < 0.05);
   const helping = s.p.hp === 0 || s.peers?.some((a) => a.p.hp === 0);

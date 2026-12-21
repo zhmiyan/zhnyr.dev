@@ -149,7 +149,8 @@ export function makeStage(host) {
     cat.dress(classes[p.role]);
     cat.g.position.set(p.x, 0, p.z);
     cat.g.rotation.y = Math.atan2(p.fx, p.fz);
-    cat.body.position.y = walk > 0.001 ? Math.abs(Math.sin(steps)) * 0.07 : 0;
+    cat.body.position.y =
+      !reduced && walk > 0.001 ? Math.abs(Math.sin(steps)) * 0.07 : 0;
     cat.body.rotation.x = p.dash ? 0.31 : 0;
     cat.body.rotation.z = p.hp ? 0 : 1.4;
     cat.feet.forEach(
@@ -162,8 +163,8 @@ export function makeStage(host) {
       ? -0.65 * Math.cos((p.swing / 0.34) * Math.PI)
       : 0;
     cat.note.visible = s.note;
-    cat.note.rotation.y = t * 3;
-    cat.note.position.y = 1.18 + 0.1 * Math.sin(t * 5);
+    cat.note.rotation.y = reduced ? 0 : t * 3;
+    cat.note.position.y = 1.18 + (reduced ? 0 : 0.1 * Math.sin(t * 5));
     for (const [i, { k, ring }] of peers.entries()) {
       const a = s.peers?.[i];
       k.g.visible = ring.visible = !!a;
@@ -192,7 +193,7 @@ export function makeStage(host) {
     slash.scale.setScalar(p.stats.reach / 2.1);
     for (const { clock, halo } of place.clocks) {
       clock.rotation.y = reduced ? 0 : t * 0.9;
-      halo.scale.setScalar(0.95 + 0.09 * Math.sin(t * 3));
+      halo.scale.setScalar(reduced ? 1 : 0.95 + 0.09 * Math.sin(t * 3));
     }
     place.lamps.forEach(({ lamp, circle }, i) => {
       const wanted = i === s.lit && s.note;
@@ -200,14 +201,14 @@ export function makeStage(host) {
         i < s.lit ? C.mint : wanted ? C.gold : C.tile,
         i < s.lit || wanted,
       );
-      lamp.rotation.y = t * 0.8;
+      lamp.rotation.y = reduced ? 0 : t * 0.8;
       circle.material = mat(
         i < s.lit ? C.mint : i === s.lit ? C.gold : C.tile,
         i <= s.lit,
       );
       circle.visible = i < s.lit || wanted;
       circle.scale.setScalar(
-        i === s.lit && s.note ? 1.18 + 0.11 * Math.sin(t * 5) : 1,
+        !reduced && i === s.lit && s.note ? 1.18 + 0.11 * Math.sin(t * 5) : 1,
       );
     });
     for (const [i, o] of wavePool.entries()) {
@@ -241,7 +242,7 @@ export function makeStage(host) {
           0.37 + (reduced ? 0 : 0.07 * Math.sin(t * 4 + i)),
           d.z,
         );
-        o.rotation.y = t * 2;
+        o.rotation.y = reduced ? 0 : t * 2;
         o.material = mat(d.kind === "repair" ? C.mint : C.gold, true);
       }
     }

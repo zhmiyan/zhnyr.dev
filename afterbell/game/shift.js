@@ -221,6 +221,7 @@ function advance(s, actors, inputs, dt) {
     for (const a of live)
       if (a.note && a.p.hitAt === s.clock) {
         a.note = false;
+        a.p.droppedAt = s.clock;
         s.events.push("fumble");
       }
   collect(s, bodies);

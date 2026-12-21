@@ -39,6 +39,9 @@
             ><strong id="score" aria-label="Score">0</strong
             ><small id="chain" hidden></small
           ></span>
+          <span class="chain-track" hidden id="track" aria-hidden="true"
+            ><i id="decay"></i
+          ></span>
           <span id="hearts" aria-label="4 hearts">♥♥♥♥</span>
         </div>
         <button id="pause" aria-label="Pause game">Ⅱ <span>Pause</span></button>
@@ -134,7 +137,21 @@
         <div class="pass-row">
           <span id="pass-count"></span><button id="pass-mode">Show crew</button>
         </div>
-        <p>Board to keep stamps in this browser. Pick a station to play it.</p>
+        <p>
+          Board to save your stamps, best time and top score on this browser.
+        </p>
+        <details>
+          <summary>How to build a chain</summary>
+          <p>
+            Catch a note, defeat a moth or ring a bell to add a link. Four links
+            raise the next payout by one step, up to ×4. A hit to anyone or 9
+            seconds without a link ends the chain.
+          </p>
+          <p>
+            Each leg pays for up to four catches and six moths. The tram also
+            pays for boarding and speed. Try a night rule for extra points.
+          </p>
+        </details>
         <div id="pass-stations"></div>
         <h3>Moth guide</h3>
         <dl id="moth-guide"></dl>
