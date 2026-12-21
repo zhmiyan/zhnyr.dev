@@ -34,6 +34,7 @@ test("the browser pass keeps the old Yard time, merges stamps and separates crew
   const book = records(storage);
   assert.deepEqual(book.read("mothline"), {
     best: 13.5,
+    score: 0,
     stamps: ["board", "express"],
   });
   const s = newShift();
@@ -42,6 +43,7 @@ test("the browser pass keeps the old Yard time, merges stamps and separates crew
   book.save(s);
   assert.deepEqual(records(storage).read(s.line), {
     best: 13.5,
+    score: 0,
     stamps: ["board", "express", "clean"],
   });
   assert.equal(book.read("exchange").best, 0);
@@ -54,4 +56,38 @@ test("the browser pass keeps the old Yard time, merges stamps and separates crew
   s.clock = 2;
   book.save(s);
   assert.equal(book.read(s.line, true).best, 10);
+});
+
+test("a chain of eight earns its own stamp and only a won shift can save a score", async () => {
+  const { earned, challenges } = await import("../game/stamps.js");
+  const { records } = await import("../client/pass.js");
+  const files = new Map();
+  const book = records({
+    getItem: (k) => files.get(k),
+    setItem: (k, v) => files.set(k, v),
+  });
+  const s = newShift();
+  s.phase = "won";
+  s.bestChain = 7;
+  assert.equal(earned(s).includes("chain"), false);
+  s.bestChain = 8;
+  s.score = 4321;
+  assert.ok(earned(s).includes("chain"));
+  assert.match(challenges(lines.pier).chain, /8/);
+  assert.equal(book.save(s).score, 4321);
+  s.score = 900;
+  assert.equal(book.save(s).score, 4321);
+  s.you = 1;
+  s.score = 777;
+  book.save(s);
+  assert.equal(book.read(s.line, true).score, 777);
+  assert.equal(book.read(s.line).score, 4321);
+  assert.ok(
+    files.has("afterbell:score:mothline") &&
+      files.has("afterbell:crew:score:mothline"),
+  );
+  const lost = newShift({ line: "pier" });
+  lost.phase = "lost";
+  lost.score = 9999;
+  assert.equal(book.save(lost).score, 0);
 });

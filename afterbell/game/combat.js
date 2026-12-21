@@ -1,10 +1,15 @@
 import { dist, limit, edge } from "./station.js";
 import { dropLoot } from "./fares.js";
+import { award, breakChain, guardianBonus } from "./score.js";
+import { species } from "./bestiary.js";
 
+// Waiting in a corner for moths must not beat delivering notes.
+export const killCap = 6;
 export function hurt(s, p) {
   if (p.hp <= 0 || p.guard > 0 || p.dash > 0) return;
   p.hp--;
   s.hits++;
+  breakChain(s);
   p.guard = p.stats.guard;
   s.events.push("hurt");
 }
@@ -24,8 +29,13 @@ export function hit(s, e, p) {
     if (e.boss) {
       s.guardianDefeated = true;
       s.events.push("guardian");
+      award(s, guardianBonus, false);
     }
     s.swats++;
+    if (s.legKills < killCap) {
+      s.legKills++;
+      award(s, 50 * species[e.kind].fares);
+    }
     dropLoot(s, e);
   }
   s.events.push("swat");

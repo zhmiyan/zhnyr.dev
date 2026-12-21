@@ -1,5 +1,6 @@
 import { records, mountPass } from "./pass.js";
 import { challenges, earned } from "../game/stamps.js";
+import { multiplier } from "../game/score.js";
 import { skillFor } from "../game/skills.js";
 import { species } from "../game/bestiary.js";
 import { online } from "./online.js";
@@ -201,6 +202,18 @@ function sheet(m) {
   $("sheet").scrollTop = 0;
   show("pass-open", menu);
   show("earned", m === "won");
+  show("results", m === "won" || m === "lost");
+  if (m === "won" || m === "lost") {
+    const prior = book.read(s.line, !!crew).score,
+      bonus = s.result
+        ? ` · +${s.result.board} board, +${s.result.time} time`
+        : "";
+    set(
+      "results",
+      `Score ${s.score.toLocaleString("en-US")}${bonus} · best chain ${s.bestChain}` +
+        (m === "won" && s.score > prior ? " · new best!" : ""),
+    );
+  }
   if (m === "won") {
     best = book.save(s).best;
     const text = challenges(stationFor(s.line));
@@ -497,6 +510,12 @@ function paint() {
   show("guardian", !!boss);
   if (boss) set("guardian", `${species[boss.kind].name} · ${boss.hp} HP`);
   set("count", `${s.lit} / ${stationFor(s.line).route.length} bells`);
+  set("score", s.score.toLocaleString("en-US"));
+  show("chain", s.chain > 1);
+  if (s.chain > 1) {
+    set("chain", `×${multiplier(s)} · ${s.chain} chain`);
+    $("chain").dataset.up = multiplier(s) > 1 ? "yes" : "no";
+  }
   set("hearts", "♥".repeat(s.p.hp) + "♡".repeat(s.p.stats.maxHp - s.p.hp));
   $("hearts").setAttribute("aria-label", s.p.hp + " hearts");
   set("goal", g.text);

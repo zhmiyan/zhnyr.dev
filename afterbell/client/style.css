@@ -881,3 +881,41 @@ h2 {
 #pass dd {
   margin: 0;
 }
+.ticket .row {
+  display: flex;
+  gap: 0.8em;
+  align-items: baseline;
+}
+#score {
+  font:
+    bold 1.05rem Georgia,
+    serif;
+  color: var(--gold);
+  letter-spacing: 0.03em;
+}
+#chain {
+  color: var(--mint);
+  font-weight: bold;
+}
+#chain[data-up="yes"] {
+  color: #ffd578;
+}
+#results {
+  color: var(--gold);
+  margin-top: 0.7rem;
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #chain:not([hidden]) {
+    animation: linkup 0.28s ease-out;
+  }
+  @keyframes linkup {
+    from {
+      transform: translateX(-3px) scale(1.12);
+    }
+    to {
+      transform: none;
+    }
+  }
+}

@@ -30,8 +30,15 @@
         <div class="ticket">
           <small id="crew-state" hidden></small>
           <small id="guardian" hidden></small>
-          <small id="fares">0 fares</small><b id="count">0 / 3 bells</b
-          ><span id="hearts" aria-label="4 hearts">♥♥♥♥</span>
+          <span class="row"
+            ><small id="fares">0 fares</small
+            ><b id="count">0 / 3 bells</b></span
+          >
+          <span class="row"
+            ><strong id="score" aria-label="Score">0</strong
+            ><small id="chain" hidden></small
+          ></span>
+          <span id="hearts" aria-label="4 hearts">♥♥♥♥</span>
         </div>
         <button id="pause" aria-label="Pause game">Ⅱ <span>Pause</span></button>
         <div class="task">
@@ -43,7 +50,9 @@
           WASD / ↑↓←→ move &nbsp;·&nbsp; Space dash &nbsp;·&nbsp; J or click
           swing &nbsp;·&nbsp; E skill
         </div>
-        <button id="skill" aria-keyshortcuts="E"><strong id="skill-name"></strong><small id="skill-state"></small></button>
+        <button id="skill" aria-keyshortcuts="E">
+          <strong id="skill-name"></strong><small id="skill-state"></small>
+        </button>
         <div id="touch">
           <div id="stick" aria-label="Move joystick"><i></i></div>
           <div class="verbs">
@@ -87,6 +96,7 @@
               ><button id="leave-crew" hidden>Leave crew</button>
             </div>
           </div>
+          <p id="results" hidden></p>
           <p id="earned" hidden></p>
           <div id="actions">
             <button id="start" class="primary">
@@ -113,11 +123,17 @@
         </div>
       </section>
       <dialog id="pass" aria-labelledby="pass-title">
-        <header><h2 id="pass-title">Night pass</h2><button id="pass-close" autofocus>Close</button></header>
-        <div class="pass-row"><span id="pass-count"></span><button id="pass-mode">Show crew</button></div>
+        <header>
+          <h2 id="pass-title">Night pass</h2>
+          <button id="pass-close" autofocus>Close</button>
+        </header>
+        <div class="pass-row">
+          <span id="pass-count"></span><button id="pass-mode">Show crew</button>
+        </div>
         <p>Board to keep stamps in this browser. Pick a station to play it.</p>
         <div id="pass-stations"></div>
-        <h3>Moth guide</h3><dl id="moth-guide"></dl>
+        <h3>Moth guide</h3>
+        <dl id="moth-guide"></dl>
       </dialog>
       <div id="announce" role="status" class="sr-only"></div>
       <noscript>This game needs JavaScript.</noscript>

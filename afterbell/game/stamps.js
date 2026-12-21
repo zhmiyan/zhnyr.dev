@@ -1,10 +1,12 @@
 import { stationFor } from "./station.js";
 import { species } from "./bestiary.js";
 
+export const chainGoal = 8;
 export function challenges(line) {
   return {
     board: "Board the tram",
     express: `Finish in ${line.par}s or less`,
+    chain: `Build a chain of ${chainGoal}`,
     ...(line.guardian
       ? { guardian: `Defeat the ${species[line.guardian.kind].name}` }
       : { clean: "No hearts lost" }),
@@ -16,6 +18,7 @@ export function earned(s) {
   const checks = {
     board: true,
     express: s.clock <= line.par,
+    chain: s.bestChain >= chainGoal,
     guardian: s.guardianDefeated,
     clean: s.hits === 0,
   };

@@ -50,6 +50,8 @@ export function stationAudio() {
       if (id === "swat") tone(290, 0, 0.13, 0.035, "triangle", 110);
       if (id === "swing") tone(145, 0, 0.09, 0.021, "triangle", 290);
       if (id === "flare") tone(390, 0, 0.23, 0.044, "triangle", 96);
+      if (id === "combo")
+        [659, 880, 1175].forEach((f, i) => tone(f, i * 0.055, 0.22, 0.04));
       if (id === "hurt") tone(136, 0, 0.34, 0.07, "triangle", 66);
       if (id === "bell") {
         const f = stationFor(line).route[lit - 1]?.pitch ?? 330;

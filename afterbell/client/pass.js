@@ -10,16 +10,23 @@ export function records(storage) {
       ? `afterbell:crew:best:${id}`
       : `afterbell:best${id === "mothline" ? "" : ":" + id}`,
     `afterbell:${crew ? "crew:" : ""}pass:${id}`,
+    `afterbell:${crew ? "crew:" : ""}score:${id}`,
   ];
   function read(id, crew = false) {
-    const [time, key] = keys(id, crew),
+    const [time, key, points] = keys(id, crew),
       level = stationFor(id);
-    let { best, stamps } = cache.get(key) ?? { best: 0, stamps: [] };
+    let { best, stamps, score } = cache.get(key) ?? {
+      best: 0,
+      stamps: [],
+      score: 0,
+    };
     try {
       const db = storage ?? localStorage;
       const saved = Number(db.getItem(time));
       if (Number.isFinite(saved) && saved > 0)
         best = Math.min(best || saved, saved);
+      const saved_score = Number(db.getItem(points));
+      if (Number.isFinite(saved_score)) score = Math.max(score, saved_score);
       const marks = JSON.parse(db.getItem(key));
       if (Array.isArray(marks)) stamps = stamps.concat(marks);
     } catch {}
@@ -29,6 +36,7 @@ export function records(storage) {
       );
     return {
       best,
+      score,
       stamps: Object.keys(challenges(level)).filter((k) => stamps.includes(k)),
     };
   }
@@ -36,16 +44,18 @@ export function records(storage) {
     const crew = !!s.you,
       old = read(s.line, crew);
     if (s.phase !== "won") return old;
-    const [time, key] = keys(s.line, crew);
+    const [time, key, points] = keys(s.line, crew);
     const best = Math.min(old.best || s.clock, s.clock),
+      score = Math.max(old.score, s.score),
       stamps = [...new Set([...old.stamps, ...earned(s)])];
-    cache.set(key, { best, stamps });
+    cache.set(key, { best, stamps, score });
     try {
       const db = storage ?? localStorage;
       db.setItem(time, String(best));
       db.setItem(key, JSON.stringify(stamps));
+      db.setItem(points, String(score));
     } catch {}
-    return { best, stamps };
+    return { best, score, stamps };
   }
   return { read, save };
 }
@@ -66,11 +76,17 @@ export function mountPass(book, select) {
     let completed = 0,
       total = 0;
     for (const line of Object.values(lines)) {
-      const { best, stamps } = book.read(line.id, crew);
+      const { best, score, stamps } = book.read(line.id, crew);
       const button = row("button", list, "");
       button.dataset.line = line.id;
       row("strong", button, line.name);
-      row("small", button, best ? best.toFixed(1) + "s" : "No trip yet");
+      row(
+        "small",
+        button,
+        best
+          ? `${best.toFixed(1)}s · ${score.toLocaleString("en-US")} pts`
+          : "No trip yet",
+      );
       const marks = row("span", button, "");
       for (const [id, text] of Object.entries(challenges(line))) {
         const done = stamps.includes(id);

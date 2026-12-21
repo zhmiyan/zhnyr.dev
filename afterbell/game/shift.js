@@ -5,6 +5,8 @@ import { swat } from "./combat.js";
 import { moths } from "./moths.js";
 import { outfit, equip } from "./loadout.js";
 import { collect } from "./fares.js";
+import { award, finish, tickChain } from "./score.js";
+import { ruleFor } from "./rules.js";
 function makeKeeperState(role) {
   return {
     x: 0,
@@ -21,10 +23,17 @@ function makeKeeperState(role) {
     haste: 0,
   };
 }
-export function newShift({ role = "keeper", line = "mothline" } = {}) {
+export function newShift({ role = "keeper", line = "mothline", rule } = {}) {
   return {
     phase: "play",
     line: stationFor(line).id,
+    rule: ruleFor(rule).id,
+    score: 0,
+    chain: 0,
+    chainLeft: 0,
+    bestChain: 0,
+    result: null,
+    legKills: 0,
     beat: 0,
     p: makeKeeperState(role),
     serial: 0,
@@ -64,6 +73,7 @@ function delivery(s, a) {
   a.note = false;
   s.lit++;
   s.fares += 2;
+  award(s, 250);
   a.p.hp = Math.min(a.p.stats.maxHp, a.p.hp + 1);
   s.enemies.length = 0;
   s.rings.length = 0;
@@ -71,6 +81,7 @@ function delivery(s, a) {
   s.nextRing = 0.65;
   s.spawn = s.lit === route.length - 1 && stationFor(s.line).guardian ? 0 : 1.7;
   s.waveIndex = 0;
+  s.legKills = 0;
   s.events.push("bell");
   if (s.lit === route.length) {
     s.phase = "boarding";
@@ -115,6 +126,7 @@ function walk(s, p, i, dt) {
 function advance(s, actors, inputs, dt) {
   if (!["play", "boarding"].includes(s.phase)) return;
   s.clock += dt;
+  tickChain(s, dt);
   const level = stationFor(s.line),
     live = actors.filter((a) => a.p.hp > 0);
   if (!live.length) {
@@ -141,6 +153,7 @@ function advance(s, actors, inputs, dt) {
     s.train = Math.min(1, s.train + dt / 0.95);
     if (s.train === 1 && live.every((a) => dist(a.p, gate) < 1.15)) {
       s.phase = "won";
+      finish(s);
       s.events.push("win");
     }
     return;
@@ -170,6 +183,7 @@ function advance(s, actors, inputs, dt) {
         a.note = true;
         r.spent = true;
         s.caught++;
+        award(s, 100);
         s.events.push("catch");
       }
     }

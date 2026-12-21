@@ -10,6 +10,14 @@
    - [x] **1.7 Online crews.** Public waiting crews, no codes/accounts. Host launches, selects shared gear and leads travel; hand over when the host leaves. Bound clients, rooms, input rate, idle lifetime and frame sizes.
    - [x] **1.8 Play through.** Cover keyboard, touch, non-WebGL, purchases, two independent browser clients and host departure; ship from a verified revision without interrupting existing solo shifts. Document how to add content and what capacity was actually tested.
 
+## Moonrail update · acceptance checks
+
+- [ ] **Score.** Catches, defeats and bells build a chain that expires or breaks when any keeper is hurt. Score is shared in solo and crew, awarded by rules, shown on HUD and results, and saved per station and mode.
+- [ ] **Tallow and Moonrail.** Add a self-centred burst enemy and a fifth, five-bell station through catalogues, scenery and tests. Existing records and stamps still work.
+- [ ] **Night rules.** Offer five data-driven rules in solo and crew. The depot accepts only known rule IDs; the host choice is visible to every keeper; scoring reflects the risk.
+- [ ] **Feel.** Add hurt feedback, chain cues and clear touch/desktop HUD while honouring reduced motion.
+- [ ] **Playthrough.** Run unit and transport tests, all stations solo, touch, illustrated two-browser crew and the public HTTPS release.
+
 ## Lantern Pier · expansion checks
 
 - [x] **Encounters.** Spawn from a station score. Keep the Yard gentle; telegraph locked lanes and ground strikes. Dodging or interrupting must work. Pay each defeat once.

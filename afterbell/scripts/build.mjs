@@ -18,6 +18,8 @@ const groups = {
     "combat.js",
     "shift.js",
     "skills.js",
+    "rules.js",
+    "score.js",
     "protocol.js",
     "guide.js",
     "stamps.js",
