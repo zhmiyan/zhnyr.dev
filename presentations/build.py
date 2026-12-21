@@ -6,16 +6,27 @@ import re
 import subprocess
 
 HERE = Path(__file__).resolve().parent
-SITES = ('supernova-rose', 'counter')
+PIXEL = 'supernova-rose/pixel'
+SITES = ('supernova-rose', PIXEL, 'counter')
 MIME = {'.webp': 'image/webp', '.woff2': 'font/woff2'}
 
 
 def build(site):
     folder = HERE.parent / site
-    assets = folder / 'assets'
-    page = (folder / 'index.src.html').read_text()
-    css = (folder / 'style.css').read_text()
-    scripts = [HERE / 'fullscreen.js', *sorted(folder.glob('*.js'))]
+    shell = folder.parent if site == PIXEL else folder
+    assets = shell / 'assets'
+    page = (shell / 'index.src.html').read_text()
+    css = (shell / 'style.css').read_text()
+    scripts = [HERE / 'fullscreen.js']
+    if site == PIXEL:
+        # Share the music, controls and accessible shell, not the 3-D renderer.
+        scripts.append(shell / 'music.js')
+        page = page.replace('October Rose', 'October Rose · Pixel')
+        page = page.replace('A rose of soft red numbers', 'A pixel rose of red numbers')
+        page = re.sub(r'supernova-rose/preview\.jpg[^" ]*',
+                      'supernova-rose/pixel/preview.jpg?v=1', page)
+        css += '\n' + (folder / 'style.css').read_text()
+    scripts.extend(sorted(folder.glob('*.js')))
     for source in scripts:
         subprocess.run(['node', '--check', source], check=True)
     js = '\n'.join(file.read_text() for file in scripts)
