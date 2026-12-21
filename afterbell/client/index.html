@@ -23,6 +23,7 @@
       <div id="world"></div>
       <div id="cover" aria-hidden="true"></div>
       <div id="marks" hidden aria-hidden="true">
+        <span id="cat-marker" class="marker" hidden></span>
         <span id="keeper" class="marker"></span
         ><span id="beacon" class="marker"></span>
       </div>
@@ -103,6 +104,12 @@
               ><button id="leave-crew" hidden>Leave crew</button>
             </div>
           </div>
+          <div id="pet-ticket" hidden>
+            <img id="pet-portrait" alt="" width="52" height="52" />
+            <div>
+              <strong id="pet-name"></strong><small id="pet-note"></small>
+            </div>
+          </div>
           <p id="results" hidden></p>
           <p id="earned" hidden></p>
           <div id="actions">
@@ -152,6 +159,14 @@
             pays for boarding and speed. Try a night rule for extra points.
           </p>
         </details>
+        <section id="cat-car" aria-labelledby="car-label">
+          <h3 id="car-label">Cat Car</h3>
+          <div id="car-windows" aria-label="Passengers"></div>
+          <div id="car-ticket">
+            <p id="car-story" aria-live="polite"></p>
+            <button id="car-go">Pick station</button>
+          </div>
+        </section>
         <div id="pass-stations"></div>
         <h3>Moth guide</h3>
         <dl id="moth-guide"></dl>

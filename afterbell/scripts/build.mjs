@@ -29,6 +29,7 @@ const groups = {
     "style.css",
     "main.js",
     "pass.js",
+    "passenger.js",
     "input.js",
     "audio.js",
     "online.js",

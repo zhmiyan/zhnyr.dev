@@ -106,6 +106,9 @@ const position = (p) =>
     }
     return {
       me: v("keeper"),
+      cat: document.getElementById("cat-marker").hidden
+        ? null
+        : v("cat-marker"),
       go: v("beacon"),
       task: document.getElementById("goal").textContent,
       mode: document.getElementById("sheet").hidden
@@ -145,7 +148,7 @@ async function checkKitSelection(p) {
     "keyboard players can still see which upgrade has focus",
   );
 }
-async function win(p) {
+async function win(p, rescue = false) {
   const buttons = new Set();
   const key = async (k, on) => {
     if (on && !buttons.has(k)) {
@@ -168,7 +171,12 @@ async function win(p) {
       if (v.mode === "All aboard!") return;
       if (v.mode === "Fare shop") {
         await release();
-        assert.match(await p.locator("#guide-copy").innerText(), /4 fares/);
+        const balance = Number.parseInt(
+          await p.locator("#guide-copy").innerText(),
+          10,
+        );
+        if (rescue) assert.equal(balance, 6);
+        else assert.ok([4, 6].includes(balance));
         const size = p.viewportSize();
         await p.setViewportSize({ width: 844, height: 390 });
         await p.waitForFunction(() => innerHeight === 390);
@@ -186,7 +194,15 @@ async function win(p) {
           reachable,
           "Continue shift is on screen without scrolling the catalogue",
         );
-        await p.locator("#tempo").click();
+        if (balance === 6) {
+          await p.locator("#milk").click();
+          assert.ok(await p.locator("#milk").isDisabled());
+          assert.match(
+            await p.locator("#shop-status").innerText(),
+            /3 fares left/,
+          );
+          await p.locator("#encore").click();
+        } else await p.locator("#tempo").click();
         // A locator can silently scroll to a hidden exit. Check what a player actually sees before any further click.
         const probe = await p.evaluate(() => {
           const el = document.querySelector("#leave-shop"),
@@ -205,13 +221,21 @@ async function win(p) {
             JSON.stringify(probe),
         );
         await p.locator("#hud").waitFor();
-        assert.match(await p.locator("#fares").innerText(), /^1 fare/);
+        assert.equal(
+          Number.parseInt(await p.locator("#fares").innerText(), 10),
+          balance === 6 ? 0 : 1,
+        );
         paid = true;
         await p.setViewportSize(size);
         continue;
       }
       if (v.mode === "Keeper’s kit") {
         await release();
+        if (rescue)
+          assert.match(
+            await p.locator("#pet-ticket").innerText(),
+            /Biscuit is safe/,
+          );
         if (!chose) {
           await checkKitSelection(p);
           await snap(p, "kit");
@@ -221,8 +245,10 @@ async function win(p) {
         continue;
       }
       assert.equal(v.mode, "play", "unexpected " + JSON.stringify(v));
-      const dx = v.go[0] - v.me[0],
-        dz = v.go[1] - v.me[1],
+      const dest =
+        rescue && !chose && v.cat && /Carry/.test(v.task) ? v.cat : v.go;
+      const dx = dest[0] - v.me[0],
+        dz = dest[1] - v.me[1],
         carry = /Carry|Board/.test(v.task),
         timing = /Dash now/.test(v.task);
       await key("j", paid);
@@ -263,7 +289,8 @@ try {
       .click();
   }
   await p.locator("#resume").click();
-  await win(p);
+  await win(p, true);
+  assert.match(await p.locator("#earned").innerText(), /Bring Biscuit aboard/);
   await snap(p, "arrival");
   assert.match(await p.locator("#record").innerText(), /Best/);
   if (process.env.FULL_LINE === "1") {
@@ -287,7 +314,7 @@ try {
       "terminus has no phantom next level",
     );
   }
-  await p.reload();
+  await p.reload({ waitUntil: "domcontentloaded", timeout: 30000 });
   assert.match(await p.locator("#record").innerText(), /Best/);
   await p.locator("#pass-open").click();
   assert.match(
@@ -299,7 +326,19 @@ try {
       .locator('#pass-stations [data-line="mothline"] .stamped')
       .count()) > 0,
   );
+  assert.equal(
+    await p.locator("#car-windows button").count(),
+    Object.keys(lines).length,
+  );
+  const biscuit = p.locator("#car-windows [data-route=mothline]");
+  assert.ok(await biscuit.evaluate((b) => b.classList.contains("aboard")));
+  await biscuit.click();
+  assert.equal(
+    await p.locator("#car-story").textContent(),
+    lines.mothline.stray.story,
+  );
   await p.locator("#pass-mode").click();
+  assert.equal(await p.locator("#car-windows .aboard").count(), 0);
   assert.equal(await p.locator("#pass-stations .stamped").count(), 0);
   await p.keyboard.press("Escape");
   await c.close();

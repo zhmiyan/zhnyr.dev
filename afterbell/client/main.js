@@ -1,3 +1,5 @@
+import { portrait } from "./passenger.js";
+import { tip } from "../game/rescue.js";
 import { records, mountPass } from "./pass.js";
 import { challenges, earned } from "../game/stamps.js";
 import { rules, ruleFor, timeLimit } from "../game/rules.js";
@@ -176,10 +178,10 @@ const titleCopy = {
     "Choose more gear or keep walking. Bells pay 2 fares; moths leave extras on the floor.",
   ],
   menu: [
-    "MOONRAIL · NEW STOP",
+    "WHISKER LINE · APRICOT CAFÉ",
     "Afterbell",
     "The last tram",
-    "Dash through a gold ring. Carry its note to the marked bell. Wake them all to call the tram.",
+    "Dash through gold rings. Deliver notes to bells. Visit a kitten on the way to bring it aboard!",
   ],
   paused: [
     "OFF DUTY FOR A MOMENT",
@@ -216,6 +218,24 @@ function sheet(m) {
   $("sheet").dataset.mode = m;
   $("sheet").scrollTop = 0;
   show("pass-open", menu);
+  show("pet-ticket", false);
+  if (s?.rescue?.safe && ["won", "choice", "shop"].includes(m)) {
+    const pet = stationFor(s.line).stray;
+    if (m === "won" || s.clock === s.rescue.at) {
+      show("pet-ticket", true);
+      $("pet-portrait").src = portrait(pet);
+      set(
+        "pet-name",
+        `${pet.name} ${m === "won" ? "aboard!" : "is safe!"} · +${s.rescue.points} pts`,
+      );
+      set(
+        "pet-note",
+        m === "won"
+          ? pet.story
+          : `+${tip} fares · Board to save this passenger.`,
+      );
+    }
+  }
   show("earned", m === "won");
   show("results", m === "won" || m === "lost");
   if (m === "won" || m === "lost") {
@@ -584,6 +604,34 @@ function paint() {
     set("detail", "Note dropped · catch a new wave");
   $("hud").classList.toggle("timing", g.timing);
   $("dash").classList.toggle("ready", s.p.cool < 0.05);
+  const r = s.rescue,
+    pet = stationFor(s.line).stray;
+  const waiting = !!(r && !r.safe && r.lead === null && s.phase === "play");
+  show("cat-marker", waiting);
+  if (waiting) {
+    const arrow = pin("cat-marker", view.project(pet.x, pet.z, 1.8));
+    set("cat-marker", arrow + pet.name + (s.note ? " ♥" : " ♪"));
+  }
+  if (r && s.phase === "play" && !g.timing) {
+    if (r.safe && s.clock - r.at < 2)
+      set("detail", `${pet.name} safe · +${r.points} pts · +${tip} fares`);
+    else if (!r.safe && r.lead !== null)
+      set(
+        "detail",
+        `${pet.name} follows ${r.lead === (s.you ?? 0) ? "you" : "keeper " + r.lead} · Ring a bell`,
+      );
+    else if (waiting && s.clock < r.shyUntil && !night.fragile)
+      set("detail", `${pet.name} ran back · Try again`);
+    else if (waiting && s.note)
+      set("detail", `Optional: visit ${pet.name} first`);
+  }
+  if (s.clock - s.p.savedAt < 1.6 && !g.timing)
+    set(
+      "detail",
+      s.p.droppedAt === s.p.savedAt
+        ? "Nine lives! Note dropped"
+        : "Nine lives! Last heart saved",
+    );
   const helping = s.p.hp === 0 || s.peers?.some((a) => a.p.hp === 0);
   if (helping)
     set(

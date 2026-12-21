@@ -1,3 +1,4 @@
+import { portrait } from "./passenger.js";
 import { challenges, earned } from "../game/stamps.js";
 import { species } from "../game/bestiary.js";
 import { lines, stationFor } from "../game/station.js";
@@ -70,7 +71,60 @@ export function mountPass(book, select) {
     parent.append(el);
     return el;
   }
+  let selected;
+  function pick(id) {
+    dialog.close();
+    select(id);
+  }
+  function carriage() {
+    const windows = $("car-windows");
+    windows.replaceChildren();
+    const riders = Object.values(lines).filter((line) => line.stray);
+    const known = new Set(
+      riders.filter((l) => book.read(l.id, crew).stamps.includes("rescue")),
+    );
+    function reveal(line) {
+      selected = line.id;
+      for (const b of windows.children)
+        b.setAttribute("aria-pressed", String(b.dataset.route === selected));
+      const cat = line.stray;
+      $("car-story").textContent = known.has(line)
+        ? cat.story
+        : `${cat.name} waits at ${line.name}. Bring a note to the pink circle. Ring a bell before the escort takes a hit, then board.`;
+      $("car-go").textContent = `Pick ${line.name}`;
+      $("car-go").onclick = () => pick(line.id);
+    }
+    for (const line of riders) {
+      const cat = line.stray,
+        done = known.has(line);
+      const b = row("button", windows, "");
+      b.dataset.route = line.id;
+      b.setAttribute(
+        "aria-label",
+        cat.name + (done ? " aboard" : " waiting") + " · " + line.name,
+      );
+      b.classList.toggle("aboard", done);
+      const img = document.createElement("img");
+      img.src = portrait(cat);
+      img.alt = "";
+      img.width = 60;
+      img.height = 60;
+      b.append(img);
+      row("span", b, cat.name);
+      b.onclick = () => reveal(line);
+    }
+    $("cat-car").hidden = !riders.length;
+    $("car-label").textContent =
+      `Cat Car · ${known.size}/${riders.length} aboard`;
+    if (riders.length)
+      reveal(
+        riders.find((l) => l.id === selected) ??
+          riders.find((l) => known.has(l)) ??
+          riders[0],
+      );
+  }
   function draw() {
+    carriage();
     const list = $("pass-stations");
     list.replaceChildren();
     let completed = 0,
@@ -95,10 +149,7 @@ export function mountPass(book, select) {
         if (done) completed++;
         total++;
       }
-      button.onclick = () => {
-        dialog.close();
-        select(line.id);
-      };
+      button.onclick = () => pick(line.id);
     }
     $("pass-mode").textContent = crew ? "Show solo" : "Show crew";
     $("pass-count").textContent =
@@ -110,6 +161,7 @@ export function mountPass(book, select) {
   }
   $("pass-open").onclick = () => {
     crew = false;
+    selected = undefined;
     draw();
     dialog.showModal();
     dialog.scrollTop = 0;

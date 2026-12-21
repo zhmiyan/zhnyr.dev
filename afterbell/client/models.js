@@ -264,3 +264,33 @@ export function makeTram() {
   label(g, "LAST SERVICE", 0, 2.1, 0.985, 1.92, 0.29);
   return g;
 }
+
+// A single rider per platform. Reuse its meshes and shared palette on the next stop.
+export function makePassenger() {
+  const g = new T.Group(),
+    p = (...args) => part(g, ...args),
+    C = palette;
+  const fur = [p("orb", C.cream, 0, 0.28, 0, 0.51, 0.48, 0.53)],
+    head = p("orb", C.cream, 0, 0.61, 0.1, 0.76, 0.6, 0.61);
+  fur.push(head);
+  const bib = p("drum", C.coral, 0, 0.38, 0, 0.53, 0.13, 0.55, true),
+    tail = p("orb", C.cream, 0.31, 0.37, -0.22, 0.13, 0.57, 0.17);
+  fur.push(tail);
+  p("gem", C.gold, 0, 0.35, 0.29, 0.115, 0.15, 0.08, true);
+  for (const side of [-1, 1]) {
+    const ear = p("cone", C.cream, side * 0.235, 0.9, 0.06, 0.26, 0.3, 0.22);
+    ear.rotation.z = -side * 0.2;
+    fur.push(ear);
+    p("orb", C.ink, side * 0.136, 0.7, 0.36, 0.066, 0.1, 0.064, true);
+    p("orb", C.cream, side * 0.12, 0.13, 0.2, 0.18, 0.17, 0.18);
+  }
+  p("gem", C.coral, 0, 0.606, 0.41, 0.09, 0.067, 0.06, true);
+  let current;
+  function dress(pet) {
+    if (current === pet) return;
+    current = pet;
+    for (const o of fur) o.material = mat(pet.coat);
+    bib.material = mat(pet.bib, true);
+  }
+  return { g, head, bib, tail, dress };
+}

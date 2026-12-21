@@ -1,4 +1,6 @@
 // The same shift is playable without WebGL; only projection and paint change.
+import { passengerPose, drawPassenger } from "./passenger.js";
+import { trustRadius } from "../game/rescue.js";
 import { classes } from "../game/loadout.js";
 import { warning, species } from "../game/bestiary.js";
 const hex = (c) => "#" + c.toString(16).padStart(6, "0");
@@ -115,6 +117,20 @@ export function paperStage(host) {
         d.kind === "fare" ? "#ffcd7e" : "#acffd2",
         0.5,
       );
+    const pose = passengerPose(s);
+    if (pose && pose.mode !== "riding") {
+      if (pose.mode === "waiting")
+        oval(pose.x, pose.z, trustRadius, s.note ? "#ffb4d5" : "#d69cbc", true);
+      const pos = project(pose.x, pose.z, 0.43);
+      drawPassenger(
+        g,
+        pose.pet,
+        pos.x,
+        pos.y,
+        Math.max(19, k * 1.13),
+        pose.mode !== "waiting" || s.note,
+      );
+    }
     for (const e of s.enemies) {
       const warn = warning(e),
         spec = species[e.kind];
@@ -166,10 +182,29 @@ export function paperStage(host) {
       oval(s.p.x, s.p.z, 0.7, "#fff1ba", true);
     oval(s.p.x, s.p.z, 0.48, hex(classes[s.p.role].color));
     text(s.p.x, s.p.z + 0.19, "▲", "#173e49", 0.6);
+    if (s.p.stats.comet && s.p.dash && s.phase === "play")
+      oval(s.p.x, s.p.z, s.p.stats.comet, "#ffc6e6", true);
     if (s.p.swing) oval(s.p.x, s.p.z, s.p.stats.reach * 0.75, "#a7edcc", true);
     if (s.note) text(s.p.x + 0.53, s.p.z, "♫", "#ffd074", 0.75, 0.65);
-    if (s.lit === route.length)
-      text((1 - s.train) * 12, -5.6, "▰  LAST TRAM  ▰", "#ffe0a4", 0.7);
+    if (s.lit === route.length) {
+      const x = (1 - s.train) ** 2 * 20;
+      const a = project(x - 4, -7.4);
+      g.fillStyle = "#bf693a";
+      g.fillRect(a.x, a.y, 8 * k, 1.36 * k);
+      g.fillStyle = "#205259";
+      g.fillRect(a.x, a.y, 8 * k, 0.18 * k);
+      for (const side of [-1, 1])
+        for (let i = 1; i <= 4; i++) {
+          const b = project(x + side * (0.77 * i + 0.21) - 0.3, -6.99);
+          g.fillStyle = "#ffe19e";
+          g.fillRect(b.x, b.y, 0.6 * k, 0.57 * k);
+        }
+      text(x, -6.2, "TRAM", "#fff3cb", 0.44);
+      if (pose?.mode === "riding") {
+        const b = project(x + 1.75, -6.63);
+        drawPassenger(g, pose.pet, b.x, b.y, Math.max(14, k * 0.74));
+      }
+    }
   }
   return { render, project, mode: "paper" };
 }

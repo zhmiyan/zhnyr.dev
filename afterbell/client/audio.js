@@ -46,6 +46,16 @@ export function stationAudio() {
         tone(392, 0, 0.23, 0.055, "triangle", 784);
         tone(988, 0.09, 0.38, 0.038);
       }
+      if (id === "purr") {
+        tone(510, 0, 0.15, 0.045, "sine", 830);
+        tone(830, 0.11, 0.22, 0.04, "sine", 630);
+      }
+      if (id === "rescue")
+        [659, 831, 988, 1319].forEach((f, i) =>
+          tone(f, 0.28 + 0.068 * i, 0.24, 0.035),
+        );
+      if (id === "scatter") tone(490, 0, 0.32, 0.03, "sine", 294);
+      if (id === "nine") tone(370, 0.12, 0.5, 0.06, "triangle", 880);
       if (id === "catch") {
         tone(587, 0, 0.24);
         tone(880, 0.1, 0.37);

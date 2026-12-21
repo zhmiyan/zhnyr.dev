@@ -1,7 +1,10 @@
 import * as T from "three";
+import { passengerPose } from "./passenger.js";
+import { trustRadius } from "../game/rescue.js";
 import { drawMoth } from "./moths.js";
 import { station } from "./platform.js";
 import {
+  makePassenger,
   makeKeeper,
   makeMoth,
   makeTram,
@@ -41,7 +44,10 @@ export function makeStage(host) {
     levelId = null;
   const cat = makeKeeper(),
     tram = makeTram();
-  scene.add(cat.g, tram);
+  const passenger = makePassenger(),
+    matinee = hoop(0xffb2d4, 0.064, trustRadius),
+    spark = hoop(0xffc6e6, 0.125, 0.94);
+  scene.add(cat.g, tram, passenger.g, matinee, spark);
   const peers = Array.from({ length: 3 }, () => {
     const k = makeKeeper(),
       ring = hoop(C.mint, 0.065, 0.64);
@@ -248,6 +254,37 @@ export function makeStage(host) {
     }
     tram.visible = s.lit === stationFor(s.line).route.length;
     tram.position.set((1 - s.train) ** 2 * 20, 0.06, -6.37);
+    const pose = passengerPose(s);
+    passenger.g.visible = !!pose;
+    matinee.visible = pose?.mode === "waiting";
+    if (pose) {
+      passenger.dress(pose.pet);
+      const riding = pose.mode === "riding";
+      if (matinee.visible) {
+        matinee.position.set(pose.x, 0.079, pose.z);
+        matinee.material = mat(s.note ? 0xffb4d5 : 0xd69cbc, true);
+      }
+      passenger.g.scale.setScalar(riding ? 0.6 : 1);
+      if (riding)
+        passenger.g.position.set(
+          tram.position.x + 1.58,
+          1.43,
+          tram.position.z + 1.09,
+        );
+      else
+        passenger.g.position.set(
+          pose.x,
+          !reduced && pose.mode === "following"
+            ? 0.08 * Math.abs(Math.sin(t * 6))
+            : 0,
+          pose.z,
+        );
+      passenger.tail.rotation.z = reduced
+        ? -0.4
+        : -0.45 + 0.36 * Math.sin(4 * t);
+    }
+    spark.visible = !!(p.stats.comet && p.dash && s.phase === "play");
+    if (spark.visible) spark.position.set(p.x, 0.25, p.z);
     renderer.render(scene, camera);
   }
   return { render, project, mode: "3D" };
