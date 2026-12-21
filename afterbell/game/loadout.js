@@ -1,17 +1,42 @@
 // Pure data. Each keeper receives a fresh copy of the resolved stats.
 export const classes = {
-  keeper: { name: "Keeper", hint: "Balanced · 4 hearts", color: 0x74dcc0 },
+  keeper: {
+    name: "Keeper",
+    skill: "peal",
+    hint: "Balanced · 4 hearts",
+    color: 0x74dcc0,
+  },
   courier: {
     name: "Courier",
+    skill: "express",
+    costume: "scarf",
     hint: "Quick feet · 3 hearts",
     color: 0xf4b95d,
     stats: { maxHp: 3, speed: 6.15, cool: 0.94 },
   },
   bellguard: {
     name: "Bellguard",
+    skill: "shelter",
+    costume: "helm",
     hint: "Wide swing · 6 hearts",
     color: 0xc1a0e9,
     stats: { maxHp: 6, speed: 4.03, reach: 2.85 },
+  },
+  pip: {
+    name: "Pip · Medic",
+    hint: "Light swing · 4 hearts",
+    color: 0xff94a8,
+    skill: "mend",
+    costume: "medic",
+    stats: { speed: 4.95, reach: 1.8 },
+  },
+  nox: {
+    name: "Nox · Chimer",
+    hint: "Long reach · 3 hearts",
+    color: 0x87d0ff,
+    skill: "hush",
+    costume: "moon",
+    stats: { maxHp: 3, reach: 2.65, speed: 4.85 },
   },
 };
 const standard = {
@@ -21,6 +46,7 @@ const standard = {
   cool: 1.12,
   recovery: 0.43,
   pickup: 0.95,
+  skillRate: 1,
   guard: 1.25,
 };
 export const roleId = (id) => (Object.hasOwn(classes, id) ? id : "keeper");
@@ -69,6 +95,21 @@ export const upgrades = {
     detail: "A hit grants two seconds of protection.",
     price: 2,
     apply: (p) => (p.stats.guard = 2),
+  },
+  clockwork: {
+    title: "Clockwork key",
+    detail: "Skills recharge 30% sooner.",
+    price: 4,
+    apply(p) {
+      p.stats.skillRate *= 0.7;
+      p.skillCool *= 0.7;
+    },
+  },
+  magnet: {
+    title: "Lodestone",
+    detail: "Collect drops within 2.6 m.",
+    price: 3,
+    apply: (p) => (p.stats.pickup = 2.6),
   },
 };
 export function equip(s, id, players = s.crew?.map((a) => a.p) ?? [s.p]) {

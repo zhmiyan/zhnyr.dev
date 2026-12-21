@@ -1,4 +1,5 @@
 import { stationFor, edge, gate, dist, limit } from "./station.js";
+import { stepSkill } from "./skills.js";
 import { catchBand } from "./pulse.js";
 import { swat } from "./combat.js";
 import { moths } from "./moths.js";
@@ -16,6 +17,8 @@ function makeKeeperState(role) {
     guard: 0,
     swing: 0,
     rest: 0,
+    skillCool: 0,
+    haste: 0,
   };
 }
 export function newShift({ role = "keeper", line = "mothline" } = {}) {
@@ -100,8 +103,9 @@ function walk(s, p, i, dt) {
     p.fx = x / Math.min(1, len);
     p.fz = z / Math.min(1, len);
   }
-  const mx = fast ? p.fx * 13.8 : x * p.stats.speed,
-    mz = fast ? p.fz * 13.8 : z * p.stats.speed;
+  const pace = p.stats.speed * (p.haste > 0 ? 1.45 : 1);
+  const mx = fast ? p.fx * 13.8 : x * pace,
+    mz = fast ? p.fz * 13.8 : z * pace;
   p.x = limit(p.x + dt * mx, -edge.x, edge.x);
   p.z = limit(p.z + dt * mz, -edge.z, edge.z);
   p.dash = Math.max(0, p.dash - dt);
@@ -117,6 +121,9 @@ function advance(s, actors, inputs, dt) {
     s.events.push("lose");
     return;
   }
+  const bodies = live.map((a) => a.p);
+  for (const a of live)
+    stepSkill(s, a.p, bodies, inputs[a.slot]?.skill === true, dt);
   const motions = live.map((a) => walk(s, a.p, inputs[a.slot] || {}, dt));
   for (const a of actors) {
     if (a.p.hp > 0) continue;
@@ -173,7 +180,6 @@ function advance(s, actors, inputs, dt) {
     if (s.lit !== n) return;
   }
   if (s.phase !== "play") return;
-  const bodies = live.map((a) => a.p);
   for (const a of live) swat(s, !!inputs[a.slot]?.swing, dt, a.p);
   moths(s, dt, bodies);
   collect(s, bodies);

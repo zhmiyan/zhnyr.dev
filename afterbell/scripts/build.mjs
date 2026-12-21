@@ -15,6 +15,8 @@ const groups = {
     "bestiary.js",
     "combat.js",
     "shift.js",
+    "skills.js",
+    "protocol.js",
     "guide.js",
   ],
   client: [

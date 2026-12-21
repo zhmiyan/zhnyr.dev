@@ -36,7 +36,9 @@ test("four actual clients fill a public lobby, play independently and keep their
       };
     }
     const a = await connect();
-    a.send({ type: "create", role: "courier", line: "exchange" });
+    a.send({ type: "create", role: "keeper" });
+    assert.match((await a.until((m) => m.type === "notice")).text, /Reload/);
+    a.send({ type: "create", role: "courier", line: "exchange", protocol: 2 });
     const lobby = await a.until((m) => m.type === "room");
     assert.equal(lobby.you, lobby.host);
     const list = () => fetch(url + "/crews").then((r) => r.json());
@@ -44,7 +46,12 @@ test("four actual clients fill a public lobby, play independently and keep their
     const rest = [];
     for (let i = 0; i < 3; i++) {
       const p = await connect();
-      p.send({ type: "join", id: lobby.id, role: "bellguard" });
+      p.send({
+        type: "join",
+        id: lobby.id,
+        role: i === 0 ? "nox" : "bellguard",
+        protocol: 2,
+      });
       await p.until((m) => m.type === "room");
       rest.push(p);
     }
@@ -54,7 +61,19 @@ test("four actual clients fill a public lobby, play independently and keep their
     assert.equal(playing.state.peers.length, 3);
     const b = rest[0],
       was = (await b.until((m) => m.type === "frame")).state;
-    b.send({ type: "input", x: 1, z: 0 });
+    b.send({ type: "input", x: 0, z: 0, skill: "mend", skillCool: 42, hp: 25 });
+    const untouched = await b.until(
+      (m) => m.type === "frame" && m.state.clock > 0.2,
+    );
+    assert.equal(untouched.state.p.skillCool, 0);
+    assert.equal(untouched.state.p.hp, 3);
+    b.send({ type: "input", x: 1, z: 0, skill: true });
+    const cast = await a.until(
+      (m) => m.type === "frame" && m.events.includes("skill"),
+    );
+    assert.equal(cast.state.p.skillCool, 0);
+    assert.ok(cast.state.peers[0].p.skillCool > 7);
+    assert.equal(cast.state.peers[0].p.role, "nox");
     await b.until((m) => m.type === "frame" && m.state.p.x > was.p.x + 0.24);
     const closed = once(a.ws, "close");
     a.ws.close();

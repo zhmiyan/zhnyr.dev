@@ -1,10 +1,12 @@
 // Connect only after a deliberate Create/Join. Solo never depends on the depot.
+import { protocol } from "../game/protocol.js";
 export function online({ room, frame, notice, end }) {
   let socket = null,
     pending = false,
     lastSend = 0,
     pulse = false,
     strike = false,
+    cast = false,
     previous = null,
     received = 0;
   function send(msg) {
@@ -19,7 +21,7 @@ export function online({ room, frame, notice, end }) {
     socket = null;
     pending = false;
     previous = null;
-    pulse = strike = false;
+    pulse = cast = strike = false;
     if (old && old.readyState < 2) old.close();
   }
   function connect(intent) {
@@ -36,7 +38,7 @@ export function online({ room, frame, notice, end }) {
       }
     }, 6000);
     c.onopen = () => {
-      if (c === socket) send(intent);
+      if (c === socket) send({ ...intent, protocol });
     };
     c.onmessage = (e) => {
       if (c !== socket) return;
@@ -84,14 +86,29 @@ export function online({ room, frame, notice, end }) {
     input(i, now) {
       pulse ||= i.dash;
       strike ||= i.swing;
+      cast ||= i.skill;
       if (now - lastSend < 50) return;
       lastSend = now;
-      send({ type: "input", x: i.x, z: i.z, swing: strike, dash: pulse });
-      pulse = strike = false;
+      send({
+        type: "input",
+        x: i.x,
+        z: i.z,
+        swing: strike,
+        dash: pulse,
+        skill: cast,
+      });
+      pulse = cast = strike = false;
     },
     neutral() {
-      pulse = strike = false;
-      send({ type: "input", x: 0, z: 0, swing: false, dash: false });
+      pulse = cast = strike = false;
+      send({
+        type: "input",
+        x: 0,
+        z: 0,
+        swing: false,
+        dash: false,
+        skill: false,
+      });
     },
     remember(s) {
       previous = s;

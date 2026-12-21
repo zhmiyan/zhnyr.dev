@@ -4,10 +4,11 @@ import { performance } from "node:perf_hooks";
 import { WebSocketServer, WebSocket } from "ws";
 import { newCrew, tickCrew, seatView, choose } from "../game/shift.js";
 import { lines, nextLine, limit } from "../game/station.js";
+import { protocol } from "../game/protocol.js";
 import { roleId } from "../game/loadout.js";
 import { buy, leaveShop } from "../game/fares.js";
 const cap = { rooms: 12, sockets: 48, seats: 4, queue: 49152 };
-const blank = () => ({ x: 0, z: 0, swing: false, dash: false });
+const blank = () => ({ x: 0, z: 0, swing: false, dash: false, skill: false });
 // The public directory contains waiting crews only. No account, private save or device identity is transmitted.
 export function makeDepot({ origin = "", fallback } = {}) {
   const rooms = new Map(),
@@ -28,7 +29,7 @@ export function makeDepot({ origin = "", fallback } = {}) {
       res.end(
         JSON.stringify(
           path === "/health"
-            ? { ok: true, game: "afterbell", protocol: 1 }
+            ? { ok: true, game: "afterbell", protocol }
             : [...rooms.values()]
                 .filter((r) => !r.state && r.seats.size < cap.seats)
                 .map((r) => ({ id: r.id, line: r.line, count: r.seats.size })),
@@ -175,6 +176,8 @@ export function makeDepot({ origin = "", fallback } = {}) {
       const r = c.room;
       const fail = (text) => send(c, { type: "notice", text });
       if (!r) {
+        if (m.protocol !== protocol)
+          return fail("Reload Afterbell for the new Night Line, then rejoin.");
         if (m.type === "create") {
           if (rooms.size >= cap.rooms)
             return fail("The depot is full. Try another crew or play solo.");
@@ -211,8 +214,10 @@ export function makeDepot({ origin = "", fallback } = {}) {
         c.input.z = limit(z, -1, 1);
         c.input.swing = m.swing === true;
         c.input.dash ||= m.dash === true;
+        c.input.skill ||= m.skill === true;
         c.inputTime = now;
-        if (x || z || c.input.dash || c.input.swing) r.last = now;
+        if (x || z || c.input.dash || c.input.swing || c.input.skill)
+          r.last = now;
         return;
       }
       if (c.slot !== r.host) return;
@@ -270,7 +275,10 @@ export function makeDepot({ origin = "", fallback } = {}) {
           inputs[c.slot] = now - c.inputTime < 420 ? c.input : {};
         const old = s.phase;
         tickCrew(s, inputs, 1 / 60);
-        for (const c of r.seats.values()) c.input.dash = false;
+        for (const c of r.seats.values()) {
+          c.input.dash = false;
+          c.input.skill = false;
+        }
         if (old !== s.phase) {
           for (const c of r.seats.values()) c.input = blank();
           frame(r);
