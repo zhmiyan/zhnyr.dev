@@ -540,3 +540,72 @@ body.dive {
 #species li button {
   flex-shrink: 0;
 }
+
+/* Only the water loses its pointer. HUD targets and the dialog retain native cursors. */
+.dive
+  #stage:is(
+    [data-cursor="locked"],
+    [data-cursor="drag"],
+    [data-cursor="keyboard"]
+  ),
+.dive
+  #stage:is(
+    [data-cursor="locked"],
+    [data-cursor="drag"],
+    [data-cursor="keyboard"]
+  )
+  canvas {
+  cursor: none;
+}
+#stage[data-cursor="locked"] #play-ui:before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #fff9dc;
+  box-shadow:
+    0 0 0 1px #06243299,
+    0 1px 4px #001931;
+  pointer-events: none;
+}
+.swim-mode {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  min-height: 48px;
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 0.9rem;
+  border-top: 1px solid var(--edge);
+}
+.swim-mode input {
+  accent-color: #185552;
+  margin: 0;
+  width: 19px;
+  height: 19px;
+}
+@media (pointer: fine) and (min-width: 721px) {
+  #stage[data-cursor="free"] #mouse-hint {
+    bottom: auto;
+    left: 50%;
+    top: 22%;
+    transform: translateX(-50%);
+    font-size: 0.88rem;
+    text-align: center;
+    color: var(--paper);
+    background: var(--glass);
+    border: var(--trim);
+    border-radius: 20px;
+    padding: 8px 15px;
+  }
+  #stage[data-cursor="locked"] #interact:before {
+    content: "LMB / E";
+  }
+  #stage[data-cursor="locked"] #pulse:after {
+    content: "RMB / F";
+  }
+}

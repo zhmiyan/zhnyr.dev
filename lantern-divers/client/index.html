@@ -35,13 +35,13 @@
             id="stage"
             role="region"
             tabindex="0"
-            aria-label="Third-person diving world. WASD swims; Space rises; Q dives. Click the water for mouse look; Escape releases it. Drag on touch to look."
+            aria-label="Click open water to steer. WASD swims, Shift swims fast, Space rises, C dives. Escape releases the mouse. Drag on touch to look."
           >
             <p id="loading" role="status" hidden>Lighting the harbor…</p>
             <span id="relic-tag" aria-hidden="true" hidden></span>
             <div id="play-ui" hidden>
               <span id="mouse-hint" aria-live="polite"
-                >Click water for mouse look</span
+                >Click the water to steer</span
               >
               <button
                 id="face"
@@ -64,7 +64,7 @@
               </button>
               <button
                 id="pulse"
-                title="Pulse lantern (F)"
+                title="Pulse lantern (F or right click while steering)"
                 aria-keyshortcuts="F"
               >
                 <span aria-hidden="true">◉</span>
@@ -124,13 +124,12 @@
             <details>
               <summary>How to dive</summary>
               <p>
-                WASD swims, Space rises, Q dives. On a mouse, click the water
-                once and move to look around. Esc gives your cursor back. On
-                touch, steer with your left thumb, drag to look with your right,
-                and hold Up or Dive to change depth. Your logbook carries the
-                clues and workshop. E uses the gold action, R faces the marker,
-                J opens the logbook and F pulses the lantern. Sound it near
-                wildlife to fill your field guide.
+                Click open water once to hide the cursor and steer. Look toward
+                your destination and hold W. Use A/D to strafe, S to reverse,
+                Shift to swim fast, Space to rise and C to dive. Esc frees the
+                cursor. On touch, drag to look, swim with the left stick and use
+                Up or Dive for depth. Tap the compass or press R to face the
+                next marker.
               </p>
             </details>
           </div>
@@ -177,6 +176,10 @@
           </p>
           <ul id="species"></ul>
         </details>
+        <label class="swim-mode"
+          ><input id="follow-pitch" type="checkbox" checked /> Swim where I
+          look</label
+        >
         <div class="mouse-setting">
           <label for="mouse-sensitivity"
             >Mouse sensitivity
@@ -205,11 +208,12 @@
             delivers; the crew shares the reward.
           </p>
           <p>
-            WASD swims, Space rises, Q dives. Click open water once for mouse
-            look; no button needs to stay down. Click again or press E to use an
-            available action. Esc releases the cursor, J opens this logbook, R
-            faces your marker and F signals. You can also drag or use the arrow
-            keys without pointer lock.
+            Click the water once to steer. W/S follow your view, A/D strafe.
+            Hold Shift to swim fast. Space rises; C or Q dives. Turn off “Swim
+            where I look” to keep a level course. R faces the next marker. Left
+            click or E uses the gold action; right click or F pulses. Esc
+            releases the mouse. J toggles this logbook. Drag or use the arrow
+            keys if mouse lock is unavailable.
           </p>
         </details>
         <div class="actions utility">

@@ -217,7 +217,8 @@ export function ocean(stage, { input, move, failure, guide }) {
           m.group.position.distanceTo(camera.position) > 1.12 &&
           (mine || m.group.position.distanceTo(local) > 0.66);
         const f = mine ? u.f : 0;
-        const lean = mine ? 0.22 * u.v + 0.68 * f : 0;
+        // The suit faces -Z. Pitch the head, not the fins, into the stroke.
+        const lean = mine ? -0.84 * f + 0.28 * u.v : 0;
         m.group.rotation.set(
           lean,
           mine ? u.yaw : actor.yaw,

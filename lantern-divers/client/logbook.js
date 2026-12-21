@@ -35,6 +35,19 @@ export function logbook({ stage, clearInput }) {
   }
   toggle.onclick = () => open();
   close.onclick = dismiss;
+  el.addEventListener("keydown", (e) => {
+    if (
+      e.code === "KeyJ" &&
+      !e.repeat &&
+      !e.metaKey &&
+      !e.ctrlKey &&
+      !e.altKey
+    ) {
+      e.preventDefault();
+      e.stopPropagation();
+      dismiss();
+    }
+  });
   // The close event is queued: a new stroke may already have started after
   // the modal disappeared. Inputs were neutralized synchronously on open.
   el.addEventListener("close", () => {

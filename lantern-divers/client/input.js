@@ -1,19 +1,47 @@
 import { cameraControls } from "./look.js";
+const pitchLimit = 1.32;
+// Project forward motion onto the view, not onto the surface. Manual depth
+// takes precedence, so a diver can ascend even while looking at the bottom.
+export function stroke({ forward, side, lift, pitch, follow, fast }) {
+  const tilt = follow && !lift && Math.abs(pitch) > 0.035 ? pitch : 0;
+  const rate = (fast ? 1 : 0.78) / Math.max(1, Math.hypot(forward, side, lift));
+  return {
+    f: forward * Math.cos(tilt) * rate,
+    s: side * rate,
+    v: (lift || forward * Math.sin(tilt) || 0) * rate,
+  };
+}
+export function stickAxes(x, y) {
+  const r = Math.hypot(x, y),
+    dead = 0.12;
+  if (r <= dead) return [0, 0];
+  const gain = Math.min(1, (r - dead) / (1 - dead)) / r;
+  return [x * gain, y * gain];
+}
 // Translation and heading are shared across desktop, keyboard-only and touch input.
 export function controls(stage, stick, rise, sink, { active, act }) {
   const held = new Set();
+  const follow = document.getElementById("follow-pitch"),
+    pref = "lantern-divers/aim-swim-v1";
+  try {
+    follow.checked = localStorage.getItem(pref) !== "off";
+  } catch {}
+  follow.onchange = () => {
+    try {
+      localStorage.setItem(pref, follow.checked ? "on" : "off");
+    } catch {}
+  };
   let pad = null,
     axis = [0, 0],
     yaw = 0,
-    pitch = -0.18;
+    pitch = 0;
   const vertical = new Map(),
     cap = (v, a, b) => Math.max(a, Math.min(b, v));
   function padAt(e) {
     const r = stick.getBoundingClientRect(),
       x = (e.clientX - r.left - r.width / 2) / (r.width * 0.37),
-      y = (r.top + r.height / 2 - e.clientY) / (r.height * 0.37),
-      n = Math.max(1, Math.hypot(x, y));
-    axis = [x / n, y / n];
+      y = (r.top + r.height / 2 - e.clientY) / (r.height * 0.37);
+    axis = stickAxes(x, y);
     stick.firstElementChild.style.transform = `translate(${axis[0] * 15}px,${-axis[1] * 15}px)`;
   }
   const endPad = () => {
@@ -39,10 +67,11 @@ export function controls(stage, stick, rise, sink, { active, act }) {
   const look = cameraControls(stage, {
     active,
     use: () => act("interact"),
+    pulse: () => act("ping"),
     neutral: clearHeld,
     turn: (dx, dy) => {
       yaw -= dx;
-      pitch = cap(pitch - dy, -0.92, 0.82);
+      pitch = cap(pitch - dy, -pitchLimit, pitchLimit);
     },
     slider: document.getElementById("mouse-sensitivity"),
     readout: document.getElementById("mouse-speed-label"),
@@ -71,7 +100,10 @@ export function controls(stage, stick, rise, sink, { active, act }) {
     "KeyA",
     "KeyS",
     "KeyD",
+    "KeyC",
     "KeyQ",
+    "ShiftLeft",
+    "ShiftRight",
     "Space",
     "ArrowLeft",
     "ArrowRight",
@@ -93,8 +125,11 @@ export function controls(stage, stick, rise, sink, { active, act }) {
         e.target.closest("button:focus-visible,summary")
       )
         return;
-      e.preventDefault();
-      if (!e.repeat) held.add(e.code);
+      if (!e.code.startsWith("Shift")) e.preventDefault();
+      if (!e.repeat) {
+        held.add(e.code);
+        if (!e.code.startsWith("Shift")) look.keyboard();
+      }
     } else if (!e.repeat && ["KeyE", "KeyF", "KeyR", "KeyJ"].includes(e.code)) {
       e.preventDefault();
       act(
@@ -126,7 +161,7 @@ export function controls(stage, stick, rise, sink, { active, act }) {
     reset() {
       cancel();
       yaw = 0;
-      pitch = -0.18;
+      pitch = 0;
     },
     face(from, to) {
       const flat = Math.hypot(to[0] - from[0], to[2] - from[2]);
@@ -137,8 +172,8 @@ export function controls(stage, stick, rise, sink, { active, act }) {
           to[1] - from[1],
           Math.max(0.1, Math.hypot(to[0] - from[0], to[2] - from[2])),
         ),
-        -0.92,
-        0.82,
+        -pitchLimit,
+        pitchLimit,
       );
     },
     read(dt) {
@@ -146,22 +181,27 @@ export function controls(stage, stick, rise, sink, { active, act }) {
       yaw += (k("ArrowLeft") - k("ArrowRight")) * dt * 1.8;
       pitch = cap(
         pitch + (k("ArrowUp") - k("ArrowDown")) * dt * 1.2,
-        -0.92,
-        0.82,
+        -pitchLimit,
+        pitchLimit,
       );
-      return {
-        yaw,
+      const down =
+        held.has("KeyC") ||
+        held.has("KeyQ") ||
+        [...vertical.values()].includes(-1);
+      const up = held.has("Space") || [...vertical.values()].includes(1);
+      const motion = stroke({
+        forward: cap(k("KeyW") - k("KeyS") + axis[1], -1, 1),
+        side: cap(k("KeyD") - k("KeyA") + axis[0], -1, 1),
+        lift: Number(up) - Number(down),
         pitch,
-        f: cap(k("KeyW") - k("KeyS") + axis[1], -1, 1),
-        s: cap(k("KeyD") - k("KeyA") + axis[0], -1, 1),
-        v: cap(
-          k("Space") -
-            k("KeyQ") +
-            [...vertical.values()].reduce((a, b) => a + b, 0),
-          -1,
-          1,
-        ),
-      };
+        follow: follow.checked,
+        fast:
+          held.has("ShiftLeft") ||
+          held.has("ShiftRight") ||
+          pad !== null ||
+          vertical.size > 0,
+      });
+      return { yaw, pitch, ...motion };
     },
   };
 }

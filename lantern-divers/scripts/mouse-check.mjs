@@ -72,12 +72,17 @@ try {
   await p.locator("#face").click();
   assert.ok(await unlocked(p), "HUD clicks must not grab the mouse");
   const before = yaw();
+  const suit = () => state().crew.find((d) => d.slot === state().you);
+  const cursor = () =>
+    p.locator("#stage canvas").evaluate((el) => getComputedStyle(el).cursor);
   await p.mouse.click(x, y);
   await until(
     () => locked(p),
     "one click in open water should acquire native pointer lock",
   );
   assert.equal(state().quest, null, "first click only enables look");
+  await delay(200);
+  assert.equal(yaw(), before, "the acquisition warp must not swing the camera");
   await p.mouse.move(x + 72, y + 14, { steps: 6 });
   await until(
     () => yaw() < before - 0.07,
@@ -89,15 +94,50 @@ try {
     () => !!state()?.quest,
     "a subsequent click uses the available action",
   );
+  await p.keyboard.press("r");
+  await until(() => Math.abs(yaw()) < 0.015, "face bell");
+  const origin = suit().pos;
+  await p.keyboard.down("w");
+  try {
+    await until(
+      () => suit().pos[2] < origin[2] - 1.8,
+      "W swims toward the bell",
+    );
+  } finally {
+    await p.keyboard.up("w");
+  }
+  await delay(240);
+  console.log("Face bell + W", origin, "to", suit().pos);
+  assert.ok(
+    suit().pos[1] < origin[1] - 0.7,
+    "W must follow the downwards camera rather than skimming the surface",
+  );
+  assert.equal(await cursor(), "none", "cursor hidden while steering");
+  if (process.env.QA_OUTPUT) {
+    await p.screenshot({
+      path: `${process.env.QA_OUTPUT}/steering.png`,
+      fullPage: false,
+      timeout: 40000,
+    });
+  }
+  await p.mouse.click(x, y, { button: "right" });
+  await until(
+    () => state().beacon?.by === state().you,
+    "right click lights the beacon without a context menu",
+  );
   await p.keyboard.press("Escape");
   await until(() => unlocked(p), "Escape releases the pointer");
   await delay(250);
+  assert.notEqual(await cursor(), "none", "Escape shows the cursor");
   const releasedYaw = yaw();
   await p.mouse.move(x - 60, y + 22, { steps: 4 });
   await delay(330);
   assert.equal(yaw(), releasedYaw, "free cursor should not steer");
   await p.locator("#log-toggle").click();
   await p.locator("#logbook[open]").waitFor();
+  const follow = p.locator("#follow-pitch");
+  assert.ok(await follow.isChecked(), "camera swim on by default");
+  await follow.uncheck();
   const speed = p.locator("#mouse-sensitivity");
   const oldSpeed = await speed.inputValue();
   await speed.focus();
@@ -110,14 +150,47 @@ try {
   const chosen = await speed.inputValue();
   await p.locator("#close-log").click();
   assert.ok(await unlocked(p), "closing logbook must not auto-capture");
+  await p.keyboard.down("w");
+  assert.equal(await cursor(), "none", "keyboard swim stows idle pointer");
+  const level = suit().pos;
+  try {
+    await until(
+      () => suit().pos[2] < level[2] - 1,
+      "swim level without capture",
+    );
+  } finally {
+    await p.keyboard.up("w");
+  }
+  assert.ok(Math.abs(suit().pos[1] - level[1]) < 0.04, "optional level swim");
   await delay(1250);
   await p.mouse.click(x, y);
   await until(() => locked(p), "a new deliberate click can resume mouse look");
   await p.keyboard.press("j");
   await p.locator("#logbook[open]").waitFor();
   await until(() => unlocked(p), "logbook releases the cursor");
-  await p.locator("#close-log").click();
+  await p.keyboard.press("j");
+  await p.locator("#logbook").waitFor({ state: "hidden" });
   assert.ok(await unlocked(p));
+  // Confirm backgrounding cannot leave a held dive key or capture stuck on.
+  await delay(1250);
+  await p.mouse.click(x, y);
+  await until(() => locked(p), "relock only after clicking the water");
+  const downFrom = suit().pos[1];
+  await p.keyboard.down("Shift");
+  await p.keyboard.down("c");
+  await until(
+    () => suit().pos[1] < downFrom - 0.5,
+    "C dives even if level swimming is selected",
+  );
+  await p.evaluate(() => window.dispatchEvent(new Event("blur")));
+  await until(() => unlocked(p), "blur releases pointer lock");
+  await delay(520);
+  const stopped = suit().pos[1];
+  await delay(330);
+  assert.equal(suit().pos[1], stopped, "blur cancels movement");
+  await p.keyboard.up("c");
+  await p.keyboard.up("Shift");
+  assert.notEqual(await cursor(), "none");
   await p.reload();
   await p.locator("#solo").click();
   await p.locator("body.dive canvas").waitFor();
@@ -127,6 +200,7 @@ try {
     chosen,
     "per-browser mouse speed survives reload",
   );
+  assert.ok(!(await follow.isChecked()), "level swim preference remembered");
   await p.locator("#leave").click();
   await c.close();
   const fb = await game({ denied: true });
@@ -143,6 +217,11 @@ try {
   await fb.p.mouse.move(fb.x, fb.y);
   await fb.p.mouse.down();
   await fb.p.mouse.move(fb.x + 64, fb.y, { steps: 5 });
+  assert.equal(
+    await fb.p.locator("canvas").evaluate((el) => getComputedStyle(el).cursor),
+    "none",
+    "hide cursor during fallback drag",
+  );
   await fb.p.mouse.up();
   await until(() => fb.yaw() < initial - 0.06, "drag turns with lock denied");
   assert.ok(await unlocked(fb.p));
@@ -172,6 +251,11 @@ try {
   console.log(
     JSON.stringify({
       base: url,
+      aimToSwim: true,
+      levelSwimRemembered: true,
+      rightClickPulse: true,
+      cursorRestored: true,
+      blurStopsDive: true,
       nativePointerLock: true,
       buttonFreeTurn: true,
       escapeRelease: true,
