@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ribbon Room · Dress-up game</title>
+<meta name="theme-color" content="#ffede9">
+<meta name="description" content="Play dress-up in Ribbon Room. Mix a wardrobe, bring a tiny pet and trade outfit links with a friend.">
+<meta property="og:title" content="Ribbon Room · Dress-up game">
+<meta property="og:description" content="Dress a doll, collect style stamps and share your favorite looks.">
+<meta property="og:image" content="https://zhnyr.dev/ribbon-room/preview.jpg?v=1">
+<link rel="icon" href="@@LOGO@@">
+<style>@@CSS@@</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>@@ICONS@@</defs></svg>
+<div id="loading" role="status">Unpacking the wardrobe…</div>
+<main id="game">
+  <header class="mast">
+    <h1><img src="@@LOGO@@" alt="">Ribbon Room<span aria-hidden="true">✦</span></h1>
+    <nav aria-label="Collections">
+      <button id="cards" class="pill" aria-label="Style cards"><i data-icon="medal"></i><span><b>Style </b>Cards</span><small id="wins"></small></button>
+      <button id="book" class="pill" aria-label="Lookbook"><i data-icon="book-heart"></i>Lookbook</button>
+    </nav>
+  </header>
+  <aside id="quest" aria-label="Style card" hidden></aside>
+  <div class="workspace">
+    <section class="framed fitting" aria-label="Dressing room">
+      <div id="mirror">
+        <canvas role="img" id="stage" width="1024" height="1024"></canvas>
+        <div id="glints" aria-hidden="true"><b>✦</b><b>✧</b><b>✦</b><b>✧</b></div>
+        <div class="history">
+          <button class="round" id="undo" title="Undo" aria-label="Undo"><i data-icon="undo-2"></i></button>
+          <button class="round" id="redo" title="Redo" aria-label="Redo"><i data-icon="redo-2"></i></button>
+        </div>
+        <button class="round" id="reset" title="Restore original look" aria-label="Restore original look"><i data-icon="rotate-ccw"></i></button>
+      </div>
+      <div class="tools">
+        <button class="pill" id="shuffle"><i data-icon="dice-5"></i>Shuffle</button>
+        <button class="pill" id="photo"><i data-icon="camera"></i>Photo</button>
+        <button class="pill primary" id="save"><i data-icon="heart"></i>Save look</button>
+      </div>
+    </section>
+    <section class="framed wardrobe" aria-label="Wardrobe">
+      <div id="racks" aria-label="Categories" role="group"></div>
+      <div class="drawer">
+        <div class="rack-title">
+          <h2 id="heading"></h2><div class="rule"></div>
+          <button id="remove" hidden><i data-icon="x"></i>Remove</button>
+          <button id="lock"></button>
+        </div>
+        <div class="grid" id="items" role="group" aria-labelledby="heading"></div>
+        <div id="custom"></div>
+      </div>
+    </section>
+  </div>
+</main>
+<dialog id="sheet" aria-labelledby="sheetTitle">
+  <div class="sheet-head"><h2 id="sheetTitle"></h2><button class="round" id="close" aria-label="Close"><i data-icon="x"></i></button></div>
+  <div id="contents"></div>
+</dialog>
+<div id="status" role="status" aria-live="polite"></div>
+<noscript>Please enable JavaScript to play Ribbon Room.</noscript>
+<script type="module">
+const images = @@IMAGES@@;
+@@MODULES@@
+</script>
+<!-- Third-party notices:
+@@LICENSES@@
+-->
+</body>
+</html>

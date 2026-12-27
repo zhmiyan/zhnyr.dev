@@ -1,0 +1,38 @@
+"""Create a portable, self-contained client from only the allowlisted inputs."""
+from pathlib import Path
+import base64
+import json
+import re
+import subprocess
+
+root = Path(__file__).resolve().parents[1]
+client = root / 'client'
+out = root / 'dist'
+out.mkdir(exist_ok=True)
+
+def embed(path, mime):
+    return 'data:' + mime + ';base64,' + base64.b64encode((client/path).read_bytes()).decode()
+
+images = {name: embed('art/'+name+'.webp','image/webp') for name in
+          ['hair','tops','bottoms','shoes','bows','pals','mask','room','places']}
+modules = []
+for name in ['core/studio.js','client/art.js','client/app.js']:
+    path = root / name
+    subprocess.run(['node','--check',str(path)],check=True)
+    modules.append(re.sub('^import .*?;$','',path.read_text(),flags=re.M))
+script = '\n'.join(modules)
+subprocess.run(['node','--input-type=module','--check'],input=script,text=True,check=True)
+licenses = '\n'.join((client/name).read_text() for name in
+                     ['fraunces-OFL.txt','nunito-OFL.txt','lucide-license.txt'])
+contents = (client/'index.html').read_text()
+for key, text in [('CSS',(client/'game.css').read_text()),('ICONS',(client/'icons.svg').read_text()),
+                  ('LICENSES',licenses),('IMAGES',json.dumps(images)),('MODULES',script),
+                  ('TITLEFONT',embed('fraunces.woff2','font/woff2')),('BODYFONT',embed('nunito.woff2','font/woff2')),
+                  ('LOGO',embed('art/ribbon.png','image/png'))]:
+    assert '@@'+key+'@@' in contents, key
+    contents = contents.replace('@@'+key+'@@',text)
+assert '@@' not in contents
+(out/'index.html').write_text(contents)
+if (client/'preview.jpg').exists():
+    (out/'preview.jpg').write_bytes((client/'preview.jpg').read_bytes())
+print('Built', out/'index.html', (out/'index.html').stat().st_size, 'bytes')
