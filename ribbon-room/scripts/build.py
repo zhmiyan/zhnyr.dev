@@ -14,18 +14,20 @@ def embed(path, mime):
     return 'data:' + mime + ';base64,' + base64.b64encode((client/path).read_bytes()).decode()
 
 images = {name: embed('art/'+name+'.webp','image/webp') for name in
-          ['hair','tops','bottoms','shoes','bows','pals','mask','room','places']}
+          ['hair','tops','bottoms','shoes','bows','pals','mask','room','places',
+           'river','crest','walk','market','ren0','ren1','leo0','leo1']}
 modules = []
-for name in ['core/studio.js','client/art.js','client/app.js']:
+for name in ['core/studio.js','core/date.js','client/art.js','client/story.js','client/app.js']:
     path = root / name
     subprocess.run(['node','--check',str(path)],check=True)
     modules.append(re.sub('^import .*?;$','',path.read_text(),flags=re.M))
 script = '\n'.join(modules)
 subprocess.run(['node','--input-type=module','--check'],input=script,text=True,check=True)
 licenses = '\n'.join((client/name).read_text() for name in
-                     ['fraunces-OFL.txt','nunito-OFL.txt','lucide-license.txt'])
+                     ['fraunces-OFL.txt','nunito-OFL.txt','cormorant-OFL.txt','lucide-license.txt'])
 contents = (client/'index.html').read_text()
-for key, text in [('CSS',(client/'game.css').read_text()),('ICONS',(client/'icons.svg').read_text()),
+for key, text in [('CSS',(client/'game.css').read_text()+(client/'story.css').read_text()),
+                  ('CHAPTERFONT',embed('cormorant.woff2','font/woff2')),('ICONS',(client/'icons.svg').read_text()),
                   ('LICENSES',licenses),('IMAGES',json.dumps(images)),('MODULES',script),
                   ('TITLEFONT',embed('fraunces.woff2','font/woff2')),('BODYFONT',embed('nunito.woff2','font/woff2')),
                   ('LOGO',embed('art/ribbon.png','image/png'))]:

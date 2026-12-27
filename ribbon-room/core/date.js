@@ -1,0 +1,168 @@
+import { find, encode, decode } from './studio.js';
+
+export const cast = {
+  ren: { name:'Ren', invitation:'“Meet me at the old bridge. I made you something.”', place:'Lantern Walk' },
+  leo: { name:'Leo', invitation:'“Save me the last dance? Or at least half your dessert.”', place:'Night Market' }
+};
+
+export function beginDate(who, look) {
+  if (!Object.hasOwn(cast,who)) return null;
+  return {who, outfit:encode(look), path:[]};
+}
+
+const dyes = {berry:'raspberry',honey:'honey-yellow',mint:'mint',sky:'sky-blue',lilac:'lilac',ink:'ink-black',pearl:'pearl-white'};
+const piecesByName = {
+  knit:'knit cardigan', kitty:'kitty hoodie', milk:'lace-up vest',
+  moto:'moto jacket', sailor:'sailor collar', daisy:'daisy sweater'
+};
+function greeting(who,look) {
+  const top = [dyes[look.dye.tops], piecesByName[look.tops]].filter(Boolean).join(' ');
+  if (who === 'ren') return `I saw your ${top} from the bridge. I was going to wave, but… well, I needed both hands.`;
+  return `That ${top} is unfair. I had a very good opening line and now I can’t remember a word of it.`;
+}
+
+export const keepsakes = {
+  lantern: ['ren','A Second Light'],
+  atlas: ['ren','The Long Way Home'],
+  bookmark: ['ren','Between the Pages'],
+  frame: ['leo','Frame Thirty-Six'],
+  sugar: ['leo','Sugar on Your Sleeve'],
+  dance: ['leo','One More Song']
+};
+
+// The only saved inputs are the outfit and actions. Rebuild the dialogue from
+// those so a later line, pose or ending can depend on several earlier decisions.
+function script(who,look,path) {
+  const beats = [];
+  const {name,place} = cast[who];
+  const chose = id => path.includes(id);
+  const scene = (where,background) => (text, pose=0, options=null, speaker=name, end=null) => {
+    beats.push({text, pose, options, speaker, end, place:where, background});
+  };
+  const meet = scene(place,who==='ren' ? 'walk' : 'market');
+  const river = scene('Wish Landing','river');
+  const end = (id,text) => river(text,1,null,'You',id);
+  const detail = look.bows ? find('bows',look.bows).label.toLowerCase() :
+    ({check:'plaid skirt',shorts:'shorts',toffee:'frilled skirt',chain:'silver chain',tulle:'starry skirt',denim:'denim shorts'})[look.bottoms];
+  meet(greeting(who,look));
+  if (who === 'ren') {
+    meet('Ren runs the bookbindery next door. Tonight he’s carrying a paper lantern big enough to hide behind. One corner is rapidly coming unglued.',0,null,'You');
+    meet('If I let go, it falls apart. If I don’t, we’re going to spend our whole first date standing right here.',0,{
+      rescue:'“I’ve got you.” Take the loose corner.',
+      watch:'“I like the view from here.” Smile at him.'
+    });
+    if (chose('rescue')) {
+      meet('Our fingers meet under the paper. We both reach for the same piece of tape. Then we both let go of it.',1,null,'You');
+      meet('…That was my last piece. Would you mind staying close until we reach the water?',1);
+    } else {
+      meet('The sunset? Oh. You’re looking at me.',1);
+      meet('He ducks behind the lantern. When he comes back up he has a strip of tape stuck to his cheek.',1,null,'You');
+    }
+    meet(`I drew us on this side. Wait, give me a pen. I have to put in your ${detail}.`,0);
+    meet('Two tiny figures sit on the paper bridge. One has my smile. There’s even a little smudge where his hand brushed the ink.',0,null,'You');
+    meet('I saved the other side for you. What should we put there?',0,{
+      wish:'Write “I want a second date.”',
+      map:'Draw a map to your favorite place.'
+    });
+    if (chose('wish')) {
+      meet('Oh. Could you write that on something we aren’t about to send down a river?',1);
+      meet('He offers me his palm. I write it again, very slowly.',1,null,'You');
+    } else {
+      meet('Under the railway arch, past the bakery… the little pier? I go there on Sundays to draw.',0);
+      meet('Ren takes my pen. In the corner of my map he draws a bench with room for two.',1,null,'You');
+    }
+    river('At the last bell, the little bridge on our lantern lights up. We lower it to the water together.',0,null,'You');
+    river(chose('rescue') ? 'You can let go of the paper now. My hand, though… that’s up to you.' : 'I think I finally see what you meant about the view.',1,{
+      stay:'Lace your fingers through his.',
+      slow:'“Can we take this slowly?”'
+    });
+    if (chose('slow')) {
+      river('Of course. Would it be all right if I walked you home? I’m in no hurry.',0);
+      end('bookmark','At my door he gives me a bookmark made of the same paper. There’s a tiny drawing of us on it, halfway across the bridge.');
+    } else if (chose('wish')) {
+      river('Tomorrow, then? I can pick you up at six. And this time I’ll bring enough tape.',1);
+      end('lantern','On the train home a photo arrives. Ren’s palm, my handwriting, and a little ink heart he’s drawn beside it.');
+    } else {
+      river('That pier is in the opposite direction from home. Want to show me your shortcut?',1);
+      end('atlas','The last boat is gone by the time we reach the pier. We sit on our bench until the bakery lights come on.');
+    }
+  } else {
+    meet('Leo, the photographer from the studio downstairs, has managed to get candy apple glaze on his camera strap.',0,null,'You');
+    meet('I promised myself I’d leave the camera at home. Then I thought, what if we have a really good time?',1);
+    meet('One shot left on this roll. You call it.',1,{
+      together:'“Set the timer. I want us both in it.”',
+      portrait:'“Hand it over. My turn to take your picture.”'
+    });
+    if (chose('together')) {
+      meet('The timer starts. Leo trips over a crate on his way back and catches himself on my shoulder. We’re still laughing when the shutter clicks.',0,null,'You');
+      meet('You know what? I hope that one’s blurry.',1);
+    } else {
+      meet('I line up his portrait. He gives me the stiffest smile I’ve ever seen.',0,null,'You');
+      meet('Okay, fine. I’m nervous. It’s the person behind the camera.',1);
+      meet('I lower the camera to smile at him. The second he smiles back, I take the shot.',0,null,'You');
+    }
+    meet(`See our reflection in that shop window? Your ${detail} and my very red ears. I’m glad you can’t zoom in.`,1);
+    meet('He pulls a pen from his pocket and hands me the little paper sleeve for the negatives.',1,null,'You');
+    meet('I label every roll. What do we call this one?',0,{
+      confess:'“Our first date.” Underline “first.”',
+      joke:'“The sticky camera incident.”'
+    });
+    if (chose('confess')) meet('Can I keep the pen? I’ve got a few ideas for the second.',1);
+    else meet('For the record, you’re the one who said I could eat it in three bites.',0);
+    river('Music spills out of a little bar by the water. Leo tucks the roll into my pocket and offers me his hand.',0,null,'You');
+    river(chose('together') ? 'One dance? I promise I’m a lot better at this than I am at running.' : 'That smile you caught back there? I’d like to see yours again.',1,{
+      print:'“Only if you bring me a print tomorrow.”',
+      keep:'“Put the camera away. I want you all to myself.”'
+    });
+    if (chose('keep')) {
+      river('Deal. And if anyone asks, you’re the one who taught me how to dance.',1);
+      end('dance','The bar closes halfway through our song. Leo hums the rest against my hair, swaying with me on the empty landing.');
+    } else if (chose('confess')) {
+      river('Breakfast at nine? I know a place around the corner from the darkroom.',1);
+      end('frame',chose('together') ? 'In the morning I get two prints. One of us laughing, one of the back of the sleeve. Under “first” he’s written “of many, I hope.”' : 'The print arrives with breakfast. On the back of his portrait: “Next time I want you in the frame with me.”');
+    } else {
+      river('I’ll deliver it in person. Do you think your favorite photographer might get another shot?',1);
+      end('sugar','Over breakfast, I find a tiny red mark on my cuff. Across the table, Leo is already holding out a wet napkin.');
+    }
+  }
+  return beats;
+}
+
+export function line(run) {
+  return script(run.who,decode(run.outfit),run.path)[run.path.length];
+}
+export function advance(run,action) {
+  const beat = line(run);
+  if (beat.end || typeof action !== 'string') return run;
+  if (beat.options ? !Object.hasOwn(beat.options,action) : action!=='next') return run;
+  return {...run, path:[...run.path,action]};
+}
+
+function replayDate(saved) {
+  if (!Array.isArray(saved?.path) || saved.path.length>32 || typeof saved.who !== 'string') return null;
+  const look = decode(saved.outfit);
+  if (!look) return null;
+  let run = beginDate(saved.who,look);
+  if (!run) return null;
+  for (const action of saved.path) {
+    const next = advance(run,action);
+    if (next===run) return null;
+    run = next;
+  }
+  return run;
+}
+
+export function readJournal(raw) {
+  let data;
+  try { data=JSON.parse(raw); } catch { data=null; }
+  const run = replayDate(data?.run);
+  const endings = {};
+  for (const key of Object.keys(keepsakes)) {
+    const entry = replayDate(data?.endings?.[key]);
+    if (entry && line(entry).end === key) endings[key] = entry;
+  }
+  const valid = ['cover','dress','invite','memories'];
+  if (run) valid.push('date');
+  const screen = valid.includes(data?.screen) ? data.screen : 'cover';
+  return { screen, run, endings };
+}

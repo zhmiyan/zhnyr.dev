@@ -1,5 +1,6 @@
 import { slots, first, find, catalog, tones, colors, wear, paint, shuffle, cards, checks, claim, encode, decode, saveLook, restore, serialize } from '../core/studio.js';
 import { loadArt, render, thumbnail } from './art.js';
+import { storyMode } from './story.js';
 
 const $ = id => document.getElementById(id);
 const el = (tag,cls,text) => {
@@ -287,9 +288,14 @@ async function start() {
   $('photo').onclick = openPhoto;
   $('close').onclick = () => $('sheet').close();
   $('sheet').onclick = e => { if (e.target === $('sheet')) $('sheet').close(); };
-  window.addEventListener('hashchange',sharedLook);
+  const chapter = storyMode({images, el, icon, button, printLook, sheet, current:()=>state.look});
+  window.addEventListener('hashchange',() => {
+    if (decode(location.hash.slice(1))) chapter.dress();
+    sharedLook();
+  });
   showRack(active);
   refresh();
+  chapter.open(Boolean(decode(location.hash.slice(1))));
   document.body.dataset.ready = 'yes';
   sizeStage();
   new ResizeObserver(sizeStage).observe($('mirror'));

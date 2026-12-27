@@ -16,6 +16,7 @@ const open = async (width,height,touch = false) => {
   await page.goto(base,{ waitUntil:'domcontentloaded',timeout:30000 });
   await page.locator('body[data-ready]').waitFor({timeout:15000});
   await page.evaluate(() => document.fonts.ready);
+  await page.locator('#dress-now').click();
   return page;
 };
 const photo = page => page.locator('#stage').evaluate(c => c.toDataURL('image/jpeg',.61));
