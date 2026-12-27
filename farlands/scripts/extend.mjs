@@ -1,0 +1,81 @@
+// Real data-only change in a private copy. No test item is shipped to the live valley.
+import { mkdtemp, cp, rm, symlink, readFile, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { chromium } from 'playwright';
+import assert from 'node:assert/strict';
+import { launch } from '../server/app.js';
+const root = process.cwd(),
+  folder = await mkdtemp(join(tmpdir(), 'farlands-extend-'));
+let app, browser;
+try {
+  for (const entry of ['client', 'index.html', 'world', 'content', 'core'])
+    await cp(entry, join(folder, entry), { recursive: true });
+  await symlink(join(root, 'node_modules'), join(folder, 'node_modules'), 'dir');
+  process.chdir(folder);
+  const file = join(folder, 'test.sqlite');
+  app = await launch({ port: 0, file });
+  const port = app.port;
+  browser = await chromium.launch({
+    args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader', '--disable-dev-shm-usage'],
+  });
+  const page = await browser.newPage({
+    viewport: { width: 640, height: 460 },
+    deviceScaleFactor: 0.68,
+    hasTouch: true,
+  });
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.setDefaultTimeout(45000);
+  const url = `http://127.0.0.1:${port}/farlands/`;
+  await page.goto(url);
+  await page.locator('body[data-ready=yes] #field canvas').waitFor();
+  assert.match(await page.locator('#pick').innerText(), /Sunberry/);
+  const before = await page.locator('#player').textContent();
+  await page.goto('about:blank');
+  await app.close();
+  app = null;
+  const path = 'content/vale.js';
+  const extra = {
+    name: 'River fig',
+    shape: 'plum',
+    color: '#fc8b32',
+    limit: 5,
+    effects: [
+      { stat: 'hunger', amount: 12 },
+      { stat: 'thirst', amount: 18 },
+    ],
+  };
+  await writeFile(
+    path,
+    (await readFile(path, 'utf8')) +
+      `\nvale.items.riverfig=${JSON.stringify(extra)};\nvale.plants.briar.item='riverfig';\nvale.collection.goal[0]='riverfig';\n`,
+  );
+  const { vale: book } = await import('node:url').then(
+    ({ pathToFileURL }) => import(pathToFileURL(join(folder, path))),
+  );
+  app = await launch({ port, file, book });
+  await page.goto(url);
+  await page.locator('body[data-ready=yes] #field canvas').waitFor();
+  assert.equal(await page.locator('#player').textContent(), before);
+  assert.match(await page.locator('#pick').innerText(), /River fig/);
+  await page.locator('#pick').tap();
+  await page.locator('#satchel').tap();
+  await page.getByRole('button', { name: 'Eat River fig' }).tap();
+  await page.waitForFunction(() =>
+    [...document.querySelectorAll('.vital b')].every((b, i) => +b.textContent > [55, 66][i]),
+  );
+  await page.reload();
+  await page.locator('body[data-ready=yes] #field canvas').waitFor();
+  assert.equal(await page.locator('#player').textContent(), before);
+  assert.match(await page.locator('#contents').textContent(), /River fig × 0/);
+  assert.deepEqual(errors, []);
+  console.log(
+    'PASS: only content/vale.js changed. Existing save → River fig → tap, eat, both meters rise → reload with discovery, no extra item.',
+  );
+} finally {
+  await browser?.close();
+  if (app) await app.close();
+  process.chdir(root);
+  await rm(folder, { recursive: true, force: true });
+}

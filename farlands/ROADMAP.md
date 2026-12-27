@@ -1,0 +1,12 @@
+# Farlands · release ledger
+
+## v0.1.0 · Windmill Vale
+
+Acceptance gates: native modules; two browsers can see each other and contend for one harvest; crossing a chunk does not create a new world; gathering advances mastery; a second consumable works via data only; rejoining restores personal progress and the shared plant timers. Inspect first/third person, touch, keyboard, bag, errors and release paths.
+
+## Next candidates · not promised in this build
+
+1. Camp & vitals: sleep in a bed, a cooking recipe and an inn; verify offline time has no cost.
+2. Local bank & orders: fill one budget-backed bakery order from one town without duplicating stock or money on retries.
+3. Construction experiment: place and rotate a supported workshop wall on a city plot. Check neighbors, permissions, chunk seams and restart.
+4. More regions: cross a zone boundary within one chunk and a chunk within one zone. Preview and enforce risk consistently before introducing PvP.

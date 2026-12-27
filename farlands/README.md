@@ -1,0 +1,40 @@
+# Farlands · v0.1.0
+
+[Play Windmill Vale](https://zhnyr.dev/farlands/) — an original browser sandbox for shared walks and foraging. A small bounded meadow, not the entire planned world. Walk the path toward the moving sails. Pick a sunberry, dewplum and bellpear in any order for a flower wreath. The hat remembers discoveries even if you eat the fruit. A bush is shared and grows back; a bag and its Gathering XP are personal.
+
+## Run from source
+
+Node 24+, npm, WebGL 2. In `farlands/` run `npm ci` and `npm start`. Open **http://127.0.0.1:17991/farlands/** (the exact origin is checked). No TypeScript, bundler, build step, external CDN or runtime font provider. Edit a browser module and refresh. Restart Node for shared/server edits or new files. Visit with two browser profiles to play together; two tabs sharing a cookie cannot drive one character simultaneously.
+
+- WASD to walk. Click the world for mouse look; Esc releases. Arrow keys or drag also turn. Scroll into first person, or press C. Touch: left stick, drag right, eye button. Optional fullscreen.
+- E or the gold prompt picks a nearby ripe fruit. The arrow points toward another. B / Satchel to see effects and eat. Use `?` for controls. Menus release the pointer and stop walking, not the live world.
+- Guest identity uses a path-scoped HttpOnly cookie. Keep it to resume; clearing site data, a different browser or a private window means a new traveler. No account linking yet. A dropped connection offers a retry. Progress saves on each accepted action; position and hunger/thirst checkpoint periodically and on disconnect. These meters only decrease while online and have no death penalty.
+
+## Verification
+
+- `npm test` — headless logic, seeded world, scoped HTTP, SQLite and real WebSocket contention.
+- `npx playwright install chromium --only-shell` once. `npm run test:browser` launches an ephemeral loopback server by default. Use `QA_OUTPUT=/absolute/output` for captures; `QA_DPR=0.65` to reduce software GPU cost. `BASE` overrides the server and performs real gameplay, so use a quiet world and fresh profiles. `SHOT_ONLY=1` stops at the first frame.
+- `npm run test:extend` — loads an old save against a private content-only revision with a River fig; picks, eats and reloads in a touch browser. Does not modify source or the live database.
+
+## Add an ordinary consumable
+
+Change `content/vale.js`, not the inventory code. For example, in an isolated copy:
+
+```js
+vale.items.riverfig = {
+  name: 'River fig', shape: 'plum', color: '#fc8b32', limit: 5,
+  effects: [{stat: 'hunger', amount: 12}, {stat: 'thirst', amount: 18}]
+};
+vale.plants.figwood = {item: 'riverfig', skill: 'gathering', xp: 10, regrow: 30};
+vale.trail.push(['fig-lane', 'figwood', 3, 8]);
+```
+
+New IDs must be unique. Choose an accessible unoccupied location in the region. Keep the existing `wild` order and seeded slot IDs stable. Add `riverfig` to `collection.goal` only if a new collection is intended: changing existing completion rules can unequip a wreath. A new interaction type or 3D form belongs in its own behavior or renderer. See [architecture](ARCHITECTURE.md), [design notebook](GAME_DESIGN.md), [contribution rules](CONTRIBUTING.md) and [roadmap](ROADMAP.md).
+
+## Operations
+
+The service binds loopback only. Use `PUBLIC_ORIGIN` without a trailing slash, `PORT`, `SAVE_DB` (default `state/vale.sqlite`), and `REVISION` (default `dev`). Use one process for the shared simulation. 32 live profiles is a configured cap, not measured capacity. Back up the live database with SQLite online backup, not a bare copy of a WAL database. No cross-server replication or persistent account recovery yet.
+
+Production: extract a reviewed Git tree into a fresh release, install with `npm ci --omit=dev --ignore-scripts`, write `REVISION=<commit>` to the release's `revision.env`. From there run `node scripts/stage.mjs <new-path>` with a **nonexistent** path and publish that directory under `/opt/farlands/web/<commit>`; the script only copies allowlisted native modules, fonts and licenses. Keep server source and state outside the webroot. Switch `/opt/farlands/current` atomically, keeping its previous target and assets; restart only `farlands.service` in a quiet window. See `deploy/` for the unit and narrow nginx include. Check `/farlands/health`, the entry module revision, the WebSocket and browser play before announcing. Roll back the symlink and restart if needed, checking save compatibility first.
+
+Three.js (MIT) and Fraunces & Nunito Sans (OFL) are served from pinned npm packages with their license files under each revision's `vendor/`. All environment and character geometry is original. No third-party game assets.

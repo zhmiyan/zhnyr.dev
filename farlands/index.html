@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>Farlands · Windmill Vale</title>
+    <meta name="theme-color" content="#183d38" />
+    <meta
+      name="description"
+      content="Walk the wildflower trail, forage with friends and earn a meadow wreath in a shared 3D valley."
+    />
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./ui/dev/client/style.css" />
+    <script type="module" src="./ui/dev/client/start.js"></script>
+  </head>
+  <body>
+    <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+      <symbol id="leaf" viewBox="0 0 24 24">
+        <path d="M4 21 15 10M6 18C1 6 14 8 20 3c1 13-3 17-14 15Z" />
+      </symbol>
+      <symbol id="pack" viewBox="0 0 24 24">
+        <path
+          d="M5 21h14a1 1 0 0 0 1-1V11a8 8 0 0 0-16 0v9a1 1 0 0 0 1 1Zm4-17a3 3 0 0 1 6 0M4 11h16M7 21v-6h10v6m-5-12v4"
+        />
+      </symbol>
+      <symbol id="eye" viewBox="0 0 24 24">
+        <path d="M2 12Q12-3 22 12 12 27 2 12Z" />
+        <circle cx="12" cy="12" r="3" />
+      </symbol>
+      <symbol id="expand" viewBox="0 0 24 24">
+        <path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5" />
+      </symbol>
+      <symbol id="rose" viewBox="0 0 32 32">
+        <circle cx="16" cy="16" r="11" />
+        <path
+          fill="currentColor"
+          stroke="none"
+          d="M16 0l3.2 12.8L32 16l-12.8 3.2L16 32l-3.2-12.8L0 16l12.8-3.2Z"
+        />
+      </symbol>
+    </svg>
+    <main aria-label="Farlands">
+      <div id="field" aria-label="Shared 3D valley"></div>
+      <div id="shade"></div>
+      <div id="labels"></div>
+      <div id="hud" hidden>
+        <header>
+          <svg class="rose"><use href="#rose" /></svg>
+          <div>
+            <div class="wordmark">Farlands</div>
+            <div id="location"></div>
+          </div>
+        </header>
+        <div id="people"></div>
+        <div id="actions">
+          <button id="camera" title="Switch camera (C)" aria-label="Switch camera">
+            <svg><use href="#eye" /></svg>
+          </button>
+          <button id="fullscreen" title="Fullscreen" aria-label="Fullscreen">
+            <svg><use href="#expand" /></svg>
+          </button>
+          <button id="help" title="Controls" aria-label="Controls">?</button>
+        </div>
+        <button id="quest" type="button"><span id="task"></span><span id="targets"></span></button>
+        <div id="aim" hidden></div>
+        <output id="toast" role="status" hidden></output>
+        <div id="status">
+          <div id="skill"></div>
+          <div id="bars"></div>
+        </div>
+        <div id="stick"><div></div></div>
+        <div id="prompt">
+          <button id="pick" hidden><kbd>E</kbd><span></span></button>
+          <div id="hint"></div>
+        </div>
+        <button id="satchel" aria-label="Open satchel" title="Satchel (B)">
+          <svg><use href="#pack" /></svg><span>Satchel</span><kbd>B</kbd><b id="count" hidden></b>
+        </button>
+        <div id="keys">
+          <kbd>WASD</kbd> Walk <i>·</i> Click to look <i>·</i> Scroll to zoom <i>·</i> Esc releases
+          mouse
+        </div>
+      </div>
+      <div id="loading">
+        <svg class="rose"><use href="#rose" /></svg>
+        <div class="wordmark">Farlands</div>
+        <p id="message">Opening Windmill Vale…</p>
+        <button id="retry" hidden>Try again</button><small>v0.1.0</small>
+      </div>
+      <dialog id="bag" aria-labelledby="heading">
+        <button id="close" aria-label="Close">×</button>
+        <div class="eyebrow" id="player"></div>
+        <h1 id="heading">Satchel</h1>
+        <section id="items">
+          <div id="contents"></div>
+          <p id="bagmsg" aria-live="polite"></p>
+          <div id="reward"></div>
+        </section>
+        <section id="guide" hidden>
+          <p>
+            Find one of each fruit. Pick the bright bushes along the path to the mill. The wreath
+            goes straight onto your hat.
+          </p>
+          <dl>
+            <dt>Walk</dt>
+            <dd>WASD or the thumbstick</dd>
+            <dt>Look</dt>
+            <dd>Click the world, drag, or use arrow keys. Esc frees the mouse.</dd>
+            <dt>View</dt>
+            <dd>Scroll, pinch, press C or tap the eye to switch views.</dd>
+            <dt>Gather</dt>
+            <dd>E or tap the nearby fruit prompt</dd>
+            <dt>Eat</dt>
+            <dd>B or open your satchel</dd>
+          </dl>
+          <p>
+            Blue zone · No combat. The valley stays live while you read. Your progress is tied to
+            this browser's cookie.
+          </p>
+        </section>
+        <footer>Farlands &nbsp; / &nbsp; v0.1.0</footer>
+      </dialog>
+    </main>
+    <noscript>Farlands requires JavaScript and WebGL 2.</noscript>
+  </body>
+</html>

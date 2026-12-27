@@ -1,0 +1,115 @@
+import { distance } from '../core/harvest.js';
+
+export const size = 24,
+  speed = 5.2;
+export const mill = { x: 5, z: -23, r: 2.55 };
+export const key = (x, z) => `${Math.floor(x / size)}:${Math.floor(z / size)}`;
+export const lane = (z) => 0.85 * Math.sin(z * 0.24) + Math.max(0, -z - 10) * 0.19;
+export const height = (x, z) =>
+  0.54 * Math.sin(x * 0.14 + z * 0.054) +
+  0.52 * Math.cos(z * 0.175) -
+  0.038 * z +
+  (1 - Math.exp(-(x * x + z * z) / 1200)) *
+    (1.6 * Math.sin(x * 0.081 - z * 0.039) + 1.08 * Math.cos(z * 0.13 + x * 0.11));
+
+// Separate streams for the authored trail, resource slots and decoration. Never seed by frame time.
+export function random(i, j, salt = 0) {
+  let state = (Math.imul(i + 21, 73856093) ^ Math.imul(j + 11, 19349663) ^ salt) >>> 0;
+  return () => {
+    state = (Math.imul(1664525, state) + 1013904223) >>> 0;
+    return state / 4294967296;
+  };
+}
+export function neighbors(pos, reach = 2) {
+  const list = [],
+    cx = Math.floor(pos.x / size),
+    cz = Math.floor(pos.z / size);
+  for (let i = cx - reach; i <= cx + reach; i++)
+    for (let j = cz - reach; j <= cz + reach; j++) list.push(`${i}:${j}`);
+  return list;
+}
+
+export function makeWorld(book) {
+  const chunks = new Map(),
+    sites = [],
+    radius = book.region.radius;
+  const kinds = book.wild;
+  const numbers = Math.ceil(radius / size) + 3;
+  for (let i = -numbers; i < numbers; i++)
+    for (let j = -numbers; j < numbers; j++) {
+      chunks.set(`${i}:${j}`, { i, j, trees: [], sites: [] });
+    }
+  function plant(id, kind, x, z) {
+    const site = { id, kind, x, z };
+    sites.push(site);
+    chunks.get(key(x, z)).sites.push(site);
+  }
+  // Generate wild slots first: new authored sites cannot evict a saved plant or cascade into another chunk.
+  function overlaps(x, z, kind, min) {
+    for (const id of neighbors({ x, z }, 1)) {
+      const bucket = chunks.get(id)?.[kind];
+      if (bucket?.some((t) => Math.abs(x - t.x) < min && Math.hypot(x - t.x, z - t.z) < min))
+        return true;
+    }
+    return false;
+  }
+  for (const { i, j } of chunks.values()) {
+    const rand = random(i, j, 512);
+    for (let n = 0; n < 5; n++) {
+      const x = (i + rand()) * size,
+        z = (j + rand()) * size,
+        kind = kinds[Math.floor(rand() * kinds.length)];
+      if (
+        Math.hypot(x, z) > radius - 1 ||
+        Math.hypot(x, z) < 15 ||
+        Math.abs(x - lane(z)) < 2 ||
+        distance({ x, z }, mill) < 5
+      )
+        continue;
+      if (overlaps(x, z, 'sites', 3.8)) continue;
+      plant(`wild:${i}:${j}:${n}`, kind, x, z);
+    }
+  }
+  for (const row of book.trail) plant(...row);
+  function tree(x, z, scale, tone) {
+    const t = { x, z, scale, tone, r: scale * 0.24 };
+    chunks.get(key(x, z)).trees.push(t);
+  }
+  tree(-6, -5, 1.22, 0.87);
+  tree(7.8, -8, 1.1, 0.25);
+  tree(-10, -14, 1.45, 0.48);
+  tree(-5, 8, 1.3, 0.18);
+  for (const { i, j } of chunks.values()) {
+    const rand = random(i, j, 2984);
+    for (let n = 0; n < 11; n++) {
+      const x = (i + rand()) * size,
+        z = (j + rand()) * size;
+      if (Math.hypot(x, z) < 13 || distance({ x, z }, mill) < 7 || Math.abs(x - lane(z)) < 4)
+        continue;
+      if (overlaps(x, z, 'sites', 2) || overlaps(x, z, 'trees', 2.8)) continue;
+      tree(x, z, 0.68 + rand() * 0.86, rand());
+    }
+  }
+  function around(pos, n = 1) {
+    const area = neighbors(pos, n)
+      .map((id) => chunks.get(id))
+      .filter(Boolean);
+    return { sites: area.flatMap((c) => c.sites), trees: area.flatMap((c) => c.trees) };
+  }
+  function canStand(x, z) {
+    if (!(Math.hypot(x, z) <= radius) || distance({ x, z }, mill) < mill.r + 0.27) return false;
+    for (const id of neighbors({ x, z }, 1)) {
+      for (const t of chunks.get(id).trees)
+        if (Math.abs(x - t.x) < 1 && distance({ x, z }, t) < t.r + 0.29) return false;
+    }
+    return true;
+  }
+  function step(pos, axis, dt) {
+    const d = (speed * dt) / Math.max(1, Math.hypot(axis.x, axis.z));
+    const x = pos.x + axis.x * d,
+      z = pos.z + axis.z * d;
+    const nextX = canStand(x, pos.z) ? x : pos.x;
+    return { x: nextX, z: canStand(nextX, z) ? z : pos.z };
+  }
+  return { chunks, sites, around, step, canStand, lookup: new Map(sites.map((s) => [s.id, s])) };
+}
