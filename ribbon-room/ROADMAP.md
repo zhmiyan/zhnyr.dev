@@ -8,9 +8,11 @@
 ## Chapter I · A Wish for Two
 
 - [x] Reveal the chapter over the river. The first action leads directly to the wardrobe. Keep freestyle, cards and existing share links usable.
-- [x] Take the chosen outfit to a lantern festival. Let Ren and Leo react differently, with decisions and later callbacks on both dates.
+- [x] Take the chosen outfit to a lantern festival. Let Rina and Lia react differently, with decisions and later callbacks on both dates.
 - [x] Finish, revisit a keepsake, and replay from the dressing room. Check that an interrupted date resumes and that old lookbooks still open.
 - [x] Play the packaged and live chapter on desktop and touch layouts, including reduced motion and rotation.
+
+The heroine and both love interests are women. Keep this true of character art, dialogue and future chapters. Retain the original route keys (`ren` for Rina, `leo` for Lia) as internal identifiers for saves, art and action histories.
 
 ## Chapter checks
 

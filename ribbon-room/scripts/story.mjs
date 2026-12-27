@@ -74,10 +74,12 @@ try {
     console.log('cinematic opening → dressing room, title replay: ok');
     await p.hit('#go-date');
     await check(p,'invites');
+    assert.deepEqual(await p.locator('.letter strong').allTextContents(),['Rina','Lia']);
     await p.hit('[data-who=ren]');
     assert.equal(await screen(),'date');
     assert.match(await p.innerText('#speech'),/mint kitty hoodie/);
-    await check(p,'ren');
+    await check(p,'rina');
+    assert.equal(await p.locator('.hero').getAttribute('alt'),'Rina');
     await p.hit('#worn');
     assert.match(await p.locator('dialog canvas').getAttribute('aria-label'),/Kitty hoodie/);
     await p.hit('#close');
@@ -105,7 +107,9 @@ try {
     await p.hit('[data-id=moto]');
     await p.hit('#go-date');await p.hit('[data-who=leo]');
     assert.match(await p.innerText('#speech'),/moto jacket/);
-    await finish(p,['portrait','joke','print'],'sugar','leo');
+    await check(p,'lia');
+    assert.equal(await p.locator('.hero').getAttribute('alt'),'Lia');
+    await finish(p,['portrait','joke','print'],'sugar','lia');
     await p.hit('#memories');
     await p.reload({waitUntil:'domcontentloaded',timeout:30000});
     await p.waitForSelector('body[data-ready]',{timeout:15000});

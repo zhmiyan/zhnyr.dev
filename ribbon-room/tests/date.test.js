@@ -29,7 +29,21 @@ function play(who, replies, look=first) {
   assert.fail('date never ended');
 }
 
-test('Ren remembers the wish, the second decision and the chosen accessory', () => {
+test('both women recognize the heroine as a woman on their first date', () => {
+  assert.deepEqual(Object.values(dates.cast).map(c=>c.name), ['Rina','Lia']);
+  for (const [who,route] of Object.entries(dates.cast)) {
+    let run = dates.beginDate(who,first);
+    const opening = [];
+    while (!dates.line(run).options && opening.length<6) {
+      opening.push(dates.line(run).text);
+      run = dates.advance(run,'next');
+    }
+    assert.match(opening.join(' '), /girl I get to take out|prettiest girl in town out/,route.name);
+    assert.match(opening.join(' '), /woman/i,route.name);
+  }
+});
+
+test('Rina remembers the wish, the second decision and the chosen accessory', () => {
   const playful = play('ren',['rescue','wish','stay'],wear(first,'bows','ears'));
   const quiet = play('ren',['watch','map','stay']);
   assert.match(playful.log.join(' '),/cat ears/i);
@@ -38,7 +52,7 @@ test('Ren remembers the wish, the second decision and the chosen accessory', () 
   assert.equal(dates.advance(quiet.date,'next'),quiet.date);
 });
 
-test('Leo remembers who took the last picture and how we signed it', () => {
+test('Lia remembers who took the last picture and how we signed it', () => {
   const close = play('leo',['together','confess','print']);
   const swap = play('leo',['portrait','joke','print']);
   const privateRoll = play('leo',['portrait','confess','keep']);
@@ -66,6 +80,8 @@ test('all paths reach their own route’s ending and survive the round trip', ()
   function visit(run) {
     const beat = dates.line(run);
     assert.ok(run.path.length < 32 && beat.text && !beat.text.includes('undefined'));
+    const displayed = [beat.speaker,beat.text,...Object.values(beat.options || {})].join(' ');
+    assert.doesNotMatch(displayed,/\b(?:he|his|him|himself|boyfriend|Ren|Leo)\b/i);
     if (beat.end) {
       assert.equal(dates.keepsakes[beat.end][0],run.who);
       count[beat.end] = (count[beat.end] || 0)+1;

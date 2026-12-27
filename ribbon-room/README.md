@@ -4,9 +4,9 @@
 
 ## Chapter I · A Wish for Two
 
-A short, original otome chapter. On first play, choose your outfit, then press **Go on a date** to open your invitations. The wardrobe remains available independently. Close an active style card first if the phone header is hidden. The Ribbon Room wordmark replays the opening.
+A short, original sapphic romance. You play a woman getting ready for a date with another woman at the lantern festival. On first play, choose your outfit, then press **Go on a date** to open your invitations. The wardrobe remains available independently. Close an active style card first if the phone header is hidden. The Ribbon Room wordmark replays the opening.
 
-- Choose Ren’s Lantern Walk or Leo’s Night Market. The opening greeting uses your top and dye. Another line references your accessory or, if removed, your bottoms. Tap the outfit portrait to check your snapshot.
+- Choose Rina’s Lantern Walk or Lia’s Night Market. The opening greeting uses your top and dye. Another line references your accessory or, if removed, your bottoms. Tap the outfit portrait to check your snapshot.
 - Tap Next, the speaker’s portrait or the dialogue to continue. Choose a response when prompted. The arrow beside the speaker returns one line. With the scene focused, Space, Enter or Right advances and Left rewinds.
 - **Invitations** lets you resume the current date or start another one. Accepting another invitation replaces the in-progress date. Each route has three decisions and three possible endings. **Memories** keeps your first outfit and closing line for each discovered ending; **Dress again** returns to your wardrobe.
 - The separate local journal `ribbon-room:lanterns:1` stores a validated action history and encoded outfits. A refresh resumes your screen. No accounts, network saves, or changes to existing outfit codes. A shared outfit URL takes priority over the journal screen, but does not replace a date.
