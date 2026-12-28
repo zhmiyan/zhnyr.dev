@@ -1,6 +1,6 @@
 {
   "name": "lantern-divers",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "type": "module",
   "private": true,
   "engines": {
@@ -14,6 +14,8 @@
     "test:survey": "node scripts/survey-check.mjs",
     "test:reentry": "node scripts/reentry-check.mjs",
     "test:helm": "node scripts/helm-check.mjs",
+    "test:bloom": "node scripts/bloom-check.mjs",
+    "test:bloom-crew": "BLOOM_CREW=1 node scripts/bloom-check.mjs",
     "test:stars": "node scripts/starfall-check.mjs",
     "test:nets": "node scripts/nets-check.mjs",
     "test:nets-crew": "NET_CREW=1 node scripts/nets-check.mjs",

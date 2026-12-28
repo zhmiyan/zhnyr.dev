@@ -311,6 +311,11 @@ try {
     if (i === 2) await shot(desk, "grotto");
     await click(desk, "interact");
     await until(desk, (s) => s.carrier === s.you, "recover relic");
+    if (!i)
+      await desk
+        .locator("#steer-tip")
+        .filter({ hasText: /R to face home.*hold W/i })
+        .waitFor();
     if (q.entry) await swimTo(desk, q.entry);
     await swimTo(desk, d.dock, 1.1);
     await click(desk, "interact");
@@ -375,10 +380,17 @@ try {
   await desk.locator("#skiff-launch").click();
   await desk.locator("#star-launch").click();
   await desk.locator('#skiff[data-phase="sailing"]').waitFor();
+  await desk.keyboard.press("p");
+  await desk.locator('#skiff[data-phase="paused"]').waitFor();
+  const pausedScore = await desk.locator("#sky-note").textContent();
   await phone.bringToFront();
   await phone.locator("#interact").tap();
   await until(desk, (s) => s.quest === d.requests[0].id, "shared request");
   await desk.locator("#skiff").waitFor({ state: "hidden" });
+  await desk
+    .locator("#skiff-launch:disabled")
+    .filter({ hasText: "Resume Starfall" })
+    .waitFor({ state: "attached" });
   assert.equal(latest.get(desk).id, host.id);
   assert.equal(latest.get(desk).profile.pearls, 8);
   await touchDive(phone);
@@ -420,6 +432,16 @@ try {
   // A first-time bellkeeper can light a veteran's crossing without inheriting
   // the chapter or its reward. Two distinct browser profiles, same boat.
   await desk.bringToFront();
+  await openLog(desk);
+  await desk
+    .locator("#skiff-launch:enabled")
+    .filter({ hasText: "Resume Starfall" })
+    .click();
+  await desk.locator('#skiff[data-phase="paused"]').waitFor();
+  assert.equal(await desk.locator("#sky-note").textContent(), pausedScore);
+  await desk.locator("#star-launch").click();
+  await desk.locator('#skiff[data-phase="sailing"]').waitFor();
+  await desk.locator("#sky-back").click();
   await openLog(desk);
   await desk.locator("#crossing").click();
   await desk.locator("#waypoint").filter({ hasText: lamps[0].name }).waitFor();
@@ -474,7 +496,7 @@ try {
     JSON.stringify({
       base,
       soloRequests: 3,
-      crewQuestReplacedSkiff: true,
+      crewQuestSuspendedAndResumedSkiff: true,
       nightFerry: true,
       crewLitFirstLamp: true,
       lens: 3,

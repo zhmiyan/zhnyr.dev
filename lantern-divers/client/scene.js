@@ -5,6 +5,8 @@ import { district as d, clear, swim, lineOpen, dist } from "./shared/world.js";
 import { diver, piece } from "./models.js";
 import { kites } from "./kites.js";
 import { skiff } from "./skiff.js";
+import { viewGarden } from "./shared/bloom.js";
+import { gardens as coralGardens } from "./gardens.js";
 import { harbor } from "./harbor.js";
 import { flashfin } from "./flashfin.js";
 import { nightReef } from "./nightreef.js";
@@ -62,6 +64,7 @@ export function ocean(stage, { input, move, failure, guide, finder, skiffUI }) {
     music = sanctuary(scene, d),
     animals = flashfin(scene, subjects),
     gardens = nightReef(scene, subjects),
+    corals = coralGardens(scene, d, guide.bloom),
     home = harbor(scene, d),
     rays = kites(scene, d, guide.nets),
     desk = document.getElementById("net-desk"),
@@ -91,6 +94,12 @@ export function ocean(stage, { input, move, failure, guide, finder, skiffUI }) {
   const twilight = new T.Color("#144360"),
     abyss = new T.Color("#081739");
   let lensOut = false;
+  let seenBloom = 0,
+    revealUntil = 0,
+    turn = 0,
+    reveal = null;
+  const sideEye = new T.Vector3(),
+    sideAim = new T.Vector3();
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const score = document.getElementById("chorus");
   const chart = document.getElementById("chart");
@@ -138,6 +147,9 @@ export function ocean(stage, { input, move, failure, guide, finder, skiffUI }) {
     if (old?.id !== s?.id || old?.phase !== s?.phase) {
       cameraReset = true;
       input.reset();
+      seenBloom = guide.bloom.serial;
+      revealUntil = turn = 0;
+      reveal = null;
       seq = 0;
       lastSig = "";
       myWarp = -1;
@@ -288,6 +300,16 @@ export function ocean(stage, { input, move, failure, guide, finder, skiffUI }) {
         -Math.cos(u.yaw) * Math.cos(u.pitch),
       );
       right.set(Math.cos(u.yaw), 0, -Math.sin(u.yaw));
+      if (guide.bloom.serial !== seenBloom) {
+        seenBloom = guide.bloom.serial;
+        revealUntil = reduced ? 0 : now + 4400;
+        turn = 0;
+        reveal = null;
+      }
+      if (night || concert || s.quest || !guide.bloom.latest) {
+        revealUntil = turn = 0;
+        reveal = null;
+      }
       if (night) {
         camera.position.copy(local);
         target.copy(local).addScaledVector(dir, 4);
@@ -300,6 +322,8 @@ export function ocean(stage, { input, move, failure, guide, finder, skiffUI }) {
           relic ||
           (!s.quest &&
             (guide.ferry.current ||
+              (guide.bloom.pin &&
+                (guide.bloom.cargo || guide.bloom.pin.source)) ||
               guide.nets.pin ||
               guide.lead ||
               guide.song.pin));
@@ -307,8 +331,13 @@ export function ocean(stage, { input, move, failure, guide, finder, skiffUI }) {
           !s.quest && guide.song.pin && guide.song.pin !== guide.song.well
             ? Math.max(0, 1 - dist(pred, guide.song.pin.at) / 6)
             : 0;
-        const shoulder =
-          guide.ferry.current || (!s.quest && guide.nets.pin)
+        const besideGarden =
+          !s.quest &&
+          (guide.bloom.pin ||
+            (guide.bloom.latest && dist(pred, guide.bloom.latest.at) < 4));
+        const shoulder = besideGarden
+          ? Math.min(camera.aspect * 1.79, 1.67)
+          : guide.ferry.current || (!s.quest && guide.nets.pin)
             ? Math.min(camera.aspect * 1.55, 1.32)
             : subject
               ? Math.min(camera.aspect * 0.93, 1) *
@@ -321,12 +350,48 @@ export function ocean(stage, { input, move, failure, guide, finder, skiffUI }) {
         target.y += 0.32 + marvel * 0.22;
         camPos
           .copy(local)
-          .addScaledVector(dir, -3.95 - 0.42 * marvel)
+          .addScaledVector(
+            dir,
+            -3.95 - 0.42 * marvel - (besideGarden ? 0.56 : 0),
+          )
           .addScaledVector(
             right,
             shoulder + Math.min(1.35, camera.aspect) * marvel,
           );
         camPos.y += 1.12;
+        // Let the diver stop for the growth reveal. A new stroke, intentional
+        // look or camera change immediately hands control back to the player.
+        if (now < revealUntil && guide.bloom.latest) {
+          const moving = Math.hypot(u.f, u.s, u.v) > 0.025;
+          if (
+            reveal &&
+            (moving ||
+              Math.abs(u.yaw - reveal.yaw) > 0.025 ||
+              Math.abs(u.pitch - reveal.pitch) > 0.025)
+          )
+            revealUntil = 0;
+          else if (!moving && !reveal) {
+            const view = viewGarden(
+              pred,
+              dir.toArray(),
+              right.toArray(),
+              guide.bloom.latest.at,
+              camera.aspect,
+            );
+            if (view) {
+              reveal = { yaw: u.yaw, pitch: u.pitch };
+              sideEye.fromArray(view.eye);
+              sideAim.fromArray(view.aim);
+            }
+          }
+        }
+        if (reveal) {
+          const level = now < revealUntil ? 1 : 0;
+          turn += (level - turn) * (1 - Math.exp(-dt * (level ? 6 : 19)));
+          camPos.lerp(sideEye, turn);
+          target.lerp(sideAim, turn);
+          if (!level && turn < 0.002) reveal = null;
+        }
         if (local.y > -2.4 && camPos.y > -0.45 && u.pitch > -0.48) {
           // Follow just below the surface instead of seesawing across the waterline.
           camPos.y = Math.min(camPos.y, -0.18);
@@ -430,6 +495,16 @@ export function ocean(stage, { input, move, failure, guide, finder, skiffUI }) {
     music(reduced ? 0 : time, local, right, camera, guide.song, dt, concert);
     home.tick(s, guide, local, camera, reduced ? 0 : time, night || concert);
     rays(reduced ? 0 : time, s, local, right, camera, night || concert, dt);
+    corals(
+      reduced ? 0 : time,
+      s,
+      local,
+      camera,
+      right,
+      dt,
+      night || concert,
+      reduced,
+    );
     renderer.render(scene, camera);
     if (night) finder.frame(canvas, camera, projected, litId);
     needsPaint = false;

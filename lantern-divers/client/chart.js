@@ -1,3 +1,4 @@
+import { mapTools, reefMap } from "./bloom-ui.js";
 import { rescueLayer } from "./net-ui.js";
 import { district as d } from "./shared/world.js";
 import { instruments, well, coats } from "./content/soundings.js";
@@ -8,7 +9,7 @@ const ink = "#0a3142",
   mint = "#9affdd";
 // One world-space projection for obstacles, the course line, divers and selectable pins.
 const point = ([x, , z]) => [160 + x * 9, 34 + (z - d.bounds[0][2]) * 8.4];
-function draw(s, guide, showNets) {
+function draw(s, guide, showNets, showGarden, bearing) {
   const c = $("bathymetry").getContext("2d");
   c.setTransform(2, 0, 0, 2, 0, 0);
   c.fillStyle = ink;
@@ -82,7 +83,7 @@ function draw(s, guide, showNets) {
   for (const a of d.pockets) circle(...point(a.at), 7, null, mint);
   const me = s.crew.find((x) => x.slot === s.you),
     here = point(me.pos),
-    to = point(guide.target(s).at);
+    to = point(bearing);
   c.beginPath();
   c.setLineDash([4, 5]);
   c.moveTo(...here);
@@ -96,7 +97,8 @@ function draw(s, guide, showNets) {
   c.fillStyle = gold;
   c.fillRect(-5, -5, 10, 10);
   c.restore();
-  if (showNets) {
+  if (showGarden) reefMap(guide, point, circle, label, ink, gold);
+  else if (showNets) {
     for (const [i, a] of guide.nets.sites.entries()) {
       const [x, y] = point(a.at),
         ok = guide.nets.freed.has(a.id);
@@ -126,7 +128,9 @@ function draw(s, guide, showNets) {
   for (const p of s.crew)
     if (p !== me) {
       const at = point(p.pos);
-      circle(...at, 8, "#ab9aff", ink);
+      if (guide.buddy === p.slot || guide.bloom.courier === p.slot)
+        circle(...at, 12, null, gold);
+      circle(...at, 8, p.air < 25 ? "#ff8d78" : "#ab9aff", ink);
       label(p.slot + 1, ...at, ink);
     }
   c.save();
@@ -144,21 +148,29 @@ function draw(s, guide, showNets) {
   c.stroke();
   c.restore();
 }
-export function chart(guide, route, rescue) {
+export function chart(guide, route, rescue, garden, meet) {
+  const tools = mapTools(guide, garden, meet);
   const layer = rescueLayer(guide.nets, rescue);
-  let showNets = false,
+  let showGarden = false,
+    showNets = false,
     latest = null;
-  function switchSheet(n) {
+  function switchSheet(n, g = false) {
+    showGarden = g;
     showNets = n;
+    $("garden-sheet").hidden = !g;
+    $("bloom-tab").setAttribute("aria-pressed", String(g));
     $("net-sheet").hidden = !n;
-    $("call-sheet").hidden = n;
+    $("call-sheet").hidden = n || g;
     $("net-tab").setAttribute("aria-pressed", String(n));
-    $("song-tab").setAttribute("aria-pressed", String(!n));
-    $("map-key").textContent = n
-      ? "▲ You · A–C Rescue sites · ◆ Bearing"
-      : "▲ You   ○ Air   ◆ Bearing";
+    $("song-tab").setAttribute("aria-pressed", String(!n && !g));
+    $("map-key").textContent = g
+      ? "✦ Sun Cup · 1–3 Gardens · ◆ Bearing"
+      : n
+        ? "▲ You · A–C Rescue sites · ◆ Bearing"
+        : "▲ You   ○ Air   ◆ Bearing";
     if (latest) redraw(latest);
   }
+  $("bloom-tab").onclick = () => switchSheet(false, true);
   $("net-tab").onclick = () => switchSheet(true);
   $("song-tab").onclick = () => switchSheet(false);
   const song = guide.song,
@@ -183,6 +195,19 @@ export function chart(guide, route, rescue) {
     const r = canvas.getBoundingClientRect(),
       x = ((e.clientX - r.left) * 320) / r.width,
       y = ((e.clientY - r.top) * 372) / r.height;
+    if (showGarden) {
+      const hit = tools.choices.find(({ bed }) => {
+        const [u, v] = point(bed.at);
+        return Math.hypot(x - u, y - v) < 20;
+      });
+      if (hit && !hit.button.disabled) garden(hit.bed.id);
+      else if (!hit) {
+        const [u, v] = point(guide.bloom.beds[0].source.at);
+        if (Math.hypot(x - u, y - v) < 20 && !tools.choices[0].button.disabled)
+          garden(guide.bloom.beds[0].id);
+      }
+      return;
+    }
     if (showNets) {
       const hit = layer.pins.find(({ a }) => {
         const [u, v] = point(a.at);
@@ -220,6 +245,7 @@ export function chart(guide, route, rescue) {
         ? `Play an encore for ${coats[song.wins].name}.`
         : "All three colors unlocked.";
   }
+  let lastPaint = "";
   function redraw(s) {
     latest = s;
     const num = song.records.size,
@@ -248,20 +274,54 @@ export function chart(guide, route, rescue) {
               : "Go";
     }
     $("clear-route").hidden = !song.pin;
-    $("map-party").textContent = s.crew
-      .map(
-        (p) =>
-          `${p.slot === s.you ? "You" : "D" + (p.slot + 1)} · ${Math.round(-p.pos[1])} m`,
-      )
-      .join("  /  ");
+    tools.party(s);
+    if (showGarden) tools.update(s, blocked);
     refreshCoats();
     if (showNets) layer.update(blocked);
-    draw(s, guide, showNets);
+    // Crew air, chapter copy and controls stay live. Only redraw the full
+    // depth chart when its visible markers or the actual bearing change.
+    const bearing = guide.target(s).at;
+    const paint = JSON.stringify([
+      showNets,
+      showGarden,
+      bearing,
+      guide.buddy,
+      guide.bloom.courier,
+      s.you,
+      s.crew.map((p) => [
+        p.slot,
+        p.pos,
+        p.slot === s.you ? p.yaw : 0,
+        p.air < 25,
+      ]),
+      guide.ferry.active,
+      guide.ferry.step,
+      guide.nets.pin?.id,
+      [...guide.nets.freed],
+      guide.song.pin?.id,
+      [...song.records],
+      guide.bloom.pin?.id,
+      guide.bloom.cargo?.id,
+      [...guide.bloom.opened],
+    ]);
+    if (paint !== lastPaint) {
+      draw(s, guide, showNets, showGarden, bearing);
+      lastPaint = paint;
+    }
   }
   return {
     redraw,
     open() {
       latest = null;
+      lastPaint = "";
+      if (
+        guide.bloom.pin ||
+        (!guide.song.pin &&
+          !guide.nets.pin &&
+          !guide.ferry.active &&
+          (guide.bloom.cargo || guide.bloom.complete))
+      )
+        return switchSheet(false, true);
       switchSheet(
         !!guide.nets.pin ||
           (!guide.song.pin && !!guide.nets.freed.size && !guide.ferry.active),

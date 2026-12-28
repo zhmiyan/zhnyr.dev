@@ -1,6 +1,6 @@
 import { tides, canSail } from "./shared/starfall.js";
 import { district } from "./shared/world.js";
-import { show, text } from "./hud.js";
+import { announce, show, text } from "./hud.js";
 import { bindDiveAction } from "./input.js";
 
 const $ = (id) => document.getElementById(id);
@@ -127,7 +127,7 @@ export function starUI({ input, book, guide, sound, finder, state }) {
     text(
       "sky-note",
       paused
-        ? "Your skiff is safe. Resume when you’re ready."
+        ? `${sky.caught} caught · ${sky.score} pts. Resume here or end this round with Back to dive.`
         : won
           ? `${wave.paint} is yours. Change lantern colors in the logbook.`
           : `Catch ${wave.need} of ${wave.count} stars to earn ${wave.paint} light.${wave.wind ? " Watch the wind." : ""}`,
@@ -147,14 +147,21 @@ export function starUI({ input, book, guide, sound, finder, state }) {
     show("star-again", next);
     if (over || paused) $("star-launch").focus({ preventScroll: true });
   }
-  function close() {
+  function dismiss() {
     drag = null;
-    sky.close();
     if (desk.open) desk.close();
     if (state()?.phase === "dive") $("stage").focus({ preventScroll: true });
   }
-  function refresh(s) {
-    if (!sky.openNow && desk.open) close();
+  function close() {
+    sky.close();
+    dismiss();
+  }
+  function refresh(s, event) {
+    if (!sky.openNow && desk.open) dismiss();
+    if (event?.moored)
+      announce(
+        "Crew request! Your tide is paused. Resume at the mooring in Logbook.",
+      );
     if (!s) {
       wardrobe();
       text(
@@ -164,12 +171,16 @@ export function starUI({ input, book, guide, sound, finder, state }) {
       return;
     }
     const allowed = canSail(district, s) && !guide.ferry.active && !guide.run;
+    const held = sky.phase === "moored";
+    text("skiff-launch", held ? "Resume Starfall" : "Play Starfall");
     $("skiff-launch").disabled = !allowed;
     text(
       "star-access",
-      allowed
-        ? "Catch falling stars for lantern colors."
-        : "Surface at the mooring between requests or stop your timed route first.",
+      held
+        ? `Tide ${sky.index + 1} on hold · ${sky.score} pts. ${allowed ? "Your next star is waiting." : "Return to the mooring between requests."} Leaving this dive ends the round.`
+        : allowed
+          ? "Catch falling stars for lantern colors."
+          : "Surface at the mooring between requests or stop your timed route first.",
     );
     if (book.showing) wardrobe();
   }

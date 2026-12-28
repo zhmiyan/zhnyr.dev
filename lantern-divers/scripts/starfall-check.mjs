@@ -1,5 +1,6 @@
 // Pilot using only the visible landing light and normal inputs, never a seeded result.
 import assert from "node:assert/strict";
+import manifest from "../package.json" with { type: "json" };
 import { mkdir } from "node:fs/promises";
 import { chromium } from "playwright";
 import { checkDiveView } from "./viewport-check.mjs";
@@ -35,7 +36,7 @@ async function newGame(touch) {
   await p.locator("#starfall").waitFor();
   assert.equal(
     (await p.locator("#revision").innerText()).toLowerCase(),
-    "v1.3.0",
+    `v${manifest.version}`,
   );
   return p;
 }

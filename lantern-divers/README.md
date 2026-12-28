@@ -1,10 +1,20 @@
 # Lantern Divers · Tideglass Harbor
 
-**v1.3.0 · Starfall** (browser release including Ghost Nets)
+**v1.4.0 · Bloomtide** (browser release)
+
+## Bloomtide · bring the reef to life
+
+Choose **Bloomtide** on shore for a solo swim, or launch a crew and open **Map → Bloomtide**. Open the same layer on both devices to see relay directions. Pick a garden between requests; any leg can be replayed, even when two divers have different gardens in bloom.
+
+- Aim with **R** or the compass. Swim to **Sun Cup** until **Gather** lights up. Pulse with **F** or the button within 3.4 m. Follow the colored sparks to **Emberlace** and swim within 2.5 m of its heart to plant them automatically. No time limit. The pollen lasts beyond the sonar flash.
+- The first two gardens are also sources. Pulse at Emberlace to start the trip to **Moon Bells**. Pulse at Moon Bells to carry the final light to **Dawn Fan**. Bring all three back to life to unlock **Sea sparks**. Switch your firefly halo off or on in the map.
+- One pollen trail travels with the crew. To take over, come within 3.4 m of the carrier in clear water and press **Take pollen**. Everyone aboard sees and keeps the restored garden. Recalling, losing the carrier or starting a harbor request drops unplanted pollen. Recollect it at the source. Gardens and the spark setting are browser-local (`lantern-divers/bloomtide-v1`); the server still decides movement, crew beacons, pearls and story progress.
+- On any map layer, tap a **Meet** row for a bearing to your buddy. Their distance and remaining air are live. Your previous route resumes when you meet, stop following or they leave. Low air always overrides a meetup. An explicit new destination cancels a manual air detour, not an emergency.
+
 
 ## Starfall · midnight skiff
 
-Choose **Starfall** on shore, or **Logbook → Play Starfall** while breathing at the mooring between requests. In a crew this is a personal game on the same boat; a new shared request ends your round. No pearls or equipment are required. Catch the next star by steering to the gold ripple. Watch where it will land, especially when the wind picks up. Beat all three tides to collect Rose, Seafoam and Iris. Pick a glow in the logbook; it changes your own lamp and the ordinary guiding lights, not the strength of the crew lantern.
+Choose **Starfall** on shore, or **Logbook → Play Starfall** while breathing at the mooring between requests. In a crew, a new shared request puts your tide on hold, even mid-streak. Finish the request and return to the mooring on the same dive. Choose **Logbook → Resume Starfall**, then **Resume** to keep your stars, score and pulse charge. Leaving the dive or choosing **Back to dive** in the skiff ends the round. No pearls or equipment are required. Catch the next star by steering to the gold ripple. Watch where it will land, especially when the wind picks up. Beat all three tides to collect Rose, Seafoam and Iris. Pick a glow in the logbook; it changes your own lamp and the ordinary guiding lights, not the strength of the crew lantern.
 
 - Tap the water, drag, or move one lane with A/D or the arrow keys. **Pulse** (F) briefly widens your catch. Chains earn bonus points. **P** pauses or resumes. Escape pauses a run; Escape again or **Back to dive** leaves. Losing focus pauses the skiff.
 - Choose **Calm pace** before you cast off for slower stars and a wider catch. The same colors are available. Local bests, colors and pace stay under `lantern-divers/starfall-v1`. Your journal and crew rewards are separate.
@@ -94,6 +104,7 @@ Focused browser checks against a running game:
 
 - `shared/afterglow.js` defines subjects, beacon range, composition and bounded photo storage. `client/viewfinder.js` copies a rendered frame on demand. `client/album.js` handles the prints. `client/flashfin.js` and `client/nightreef.js` build the animals and their gardens.
 
+- `shared/bloom.js` derives a pollen relay from room events. `client/gardens.js` renders the gardens and moving sparks. `client/bloom-ui.js` supplies the garden and buddy map controls. `npm run test:bloom` and `npm run test:bloom-crew` use normal browser controls to test both journeys.
 - `shared/starfall.js` owns the star shower and unlocks. `client/star-ui.js` handles controls, `client/skiff.js` the 3D pilot and the night sky shared with the ferry. `shared/nets.js` owns the tangled permutations, buddy help and rescue records; `client/net-ui.js` and `client/kites.js` are the rope board and the kite rays.
 - `shared/notebook.js` refreshes browser notes and rewards when joining a boat. Idle tabs also follow changes on shore. A private tab can play without storage, but its in-memory discoveries cannot travel to another tab.
 - `content/soundings.js` defines the sites, motifs and coat colors. `shared/whalesong.js` handles recordings and verse checkpoints. `client/chart.js` draws the map, `song-ui.js` runs playback and input, and `sanctuary.js` renders the instruments and moonwhales.

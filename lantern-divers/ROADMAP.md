@@ -1,5 +1,15 @@
 # Lantern Divers
 
+## v1.4.0 · Bloomtide
+
+- [x] Restore three distinct underwater gardens in a solo relay, earn persistent sea sparks and revisit the route on the same profile.
+- [x] Hand off to a real second diver, track their position and air, share a bloom, then let the other player finish alone.
+- [x] Switch bearings without stale detours, preserve urgent air and verify earlier stories.
+- [x] Guide the carrier back to the mooring on keyboard and touch, even after a pulse suggests a field note. Keep the compass lesson visible on a landscape phone.
+- [x] Put an active or paused Starfall round on hold for a crew request. Resume the same star pattern at the mooring in that dive without carrying it into another boat.
+
+Release checks: 83 Node tests and all 14 browser suites passed locally during this iteration. The crew test uses two independent profiles and leaves a logbook open on the idle diver during rotation to limit software WebGL contention. Verify the public solo and crew relay, shelf, pinned assets and existing dive during promotion. A phone viewport is not a physical GPU test.
+
 ## v1.3.0 · Starfall
 
 - [x] Catch falling stars with the dock cat. Steer through three tides with drift, catch streaks, a pulse field and optional calm pace. Persist scores and the selected lantern glow.

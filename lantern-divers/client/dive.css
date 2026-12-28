@@ -729,7 +729,7 @@ body.dive {
   border-color: #ffe09c;
 }
 @media (max-height: 510px) {
-  #steer-tip,
+  #face:not([data-lesson="true"]) #steer-tip,
   #arrival-line {
     display: none;
   }

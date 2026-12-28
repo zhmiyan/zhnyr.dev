@@ -72,6 +72,50 @@ try {
     "all compact dive layouts have a direct map control",
   );
   await p.setViewportSize({ width: 320, height: 568 });
+  const tip = p.locator("#steer-tip");
+  await tip.filter({ hasText: /stick/i }).waitFor();
+  async function approach(label) {
+    await p.locator("#face").tap();
+    // Use the touch compass for heading, then a held forward stroke.
+    await p.keyboard.down("w");
+    try {
+      await p
+        .locator("#interact:visible")
+        .filter({ hasText: label })
+        .waitFor({ timeout: 10000 });
+    } finally {
+      await p.keyboard.up("w");
+    }
+    await p.locator("#interact").tap();
+  }
+  await approach(/recover/i);
+  await p
+    .locator("#mission")
+    .filter({ hasText: /carrying/i })
+    .waitFor();
+  for (const [width, height] of [
+    [320, 568],
+    [844, 390],
+  ]) {
+    await p.setViewportSize({ width, height });
+    await checkDiveView(p, true);
+    assert.equal(
+      await tip.isVisible(),
+      true,
+      `missing return hint at ${width}: ${await tip.textContent()}`,
+    );
+    assert.match(await tip.innerText(), /tap.*stick.*home/i);
+  }
+  await approach(/hand in/i);
+  await p
+    .locator("#interact")
+    .filter({ hasText: /workshop/i })
+    .waitFor();
+  assert.equal(await tip.isVisible(), false);
+  console.log(
+    "Touch compass to bell and home, two orientations, workshop unlocked",
+  );
+  await p.setViewportSize({ width: 320, height: 568 });
   await p.locator("#open-map").tap();
   await p.locator("#chart[open]").waitFor();
   await p.locator("#chart-close").tap();

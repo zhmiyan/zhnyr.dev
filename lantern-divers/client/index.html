@@ -20,6 +20,7 @@
     <link rel="stylesheet" href="./album.css" />
     <link rel="stylesheet" href="./nets.css" />
     <link rel="stylesheet" href="./starfall.css" />
+    <link rel="stylesheet" href="./bloom.css" />
     <script type="module" src="./main.js"></script>
   </head>
   <body>
@@ -62,6 +63,9 @@
             <p id="loading" role="status" hidden>Lighting the harbor…</p>
             <span id="relic-tag" aria-hidden="true" hidden></span>
             <div id="play-ui" hidden>
+              <div id="bloom-card" role="status" hidden>
+                <b id="bloom-title"></b><small id="bloom-line"></small>
+              </div>
               <span id="mouse-hint" aria-live="polite"
                 >Click the water to steer</span
               >
@@ -69,7 +73,7 @@
                 id="face"
                 class="bearing"
                 aria-label="Face marker"
-                aria-describedby="mission waypoint"
+                aria-describedby="mission waypoint steer-tip"
                 aria-keyshortcuts="R"
                 title="Face the marker (R)"
               >
@@ -198,7 +202,7 @@
           <div class="notes">
             <section id="lobby">
               <p class="over">
-                TIDEGLASS HARBOR <span id="revision">v1.3.0</span>
+                TIDEGLASS HARBOR <span id="revision">v1.4.0</span>
               </p>
               <h1>Lantern<br /><em>Divers</em></h1>
               <p class="lede" id="story-line">
@@ -215,6 +219,27 @@
               <p class="routes-label">
                 Side voyages <span>solo or from a crew dive</span>
               </p>
+              <button id="bloomtide" type="button">
+                <svg
+                  width="48"
+                  height="39"
+                  viewBox="0 0 60 48"
+                  aria-hidden="true"
+                  fill="currentColor"
+                >
+                  <path
+                    d="M30 3C20 13 20 25 30 35C40 25 40 13 30 3M9 10Q8 29 27 36Q19 14 9 10M51 10Q52 29 33 36Q41 14 51 10M1 25Q15 24 28 39Q12 41 1 25M59 25Q45 24 32 39Q48 41 59 25"
+                  />
+                  <path d="M13 43Q29 39 47 43Q32 47 13 43" fill="#f9cd7a" />
+                </svg>
+                <span
+                  >Bloomtide
+                  <small id="bloom-tease"
+                    >Carry light to the coral gardens</small
+                  ></span
+                >
+                <b id="bloom-total">0/3</b>
+              </button>
               <div id="side-trips">
                 <button id="starfall" type="button">
                   <svg
@@ -329,9 +354,10 @@
                 swim with the left stick and use Up or Dive for depth. Tap the
                 compass or press R to face the next marker. Tap the air meter
                 (H) to detour for air. Open Map (M) on any dive to pick
-                Whalesong or Ghost Nets. Take out the camera (V) for Afterglow.
-                Aim at a creature, pulse from within 6 m, then snap (E). View
-                your photos with B.
+                Whalesong, Ghost Nets or Bloomtide. Tap a diver on the map to
+                meet up. Take out the camera (V) for Afterglow. Aim at a
+                creature, pulse from within 6 m, then snap (E). View your photos
+                with B.
               </p>
             </details>
           </div>
@@ -584,6 +610,7 @@
           ></canvas>
           <p id="map-key">▲ You &nbsp; ○ Air &nbsp; ◆ Bearing</p>
           <p id="map-party"></p>
+          <div id="buddy-list" role="group" aria-label="Meet a crewmate"></div>
         </section>
         <section class="itinerary">
           <div id="chart-switch" role="group" aria-label="Chart layer">
@@ -597,6 +624,28 @@
             <button id="net-tab" aria-pressed="false" aria-controls="net-sheet">
               Ghost Nets
             </button>
+            <button
+              id="bloom-tab"
+              aria-pressed="false"
+              aria-controls="garden-sheet"
+            >
+              Bloomtide
+            </button>
+          </div>
+          <div id="garden-sheet" hidden>
+            <p class="over" id="garden-count"></p>
+            <h3>Coral gardens</h3>
+            <p id="garden-help"></p>
+            <div id="garden-paths"></div>
+            <button id="bloom-clear" hidden>Clear route</button>
+            <button id="bloom-lights" aria-pressed="false" hidden>
+              Sea sparks
+            </button>
+            <p class="chart-foot">
+              Pulse within 3.4 m of the carrier to take the pollen. Everyone
+              aboard keeps the bloom. A recall drops the pollen, not a restored
+              garden.
+            </p>
           </div>
           <div id="net-sheet" hidden>
             <p class="over" id="net-count"></p>

@@ -374,6 +374,8 @@ export function harbor(scene, d) {
       boat = guide.ferry;
     if (
       !tar.air &&
+      tar.meet == null &&
+      !guide.bloom.pin &&
       !s.quest &&
       !boat.active &&
       !guide.nets.pin &&
@@ -390,7 +392,10 @@ export function harbor(scene, d) {
     beads.material.color.set(
       tar.air
         ? "#70fff4"
-        : boat.current?.color ||
+        : tar.meet != null
+          ? "#91dfff"
+          : boat.current?.color ||
+            (!s.quest && guide.bloom.pin?.color) ||
             (!s.quest && guide.nets.pin?.color) ||
             (!s.quest && guide.song.pin?.color) ||
             guide.sky.tint ||

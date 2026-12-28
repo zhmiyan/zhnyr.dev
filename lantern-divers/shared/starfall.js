@@ -100,7 +100,11 @@ export function starfall(store, random = Math.random) {
     recent = null,
     stars = [],
     newColor = false;
-  const running = () => phase === "sailing" || phase === "paused";
+  // A crew request can interrupt either an active or already paused round.
+  // Keep its pattern and exact clock in this dive only. The pilot has to
+  // reopen it at the mooring; returning to the surface never restarts play.
+  const running = () =>
+    phase === "sailing" || phase === "paused" || phase === "moored";
   function clear() {
     time = x = goal = streak = caught = score = next = 0;
     pulseAt = -10;
@@ -172,7 +176,16 @@ export function starfall(store, random = Math.random) {
     select: choose,
     wear,
     tick,
+    moor() {
+      if (phase !== "sailing" && phase !== "paused") return false;
+      phase = "moored";
+      return true;
+    },
     open() {
+      if (phase === "moored") {
+        phase = "paused";
+        return true;
+      }
       if (phase !== "closed") return false;
       phase = "ready";
       return choose(Math.min(wins.size, tides.length - 1));
@@ -212,7 +225,7 @@ export function starfall(store, random = Math.random) {
       return phase;
     },
     get openNow() {
-      return phase !== "closed";
+      return phase !== "closed" && phase !== "moored";
     },
     get calm() {
       return calm;

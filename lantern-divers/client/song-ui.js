@@ -81,7 +81,34 @@ export function songUI({
         : "Rescue course cleared.",
     );
   }
-  const drawChart = chart(guide, route, rescue);
+  function garden(id) {
+    const s = state();
+    if (!guide.garden(s, id)) return;
+    dismiss();
+    hud.update(s);
+    face();
+    const b = guide.bloom;
+    announce(
+      !b.pin
+        ? "Garden route cleared."
+        : b.cargo
+          ? `Relay · carry pollen to ${b.cargo.name}.`
+          : `Pulse at ${b.pin.source.name} to wake ${b.pin.name}.`,
+    );
+  }
+  function meet(slot) {
+    const s = state();
+    if (!guide.meet(s, slot)) return;
+    dismiss();
+    hud.update(s);
+    face();
+    announce(
+      guide.buddy == null
+        ? "Previous course restored."
+        : `Meet Diver ${slot + 1}. Your route resumes when you meet.`,
+    );
+  }
+  const drawChart = chart(guide, route, rescue, garden, meet);
   function openChart() {
     if (state()?.phase !== "dive" || piano.open) return;
     if (map.open) {

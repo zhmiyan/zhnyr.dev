@@ -1,3 +1,4 @@
+import { bloomUI } from "./bloom-ui.js";
 import { starUI } from "./star-ui.js";
 import { netUI } from "./net-ui.js";
 import { viewfinder } from "./viewfinder.js";
@@ -142,6 +143,14 @@ const rescue = netUI({
   announce,
 });
 const skiffUI = starUI({ guide, input, sound, book, finder, state: () => s });
+const coral = bloomUI({
+  guide,
+  state: () => s,
+  face: () => act("face"),
+  hud,
+  sound,
+  announce,
+});
 $("log-map").addEventListener("click", () => finder.stow(), { capture: true });
 function loadScene() {
   if (!render) {
@@ -188,6 +197,7 @@ function working(value) {
     "afterglow",
     "ghost-nets",
     "starfall",
+    "bloomtide",
     "shore-album",
   ])
     $(id).disabled = value;
@@ -213,7 +223,8 @@ function update(next) {
   voyage.refresh(s);
   finder.refresh(s);
   rescue.refresh(s);
-  skiffUI.refresh(s);
+  skiffUI.refresh(s, event);
+  coral.refresh(s, event);
   if (!old && s) stopList();
   if (!s) list();
   if (next?.phase === "dive" && old?.phase !== "dive")
@@ -274,6 +285,7 @@ async function enter(m, guided = null) {
         if (first && guideOnEntry === "photo") finder.follow();
         if (first && guideOnEntry === "nets") rescue.follow();
         if (first && guideOnEntry === "stars") skiffUI.open();
+        if (first && guideOnEntry === "bloom") coral.follow();
       }
     };
     w.onerror = () => {
@@ -420,7 +432,13 @@ function feedback(s, old, event) {
     if (guide.ferry.active) {
       if (!event.lamp && !event.charged && mine)
         announce("Swim within 6 m of the next lantern, then pulse.");
-    } else if (finder.active && !event.discovery && !event.recording) return;
+    } else if (
+      event.seed ||
+      event.handoff != null ||
+      (guide.bloom.pin && !s.quest)
+    )
+      return;
+    else if (finder.active && !event.discovery && !event.recording) return;
     else if (event.recording) {
       const a = event.recording,
         who = mine ? "You" : `Diver ${event.echo.by + 1}`;
@@ -460,6 +478,7 @@ function feedback(s, old, event) {
   } else if (event.gate) sound.cue("gate");
   if (event.cancelled) announce("Back at the dock. Starwake stopped.");
 }
+$("bloomtide").onclick = () => enter({ type: "solo" }, "bloom");
 $("starfall").onclick = () => enter({ type: "solo" }, "stars");
 $("ghost-nets").onclick = () => enter({ type: "solo" }, "nets");
 $("whalesong").onclick = () => enter({ type: "solo" }, "song");
@@ -565,6 +584,7 @@ window.addEventListener("storage", (event) => {
   finder.refresh(null);
   rescue.refresh(null);
   skiffUI.refresh(null);
+  coral.refresh(null, {});
 });
 document.addEventListener("visibilitychange", list);
 update(null);

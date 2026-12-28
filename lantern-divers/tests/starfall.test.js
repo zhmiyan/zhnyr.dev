@@ -140,3 +140,75 @@ test("calm tide and color preference survive reload; corrupt records cannot open
   assert.equal(invalid.tint, null);
   assert.deepEqual(invalid.best, [0, 0, 0]);
 });
+
+test("crew requests hold a sailing or paused tide until the pilot resumes at this boat's mooring", () => {
+  for (const paused of [false, true]) {
+    const { g, s, sky } = pilot();
+    s.mode = "crew";
+    s.crew.push({ ...s.crew[0], slot: 1 });
+    assert.ok(g.castSkiff(s));
+    assert.ok(sky.begin());
+    for (let i = 0; i < 120 && sky.caught < 2; i++) {
+      sky.aim(sky.next.x);
+      sky.tick(0.12);
+    }
+    assert.equal(sky.streak, 2);
+    assert.ok(sky.pulse());
+    if (paused) sky.pause();
+    const sample = () => [
+      sky.time,
+      sky.score,
+      sky.streak,
+      sky.next,
+      sky.x,
+      sky.cooldown,
+      sky.caught,
+      sky.stars,
+    ];
+    const before = structuredClone(sample());
+    const request = { ...s, quest: d.requests[0].id };
+    assert.equal(
+      g.observe(request).moored,
+      true,
+      "the pilot knows the run is on hold",
+    );
+    assert.equal(sky.openNow, false);
+    assert.equal(sky.phase, "moored");
+    assert.ok(!sky.begin() && !sky.select(0) && !sky.pulse());
+    assert.equal(g.observe(request).moored, undefined);
+    assert.equal(g.castSkiff(request), false);
+    sky.tick(40);
+    g.observe(s);
+    assert.equal(
+      g.castSkiff({ ...s, crew: [{ ...s.crew[0], pos: d.requests[0].at }] }),
+      false,
+    );
+    assert.ok(g.castSkiff(s));
+    assert.equal(sky.phase, "paused");
+    assert.deepEqual(sample(), before);
+    sky.resume();
+    play(sky);
+    assert.equal(sky.phase, "won");
+    assert.equal(sky.caught, sky.wave.count);
+    assert.equal(sky.completed, 1);
+    sky.close();
+    assert.ok(g.castSkiff(s));
+    assert.equal(sky.phase, "ready");
+  }
+});
+test("an interrupted skiff belongs to one boat and never leaks into another session", () => {
+  const { g, s, sky } = pilot();
+  s.mode = "crew";
+  g.castSkiff(s);
+  sky.begin();
+  sky.tick(0.1);
+  g.observe({ ...s, quest: d.requests[0].id });
+  assert.equal(sky.phase, "moored");
+  g.observe(null);
+  const other = { ...s, id: "other" };
+  g.observe(other);
+  g.castSkiff(other);
+  assert.equal(sky.phase, "ready");
+  assert.equal(sky.time, 0);
+  assert.equal(sky.stars.length, 0);
+});

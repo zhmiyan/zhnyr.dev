@@ -1,0 +1,272 @@
+/* The new expedition sits above the small tickets. Leave the original story
+   and the join flow named and reachable, especially on a short laptop. */
+#bloomtide {
+  width: 100%;
+  display: flex;
+  justify-content: flex-start;
+  text-align: left;
+  padding: 8px 15px;
+  gap: 13px;
+  margin: 0 0 9px;
+  color: #93f7d3;
+  background: #073338ed;
+  border-color: #8af4cdcc;
+}
+#bloomtide:hover {
+  background: #114749;
+}
+#bloomtide svg {
+  flex: none;
+}
+#bloomtide span {
+  font:
+    italic 600 1.37rem/1.12 Georgia,
+    serif;
+  color: #fff2d4;
+}
+#bloomtide small {
+  display: block;
+  font:
+    400 0.9rem/1.45 "Trebuchet MS",
+    Arial,
+    sans-serif;
+  color: #cbfdef;
+}
+#bloom-total {
+  margin-left: auto;
+  font: 700 0.95rem var(--mono);
+  color: #ffdd95;
+}
+@media (min-width: 760px) and (max-height: 820px) {
+  body:not(.dive) .shell {
+    padding-top: 7px;
+    padding-bottom: 12px;
+  }
+  #lobby h1 {
+    font-size: clamp(3.25rem, 9vh, 4.7rem);
+    margin-block: 10px;
+  }
+  #lobby .actions button {
+    min-height: 46px;
+  }
+  #lobby #side-trips button {
+    min-height: 60px;
+    padding-block: 6px;
+  }
+  #lobby .routes-label {
+    margin-bottom: 7px;
+  }
+  #lobby #bloomtide {
+    padding-block: 6px;
+  }
+}
+@media (max-width: 440px) {
+  #bloomtide {
+    padding: 7px 9px;
+    gap: 9px;
+  }
+  #bloomtide svg {
+    width: 33px;
+  }
+  #bloomtide small {
+    font-size: 0.82rem;
+  }
+}
+#chart-switch {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3px;
+}
+#chart-switch button {
+  min-height: 44px;
+  padding: 6px 1px;
+  font-size: 0.84rem;
+}
+#chart-switch [aria-pressed="true"] {
+  background: #13484c;
+  border-color: #13484c;
+}
+#garden-paths {
+  margin: 12px 0 9px;
+  border-top: 1px solid var(--edge);
+}
+#garden-paths button {
+  display: flex;
+  justify-content: flex-start;
+  gap: 7px;
+  min-height: 52px;
+  text-align: left;
+  width: 100%;
+  padding: 7px 4px;
+  border: 0;
+  border-bottom: 1px solid var(--edge);
+  border-radius: 0;
+  background: none;
+  color: var(--ink);
+}
+#garden-paths button:enabled:hover,
+#garden-paths [aria-pressed="true"] {
+  background: #deebd8;
+}
+#garden-paths b {
+  flex: none;
+  border-radius: 16px 4px 16px 4px;
+  display: grid;
+  place-items: center;
+  min-width: 26px;
+  height: 26px;
+  color: #18333a;
+  border: 1px solid #164f4a4f;
+}
+#garden-paths small {
+  margin-left: auto;
+  font: 700 0.81rem var(--mono);
+  color: #295c58;
+  white-space: nowrap;
+}
+#garden-help {
+  line-height: 1.43;
+}
+#bloom-lights[aria-pressed="true"] {
+  color: #fff0b4;
+  background: #0f504f;
+}
+#bloom-lights,
+#bloom-clear {
+  padding-inline: 9px;
+  margin-bottom: 5px;
+}
+#buddy-list {
+  display: grid;
+  gap: 4px;
+  margin-top: 4px;
+}
+#buddy-list button {
+  font: 700 0.81rem/1.2 var(--mono);
+  color: #1c5257;
+  border-color: #7b9985;
+  background: transparent;
+  min-height: 44px;
+  padding: 5px 3px;
+}
+#buddy-list [aria-pressed="true"] {
+  color: var(--paper);
+  background: #164451;
+}
+#buddy-list [data-low="true"] {
+  background: #ffdab0;
+  color: #7a3411;
+  border-color: #bd6833;
+}
+#bloom-card {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--hud-b) + 29px);
+  transform: translateX(-50%);
+  width: min(400px, 88vw);
+  background: #04192eeb;
+  color: #f7f7e5;
+  padding: 10px 18px;
+  border: 1px solid var(--bloom);
+  border-radius: 10px;
+  text-align: center;
+  pointer-events: none;
+}
+#bloom-card b {
+  display: block;
+  font:
+    italic 600 1.28rem/1.1 Georgia,
+    serif;
+  color: var(--bloom);
+  margin-bottom: 5px;
+}
+#bloom-card small {
+  font-size: 0.96rem;
+  line-height: 1.26;
+  display: block;
+  text-wrap: balance;
+}
+body:has(#bloom-card:not([hidden])) #notice,
+#stage[data-lens] #bloom-card {
+  display: none;
+}
+@media (max-width: 720px), (pointer: coarse) {
+  #bloom-card {
+    bottom: calc(var(--hud-b) + 115px);
+  }
+}
+@media (max-height: 490px) {
+  #bloom-card {
+    bottom: var(--hud-b);
+    padding: 7px 8px;
+    width: calc(100vw - 252px);
+    max-width: 380px;
+  }
+  #bloom-card b {
+    font-size: 1rem;
+  }
+  #bloom-card small {
+    font-size: 0.8rem;
+  }
+}
+@media (max-width: 379px), (max-height: 510px) {
+  #chart-switch button {
+    font-size: 0.76rem;
+  }
+  #play-ui #pulse {
+    padding-inline: 8px;
+    font-size: 0.8rem;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #bloom-card:not([hidden]) {
+    animation: flower-in 0.37s ease-out;
+  }
+  @keyframes flower-in {
+    from {
+      opacity: 0.2;
+      transform: translate(-50%, 9px);
+    }
+  }
+}
+/* Give a repeated signal a visible recharge, not just a dimmed icon. */
+#play-ui #pulse:disabled:before {
+  content: "";
+  position: absolute;
+  left: 9px;
+  right: 9px;
+  bottom: 3px;
+  height: 3px;
+  border-radius: 2px;
+  background: #88e5cd;
+  transform-origin: left center;
+  animation: relay-charge 2.45s linear;
+}
+@keyframes relay-charge {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #play-ui #pulse:disabled:before {
+    animation: none;
+  }
+}
+
+@media (min-width: 760px) {
+  #steer-tip {
+    font-size: 0.9rem;
+  }
+  #mission {
+    font-size: 0.87rem;
+  }
+  #waypoint {
+    font-size: 0.97rem;
+  }
+}
+#play-ui:has(#bloom-card:not([hidden])) #mouse-hint {
+  display: none;
+}
