@@ -1,0 +1,302 @@
+/* The lens is the visible area of the deck, not a thumbnail of another canvas. */
+dialog:is([data-focus='garden'], [data-focus='arrange']) #pages {
+  gap: clamp(20px, 4vh, 44px);
+  padding-bottom: max(env(safe-area-inset-bottom), 16px);
+  padding-top: max(env(safe-area-inset-top), 52px);
+}
+.plots {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  aspect-ratio: 1.2;
+  width: min(87vw, 56dvh, 540px);
+}
+#pages .plot {
+  display: flex;
+  flex-direction: column;
+  justify-content: end;
+  min-width: 0;
+  width: 100%;
+  height: 100%;
+  color: var(--ink);
+  background: transparent;
+  box-shadow: none;
+  border: 2px solid transparent;
+  padding: 0;
+  transform: none;
+  transition: none;
+  position: relative;
+  gap: 3px;
+}
+#pages .plot:enabled:hover,
+#pages .plot[aria-pressed='true'] {
+  border: 3px dashed #fffdbd;
+  box-shadow: 0 0 0 2px #6f4b29;
+  filter: none;
+}
+.plot-label {
+  width: max-content;
+  max-width: 103%;
+  padding: 6px 7px;
+  display: grid;
+  gap: 3px;
+  background: #164536;
+  color: var(--paper);
+  border-radius: 14px;
+  border: 2px solid #ffefb8;
+  box-shadow: 0 3px 0 #62381e88;
+  transform: translateY(36%);
+}
+.plot-label strong {
+  font-size: clamp(11px, 2vw, 14px);
+  line-height: 1.1;
+  font-weight: 750;
+}
+.plot-label .plot-state {
+  font-weight: 950;
+  font-size: clamp(14px, 2vw, 17px);
+  color: #ffdf8c;
+}
+.plot[data-act='harvest']:enabled .plot-label,
+.plot[aria-pressed='true'] .plot-label {
+  background: #ffcf65;
+  color: #522a15;
+}
+.plot[data-act='harvest']:enabled .plot-state,
+.plot[aria-pressed='true'] .plot-state {
+  color: #522a15;
+}
+.plot-icon {
+  display: none;
+}
+body:not(:has(canvas[data-lens='garden'])) .plot-icon {
+  position: absolute;
+  inset: 6px;
+  background: #845338;
+  border: 4px solid #ce8844;
+  display: grid;
+  place-items: center;
+  border-radius: 20px;
+  color: #a5e478;
+}
+.plot-icon svg {
+  width: 55%;
+  height: 55%;
+}
+#pages .tray {
+  padding: 15px;
+  gap: 13px;
+  width: min(94vw, 465px);
+  font-size: 15px;
+  flex-shrink: 0;
+}
+.tray .detail strong {
+  font: 790 21px/1.05 Fraunces;
+  color: var(--pine);
+}
+.tray .line > button {
+  flex: 0 0 auto;
+  min-width: 67px;
+}
+.tray .line > small {
+  max-width: 65%;
+}
+.seed-tray,
+.pads {
+  display: grid;
+  gap: 6px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+#pages .grain {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 7px 0 5px;
+  font-size: clamp(10px, 2.9vw, 13px);
+  background: #f2e5bc;
+  border: 1px solid #ad8254;
+  box-shadow: 0 3px #ae7f46;
+  border-radius: 12px;
+}
+.grain svg {
+  color: #71852c;
+}
+.grain[data-id='carrot'] svg {
+  color: #c5532c;
+}
+.grain[data-id='berry'] svg {
+  color: #b5333d;
+}
+.grain[data-id='mint'] svg {
+  color: #248972;
+}
+.grain[data-id='corn'] svg {
+  color: #b17913;
+}
+.grain small {
+  font-size: 12px;
+  color: #80562c;
+}
+.pads {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px 6px;
+}
+#pages .spot {
+  font-size: 14px;
+  padding: 4px 2px;
+  gap: 4px;
+}
+.spot svg {
+  width: 17px;
+}
+.spot[aria-pressed='true'] {
+  background: var(--pine);
+  color: var(--paper);
+}
+.furnishing select {
+  min-width: 0;
+  flex: 1;
+  font-size: 15px;
+  padding: 8px;
+  text-overflow: ellipsis;
+}
+.platform {
+  width: min(97vw, calc((100dvh - 350px) * 1.37), 790px);
+  min-width: 220px;
+  aspect-ratio: 1.48;
+}
+.row .pin-plan {
+  padding: 0;
+  width: 44px;
+  min-height: 44px;
+  flex-shrink: 0;
+  background: #f3e9c7;
+  color: #995220;
+  border-radius: 14px;
+  box-shadow: none;
+}
+.pin-plan[aria-pressed='true'] {
+  color: #fff0bd;
+  background: #184f43;
+}
+@media (min-aspect-ratio: 6/5) {
+  dialog:is([data-focus='garden'], [data-focus='arrange']) #pages {
+    flex-direction: row;
+    gap: clamp(20px, 3vw, 55px);
+    padding: 0 max(10px, env(safe-area-inset-right)) 0 max(10px, env(safe-area-inset-left));
+  }
+  .plots {
+    width: min(50vw, 80dvh, 630px);
+  }
+  .platform {
+    width: min(54vw, 124dvh, 880px);
+  }
+  #pages .tray {
+    width: min(39vw, 460px);
+  }
+}
+@media (max-width: 390px), (max-height: 530px) {
+  #pages .tray {
+    padding: 11px;
+    gap: 11px;
+  }
+  .tray .detail strong {
+    font-size: 18px;
+  }
+  .tray .detail small {
+    font-size: 12px;
+  }
+  .seed-tray {
+    gap: 4px;
+  }
+}
+@media (max-height: 530px) and (min-aspect-ratio: 6/5) {
+  dialog:is([data-focus='garden'], [data-focus='arrange']) #pages {
+    padding-right: max(66px, env(safe-area-inset-right));
+    gap: 13px;
+  }
+  .plots {
+    width: min(44vw, 83dvh);
+  }
+  .platform {
+    width: min(46vw, 112dvh);
+  }
+  #pages .tray {
+    width: min(39vw, 430px);
+  }
+  .plot-label {
+    padding: 4px 2px;
+  }
+  .plot-label strong {
+    font-size: 11px;
+  }
+  #pages .grain {
+    font-size: 10px;
+  }
+  .tray .line {
+    gap: 4px;
+  }
+  .tray .line button svg,
+  .spot svg {
+    display: none;
+  }
+  #pages .spot {
+    font-size: 13px;
+  }
+}
+@media (max-width: 350px), (min-aspect-ratio: 6/5) and (max-width: 736px) {
+  .seed-tray {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    row-gap: 7px;
+  }
+  #pages .grain {
+    font-size: 12px;
+    padding: 6px 0;
+  }
+  .grain svg {
+    display: none;
+  }
+  .plot-label strong {
+    font-size: 10px;
+  }
+}
+
+@media (min-height: 530px) {
+  dialog:is([data-focus='garden'], [data-focus='arrange']) header {
+    left: max(12px, env(safe-area-inset-left));
+    pointer-events: none;
+  }
+  dialog:is([data-focus='garden'], [data-focus='arrange']) #close {
+    pointer-events: auto;
+  }
+  dialog:is([data-focus='garden'], [data-focus='arrange']) h2 {
+    position: static;
+    clip-path: none;
+    height: auto;
+    width: auto;
+    border-radius: 32px;
+    font-size: clamp(19px, 4vw, 24px);
+    color: #fff5ce;
+    background: var(--pine);
+    padding: 11px 17px;
+    box-shadow: 0 3px 0 #85563355;
+  }
+  dialog:is([data-focus='garden'], [data-focus='arrange']) #message:not(:empty) {
+    top: max(66px, calc(env(safe-area-inset-top) + 54px));
+    max-width: 86vw;
+  }
+}
+@media (max-aspect-ratio: 6/5) and (min-width: 360px) {
+  .plot-label strong {
+    font-size: 13px;
+  }
+  .grain small {
+    font-size: 13px;
+  }
+  #pages .grain {
+    font-size: clamp(11px, 3.1vw, 14px);
+  }
+  #pages .plot[aria-pressed='true'] {
+    border: 3px solid #ffe492;
+    box-shadow: 0 0 0 2px #95512e;
+  }
+}

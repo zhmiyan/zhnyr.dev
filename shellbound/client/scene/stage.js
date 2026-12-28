@@ -9,15 +9,23 @@ import {
   Vector2,
   MathUtils,
 } from 'three';
-import { clearing } from './clearing.js';
+import { clearing, frameAt } from './clearing.js';
+import { dressed } from '../terrace.js';
 import { workshop, discard } from './shapes.js';
 import { landscape } from './valley.js';
 import { village, bridge } from './deck.js';
 import { critter } from './puddle.js';
 const clamp = MathUtils.clamp;
 export function mount(world, open) {
-  const renderer = new WebGLRenderer({ antialias: true, powerPreference: 'low-power' }),
-    canvas = renderer.domElement;
+  const canvas = document.createElement('canvas');
+  const context = canvas.getContext('webgl2', { antialias: true, powerPreference: 'low-power' });
+  if (!context) throw Error('Illustrated mode');
+  const renderer = new WebGLRenderer({
+    canvas,
+    context,
+    antialias: true,
+    powerPreference: 'low-power',
+  });
   world.classList.remove('paper');
   world.replaceChildren(canvas);
   canvas.setAttribute(
@@ -73,7 +81,15 @@ export function mount(world, open) {
   function setLens(node) {
     if (!node && !lens) return;
     lensObserver.disconnect();
+    const before = lens?.dataset.lens;
     lens = node;
+    if (
+      before === 'garden' ||
+      before === 'arrange' ||
+      node?.dataset.lens === 'garden' ||
+      node?.dataset.lens === 'arrange'
+    )
+      sync(current, Date.now() + offset);
     dirty = true;
     const walk = lens?.dataset.lens === 'walk' ? current.walk : null;
     if (walk?.id !== walkId) {
@@ -92,8 +108,9 @@ export function mount(world, open) {
   function sync(state, now) {
     current = state;
     offset = now - Date.now();
-    const { home, peer, linked, visiting, seat } = state;
-    const here = visiting[seat] ? peer : home;
+    const { peer, linked, visiting, seat } = state;
+    const home = dressed(state.home, lens?.dataset);
+    const here = visiting[seat] && !(lens && lens.dataset.lens !== 'walk') ? peer : home;
     if (place !== here.place || lit !== here.lanterns) {
       dirty = true;
       if (land) discard(land.root);
@@ -194,6 +211,28 @@ export function mount(world, open) {
       Math.cos(yaw) * Math.cos(pitch) * 25,
     );
     camera.lookAt(focus, height, 0);
+    if (lens) {
+      const rect = lens.getBoundingClientRect();
+      if (!rect.width) {
+        dirty = true;
+        return;
+      }
+      const garden = lens.dataset.lens === 'garden';
+      const x = (current.peer ? -5.45 : 0) + (garden ? 1.44 : 0),
+        y = garden ? 4.68 : 4.89,
+        z = garden ? 0.26 : 0;
+      const elevation = garden ? 1.03 : 0.83;
+      frameAt(camera, world.clientWidth, world.clientHeight, rect, garden ? 2.34 : 7.46);
+      camera.position.set(x, y + Math.sin(elevation) * 25, z + Math.cos(elevation) * 25);
+      camera.lookAt(x, y, z);
+      canvas.dataset.lens = lens.dataset.lens;
+      if (lens.dataset.model)
+        canvas.dataset.preview = `${lens.dataset.model}:${lens.dataset.target}`;
+      else delete canvas.dataset.preview;
+    } else {
+      delete canvas.dataset.lens;
+      delete canvas.dataset.preview;
+    }
     land.animate(time);
     animate.forEach((fn) => fn(time));
     animals.forEach((cat) => {

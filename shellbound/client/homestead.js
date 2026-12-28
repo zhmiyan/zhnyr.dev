@@ -1,33 +1,9 @@
-import { items, places, crops, plans } from '../content/world.js';
+import { items, places, plans } from '../content/world.js';
 import { biteWindow, freeTrip } from '../core/home.js';
 import { goal } from './guide.js';
-import { el, detail, icon, line, row, note, link } from './ui.js';
+import { el, detail, icon, line, row, note, link, button } from './ui.js';
 const entries = Object.entries;
 const seconds = (ms) => Math.max(0, Math.ceil(ms / 1000));
-export function garden({ h, act, now }) {
-  return [
-    note('Seeds are free. Take a trip to ripen every bed at once.'),
-    link('Cook your harvest', 'kitchen', 'kitchen'),
-    ...h.beds.map((bed, slot) => {
-      const title = `Bed ${slot + 1} · `;
-      if (!bed)
-        return el(
-          'div',
-          'soil',
-          detail(title + 'Empty', 'Plant a seed'),
-          line(
-            ...entries(crops).map(([id, c]) => act(c.name, 'plant', { slot, id }, true, 'seed')),
-          ),
-        );
-      const wait = seconds(bed.ready - now);
-      return row(
-        icon(bed.id),
-        detail(title + items[bed.id], wait ? `Growing · ${wait}s` : 'Ready to pick'),
-        act('Harvest', 'harvest', { slot }, !wait),
-      );
-    }),
-  ];
-}
 export function trail({ h, act, now }) {
   const place = places[h.place],
     wait = seconds(h.forage - now);
@@ -83,18 +59,35 @@ export function map({ h, act }) {
     ),
   ];
 }
-export function shop({ h, act }) {
+export function shop({ h, act, draft, refresh, repaint }) {
   return [
     line(link('Arrange', 'arrange', 'arrange'), link('Shell dyes', 'dyes', 'dyes')),
-    note('Six spots on deck. Build once, then pack and move pieces for free. Perks stay active.'),
+    note(
+      draft.pin
+        ? `Tracking ${plans[draft.pin].name} · tap the pin again to stop.`
+        : 'Tap a blueprint icon to track its supplies. Packed pieces keep their perks.',
+    ),
     ...entries(plans).map(([id, p]) => {
       const made = h.built.includes(id),
         can = entries(p.cost).every(([k, n]) => h.bag[k] >= n);
       const cost = entries(p.cost)
         .map(([k, n]) => `${items[k]} ${h.bag[k]}/${n}`)
         .join(' · ');
+      const pin = button(
+        '',
+        () => {
+          draft.pin = draft.pin === id ? null : id;
+          repaint();
+          refresh();
+        },
+        'pin-plan',
+        draft.pin === id ? 'pin' : id,
+      );
+      pin.dataset.pin = id;
+      pin.setAttribute('aria-label', `${draft.pin === id ? 'Unpin' : 'Pin'} ${p.name}`);
+      pin.setAttribute('aria-pressed', String(draft.pin === id));
       return row(
-        icon(id),
+        made ? icon(id) : pin,
         detail(p.name, `${made ? '' : cost} ${p.effect || ''}`),
         made
           ? act(h.shown.includes(id) ? 'Pack' : 'Display', 'toggle', { id }, true, '')
@@ -104,8 +97,8 @@ export function shop({ h, act }) {
     line(link('Supplies', 'bag', 'bag'), link('Gather', 'trail', 'trail')),
   ];
 }
-export function bag({ h }) {
-  const [task, panel] = goal(h);
+export function bag({ h, draft }) {
+  const [task, panel] = goal(h, draft.pin);
   return [
     line(
       icon('book'),

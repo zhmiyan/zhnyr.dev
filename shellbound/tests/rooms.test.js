@@ -17,6 +17,8 @@ test(
       for (const w of clients) w.terminate();
       app.close();
     });
+    const health = await (await fetch(base + 'health')).json();
+    assert.equal(health.version, '1.3.0');
     const rooms = async () => (await fetch(base + 'rooms')).json();
     async function join(id, cookie, version = 4) {
       cookie ??= (

@@ -18,7 +18,7 @@
   width: 19px;
   color: #ffab91;
 }
-@media (max-width: 880px) and (min-height: 521px) {
+@media (max-width: 965px) and (min-height: 521px) {
   #hud #walk {
     bottom: calc(max(15px, env(safe-area-inset-bottom)) + 90px);
   }
@@ -34,7 +34,7 @@
     display: none;
   }
 }
-@media (max-height: 520px) and (max-width: 680px) {
+@media (max-height: 520px) and (max-width: 757px) {
   #hud #walk {
     bottom: 80px;
   }

@@ -78,3 +78,19 @@ test('clearing geometry follows the five-by-five touch grid at each biome, movin
     kit.dispose();
   }
 });
+
+test('placing a ghost of a packed piece leaves the saved and visitor layouts alone', async () => {
+  const { dressed } = await import('../client/terrace.js');
+  const home = fresh(0);
+  home.built = ['bench', 'lamp'];
+  home.shown = ['lamp'];
+  home.positions = { bench: 'porch', lamp: 'ridge' };
+  const original = structuredClone(home);
+  assert.equal(typeof dressed, 'function');
+  const next = dressed(home, { lens: 'arrange', model: 'bench', target: 'bank' });
+  assert.deepEqual(next.shown, ['lamp', 'bench']);
+  assert.equal(next.positions.bench, 'bank');
+  assert.equal(dressed(home, { lens: 'arrange', model: 'bench', target: 'ridge' }), home);
+  assert.deepEqual(home, original);
+  assert.equal(dressed(home, {}), home);
+});

@@ -42,13 +42,6 @@
 .dish .line svg {
   flex-shrink: 0;
 }
-.soil .line {
-  flex-wrap: wrap;
-}
-.soil .line .seed {
-  min-width: 40%;
-  padding: 8px 4px;
-}
 #pages .swatch {
   display: grid;
   place-items: center;
@@ -74,49 +67,6 @@
 #pages .swatch.moon {
   background: #443575;
   color: #ffe48e;
-}
-.deck-map {
-  display: grid;
-  gap: 9px;
-  padding: 13px 8px;
-  background: #a9ce84;
-  border: 4px solid #916130;
-  box-shadow: inset 0 0 0 3px #f7d27f;
-  border-radius: 64px;
-}
-.deck-map .line {
-  gap: 6px;
-  justify-content: center;
-}
-.deck-map .line > svg {
-  color: #2b5837;
-}
-.deck-map .pad {
-  flex: 0 0 34%;
-  font-size: 14px;
-  min-width: 0;
-  padding: 6px 1px;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  line-height: 1.1;
-  min-height: 74px;
-  overflow-wrap: anywhere;
-}
-.deck-map .pad small {
-  font-size: 11px;
-}
-.deck-map .pad:disabled {
-  color: #79523b;
-  background: #f2dbab;
-}
-.deck-map .pad[aria-pressed='true'] {
-  color: white;
-  background: #1b5341;
-  border-color: #ffec84;
-}
-.piece {
-  width: 100%;
 }
 #pages .flight-result {
   background: #273a50;
@@ -296,9 +246,6 @@ dialog[data-page='flight'] #pages {
     padding-inline: 7px;
     font-size: 13px;
   }
-  .deck-map .line > svg {
-    width: 16px;
-  }
   #pages .bag {
     grid-template-columns: 1fr;
   }
@@ -327,7 +274,4 @@ dialog[data-page='flight'] #pages {
     transform: translateX(-50%);
     max-width: 33vw;
   }
-}
-#pages .deck-map .pad small {
-  font-size: 12px;
 }

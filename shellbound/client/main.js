@@ -3,10 +3,11 @@ import { biteWindow } from '../core/home.js';
 import { solo, online } from './session.js';
 import { goal } from './guide.js';
 import { crew, ruin } from './expedition.js';
-import { garden, trail, map, shop, bag, fish } from './homestead.js';
+import { garden, arrange, tickBeds } from './terrace.js';
+import { trail, map, shop, bag, fish } from './homestead.js';
 import { toggleSound, chime } from './sound.js';
 import { $, icon, detail, el, button, tool, link, command, note, row, line } from './ui.js';
-import { festival, kitchen, flight, arrange, dyes } from './festival.js';
+import { festival, kitchen, flight, dyes } from './festival.js';
 import { tide, post, wardrobe, mail } from './tide.js';
 import { sandbar } from './sandbar.js';
 import { shoals } from './shoals.js';
@@ -91,11 +92,13 @@ function dismiss() {
   delete dialog.dataset.focus;
   delete document.body.dataset.focus;
   delete world.dataset.reading;
+  draft.preview = null;
   current = null;
   message.textContent = '';
 }
 function show(id) {
   if (id === 'post') draft.port = state.home.place;
+  draft.preview = null;
   current = id;
   dialog.dataset.page = id;
   world.dataset.reading = id;
@@ -124,7 +127,16 @@ function renderPage() {
   const scroll = body.scrollTop,
     focus = [...body.querySelectorAll('button,select')].indexOf(document.activeElement);
   body.replaceChildren(
-    ...pages[current]({ h: state.home, state, act, send, now: now(), draft, refresh: renderPage }),
+    ...pages[current]({
+      h: state.home,
+      state,
+      act,
+      send,
+      now: now(),
+      draft,
+      repaint: paint,
+      refresh: renderPage,
+    }),
   );
   focusScene();
   body.scrollTop = scroll;
@@ -165,13 +177,13 @@ function menu() {
 }
 function paint() {
   const h = state.home,
-    [text, next] = goal(h);
+    [text, next] = goal(h, draft.pin);
   $('#place').replaceChildren(
     icon(h.place),
     detail(places[h.place].name, `Day ${h.day} · ${places[h.place].sky}`),
     icon('next'),
   );
-  $('#quest').replaceChildren(icon('book'), text);
+  $('#quest').replaceChildren(icon(draft.pin ? 'pin' : 'book'), text);
   $('#quest').dataset.panel = next;
   const tools = [];
   if (state.room) {
@@ -229,6 +241,7 @@ function update(next) {
     cross = state && state.visiting[state.seat] !== next.visiting[next.seat];
   offset = next.now ? next.now - Date.now() : 0;
   state = next;
+  if (state.home.built.includes(draft.pin)) draft.pin = null;
   // Leaving a caravan can also send a visitor home. Keep unrelated tasks open.
   if (start || travel || (cross && current === 'crew' && next.linked)) dismiss();
   if (start) {
@@ -328,12 +341,10 @@ setInterval(() => {
       gather.disabled = wait > 0;
     }
     return;
-  } else if (current === 'garden')
-    tick = h.beds
-      .map((b) => b?.ready || 0)
-      .map((r) => Math.max(0, Math.ceil((r - t) / 1000)))
-      .join();
-  else return;
+  } else if (current === 'garden') {
+    if (tickBeds(body, h, t)) renderPage();
+    return;
+  } else return;
   if (tick !== lastTick) {
     if (tick === 'bite') chime([880, 1175]);
     lastTick = tick;

@@ -48,6 +48,9 @@ const click = (p, sel) => p.locator(sel).first().click();
 const act = (p, type) => click(p, `[data-act="${type}"]`);
 const panel = (p, id) => click(p, `#hud [data-panel="${id}"]`);
 const close = (p) => click(p, '#close');
+async function ready(p) {
+  await p.waitForSelector(process.env.FLAT ? '#world.paper' : '#world canvas[data-paint]');
+}
 async function solo() {
   const p = await open(960, 624);
   let sockets = 0;
@@ -55,18 +58,20 @@ async function solo() {
   assert.equal(await p.title(), 'Shellbound');
   await shot(p, 'menu');
   await click(p, '#solo');
-  await p.waitForSelector('#world canvas[data-paint]');
+  await ready(p);
   await shot(p, 'vale');
-  assert.equal(
-    await p.evaluate(() => {
-      const n = document.querySelector('canvas');
-      return new Promise((resolve) => {
-        const start = n.dataset.frames;
-        setTimeout(() => resolve(start && start === n.dataset.frames), 400);
-      });
-    }),
-    true,
-  );
+  if (process.env.FLAT) assert.equal(await p.locator('canvas').count(), 0);
+  else
+    assert.equal(
+      await p.evaluate(() => {
+        const n = document.querySelector('canvas');
+        return new Promise((resolve) => {
+          const start = n.dataset.frames;
+          setTimeout(() => resolve(start && start === n.dataset.frames), 400);
+        });
+      }),
+      true,
+    );
   if (process.env.QUICK) {
     await p.close();
     return;
@@ -109,8 +114,10 @@ try {
   if (mode === 'all' || mode === 'festival') await festival();
   if (mode === 'all' || mode === 'relay') await relay();
   if (mode === 'motion') await motion();
+  if (mode === 'fit') await smallFit();
   if (mode === 'bloom' || mode === 'all') await bloom();
   if (mode === 'duet' || mode === 'all') await duet();
+  if (mode === 'deck' || mode === 'all') await deck();
   if (mode === 'tide' || mode === 'all') await tide();
   if (mode === 'post' || mode === 'all') await post();
   assert.ok(
@@ -126,6 +133,8 @@ try {
       'post',
       'bloom',
       'duet',
+      'deck',
+      'fit',
     ].includes(mode),
   );
   assert.deepEqual(errors, []);
@@ -170,7 +179,7 @@ async function touch() {
     await fit(p);
     if (width === 390) await shot(p, 'phone-menu');
     await p.tap('#solo');
-    await p.waitForSelector('canvas[data-paint]');
+    await ready(p);
     await fit(p);
     await shot(p, `touch-${width}`);
     await p.tap('#dock [data-panel=garden]');
@@ -223,7 +232,7 @@ async function crew() {
   await act(b, 'bridge');
   await act(b, 'cross');
   await b.locator('dialog').waitFor({ state: 'hidden' });
-  await a.waitForSelector('canvas[data-paint]');
+  await ready(a);
   await shot(a, 'bridge');
   await click(a, '#crew');
   await a.selectOption('[aria-label=Give]', 'potato');
@@ -277,7 +286,8 @@ function page(p, id) {
 async function visitHollow(p) {
   await panel(p, 'garden');
   for (const slot of [0, 1]) await click(p, `[data-act=harvest][data-slot="${slot}"]`);
-  await click(p, '[data-act=plant][data-id=mint]');
+  await click(p, '[data-bed=\"0\"]');
+  await click(p, '[data-act=plant][data-id=mint][data-slot=\"0\"]');
   await close(p);
   await panel(p, 'trail');
   await act(p, 'gather');
@@ -363,6 +373,7 @@ async function moveBench(p) {
   await panel(p, 'shop');
   await click(p, '[data-act=make][data-id=bench]');
   await page(p, 'arrange');
+  await click(p, '[data-preview=bank]');
   await click(p, '[data-act=place][data-id=bench][data-slot=bank]');
   await p.locator('[data-slot=bank][aria-pressed=true]').waitFor();
   await close(p);
@@ -372,7 +383,7 @@ async function festival() {
   let sockets = 0;
   p.on('websocket', () => sockets++);
   await p.tap('#solo');
-  await p.waitForSelector('canvas[data-paint]');
+  await ready(p);
   await visitHollow(p);
   await fit(p);
   await p.tap('#festival');
@@ -438,7 +449,7 @@ async function motion() {
   const p = await open(640, 420, true);
   await p.emulateMedia({ reducedMotion: 'reduce' });
   await p.tap('#solo');
-  await p.waitForSelector('canvas[data-paint]');
+  await ready(p);
   await visitHollow(p);
   await p.emulateMedia({ reducedMotion: 'no-preference' });
   await p.reload();
@@ -487,7 +498,7 @@ async function tide() {
   let sockets = 0;
   p.on('websocket', () => sockets++);
   await p.tap('#solo');
-  await p.waitForSelector('canvas[data-paint]');
+  await ready(p);
   await fit(p);
   await cove(p);
   await p.tap('#tide');
@@ -511,7 +522,8 @@ async function tide() {
   await close(p);
   await p.setViewportSize({ width: 1000, height: 670 });
   await fit(p);
-  await p.waitForSelector('canvas[data-scene=cove]');
+  if (process.env.FLAT) await p.waitForSelector('#world.paper[data-place=cove]');
+  else await p.waitForSelector('canvas[data-scene=cove]');
   await shot(p, 'saltbell');
   await p.reload();
   await p.tap('#solo');
@@ -640,6 +652,10 @@ async function bloom() {
   await p.tap('#walk');
   if (!process.env.FLAT) await p.waitForSelector('canvas[data-clearing=meadow]');
   await p.waitForSelector('[data-act=stride][data-slot="15"]:enabled');
+  if (process.env.FLAT) {
+    await ready(p);
+    await p.waitForSelector('.flat-symbol');
+  }
   await fieldFit(p);
   await shot(p, 'buttercup');
   await p.tap('[data-hint]');
@@ -720,4 +736,115 @@ async function duet() {
     await p.close();
   }
   console.log('Two independent profiles shared a route; both restored bloom, wood and pearl.');
+}
+
+async function deck() {
+  const p = await open(390, 844, true);
+  let ws = 0;
+  p.on('websocket', () => ws++);
+  await p.tap('#solo');
+  await p.tap('#dock [data-panel=garden]');
+  assert.equal(
+    await p.locator('[data-lens=garden] [data-bed]').count(),
+    3,
+    'touch the actual three beds',
+  );
+  if (!process.env.FLAT) await p.waitForSelector('canvas[data-lens=garden]');
+  await fieldFit(p);
+  await shot(p, 'kitchen-garden');
+  await p.tap('[data-bed="0"]');
+  await p.getByText('Bed 1 · Empty', { exact: true }).waitFor();
+  await p.tap('[data-bed="2"]');
+  await p.tap('[data-act=plant][data-id=berry][data-slot="2"]');
+  const planted = await p.locator('[data-bed="2"]').elementHandle();
+  await p.waitForTimeout(1300);
+  assert.ok(await planted.evaluate((n) => n.isConnected), 'countdown detached a crop');
+  await p.tap('[data-bed="0"]');
+  await p.tap('[data-act=plant][data-id=corn][data-slot="0"]');
+  await p.setViewportSize({ width: 844, height: 390 });
+  await fieldFit(p);
+  await close(p);
+  await panel(p, 'shop');
+  await p.tap('[data-pin=bench]');
+  await close(p);
+  assert.match(await p.innerText('#quest'), /driftwood/i);
+  await p.tap('#quest');
+  await act(p, 'gather');
+  await close(p);
+  assert.match(await p.innerText('#quest'), /Ripplemere/);
+  await p.tap('#quest');
+  await p.tap('[data-act=travel][data-id=lake]');
+  await p.tap('#quest');
+  await p.tap('[data-act=gather]');
+  await close(p);
+  assert.match(await p.innerText('#quest'), /picnic bench/i);
+  await p.tap('#quest');
+  await p.tap('[data-act=make][data-id=bench]');
+  await page(p, 'arrange');
+  await fieldFit(p);
+  await p.tap('[data-preview=bank]');
+  await p.waitForSelector('[data-act=place][data-slot=bank]');
+  const pos = () =>
+    p.evaluate(() => JSON.parse(localStorage.getItem('shellbound:solo')).positions.bench);
+  assert.equal(await pos(), 'porch');
+  await close(p);
+  assert.equal(await pos(), 'porch');
+  await p.setViewportSize({ width: 390, height: 844 });
+  await panel(p, 'shop');
+  await page(p, 'arrange');
+  await p.tap('[data-preview=bank]');
+  await fieldFit(p);
+  if (!process.env.FLAT) await p.waitForSelector('canvas[data-preview="bench:bank"]');
+  await shot(p, 'creek');
+  await p.tap('[data-act=place][data-slot=bank]');
+  assert.equal(await pos(), 'bank');
+  await p.reload();
+  await p.tap('#solo');
+  await panel(p, 'garden');
+  await p.waitForSelector('[data-act=harvest][data-slot="2"]');
+  assert.match(await p.innerText('[data-bed="2"]'), /Sunberry/);
+  assert.equal(await pos(), 'bank');
+  await close(p);
+  await p.setViewportSize({ width: 1024, height: 700 });
+  await panel(p, 'garden');
+  await fieldFit(p);
+  await shot(p, 'ripe');
+  assert.equal(ws, 0);
+  await p.close();
+  console.log(
+    'Garden targeting, stable ticks, pinned journey, placement cancel, confirm, and reload passed.',
+  );
+}
+
+async function smallFit() {
+  const p = await open(390, 844, true);
+  await p.tap('#solo');
+  await ready(p);
+  for (const [width, height] of [
+    [320, 568],
+    [360, 640],
+    [390, 844],
+    [568, 320],
+    [740, 360],
+    [844, 390],
+    [820, 1080],
+    [1080, 820],
+    [1280, 720],
+  ]) {
+    await p.setViewportSize({ width, height });
+    await fit(p);
+    for (const selector of ['#dock [data-panel=garden]', '#walk']) {
+      await p.tap(selector);
+      await p.waitForSelector('[data-lens]');
+      try {
+        await fieldFit(p);
+      } catch (e) {
+        console.log('check', width, height, selector);
+        throw e;
+      }
+      await close(p);
+    }
+    console.log('fit', width, height);
+  }
+  await p.close();
 }

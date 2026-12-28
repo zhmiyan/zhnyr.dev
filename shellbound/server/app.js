@@ -6,6 +6,7 @@ import { directory } from './rooms.js';
 import { journalVersion } from '../core/save.js';
 import { RuleError, check } from '../core/rules.js';
 
+import pkg from '../package.json' with { type: 'json' };
 const base = '/shellbound/';
 const identity = (req) => req.headers.cookie?.match(/(?:^|;\s*)sb_home=([a-f0-9]{64})(?:;|$)/)?.[1];
 export function createService({ dbPath, origin, draw = Math.random, serve }) {
@@ -29,7 +30,9 @@ export function createService({ dbPath, origin, draw = Math.random, serve }) {
       res.setHeader('Content-Type', 'application/json');
       res.end(
         JSON.stringify(
-          path.endsWith('rooms') ? rooms.list() : { ok: true, playing: rooms.count() },
+          path.endsWith('rooms')
+            ? rooms.list()
+            : { ok: true, playing: rooms.count(), version: pkg.version },
         ),
       );
       return;

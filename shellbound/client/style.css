@@ -3,6 +3,7 @@
 @import './shoals.css';
 @import './sandbar.css';
 @import './bloom.css';
+@import './terrace.css';
 @font-face {
   font-family: Nunito;
   src: url('../node_modules/@fontsource-variable/nunito/files/nunito-latin-wght-normal.woff2');
@@ -445,8 +446,7 @@ h2 {
 .line > svg {
   color: #ba582c;
 }
-.row button,
-.seed {
+.row button {
   font-size: 14px;
   flex-shrink: 0;
   padding: 8px 10px;
@@ -455,15 +455,9 @@ h2 {
 .here {
   color: #4a773d;
 }
-.soil,
 .rooms {
   display: grid;
   gap: 11px;
-}
-.soil {
-  padding: 10px;
-  background: #f3e8c9;
-  border-radius: 18px;
 }
 .bag {
   display: grid;
@@ -630,9 +624,6 @@ h2 {
   }
   .row {
     gap: 6px;
-  }
-  .seed {
-    padding: 7px 4px;
   }
   .bag {
     gap: 11px;

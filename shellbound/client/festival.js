@@ -1,8 +1,7 @@
-import { recipes, dyes as finishes, spots } from '../content/lantern.js';
-import { items, plans } from '../content/world.js';
+import { recipes, dyes as finishes } from '../content/lantern.js';
+import { items } from '../content/world.js';
 import portrait from './lanternwake.webp';
 import { el, icon, note, line, detail, row, link } from './ui.js';
-import { layout } from '../core/workshop.js';
 import { freeTrip } from '../core/home.js';
 import { canSteer } from '../core/flight.js';
 const entries = Object.entries;
@@ -133,59 +132,6 @@ export function dyes({ h, act }) {
       );
     }),
     back(),
-  ];
-}
-export function arrange({ h, act, draft, refresh }) {
-  if (!h.built.length)
-    return [
-      note('Build your first decoration to give it a home on the shell.'),
-      link('Workshop', 'shop', 'shop'),
-    ];
-  const id = h.built.includes(draft.piece) ? draft.piece : h.built[0];
-  const list = el(
-    'select',
-    'piece',
-    ...h.built.map((k) => new Option(plans[k].name + (h.shown.includes(k) ? '' : ' · packed'), k)),
-  );
-  list.value = id;
-  list.setAttribute('aria-label', 'Choose decoration');
-  list.onchange = () => {
-    draft.piece = list.value;
-    refresh();
-  };
-  const filled = entries(layout(h));
-  function pad(slot) {
-    const piece = filled.find(([, key]) => key === slot)?.[0];
-    const b = act('', 'place', { id, slot }, !piece, 'pad');
-    b.setAttribute('aria-pressed', String(piece === id));
-    b.append(
-      icon(piece || 'move'),
-      el('strong', '', spots[slot]),
-      el('small', '', piece ? plans[piece].name : 'Open'),
-    );
-    return b;
-  }
-  return [
-    note(
-      'Pick a decoration, then tap an open spot. Pack a piece to free its spot. Moving is free.',
-    ),
-    list,
-    el(
-      'div',
-      'deck-map',
-      line(pad('sky'), pad('ridge')),
-      line(pad('west'), icon('home'), icon('garden'), pad('east')),
-      line(pad('porch'), pad('bank')),
-    ),
-    line(
-      act(
-        h.shown.includes(id) ? 'Pack' : 'Display',
-        'toggle',
-        { id },
-        h.shown.includes(id) || filled.length < Object.keys(spots).length,
-      ),
-      link('Workshop', 'shop', 'shop'),
-    ),
   ];
 }
 function board(f, act) {
