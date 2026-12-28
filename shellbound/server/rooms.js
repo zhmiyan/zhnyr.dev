@@ -1,7 +1,8 @@
+import { departWalk } from '../core/walk.js';
 import { randomBytes } from 'node:crypto';
 import { play, room, view } from '../core/play.js';
 import { check } from '../core/rules.js';
-import {departSandbar} from '../core/sandbar.js';
+import { departSandbar } from '../core/sandbar.js';
 import { departFlight } from '../core/flight.js';
 
 // Single writer per journal. Membership and transient puzzles live only in this process.
@@ -55,7 +56,9 @@ export function directory(store, draw) {
           'bridge',
           'offer',
           'accept',
-          'postcard', 'chart','dig',
+          'postcard',
+          'chart',
+          'dig',
           'cancel',
           'enter',
           'flip',
@@ -73,8 +76,9 @@ export function directory(store, draw) {
           rooms.delete(r.id);
           return;
         }
+        departWalk(r.state, seat);
         departFlight(r.state, seat);
-        departSandbar(r.state,seat);
+        departSandbar(r.state, seat);
         Object.assign(r.state, { linked: false, visiting: [false, false], offer: null });
         publish(r, null, 'Your neighbor left. The trail is still open.');
       },

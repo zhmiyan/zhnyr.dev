@@ -80,7 +80,7 @@ test('one real v2 journal upgrades with lantern progress, stored positions and o
     beds: [{ id: 'potato', ready: 46 }, null, null],
   };
   const h = restore(old);
-  assert.equal(h.version, 3);
+  assert.equal(h.version, 4);
   assert.deepEqual(h.bag, { ...fresh(0).bag, ...old.bag });
   for (const k of Object.keys(old))
     if (!['version', 'bag'].includes(k)) assert.deepEqual(h[k], old[k]);
@@ -203,10 +203,25 @@ test('a courier can earn the crown with all six handwritten replies from a fresh
   assert.deepEqual(restore(read().home).stamps.sort(), Object.keys(places).sort());
 });
 
-test('catches and the sandbar integrate with both seats, a miss does not create a collectible',()=>{
- const a=fresh(0),b=fresh(0);a.visited.push('cove');a.place='cove';
- const {go,read}=game([a,b]);const waiting=go('cast');go('reel',{},0,waiting.bite-1);assert.deepEqual(read().home.book,a.book);
- const next=go('cast');const landed=go('reel',{},0,next.bite);assert.notDeepEqual(landed.book,a.book);assert.equal(landed.bag.fish,1);assert.deepEqual(restore(landed),landed);
- assert.ok(!('book' in read(1).peer));assert.throws(()=>restore({...landed,book:null}));go('bridge');go('chart');assert.ok(read(1).sandbar);
- assert.throws(()=>go('dig',{id:-1,step:0,slot:0},1));assert.equal(read(1).home.bag.pearl,0);
+test('catches and the sandbar integrate with both seats, a miss does not create a collectible', () => {
+  const a = fresh(0),
+    b = fresh(0);
+  a.visited.push('cove');
+  a.place = 'cove';
+  const { go, read } = game([a, b]);
+  const waiting = go('cast');
+  go('reel', {}, 0, waiting.bite - 1);
+  assert.deepEqual(read().home.book, a.book);
+  const next = go('cast');
+  const landed = go('reel', {}, 0, next.bite);
+  assert.notDeepEqual(landed.book, a.book);
+  assert.equal(landed.bag.fish, 1);
+  assert.deepEqual(restore(landed), landed);
+  assert.ok(!('book' in read(1).peer));
+  assert.throws(() => restore({ ...landed, book: null }));
+  go('bridge');
+  go('chart');
+  assert.ok(read(1).sandbar);
+  assert.throws(() => go('dig', { id: -1, step: 0, slot: 0 }, 1));
+  assert.equal(read(1).home.bag.pearl, 0);
 });

@@ -1,6 +1,44 @@
-import { plans, places } from '../content/world.js';
+import { plans, places, crops, items } from '../content/world.js';
+import { recipes } from '../content/lantern.js';
+import { freeTrip } from '../core/home.js';
+const ports = Object.keys(places);
+export function routeTo(h, id) {
+  const port = places[id];
+  if (h.place === id) return null;
+  if (h.bag[port.meal] || freeTrip(h, id)) return [`Visit ${port.name}`, 'map'];
+  return source(h, port.meal);
+}
+function source(h, key) {
+  if (crops[key])
+    return [
+      h.beds.some((b) => b?.id === key)
+        ? `Tend ${items[key].toLowerCase()}`
+        : `Grow a ${items[key].toLowerCase()}`,
+      'garden',
+    ];
+  if (key === 'fish') return ['Catch a Moonfin', 'fish'];
+  if (key === 'relic') return ['Earn a star shard', 'ruin'];
+  if (key === 'silk')
+    return h.visited.includes('hollow') ? ['Fly for glimmer silk', 'flight'] : routeTo(h, 'hollow');
+  if (recipes[key])
+    return (
+      supplies(h, recipes[key].cost) || [`Bake a ${recipes[key].name.toLowerCase()}`, 'kitchen']
+    );
+  const port = ports.find((id) => places[id].find === key);
+  return port
+    ? routeTo(h, port) || [`Gather ${items[key].toLowerCase()}`, 'trail']
+    : ['Check supplies', 'bag'];
+}
+export function supplies(h, cost) {
+  const missing = Object.keys(cost).filter((k) => h.bag[k] < cost[k]);
+  if (!missing.length) return null;
+  const key = missing.includes(places[h.place].find) ? places[h.place].find : missing[0];
+  return source(h, key);
+}
 // Display hints only. Affordability and rewards stay in the command engine.
-export function goal(h) {
+export function goal(h, pin) {
+  if (Object.hasOwn(plans, pin) && !h.built.includes(pin))
+    return supplies(h, plans[pin].cost) || [`Build ${plans[pin].name}`, 'shop'];
   if (h.place === 'cove') {
     if (!h.friends.includes('cove'))
       return [h.bag.conch ? 'Befriend Button' : 'Find a conch', 'trail'];
@@ -22,17 +60,20 @@ export function goal(h) {
     return h.bag.potato ? ['Feed Puddle a potato', 'map'] : ['Grow a potato', 'garden'];
   if (!h.friends.length && h.place === 'lake')
     return h.bag.fish ? ['Befriend Mochi', 'trail'] : ['Catch a fish for Mochi', 'fish'];
-  if (!h.built.length) {
-    if (h.bag.reed < 1 && h.place === 'lake') return ['Gather reeds', 'trail'];
-    return ['Build a picnic bench', 'shop'];
-  }
+  if (!h.built.length) return supplies(h, plans.bench.cost) || ['Build a picnic bench', 'shop'];
   const missing = Object.keys(places).find((id) => !h.visited.includes(id));
-  if (missing === 'hollow' && !h.bag.pie) return ['Bake a pocket pie', 'kitchen'];
-  if (missing === 'cove' && !h.bag.corn) return ['Grow sweetcorn', 'garden'];
-  if (missing) return [`Visit ${places[missing].name}`, 'map'];
+  if (missing) return routeTo(h, missing);
   if (!h.stats.ruins) return ['Light the old ruins', 'ruin'];
-  if (!h.built.includes('tower')) return ['Raise the star beacon', 'shop'];
-  if (h.friends.length < Object.keys(places).length) return ['Find every companion', 'trail'];
-  if (h.built.length < Object.keys(plans).length) return ['Finish your village', 'shop'];
+  if (!h.built.includes('tower'))
+    return supplies(h, plans.tower.cost) || ['Raise the star beacon', 'shop'];
+  const friend = ports.find((id) => !h.friends.includes(id));
+  if (friend) {
+    const { treat, buddy } = places[friend];
+    return (
+      routeTo(h, friend) || (!h.bag[treat] ? source(h, treat) : [`Befriend ${buddy}`, 'trail'])
+    );
+  }
+  const plan = Object.keys(plans).find((id) => !h.built.includes(id));
+  if (plan) return goal(h, plan);
   return ['Home among the stars', 'bag'];
 }

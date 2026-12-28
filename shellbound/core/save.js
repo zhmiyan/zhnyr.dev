@@ -1,11 +1,27 @@
 import { items, places, plans, crops } from '../content/world.js';
 import { dyes, spots } from '../content/lantern.js';
 import { hats, routes, wishes } from '../content/post.js';
-import {freshBook, validBook} from './shoals.js';
-export const journalVersion = 3;
+import { freshBook, validBook } from './shoals.js';
+import { walks, size } from '../content/walks.js';
+export const journalVersion = 4;
+function validPress(press) {
+  return (
+    !!press &&
+    typeof press === 'object' &&
+    Object.getPrototypeOf(press) === Object.prototype &&
+    Object.entries(press).every(
+      ([id, n]) =>
+        Object.hasOwn(walks, id) &&
+        Number.isInteger(n) &&
+        n >= walks[id].par &&
+        n < size * size &&
+        (n - walks[id].par) % 2 === 0,
+    )
+  );
+}
 function seaside() {
   return {
-    book:freshBook(),
+    book: freshBook(),
     hat: 'none',
     hats: ['none'],
     stamps: [],
@@ -52,6 +68,7 @@ function upgrade(old) {
 export function fresh(now) {
   return {
     version: journalVersion,
+    press: {},
     ...additions(),
     ...seaside(),
     day: 1,
@@ -76,12 +93,14 @@ export function restore(record) {
   )
     record = upgrade(record);
   if (record?.version === 2) record = toV3(record);
+  if (record?.version === 3) record = { ...record, version: 4, press: {} };
   const count = (n) => Number.isSafeInteger(n) && n >= 0;
   const list = (arr, table) =>
     Array.isArray(arr) && arr.every((x) => typeof x === 'string' && Object.hasOwn(table, x));
   if (
     !(
       record?.version === journalVersion &&
+      validPress(record.press) &&
       list(record.hats, hats) &&
       record.hats.includes('none') &&
       record.hats.includes(record.hat) &&

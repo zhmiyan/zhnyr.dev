@@ -1,3 +1,4 @@
+import { walking } from './walk.js';
 import { actions } from './home.js';
 import { kitchen } from './kitchen.js';
 import { layout, workshop } from './workshop.js';
@@ -6,18 +7,20 @@ import { caravan } from './caravan.js';
 import { ruins, visibleRuin } from './ruins.js';
 import { flights } from './flight.js';
 import { post, letters } from './post.js';
-import {shoals} from './shoals.js';
-import {sandbar,visibleSandbar} from './sandbar.js';
-const personal = { ...actions, ...kitchen, ...workshop, ...post,...shoals };
-const shared = { ...caravan, ...ruins, ...flights, ...letters,...sandbar };
+import { shoals } from './shoals.js';
+import { sandbar, visibleSandbar } from './sandbar.js';
+const personal = { ...actions, ...kitchen, ...workshop, ...post, ...shoals };
+const shared = { ...walking, ...caravan, ...ruins, ...flights, ...letters, ...sandbar };
 export function room(homes) {
   return {
     homes,
     visiting: [false, false],
     linked: false,
     offer: null,
+    walk: null,
     ruin: null,
-    flight: null, sandbar:null,
+    flight: null,
+    sandbar: null,
     serial: 0,
   };
 }
@@ -28,6 +31,7 @@ export function view(state, seat) {
     seat,
     peer: peer
       ? {
+          flowers: Object.keys(peer.press),
           hat: peer.hat,
           dye: peer.dye,
           lanterns: peer.lanterns,
@@ -42,7 +46,11 @@ export function view(state, seat) {
     linked: state.linked,
     bridgeId: state.linked ? state.bridgeId : null,
     offer: state.offer,
-    flight: state.flight, sandbar:visibleSandbar(state.sandbar),
+    flight: state.flight,
+    sandbar: visibleSandbar(state.sandbar),
+    walk: state.walk
+      ? { ...state.walk, end: !!state.walk.end, prize: state.walk.end?.[seat] ?? null }
+      : null,
     ruin: visibleRuin(state.ruin),
   };
 }

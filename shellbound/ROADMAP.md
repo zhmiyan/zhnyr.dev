@@ -22,7 +22,11 @@ Read this and [README](README.md) first. Keep this as the **one** progress file.
 - [x] S11 · `272de57` Saltbell Cove, Button, clothing, buildings and Tidepost panels. Emulated phone: grew sweetcorn, visited the cove, earned a hat, solved a dig and caught a rare fish.
 - [x] S12 · Release. 51 automated tests passed. Verified every journal in the private pre-release snapshot through the v3 reader. Switched the service when empty. After a local preview reload failed, two independent browsers on public HTTPS completed a shared dig and the recipient kept the postcard after reloading and changing rooms.
 
-**Later:** Preview selected decorations on the 3D deck. Keep six named spots and existing layouts.
+## Wildflower Walks · 1.3.0
+- [x] S13 · Path rules, journal v4 and supply-aware goals. Verified an existing v3 journey, one-time prizes, rewind, late join and mid-walk host departure. All six routes have a reachable gold path.
+- [ ] S14 · Playable clearings. Follow the scarf cat from the ladder, play on touch or keyboard, press flowers and grow the garland. Check two browsers.
+- [ ] S15 · Tend the real beds, preview a piece before placing it and pin a project. Check reload and the guest view.
+- [ ] S16 · Snapshot journals, release while empty and verify the public build, co-op and remote tree.
 
 ## Decisions
 - Shared simulation, separate solo and online journals. Online clients send intent, never inventory. No account required. Never discard an unreadable save to start fresh.
