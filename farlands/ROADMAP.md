@@ -1,6 +1,6 @@
 # Farlands · release ledger
 
-## v0.2.0 · Mouse-look hotfix
+## v0.2.1 · Mouse-look hotfix
 
 Capture on a primary mouse press in the world or L, not on a perfectly stationary click. Preserve the browser cursor for UI and touch; verify `document.pointerLockElement` and rendered heading rather than relying on CSS. Browser-only release, no save or wire changes. Run `npm run test:look` for the regression.
 

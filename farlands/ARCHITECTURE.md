@@ -1,6 +1,6 @@
 # Farlands · architecture
 
-v0.2.0 is one playable path through a shared world. Native JavaScript modules run without a build. No game rule imports Three, a DOM node, a socket or SQLite.
+Farlands has one playable path through a shared world. Native JavaScript modules run without a build. No game rule imports Three, a DOM node, a socket or SQLite.
 
 - `content/` is authored data. Stable IDs, stat bounds, starting values, mastery curve, replenishment, appearance and effects live here. Persist IDs, not copies of definitions or indices into a menu. Validate cross-references before serving.
 - `core/` contains components (position, stats, bag, discoveries and mastery XP), pure progression and interaction rules. The server supplies position, clock and cooldowns. An action yields a new player and a result, or a refusal with no mutation.

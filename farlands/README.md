@@ -1,6 +1,10 @@
-# Farlands · v0.2.0
+# Farlands · v0.2.1
 
 [Play Windmill Vale](https://zhnyr.dev/farlands/) — an original browser sandbox for shared walks and foraging. A small bounded meadow, not the entire planned world. Walk the path toward the moving sails. Pick a sunberry, dewplum and bellpear in any order for a flower wreath. The hat remembers discoveries even if you eat the fruit. A bush is shared and grows back; a bag and its Gathering XP are personal.
+
+## v0.2.1 · Mouse-look hotfix
+
+A slight movement during a click no longer prevents capture. Click in the world or use L; Esc releases the mouse. This client fix is compatible with the v0.2.0 room server.
 
 ## v0.2.0 · Footfall
 

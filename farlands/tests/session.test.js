@@ -1,4 +1,5 @@
 import { test } from 'node:test';
+import pkg from '../package.json' with { type: 'json' };
 import assert from 'node:assert/strict';
 import { WebSocket } from 'ws';
 import * as server from '../server/app.js';
@@ -39,7 +40,7 @@ async function pair(t) {
 test('two real clients: one shared bush, authoritative grants, saved bag, refusal of concurrent tab', async (t) => {
   const { join, base } = await pair(t);
   const health = await (await fetch(base + 'health')).json();
-  assert.equal(health.version, '0.2.0');
+  assert.equal(health.version, pkg.version);
   assert.equal(
     (
       await fetch(base + 'session', {

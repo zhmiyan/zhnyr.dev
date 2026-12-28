@@ -1,4 +1,5 @@
 import { createServer } from 'node:http';
+import pkg from '../package.json' with { type: 'json' };
 import { randomBytes, randomInt } from 'node:crypto';
 import { once } from 'node:events';
 import { WebSocketServer, WebSocket } from 'ws';
@@ -57,7 +58,7 @@ export async function launch({
     if (path === base + 'health')
       return res
         .writeHead(200, { 'Content-Type': 'application/json' })
-        .end(JSON.stringify({ version: '0.2.0', revision }));
+        .end(JSON.stringify({ version: pkg.version, revision }));
     if (path === base.slice(0, -1)) return res.writeHead(308, { Location: base }).end();
     view(path, res).catch((e) => {
       console.error('Read failed', e.message);
