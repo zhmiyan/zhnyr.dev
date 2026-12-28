@@ -1,14 +1,15 @@
 // Pure, deterministic shift simulation. The browser supplies elapsed time, not rewards.
-const bakery = ((data,travel) => {
+const bakery = ((data,travel,township) => {
   const {residents}=data;
   const raids=[...data.raids,...travel.raids];
   const {supplies:staples,goods:recipes}=data.baker;
-  const craft = s => s.role==='dresser'?data.dresser:data.baker;
+  const roles=['baker','dresser','wood'];
+  const craft = s => roles.includes(s.role)?data[s.role]:data.baker;
   const total = items => items.reduce((sum,n)=>sum+n,0);
   const chapter = level => Math.floor((level-1)/10);
   function fresh(role='baker') {
     const {supplies,goods}=craft({role});
-    return {...travel.init(),revision:3,role,ally:-1,level:1,mode:'work',pantry:Object.fromEntries(supplies.map(k=>[k,0])),
+    return {...travel.init(),...township.init(),revision:4,role,ally:-1,level:1,mode:'work',pantry:Object.fromEntries(supplies.map(k=>[k,0])),
       bag:goods.map(()=>0),baked:0,progress:0,help:0,boost:0,preferred:-1,auto:true,
       fight:null,perk:'',wins:0,wait:0,carry:0,xp:0,toolXp:0,coatXp:0,friends:residents.map(()=>0)};
   }
@@ -57,7 +58,7 @@ const bakery = ((data,travel) => {
     if(cost.some(([key,n])=>s.pantry[key]<n)) return false;
     for(const [key,n] of cost) s.pantry[key]-=n;
     s.bag[job.id]+=countFor(s,job);
-    s.xp+=job.visit.xp;
+    s.xp+=job.visit.xp+(township.built(s,1)?2:0);
     s.toolXp+=job.visit.tools+(s.ally===8?3:0);
     s.friends[job.visit.guest]++;
     s.baked++;s.level++;s.progress=s.help=s.boost=0;
@@ -93,9 +94,9 @@ const bakery = ((data,travel) => {
     const hero=rank(s.xp).level, tool=rank(s.toolXp).level, coat=rank(s.coatXp).level;
     const regulars=s.friends.filter(n=>n>=3).length;
     return {
-      speed:1+Math.min(.30,(tool-1)*.03)+(s.perk==='speed' ? .4 : 0)+(s.ally===2 ? .15 : 0),
-      damage:Math.min(12,hero-1)+(s.perk==='power'?3:0)+(s.ally===1?2:0),
-      armor:Math.min(9,coat-1)+(s.ally===4?3:0), health:100+regulars*4+(s.ally===0?12:s.ally===10?18:0)
+      speed:1+(township.built(s,0)?0.05:0)+(township.built(s,5)?0.1:0)+Math.min(.30,(tool-1)*.03)+(s.perk==='speed' ? .4 : 0)+(s.ally===2 ? .15 : 0),
+      damage:(township.built(s,2)?2:0)+Math.min(12,hero-1)+(s.perk==='power'?3:0)+(s.ally===1?2:0),
+      armor:(township.built(s,4)?2:0)+Math.min(9,coat-1)+(s.ally===4?3:0), health:100+(township.built(s,3)?12:0)+regulars*4+(s.ally===0?12:s.ally===10?18:0)
     };
   }
   // A shield blocks strike damage. The second-phase arena effects still resolve.
@@ -120,6 +121,7 @@ const bakery = ((data,travel) => {
   }
   function begin(s) {
     if(!['gate','lost'].includes(s.mode)||s.level%10!==0||total(s.bag)<12)return false;
+    if(s.mode==='lost')s.retries++;
     const rally=s.mode==='lost'?Math.min(4,s.fight.rally+1):0;
     const b=boss(s), hearts=bonuses(s).health;
     s.mode='fight';s.wait=0;
@@ -152,10 +154,13 @@ const bakery = ((data,travel) => {
     const power=item.power+bonus.damage+8*f.rally+Number(weak&&s.ally===11)*4;
     const damage=power*(weak?2:1)*(burst?4:1)*(f.echo&&item.gift==='pierce'?2:1)+(burst&&s.ally===9?8:0);
     f[target]=Math.max(0,f[target]-damage);
+    // The owl follows the thrown item, but bypasses the echo without a second spend.
+    const owl=burst&&s.role==='wood'?12:0;
+    if(owl)f.hp=Math.max(0,f.hp-owl);
     if(burst){
       f.charge=0;f.shield=1;f.shot=1150;
       if(s.role==='dresser') f.attack+=700;
-      else f.hearts=Math.min(bonus.health,f.hearts+8);
+      if(s.role==='baker') f.hearts=Math.min(bonus.health,f.hearts+8);
       if(s.ally===3||s.ally===7) f.hearts=Math.min(bonus.health,f.hearts+(s.ally===7?8:5));
     }else{
       f.charge=Math.min(3,f.charge+1);f.shot=item.gift==='spark'?940:1230;
@@ -173,7 +178,7 @@ const bakery = ((data,travel) => {
       s.stamps[s.route]++;s.wins++;if(s.wins===1)s.ally=0;
       s.level++;s.xp+=50;s.coatXp+=40;s.mode='won';s.wait=4800;
     }
-    return {type:burst?'burst':'throw',id,damage,weak,target,gift:item.gift,skill:burst?role.burst:''};
+    return {type:burst?'burst':'throw',id,damage,owl,weak,target,gift:item.gift,skill:burst?role.burst:''};
   }
   function special(s) {
     if(s.mode!=='fight'||s.fight.charge<3) return false;
@@ -198,7 +203,8 @@ const bakery = ((data,travel) => {
   }
   function continueShift(s,perk) {
     if(s.mode!=='won'||!['speed','batch','power'].includes(perk))return false;
-    s.coatXp+=total(s.bag);s.bag.fill(0);
+    const delivered=total(s.bag);
+    s.coatXp+=delivered;township.deliver(s,delivered);s.bag.fill(0);
     s.route=travel.next(s);s.booking=-1;s.delivered=false;
     s.perk=perk;s.mode='work';s.fight=null;
     return true;
@@ -255,45 +261,54 @@ const bakery = ((data,travel) => {
     }
     return s;
   }
-  function restore(raw,fallback='baker') {
+  function decode(raw) {
     const count=n=>Number.isSafeInteger(n)&&n>=0;
     const tray=a=>Array.isArray(a)&&a.length===recipes.length&&a.every(count);
-    const freshSlot=()=>fresh(fallback);
     try {
       const stored=JSON.parse(raw);
       if(!stored||!count(stored.level)||stored.level<1||!count(stored.wins)||!count(stored.baked)||
-        stored.wins+stored.baked+1!==stored.level||stored.wins!==chapter(stored.level))return freshSlot();
+        stored.wins+stored.baked+1!==stored.level||stored.wins!==chapter(stored.level))return null;
       const s=stored.revision===undefined?upgrade(stored):stored;
       if(s.revision===2)travel.migrate(s);
-      if(s.revision!==3||!travel.valid(s,count)||!['baker','dresser'].includes(s.role)||!tray(s.bag)||
+      if(s.revision===3)Object.assign(s,township.init(s),{revision:4});
+      if(s.revision!==4||!travel.valid(s,count)||!township.valid(s,count)||!roles.includes(s.role)||!tray(s.bag)||
          ![s.xp,s.coatXp,s.toolXp].every(count)||!Number.isFinite(s.carry)||s.carry<0||s.carry>=50||!count(s.wait)||s.wait>4800||
          !Array.isArray(s.friends)||s.friends.length!==residents.length||!s.friends.every(count)||total(s.friends)!==s.baked||
          !['work','gate','fight','lost','won'].includes(s.mode)||
          s.auto!==true||!Number.isInteger(s.preferred)||s.preferred< -1||s.preferred>=recipes.length||
          !['','batch','power','speed'].includes(s.perk)||!count(s.help)||s.help>3||
          !Number.isFinite(s.progress)||s.progress<0||!Number.isFinite(s.boost)||
-         !craft(s).supplies.every(k=>count(s.pantry[k])))return freshSlot();
-      if(['fight','gate','lost'].includes(s.mode)!==(s.level%10===0))return freshSlot();
+         !craft(s).supplies.every(k=>count(s.pantry[k])))return null;
+      if(['fight','gate','lost'].includes(s.mode)!==(s.level%10===0))return null;
+      if(s.mode!=='work'&&(s.progress!==0||craft(s).supplies.some(k=>s.pantry[k]!==0)))return null;
       if(s.mode==='work'){
+        // Each fulfilled order pays at least two items. Older versions may carry
+        // extra stock from earlier days, but no version spends it before night.
+        if(total(s.bag)<2*((s.level-1)%10)||s.fight!==null)return null;
         const w=ticket(s);
-        if(s.progress>=w.length)return freshSlot();
+        if(s.progress>=w.length)return null;
         const items=w.supply.slice(0,Math.floor(s.progress/450));
-        if(!craft(s).supplies.every(k=>s.pantry[k]===items.filter(x=>x===k).length))return freshSlot();
+        if(!craft(s).supplies.every(k=>s.pantry[k]===items.filter(x=>x===k).length))return null;
       }else if(s.mode==='gate'){
-        if(total(s.bag)<12)return freshSlot();
+        if(total(s.bag)<12)return null;
       }else{
         const f=s.fight;
         if(!f||!tray(f.stock)||total(f.stock)<12||!count(f.hp)||!count(f.hearts)||!count(f.charge)||f.charge>3||
            ![0,1].includes(f.shield)||!Number.isFinite(f.shot)||!Number.isFinite(f.attack)||
            f.shot>3000||f.attack>30000||!count(f.max)||f.max<1||f.max>1000||f.hp>f.max||
-           ![1,2,3].includes(f.phase)||!count(f.echo)||f.echo>f.max||!count(f.rally)||f.rally>4)return freshSlot();
-        if(s.mode==='won'&&(s.level<=1||s.level%10!==1||f.hp!==0))return freshSlot();
-        if(s.mode==='lost'&&s.bag.some((n,i)=>n!==f.stock[i]))return freshSlot();
-        if(s.mode==='fight'&&(!f.hp||!f.hearts||s.bag.some((n,i)=>n>f.stock[i])))return freshSlot();
+           ![1,2,3].includes(f.phase)||!count(f.echo)||f.echo>f.max||!count(f.rally)||f.rally>4)return null;
+        if(s.mode==='won'&&(s.level<=1||s.level%10!==1||f.hp!==0))return null;
+        if(s.mode==='lost'&&s.bag.some((n,i)=>n!==f.stock[i]))return null;
+        if(s.mode==='fight'&&(!f.hp||!f.hearts||s.bag.some((n,i)=>n>f.stock[i])))return null;
       }
       return s;
-    }catch{return freshSlot();}
+    }catch{return null;}
   }
-  return {mail:travel.mail,chooseMail:travel.chooseMail,seals:travel.seals,port:travel.port,ports:travel.ports,book:travel.book,next:travel.next,allies,befriend,countFor,advance,MAX_GAP,bonuses,craft,residents,rank,recipes,staples,fresh,total,chapter,order,work,bake,step,boss,begin,nextAmmo,special,continueShift,assist,restore};
-})(typeof module!=='undefined'?require('./town.js'):town,typeof module!=='undefined'?require('./crossing.js'):crossing);
+  function restore(raw,fallback='baker'){
+    return decode(raw)??fresh(fallback);
+  }
+  return {projects:township.projects,built:township.built,settled:township.settled,target:township.target,focus:township.focus,
+    roles,decode,mail:travel.mail,chooseMail:travel.chooseMail,seals:travel.seals,port:travel.port,ports:travel.ports,book:travel.book,next:travel.next,allies,befriend,countFor,advance,MAX_GAP,bonuses,craft,residents,rank,recipes,staples,fresh,total,chapter,order,work,bake,step,boss,begin,nextAmmo,special,continueShift,assist,restore};
+})(typeof module!=='undefined'?require('./town.js'):town,typeof module!=='undefined'?require('./crossing.js'):crossing,
+   typeof module!=='undefined'?require('./commons.js'):commons);
 if(typeof module!=='undefined') module.exports=bakery;

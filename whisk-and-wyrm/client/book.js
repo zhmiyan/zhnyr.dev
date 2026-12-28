@@ -5,7 +5,7 @@ const ledger = ((g)=>{
   const button=(cmd,label,cls='plain',arg='',extra='')=>`<button class="${cls}" data-cmd="${cmd}" data-arg="${arg}" ${extra}>${label}</button>`;
   const at=(n,cols=3,rows=2)=>`--x:${(n%cols)*100/(cols-1)}%;--y:${Math.floor(n/cols)*100/(rows-1)}%`;
   const sprite=(c,n)=>`<i aria-hidden="true" class="${c}${c==='monster'&&n>=6?' overseas':''}" style="${at(n%6)}"></i>`;
-  const icon=(n,role='baker')=>`<i aria-hidden="true" class="icon ${role}" style="${at(n,4,4)}"></i>`;
+  const icon=(n,role='baker')=>`<i aria-hidden="true" class="icon ${role==='wood'?'crafts':role}" style="${at(n,4,4)}"></i>`;
   const tabs=(cmd,labels,tab)=>`<div class="tabs">${Object.entries(labels).map(([key,label])=>button(cmd,label,'plain',key,`aria-pressed="${key===tab}"`)).join('')}</div>`;
   function inventory(s,tab='stock'){
     const role=g.craft(s), b=g.boss(s), needs=g.order(s.level,s.role)?.needs;
@@ -14,8 +14,9 @@ const ledger = ((g)=>{
       const items=role.supplies.map((k,i)=>`<div class="card">${icon(i,s.role)}<span class="cap">${k}<small>${needs?.[k]?`Order needs ${needs[k]}`:'Not needed'}</small></span><strong>${s.pantry[k]}</strong></div>`);
       return title+`<p>Each order uses its own materials. ${role.name} restocks automatically.</p><div class="cards">${items.join('')}</div>`;
     }
-    const items=role.goods.map(r=>button('equip',`${icon(8+r.id,s.role)}<span>${r.name}<small>${r.power+g.bonuses(s).damage} DMG · ${gifts[r.gift]}</small></span><strong>×${s.bag[r.id]}</strong>`,'card',r.id,`aria-pressed="${r.id===s.preferred}"`));
-    return title+`<p>${b.name} takes double damage from <b>${role.goods[b.weak].name}</b>. Pick a favorite to use first when stocked, or let ${role.name} decide.</p><div class="cards">${items.join('')}</div>`+
+    const items=role.goods.map(r=>button('equip',`${icon(8+r.id,s.role)}<span>${r.name}<small>${r.power+g.bonuses(s).damage+(s.mode==='fight'?s.fight.rally*8:0)} base · ${gifts[r.gift]}</small></span><strong>×${s.bag[r.id]}</strong>`,'card',r.id,`aria-pressed="${r.id===s.preferred}"`));
+    const rally=s.mode==='fight'?s.fight.rally:0;
+    return title+`${rally?`<p>Rally ${rally} · +${8*rally} damage included · −${5*rally} incoming</p>`:''}<p>${b.name} takes double damage from <b>${role.goods[b.weak].name}</b>. Pick a favorite to use first when stocked, or let ${role.name} decide.</p><div class="cards">${items.join('')}</div>`+
       button('equip',s.preferred<0?'Smart selection ✓':'Use smart selection','plain',-1,`aria-pressed="${s.preferred<0}"`);
   }
   function training(s){
@@ -27,10 +28,10 @@ const ledger = ((g)=>{
         <small>${r.current} / ${r.need} XP · ${source}</small></div></div>`;
     }
     const equipped=Object.entries(perks).map(([k,[name,desc]])=>button('perk',`${name}<small>${desc}</small>`,'plain',k,`aria-pressed="${k===s.perk}"`)).join('');
-    return stat(sprite('actor '+(s.role==='baker'?'pippa':'mina'),0),role.name,s.xp,`+${gains.damage} damage · ${gains.health} HP`,'Orders & raids')+
-      stat(sprite('prop',s.role==='baker'?3:5),role.tool,s.toolXp,`+${Math.round(100*(gains.speed-1))}% work speed`,'Orders & tune-ups')+
-      stat(s.role==='baker'?sprite('prop',4):icon(15,'dresser'),role.coat,s.coatXp,`${gains.armor} armor`,'Hits, blocks & deliveries')+
-      `<p>${role.specialty} Totals include perks and allies.</p>`+
+    return stat(sprite('actor '+role.name.toLowerCase(),0),role.name,s.xp,`+${gains.damage} damage · ${gains.health} HP`,'Orders & raids')+
+      stat(s.role==='wood'?icon(6,'wood'):sprite('prop',s.role==='baker'?3:5),role.tool,s.toolXp,`+${Math.round(100*(gains.speed-1))}% work speed`,'Orders & tune-ups')+
+      stat(s.role==='wood'?icon(7,'wood'):s.role==='baker'?sprite('prop',4):icon(15,'dresser'),role.coat,s.coatXp,`${gains.armor} armor`,'Hits, blocks & deliveries')+
+      `<p>${role.specialty} Totals include perks, allies and buildings.</p>`+
       (s.wins?`<h3>Shift perk</h3><div class="tabs perks">${equipped}</div>`:'<p class="sub">Beat the first raid to unlock perks. Tailwind equips automatically.</p>');
   }
   function village(s){
@@ -81,27 +82,60 @@ const ledger = ((g)=>{
       <p>Orders 3, 6 and 9 seal the letter. The courier delivers your choice automatically before each raid.</p>
       ${choices}<p class="sub">${locked?'Choose again when the next shift begins.':'Your choice stays on for future days. Supplies target the next boss’s weakness.'}</p>`;
   }
+  function commonsBoard(s,selected){
+    const next=g.target(s), active=g.projects[selected]||g.projects[next]||g.projects[5];
+    const finished=g.built(s,active.id), automatic=s.focus<0;
+    const lots=g.projects.map(p=>{
+      const done=g.built(s,p.id),n=s.construction[p.id];
+      const title=done?p.name:`${n}/${p.cost}`;
+      const state=done?'finished':next===p.id?'in-progress':'planned';
+      return button('lot',sprite('building',p.id)+`<span>${title}</span>`,`lot ${state}`,p.id,
+        `aria-pressed="${p.id===active.id}" aria-label="${p.name}: ${done?'built':title}"`);
+    }).join('');
+    const choice=finished?'<b class="complete">Built ✓</b>':
+      !automatic&&active.id===next?button('focus','Auto build','plain',-1):
+        button('focus',active.id===next?'Building':'Build next','plain',active.id,active.id===next?'disabled':'');
+    const hint=next<0?'All six buildings are open. The village still receives every delivery.':
+      `Next: ${g.projects[next].name}. After a win, spare stock builds the village and still trains your outfit.`;
+    return `<div class="district-title"><b>Hearthwick</b><small>${g.settled(s)}/6 built · ${s.goods} donated</small></div>
+      <div class="lots" role="group" aria-label="Village plots">${lots}</div>
+      <div class="plan"><div><h3>${active.name}</h3><p>${active.bonus}</p></div>${choice}</div>
+      <p class="sub">${finished?active.story:hint}</p>
+      <div class="tabs">${button('regulars','Neighbors')}${button('history','Shift log')}</div>`;
+  }
+  function history(s){
+    const rows=s.receipts.map(r=>{
+      const b=g.boss(r.boss*10+10);
+      const open=r.finished.map(i=>g.projects[i].name).join(', ');
+      return `<div class="receipt">${sprite('monster',r.boss)}<div><small>Night ${r.night} · ${r.retries} ${r.retries===1?'retry':'retries'}</small>
+        <b>${b.name}</b> · ${r.goods} donated<p>+${r.xp} XP · +${r.tool} tool · +${r.coat} outfit</p>
+        ${open?`<strong>Built: ${open}</strong>`:''}${r.partial?'<small>Since update</small>':''}</div></div>`;
+    });
+    return `<p>${g.craft(s).name} · Last five completed shifts</p>`+
+      (rows.join('')||'<p class="sub">Your first entry arrives the morning after a raid.</p>')+button('commons','Back to village');
+  }
   function journal(s,tab='gear',idx=g.ports.indexOf(g.port(s))){
     return tabs('journal',{gear:'Gear',town:'Village',allies:'Allies',atlas:'Atlas'},tab)+
-      (tab==='atlas'?atlas(s,idx):tab==='allies'?allies(s):tab==='town'?village(s):training(s));
+      (tab==='atlas'?atlas(s,idx):tab==='allies'?allies(s):tab==='town'?commonsBoard(s):training(s));
   }
-  function menu(s,home,speed,sound,store){
+  function menu(s,home,speed,sound,warning){
     const role=g.craft(s);
     const row=(title,cmd,label)=>`<div class="line"><b>${title}</b>${button(cmd,label)}</div>`;
     const fs=document.fullscreenEnabled?row('Display','fullscreen',document.fullscreenElement?'Exit fullscreen':'Fullscreen'):'';
-    return `<div class="line">${sprite('actor '+(s.role==='baker'?'pippa':'mina'),0)}<div class="name">${role.name} · ${role.job}<small>Stage ${s.level} · ${s.wins} raids cleared</small></div>${button('guide','Guide')}</div>
+    return `<div class="line">${sprite('actor '+role.name.toLowerCase(),0)}<div class="name">${role.name} · ${role.job}<small>Stage ${s.level} · ${s.wins} raids cleared</small></div>${button('guide','Guide')}</div>
       <div class="tabs">${button('inventory','Inventory')}${button('journal','Journal')}</div>
       ${row('Shift speed','speed',speed+'×')}${row('Sound effects','sound',sound?'On':'Off')}${fs}
       ${home?'':button('home','Home · switch shops','chunk')}
-      <p class="sub">${store?'Saves in this browser.':'Storage unavailable. Session only.'} ${home?'Each shop has its own save.':'Paused while this menu is open.'} · v0.3.0</p>
+      <p class="sub">${warning||'Saves in this browser.'} ${home?'Each shop has its own save.':'Paused while this menu is open.'} · v0.4.0</p>
       ${s.baked||s.progress?button('reset','Reset '+role.name+' only','danger'):''}`;
   }
   function guide(s){
     return `<p><b>One tap starts the shift.</b> Nine villagers arrive each day. Their orders stock the shop for the raid at every tenth stage. The character’s own level comes from XP, not stages.</p>
       <p><b>Watch the street.</b> A throw uses a real item. Every three throws, a burst does 4× damage and shields the next strike. ${g.craft(s).specialty} Near half health the boss summons an echo that catches throws. The shield stops damage, not the boss’s special effect. At low health it attacks faster.</p>
       <p><b>No babysitting.</b> Lose and your stock returns with a rally bonus. Win and leftover goods go to the village for outfit XP. Growth, perks and retries are automatic. Pick favorites in Inventory, or allies and perks in Journal.</p>
+      <p><b>Rebuild Hearthwick.</b> At dawn, extra stock goes to a building and also earns outfit XP. Use Village to direct the next deliveries, see your neighbors or read the last five shifts. Each shop has its own village.</p>
       <p><b>Starfall Crossing.</b> Tap the courier letter during work to choose your daily reward. Open the Atlas with the day sign. Clear the six village raids to sail for Pearl Quay; beat both bosses in each port to reveal its letter home. Collect all twelve stamps for return tickets.</p>
       <p><b>While you work.</b> Leave this tab open. Returning catches up to 8 hours of hidden play. Menus, Home and closing the page pause the shift. Use I for Inventory, J for Journal or Esc for Menu.</p>`+button('menu','Back to menu');
   }
-  return {mailbox,perks,button,at,icon,sprite,journal,menu,guide,inventory};
+  return {commonsBoard,village,history,mailbox,perks,button,at,icon,sprite,journal,menu,guide,inventory};
 })(bakery);

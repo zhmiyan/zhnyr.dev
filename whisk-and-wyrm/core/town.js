@@ -33,6 +33,22 @@ const town = (() => {
       ['Rose gown',{silk:2,lace:2,opal:2},14,'guard']
     ])
   };
+  const wood = {
+    name:'Rowan',job:'Woodmaker',shop:'The Copper Nest',tool:'Oak mallet',coat:'Hide apron',
+    burst:'Owl strike',specialty:'Every burst sends a clockwork owl past echoes for 12 direct damage.',
+    phases:['Gather','Shape','Polish','Pack'],
+    supplies:['timber','boards','gears','cord','resin','crystal'],
+    goods:compile([
+      ['Oak acorn',{timber:2,resin:1},7,'spark'],
+      ['Sailboat',{boards:1,timber:1,cord:1},8,'slow'],
+      ['Spin top',{timber:2,cord:1,resin:1},9,'pierce'],
+      ['Kite shield',{boards:2,gears:1,resin:1},10,'guard'],
+      ['Pocket owl',{timber:2,gears:2,crystal:1},11,'heart'],
+      ['Tin rabbit',{gears:2,timber:1,cord:1},12,'spark'],
+      ['Cuckoo clock',{boards:2,gears:2,crystal:1},13,'slow'],
+      ['Carousel',{timber:2,cord:2,crystal:2},14,'pierce']
+    ])
+  };
   const residents = [
     ['Pip','Postcat','I saved the sunny route for you.'],
     ['Clover','Florist','The bluebells finally opened!'],
@@ -69,6 +85,6 @@ const town = (() => {
     ['Queen Brûlée',3,'Honey sting','Royal lance',33,3150,'The hive has come for its tithe.'],
     ['The Layer King',2,'Candied fire','Crown inferno',36,3300,'The king demands the entire tray.']
   ];
-  return {baker,dresser,residents,visit,raids};
+  return {baker,dresser,wood,residents,visit,raids};
 })();
 if(typeof module!=='undefined') module.exports=town;

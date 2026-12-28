@@ -25,7 +25,7 @@ header button span{display:block}
 #guest-name{display:block;color:#9c2a42;font:700 1.16em/1 Pixel,monospace;margin-bottom:.14em}
 #speech.enter{animation:say .35s .34s steps(5) both}
 @keyframes say{from{opacity:0;translate:0 8px}to{opacity:1;translate:0 0}}
-#table{--size:var(--bench);--pos:var(--bench-x);bottom:calc(var(--floor) - 1.8%);height:calc(var(--bench) * .5);filter:drop-shadow(0 4px 0 #32142370)}
+#table{--size:var(--bench);--pos:var(--bench-x);bottom:calc(var(--floor) - .5%);height:calc(var(--bench) * .5);filter:drop-shadow(0 4px 0 #32142370)}
 #desk{position:absolute;bottom:-46%;left:0}
 #sample{position:absolute;left:50%;bottom:75%;width:31%;transform:translateX(-50%);filter:drop-shadow(0 2px 0 #49263b99);transition:scale .35s steps(5);transform-origin:bottom left}
 [data-station=shelf] #hero{left:calc(var(--maker-x) + var(--walk))}

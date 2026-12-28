@@ -45,7 +45,7 @@
   #controls button span:last-child:not(#bag-count){display:inline}
   #controls .icon{width:1.6em}
   header{font-size:clamp(14px,3.7vw,22px)}
-  #calendar{top:calc(100% + 10px);font-size:.96em;padding:.36em .6em .45em;min-height:2.8em;gap:.7em;white-space:nowrap}
+  #calendar{top:calc(100% + 10px);font-size:.96em;padding:.36em .6em .45em;min-height:max(44px,2.8em);gap:.7em;white-space:nowrap}
   #calendar .monster{width:2.3em}#steps i{height:.39em}
   #profile{padding:.48em .65em .56em .32em;gap:.37em;font-size:1.08em}
   #xp-text{font-size:.72em}

@@ -1,5 +1,14 @@
 # Whisk & Wyrm · roadmap
 
+## v0.4.0 · The Clockwork Village — browser
+
+Includes Starfall Crossing. The previous public version was v0.2.0.
+
+- [x] Add Rowan the Woodmaker, her workshop, six materials, eight products and an owl strike that bypasses the echo. Keep every shop’s inventory, village, history and XP independent.
+- [x] Build six permanent village projects from leftover stock without removing outfit XP. Allow one priority at a time, carry overflow, and record the five most recent shifts. Verify one morning pay-out only, nonblocking defaults, mobile plot selection, receipts, rotation and reloading with all plots built.
+- [x] Preserve unknown saves and independent disk comparisons even after a setting fails. Reject late tickets missing minimum stock and battles carrying materials. Settle elapsed time before pause and speed changes, make Esc open and close, protect the away summary across scene changes, display wall-clock attack warnings, identify the equipped ally and show rally damage in Inventory.
+- [x] Exercise all three shops to completion with no mandatory interaction. A rules sweep included 81 shop/perk/priority combinations through at least 36 wins each, automatic recovery, and capped catch-up. Browser tests used controlled time, simulated visibility, storage faults and touch emulation. Same-origin transitions from late v0.2.0 and v0.3.0 fights and victories preserved previous saves and continued after reload.
+
 ## v0.3.0 · Starfall Crossing — local milestone
 
 - [x] Carry the idle loop through Pearl Quay, Maple Hollow and Frostspire. Six new enemies and allies earn stamps on victory. A complete Atlas unlocks a single-use ticket for the following morning. Earlier saves retain the original rotation’s credits only.
@@ -31,4 +40,4 @@
 
 ## Later — not started
 
-Coder and Woodmaker remain design ideas. A desktop taskbar companion is a separate project; this browser release does not install or run one.
+Coder remains a design idea. A desktop taskbar companion is a separate project; this browser release does not install or run one.
