@@ -2,7 +2,7 @@
 
 Read this and [README](README.md) first. Keep this as the **one** progress file. From the repo root, check `git fetch origin main`, `git log --oneline origin/main -- shellbound`, `git status -sb` and `git log origin/main..HEAD`. Use milestone tags in commit subjects. Update this page alongside the work, verify the remote tree after each push, and drop obsolete notes.
 
-**Resume: Fireside Friends v1.4.0 live at `1d79225`.** [Play](https://zhnyr.dev/shellbound/) · [Push history](https://github.com/zhmiyan/zhnyr.dev/commits/main/shellbound/). Start new work from current `origin/main`. Saves use schema v5. Prior Wildflower Walks release: `cea9044`. Never downgrade to a reader that cannot open the live journals. Earlier Tidepost release: `272de57`.
+**Resume: Little Wanderers v1.5.0 live at `b2b1060`.** [Play](https://zhnyr.dev/shellbound/) · [Push history](https://github.com/zhmiyan/zhnyr.dev/commits/main/shellbound/). Start new work from current `origin/main`. Saves use schema v6. Prior Fireside release: `1d79225`. Prior Wildflower Walks release: `cea9044`. Never downgrade to a reader that cannot open the live journals. Earlier Tidepost release: `272de57`.
 
 ## First journey
 - [x] S1 · `da86204` Rules. Tested a first harvest → meal → new biome → picnic bench. One command engine, no server or renderer imports.
@@ -39,8 +39,10 @@ Read this and [README](README.md) first. Keep this as the **one** progress file.
 ## Little Wanderers · 1.5.0
 - [x] S21 · `39ede80` Journal v6, six free-roam fields, server-checked motion and rescues. Tested all 18 targets, a contested pickup, simultaneous guides, an escort disconnect, one-time rewards, passenger selection, boundaries and migration from a real Fireside journey.
 - [x] S22 · `1be6264` On-foot controls, map and Scout book. In the illustrated client tested blur, rotation, cancelling the stick, second-thumb whistle, leaving, rejoining and two guides moving independently while host acknowledgments were withheld. Edge labels yield to the controls in close-up.
-- [x] S23 · Six outdoor scenes, following baby snails and a passenger basket. Verified the 3D meadow with a solo rescue, the guest deck, movement replay, field projection, and disposal. Completed all 18 rescues in one fresh illustrated browser run, then equipped Aurora ribbon and verified it after reload. Checked the overview’s waypoint hit areas at nine viewport sizes.
-- [ ] S24 · Check archive, snapshot journals, release while empty, verify live play and push history.
+- [x] S23 · `a25b2e1` Six outdoor scenes, following baby snails and a passenger basket. Verified the 3D meadow with a solo rescue, the guest deck, movement replay, field projection, and disposal. Completed all 18 rescues in one fresh illustrated browser run, then equipped Aurora ribbon and verified it after reload. Checked the overview’s waypoint hit areas at nine viewport sizes.
+- [x] S24 · Clean archive at `b2b1060` reproduced the release with 87 tests passing. All 16 journals in the private pre-release snapshot upgraded and round-tripped. Switched while empty. Verified all 13 public files, the shelf link on desktop and an emulated phone, service version and a 3D solo rescue with Purl riding after reload. Two separate live profiles in illustrated mode split up, returned the family and restored both rewards. A second pair verified trading and departure. Local illustrated regression suite and two-finger cancellation and whistle checks passed. See linked history for the release ledger commit.
+
+**Later:** Try the thumb controls on physical devices and test twin WebGL views off the shared host. The compass aims directly; steer around obstacles. Finished families and passenger selections persist. Active searches are not saved across sessions.
 
 ## Decisions
 - Shared simulation, separate solo and online journals. Online clients send intent, never inventory. No account required. Never discard an unreadable save to start fresh.
