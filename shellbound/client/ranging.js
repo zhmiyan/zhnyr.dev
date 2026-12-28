@@ -8,10 +8,10 @@ export function cameraBox(width, height, point, wide) {
   const tilt = Math.sin(incline);
   const scale = wide
     ? Math.min(
-        (width - 50) / (border.x * 2 + 1),
-        (height - (height < 500 ? 119 : 207)) / ((border.z * 2 + 1) * tilt),
+        (width - 16) / (border.x * 2 + 1),
+        Math.max(128, height - (height < 500 ? 123 : 193)) / ((border.z * 2 + 1) * tilt),
       )
-    : Math.min(width / 10.8, height / 10.4, 95);
+    : Math.min(width / 9.1, height / 9.4, 98);
   const cx = width / 2 - (wide ? 0 : point.x) * scale,
     cy = height * (wide ? 0.49 : 0.5) - (wide ? 0 : point.z) * tilt * scale;
   return {

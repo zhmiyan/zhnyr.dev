@@ -144,7 +144,8 @@ body main#title {
   color: #ffefb5;
   font-size: 14px;
   padding: 6px 12px;
-  pointer-events: none;
+  pointer-events: auto;
+  border: 2px solid #fbe09c;
 }
 .range .bearing svg {
   stroke-width: 3;
@@ -418,5 +419,66 @@ body:has(canvas[data-roam]) .range :is(.ranger, .painted-land, .little-dot) {
   .range .pad {
     width: 84px;
     height: 84px;
+  }
+}
+
+.range .map-tip {
+  display: none;
+}
+.range[data-wide='true'] .where small {
+  font-size: 12px;
+}
+@media (max-aspect-ratio: 4/5) and (min-height: 600px) {
+  .range[data-wide='true'] .map-tip {
+    display: block;
+    position: absolute;
+    pointer-events: none;
+    left: 50%;
+    translate: -50% 0;
+    bottom: 18%;
+    font-size: 13px;
+    font-weight: 850;
+    color: #153d37;
+    background: #fff5d4;
+    border-radius: 18px;
+    padding: 7px 12px;
+    width: max-content;
+    max-width: 89vw;
+    text-align: center;
+  }
+  .range .pad:after {
+    content: 'Drag';
+    position: absolute;
+    bottom: -8px;
+    color: #fff2c9;
+    background: #24564d;
+    border: 1px solid #ffefb2;
+    padding: 2px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    pointer-events: none;
+  }
+  .range[data-walking='true'] .pad:after {
+    display: none;
+  }
+}
+@media (max-height: 400px) {
+  .range[data-wide='true'] .bearing {
+    visibility: hidden;
+  }
+  .range[data-wide='true'] .where svg {
+    height: 20px;
+    width: 20px;
+  }
+}
+
+.range button.bearing:disabled {
+  background: #134d40f5;
+  color: #ffefb5;
+  pointer-events: none;
+}
+@media (max-height: 400px) {
+  .range[data-wide='true'] .bearing {
+    display: none;
   }
 }

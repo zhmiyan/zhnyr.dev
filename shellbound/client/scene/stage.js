@@ -9,6 +9,7 @@ import {
   Vector2,
   MathUtils,
 } from 'three';
+import { habitat } from './habitat.js';
 import { campfire } from './campfire.js';
 import { wearsCharm } from './charm.js';
 import { clearing, frameAt } from './clearing.js';
@@ -95,17 +96,20 @@ export function mount(world, open) {
     dirty = true;
     const walk = lens?.dataset.lens === 'walk' ? current.walk : null;
     const camp = lens?.dataset.lens === 'camp';
-    const next = camp ? 'camp' : walk?.id;
+    const roam = lens?.dataset.lens === 'roam';
+    const next = roam ? 'roam' : camp ? 'camp' : walk?.id;
     if (next !== fieldId) {
       field?.dispose();
       field = null;
       fieldId = next;
       delete canvas.dataset.clearing;
       delete canvas.dataset.camp;
-      if (camp) field = campfire(kit.part);
+      delete canvas.dataset.roam;
+      if (roam) field = habitat(kit.part, current.roam.place);
+      else if (camp) field = campfire(kit.part);
       else if (walk) field = clearing(kit.part, walk);
     }
-    if (field) field.sync(camp ? current : walk);
+    field?.sync?.(camp ? current : walk);
     if (node) lensObserver.observe(node);
   }
   const observer = new ResizeObserver(resize);
@@ -133,6 +137,7 @@ export function mount(world, open) {
       h.hat,
       h.flowers ?? Object.keys(h.press),
       h.pet,
+      h.rider,
       wearsCharm(h),
       h.beds.map((b) => b && [b.id, b.ready <= now]),
     ];
@@ -168,12 +173,25 @@ export function mount(world, open) {
   function render(timestamp) {
     frame = requestAnimationFrame(render);
     const elapsed = timestamp - last;
-    if (document.hidden || !current || (!drag && elapsed < (still ? 100 : 30))) return;
+    const roaming = fieldId === 'roam';
+    if (
+      document.hidden ||
+      !current ||
+      (!drag && elapsed < (roaming && dirty ? 16 : still ? 100 : 30))
+    )
+      return;
     // Idle behind a page, but never suppress a new world state or a ripening bed.
     const reading = !!world.dataset.reading;
     if (!dirty && reading && !lens && Date.now() + offset < at) return;
     if (!dirty && lens && !drag && elapsed < 46) return;
-    if (!reading && !still && elapsed > 57 && !document.hidden && ratio > 0.62 && ++slow > 12) {
+    if (
+      (!reading || roaming) &&
+      !still &&
+      elapsed > 57 &&
+      !document.hidden &&
+      ratio > 0.62 &&
+      ++slow > 12
+    ) {
       ratio *= 0.82;
       slow = 0;
       resize();
@@ -191,9 +209,17 @@ export function mount(world, open) {
         dirty = true;
         return;
       }
-      field.frame(world.clientWidth, world.clientHeight, rect, time, still ? 1 : dt);
+      field.frame(
+        world.clientWidth,
+        world.clientHeight,
+        roaming ? lens.survey : rect,
+        time,
+        still ? 1 : dt,
+      );
       renderer.render(field.scene, field.camera);
-      if (fieldId === 'camp') canvas.dataset.camp = current.home.pet || 'guest';
+      if (roaming) {
+        canvas.dataset.roam = lens.survey.w.place;
+      } else if (fieldId === 'camp') canvas.dataset.camp = current.home.pet || 'guest';
       else canvas.dataset.clearing = current.walk.place;
       canvas.dataset.paint = 'ready';
       if (still) canvas.dataset.frames = ++paints;

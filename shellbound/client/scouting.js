@@ -40,7 +40,15 @@ export function scouting(lens, initial, send, draft, redraw) {
     dir = icon('arrow'),
     cue = el('span', '');
   const scoreboard = el('div', 'range-status', name, status),
-    compass = el('div', 'bearing', dir, cue);
+    compass = button(
+      '',
+      () => {
+        const next = objective(w, i, me);
+        if (next) aim(next);
+      },
+      'bearing',
+    );
+  compass.append(dir, cue);
   let skipTapUntil = 0;
   const guide = button(
     '',
@@ -106,7 +114,9 @@ export function scouting(lens, initial, send, draft, redraw) {
     n.firstChild.style.fill = color(b.shell);
     return n;
   });
+  const mapTip = el('span', 'map-tip');
   lens.append(
+    mapTip,
     land,
     flag,
     ...babies,
@@ -133,10 +143,15 @@ export function scouting(lens, initial, send, draft, redraw) {
     set(lens, 'towing', p.trail.length);
     set(lens, 'banked', w.safe.length);
     set(lens, 'pair', !!friend);
+    set(lens, 'walking', !!(keys.size || pointer || goal));
     set(lens, 'x', me.x.toFixed(3));
     set(lens, 'z', me.z.toFixed(3));
     set(lens, 'peerX', friend?.x ?? '');
     text(status, `${w.safe.length}/3 home · ${p.trail.length} following${friend ? ' · Duo' : ''}`);
+    text(
+      mapTip,
+      p.trail.length ? 'Tap Flag, then Bring home.' : 'Tap a name to walk. Whistle nearby.',
+    );
     const target = objective(w, i, me);
     const d = target ? distance(target, me) : Infinity,
       near = d <= reach;
@@ -153,13 +168,15 @@ export function scouting(lens, initial, send, draft, redraw) {
           ? 'Lead home'
           : 'Whistle',
     );
-    text(cue, target ? `${target.name} · ${Math.ceil(d)} m` : 'Your neighbor has the rest');
+    compass.disabled = !target;
+    text(cue, target ? `Go to ${target.name} · ${Math.ceil(d)} m` : 'Your neighbor has the rest');
     dir.style.visibility = target ? 'visible' : 'hidden';
     if (target)
       dir.style.transform = `rotate(${Math.atan2((target.z - me.z) * Math.sin(incline), target.x - me.x)}rad)`;
     const placeMarker = (n, obj, dist) => {
       const { left, top: y } = cam.project(obj),
-        top = y - (wide ? 10 : Math.min(55, cam.scale * 0.91));
+        top =
+          y - (wide ? Math.min(33, cam.scale * 0.52 + 13) : Math.min(87, cam.scale * 0.77 + 24));
       // A close-up can put a distant waypoint under the joystick or book. The overview
       // always leaves a band of clear ground between the two rows of controls.
       const corner =
@@ -349,6 +366,10 @@ export function scouting(lens, initial, send, draft, redraw) {
   }
   listen(window, 'blur', stop);
   listen(document, 'visibilitychange', stop);
+  const resize = new ResizeObserver(() => {
+    if (!closed) draw();
+  });
+  resize.observe(lens);
   listen(window, 'resize', draw);
   const clock = setInterval(() => update(performance.now()), 25);
   draw();
@@ -365,6 +386,7 @@ export function scouting(lens, initial, send, draft, redraw) {
       closed = true;
       clearInterval(clock);
       source.abort();
+      resize.disconnect();
       if (push) stop();
       else delete draft.pilot;
     },

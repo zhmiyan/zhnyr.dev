@@ -1,4 +1,5 @@
 import { charm } from './charm.js';
+import { passenger } from './hatchling.js';
 import { garland } from './blossoms.js';
 import { Group } from 'three';
 import { random } from './shapes.js';
@@ -99,6 +100,7 @@ export function village(parent, part, h, other, x, now) {
     }
   });
   const butterfly = garland(deck, part, h);
+  const rider = passenger(deck, part, h.rider);
   cottage(deck, part);
   garden(deck, part, h, now);
   let wheel;
@@ -124,6 +126,7 @@ export function village(parent, part, h, other, x, now) {
       pet.rotation.z = 0.12 * Math.sin(time * 3);
     }
     butterfly?.(time);
+    rider?.(time);
     if (wheel) wheel.rotation.z = time * 0.72;
   };
 }

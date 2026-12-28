@@ -38,8 +38,8 @@ Read this and [README](README.md) first. Keep this as the **one** progress file.
 
 ## Little Wanderers · 1.5.0
 - [x] S21 · `39ede80` Journal v6, six free-roam fields, server-checked motion and rescues. Tested all 18 targets, a contested pickup, simultaneous guides, an escort disconnect, one-time rewards, passenger selection, boundaries and migration from a real Fireside journey.
-- [x] S22 · On-foot controls, map and Scout book. In the illustrated client tested blur, rotation, cancelling the stick, second-thumb whistle, leaving, rejoining and two guides moving independently while host acknowledgments were withheld. Edge labels yield to the controls in close-up.
-- [ ] S23 · Six outdoor scenes, toddler procession, passenger, release art and paired rescue checks.
+- [x] S22 · `1be6264` On-foot controls, map and Scout book. In the illustrated client tested blur, rotation, cancelling the stick, second-thumb whistle, leaving, rejoining and two guides moving independently while host acknowledgments were withheld. Edge labels yield to the controls in close-up.
+- [x] S23 · Six outdoor scenes, following baby snails and a passenger basket. Verified the 3D meadow with a solo rescue, the guest deck, movement replay, field projection, and disposal. Completed all 18 rescues in one fresh illustrated browser run, then equipped Aurora ribbon and verified it after reload. Checked the overview’s waypoint hit areas at nine viewport sizes.
 - [ ] S24 · Check archive, snapshot journals, release while empty, verify live play and push history.
 
 ## Decisions

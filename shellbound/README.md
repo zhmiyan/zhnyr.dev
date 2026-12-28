@@ -76,6 +76,16 @@ Harvest a carrot from your starter garden, befriend Pip on the trail and return 
 
 Use `CHECK=camp` for a fresh solo friendship and `CHECK=bake` for the shared bowl and both independent reloads. `CHECK=fit` covers camp controls as well as garden and walk sizes. Use `CHROME` and `BASE` as above. The public version label and the service package should match.
 
+## Little Wanderers · v1.5.0
+
+**Roam** starts a search in Puddle’s current region. **Walk** still opens the flower puzzle. Use WASD, arrows, the thumb stick, or tap the ground. Tap the compass to head toward the nearest lost snail or the flag. **Map** (M) shows the whole field. Tapping a name walks toward it; steer around water and trees if blocked. Press **E** or **Whistle** within reach. Lead one or more followers to the gold flag and use **Bring home**. All three need to get back to finish. Close to return to your village and pick up the same search later in that session. Use **Scout book → Leave this search** to drop out deliberately. Unfinished searches do not survive the last player disconnecting.
+
+**Together:** make a bridge and open Roam. The second player chooses **Join search**. Each cat walks independently; the first whistle in range gets the follower. Players who led at least one baby back earn the family on completion. An idle spectator receives nothing. A departing guide releases unreturned followers, and replacements do not inherit credit. A first clear in each region adds two pearls and one star biscuit. Pick one little passenger under **Field journal → Scout book**. The basket needs no free furniture spot and leaves your current companion alone. Finish all six families to wear **Aurora ribbon** under Build → Shell dyes. Replays do not pay twice.
+
+`content/scouts.js` supplies map footprints, landmarks and stable passenger IDs. `core/stride.js` shares movement and collision between prediction and the server. Commands contain short, sequenced input batches; distance is bounded by a capped budget of elapsed server time, never a supplied position. Movement is transient. `core/scouts.js` owns pickup range, follower assignments, rewards and membership changes. Journal v6 adds only `rescues` and `rider` to v5. Peers see the selected rider, not the private collection. `client/ranging.js` replays unacknowledged movement plus unsent input. `client/scouting.js` keeps the controls mounted during motion. The 3D and illustrated views share one projection. Only the stage owns a WebGL context.
+
+Use `CHECK=scout` for a solo chase, rotation and passenger reload, `CHECK=scout-touch` for stick cancellation and two fingers, `CHECK=scout-pair` for simultaneous players and delayed local updates, `CHECK=families` for all six trips and an earned dye. `FLAT=1` runs the illustrated path. Set `QA_DPR` to lower buffer resolution without changing hit sizes; use bounded browser scopes on shared machines. Run the local paired check without `BASE` to withhold motion replies. No fault injection is used on the public URL.
+
 ## Operations
 
 [Play on zhnyr.dev](https://zhnyr.dev/shellbound/) · `deploy/nginx.conf` is scoped to this route; `deploy/shellbound.service` binds a room worker to loopback port 17981. `health` returns the installed server version and player count; do not restart occupied rooms for static changes.

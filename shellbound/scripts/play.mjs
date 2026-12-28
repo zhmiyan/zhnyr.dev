@@ -1,5 +1,5 @@
 import { fireside } from './fireside.mjs';
-import { scouts, scoutTouch } from './scouts.mjs';
+import { scouts, scoutTouch, allFamilies } from './scouts.mjs';
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 import { mkdirSync } from 'node:fs';
@@ -118,6 +118,7 @@ try {
   if (mode === 'all' || mode === 'relay') await relay();
   if (mode === 'motion') await motion();
   if (mode === 'fit') await smallFit();
+  if (mode === 'families') await allFamilies({ open, ready, panel, close, page, shot });
   if (mode === 'scout-touch') await scoutTouch({ open, ready, close, page });
   for (const id of ['scout', 'scout-pair'])
     if (mode === id || mode === 'all')
@@ -147,6 +148,7 @@ try {
       'fit',
       'scout',
       'scout-pair',
+      'families',
       'scout-touch',
       'camp',
       'bake',
@@ -850,9 +852,27 @@ async function smallFit() {
   ]) {
     await p.setViewportSize({ width, height });
     await fit(p);
-    for (const selector of ['#dock [data-panel=garden]', '#walk', '#camp']) {
+    for (const selector of ['#dock [data-panel=garden]', '#walk', '#camp', '#roam']) {
       await p.tap(selector);
       await p.waitForSelector('[data-lens]');
+      if (selector === '#roam') {
+        assert.equal(
+          await p.locator('button.bearing:enabled').count(),
+          1,
+          'compass can guide a player toward an off-screen snail',
+        );
+        await p.tap('#overview');
+        await p.waitForSelector('[data-wide=true]');
+        const covered = await p.locator('[data-waypoint]:visible').evaluateAll((nodes) =>
+          nodes
+            .filter((n) => {
+              const r = n.getBoundingClientRect();
+              return !n.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+            })
+            .map((n) => n.dataset.waypoint),
+        );
+        assert.deepEqual(covered, [], `map markers behind controls ${width}x${height}`);
+      }
       try {
         await fieldFit(p);
       } catch (e) {

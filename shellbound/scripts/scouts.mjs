@@ -210,6 +210,85 @@ export async function scoutTouch({ open, ready, close, page }) {
   await close(p);
   await openField(p);
   assert.equal(await p.getAttribute(field, 'data-towing'), '0');
+  await p.tap('button.bearing');
+  await p.waitForSelector('#guide[data-ready=pea]');
   await p.close();
   console.log('Touch steering, cancellation, two-finger whistle, leaving and replay OK');
+}
+
+// A fresh travel journal. Only ordinary controls and visible map pins, no seeded progress.
+export async function allFamilies({ open, ready, panel, close, page, shot }) {
+  const p = await open(940, 630, true);
+  p.setDefaultTimeout(11500);
+  await p.tap('#solo');
+  await ready(p);
+  await panel(p, 'garden');
+  for (const [slot, crop] of [
+    [0, 'corn'],
+    [1, 'berry'],
+  ]) {
+    await p.tap(`[data-act=harvest][data-slot="${slot}"]`);
+    await p.tap(`[data-act=plant][data-id=${crop}][data-slot="${slot}"]`);
+  }
+  await page(p, 'kitchen');
+  await p.tap('[data-act=cook][data-id=pie]');
+  await close(p);
+  const seen = new Set();
+  for (const place of ['meadow', 'lake', 'grove', 'peak', 'hollow', 'cove']) {
+    if (place !== 'meadow') {
+      await panel(p, 'map');
+      await p.tap(`[data-act=travel][data-id=${place}]`);
+      await p.waitForSelector(`#world[data-place=${place}]`);
+    }
+    if (place === 'lake') {
+      await panel(p, 'garden');
+      for (const slot of [0, 1]) await p.tap(`[data-act=harvest][data-slot="${slot}"]`);
+      await close(p);
+      await panel(p, 'fish');
+      await p.tap('[data-act=cast]');
+      await p.getByText('Reel in!', { exact: true }).tap();
+      await p.getByText('1 in your bag · 1 caught so far').waitFor();
+      await close(p);
+    }
+    await p.tap('#roam');
+    if (place !== 'meadow') await p.tap('[data-act=scout]');
+    await p.waitForSelector(field);
+    await p.tap('#overview');
+    const ids = await p
+      .locator('[data-waypoint]:not([data-waypoint=home])')
+      .evaluateAll((ns) => ns.map((n) => n.dataset.waypoint));
+    assert.equal(ids.length, 3);
+    for (const [j, id] of ids.entries()) {
+      seen.add(id);
+      await walkTo(p, id);
+      await p.tap('#guide');
+      await wait(p, '[data-towing="1"]');
+      await walkTo(p, 'home');
+      await p.waitForFunction(() => {
+        const { x, z } = document.querySelector('[data-lens=roam]').dataset;
+        return Math.hypot(+x, +z) < 0.1;
+      });
+      await p.tap('#guide');
+      if (j < 2) await wait(p, `[data-banked="${j + 1}"]`);
+    }
+    await p.waitForSelector(`[data-rescued=${place}][data-earned=true]`);
+    console.log(place, ids.join(', '));
+    if (place !== 'cove') await close(p);
+  }
+  assert.equal(seen.size, 18);
+  await page(p, 'dyes');
+  await p.tap('[data-act=dye][data-id=aurora]');
+  await p.reload();
+  await p.tap('#solo');
+  await ready(p);
+  await panel(p, 'shop');
+  await page(p, 'dyes');
+  await p.waitForSelector('[data-id=aurora]:disabled');
+  await close(p);
+  await p.tap('[aria-label="Field journal"]');
+  await page(p, 'scoutbook');
+  assert.equal(await p.locator('[data-act=rideAlong]').count(), seen.size);
+  await shot(p, 'full-book');
+  await p.close();
+  console.log('All 18 via UI, dye and journal retained');
 }
