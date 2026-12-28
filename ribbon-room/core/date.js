@@ -1,4 +1,5 @@
 import { find, encode, decode } from './studio.js';
+import { coastLines, unpackPin, seaEndings } from './coast.js';
 
 // Route keys and action IDs are persistent: old outfits and memories replay with the new cast.
 export const cast = {
@@ -129,22 +130,41 @@ function script(who,look,path) {
   return beats;
 }
 
+export function continueDate(origin,look) {
+  if (!origin || origin.from) return null;
+  const from=line(origin).end;
+  return from ? { ...beginDate(origin.who,look), from, previous:origin } : null;
+}
+
 export function line(run) {
+  if (run.from) {
+    const look=decode(run.outfit);
+    const top=[dyes[look.dye.tops],piecesByName[look.tops]].filter(Boolean).join(' ');
+    return coastLines(run,look,top,cast[run.who].name)[run.path.length];
+  }
   return script(run.who,decode(run.outfit),run.path)[run.path.length];
 }
 export function advance(run,action) {
   const beat = line(run);
   if (beat.end || typeof action !== 'string') return run;
-  if (beat.options ? !Object.hasOwn(beat.options,action) : action!=='next') return run;
+  if (beat.craft) {
+    if (!unpackPin(action)) return run;
+  } else if (beat.options ? !Object.hasOwn(beat.options,action) : action!=='next') return run;
   return {...run, path:[...run.path,action]};
 }
 
-function replayDate(saved) {
+function replayDate(saved,festivalOnly=false) {
   if (!Array.isArray(saved?.path) || saved.path.length>32 || typeof saved.who !== 'string') return null;
   const look = decode(saved.outfit);
   if (!look) return null;
   let run = beginDate(saved.who,look);
   if (!run) return null;
+  if (saved.from!==undefined) {
+    if (festivalOnly || !Object.hasOwn(keepsakes,saved.from)) return null;
+    const previous=replayDate(saved.previous,true);
+    run=continueDate(previous,look);
+    if (!run || run.from!==saved.from || run.who!==saved.who) return null;
+  }
   for (const action of saved.path) {
     const next = advance(run,action);
     if (next===run) return null;
@@ -158,12 +178,32 @@ export function readJournal(raw) {
   try { data=JSON.parse(raw); } catch { data=null; }
   const run = replayDate(data?.run);
   const endings = {};
-  for (const key of Object.keys(keepsakes)) {
+  for (const key of Object.keys({...keepsakes,...seaEndings})) {
     const entry = replayDate(data?.endings?.[key]);
     if (entry && line(entry).end === key) endings[key] = entry;
   }
   const valid = ['cover','dress','invite','memories'];
   if (run) valid.push('date');
+  const origin = replayDate(data?.ticket,true);
+  const ticket = origin && line(origin).end ? origin : null;
+  if (ticket) valid.push('departure');
   const screen = valid.includes(data?.screen) ? data.screen : 'cover';
-  return { screen, run, endings };
+  return { screen, run, endings, ticket };
+}
+
+export function transcript(run) {
+  return [...run.path,null].map((action,n)=>{
+    const {text,speaker,place,options}=line({...run,path:run.path.slice(0,n)});
+    const flowers=unpackPin(action);
+    const reply=flowers ? flowers.map(id=>find('bows',id).label).join(' · ') : options?.[action];
+    return {speaker,place,text,reply};
+  });
+}
+export const lineKey = ({speaker,place,text}) => [speaker,place,text].join('|');
+export function skipRead(run,seen) {
+  while (true) {
+    const beat=line(run);
+    if (beat.end || beat.craft || beat.options || !seen.has(lineKey(beat))) return run;
+    run=advance(run,'next');
+  }
 }

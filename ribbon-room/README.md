@@ -11,6 +11,16 @@ A short, original sapphic romance. You play a woman getting ready for a date wit
 - **Invitations** lets you resume the current date or start another one. Accepting another invitation replaces the in-progress date. Each route has three decisions and three possible endings. **Memories** keeps your first outfit and closing line for each discovered ending; **Dress again** returns to your wardrobe.
 - The separate local journal `ribbon-room:lanterns:1` stores a validated action history and encoded outfits. A refresh resumes your screen. No accounts, network saves, or changes to existing outfit codes. A shared outfit URL takes priority over the journal screen, but does not replace a date.
 
+## Chapter II · Two Seats to the Sea
+
+- Finish any festival date and select **Chapter II**. Returning players can open **Go on a date → Chapters** or **My chapters** on the title screen, then open a festival memory to continue that particular evening. Choosing a new date replaces the active conversation, not the archive. Each ending keeps its first saved version.
+- Dress again, then **Board train**. Your date recognizes that first outfit, even a different dye on the same top. **Trip info** takes you straight to the new flower clips under **Extras → Flowers** or lets you change plans. The six original extras are still under **Bows**.
+- Share the window seat or sit opposite her. Each earlier ending brings a different conversation onto the train. On the florist’s cart, choose a center flower, left and right blooms in order, then tap any position to revise. Repeats are allowed. Look for her favorite, or match your clip to open a special response. Every arrangement can finish the trip. There are four coast endings per woman in addition to the three festival endings per woman.
+- Use **Log** during a date to review and rewind. **Skip read** only appears on previously advanced lines and always stops at choices, the flower cart, changed dialogue and endings. Recent read lines use `ribbon-room:read:1` on this browser.
+- The camera at a festival ending and **Photo** at a seaside ending open a print with both women and your pet, if worn. Pick the backdrop, swap sides and caption the front. Tap **Read her note** on a seaside print to turn it over. **Save PNG** saves the face you’re viewing. The custom caption stays in the editor only. Reopen the original outfit and pin from either chapter in Memories.
+
+See [design notes and sources](DESIGN.md) for the research behind these interactions.
+
 ## Dressing room
 
 - Tap a category, then a piece. Dye is specific to that item and returns to the original color when you swap it. Hair includes the skin palette. Use **Remove** on Extras or Pets to go without. **Lock** keeps the selected rack intact on shuffle. The top controls undo, redo and restore the opening look.
@@ -29,12 +39,14 @@ npm ci --ignore-scripts
 npx playwright install chromium
 npm run test:browser
 npm run test:story
+npm run test:sea
 ```
 
 The first two commands require no npm dependencies. Open `dist/index.html` directly or serve the output on loopback. File URL storage depends on the browser. The browser tests use Playwright, take `BASE=https://zhnyr.dev/ribbon-room/` for the public route instead of the file, and accept `CHROMIUM_EXECUTABLE_PATH` for an existing executable and `QA_OUTPUT` for screenshots. Tests use fresh browser profiles.
 
 ## Editing
 
+- `core/coast.js`: train encounters, flower order, reactions, second endings and postcard text. `core/date.js` checks the original festival run before restoring a trip. Never recover a second chapter from a display name, outfit or ending label alone. `scripts/sea.mjs` tests this through actual play. The partner sprites are keyed by the original save IDs; alternate train looks are poses 2 and 3. `client/art.js` shares the flower compositor between the editing table, portrait and printed photo. Keep the Caveat OFL notice with the local handwriting font.
 - `core/date.js` reconstructs the current beat from a route, outfit, and past action IDs. Preserve the v1 action sequence or version the journal before adding steps. `client/story.js` and `story.css` handle the chapter, invitations, dialogue and memories. Backgrounds, alternate portraits and a gold ribbon divider use the same embedded asset pipeline as the wardrobe. Chapter typography: Cormorant Garamond (OFL).
 
 - `core/studio.js`: immutable outfit edits, wearable IDs, clue definitions and strict v1 decoding. Keep the rack order and IDs stable for earlier saves. To add a card, add an unused ID with an existing pet icon and three needs, for example `{id:'tour', title:'On tour', icon:'pup', needs:{tops:'moto', bottoms:'denim', scenes:'paris'}}`. The same rules drive the clue buttons, claim and restore checks.

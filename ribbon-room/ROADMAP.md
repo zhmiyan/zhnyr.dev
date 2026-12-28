@@ -16,7 +16,16 @@ The heroine and both love interests are women. Keep this true of character art, 
 
 ## Chapter checks
 
-Run `npm run test:story` after building. Cover all 16 paths in `npm test`; exercise both romantic leads and their alternate expressions, dialogue rewind, a saved reply, portrait and landscape layouts, shared-look entry and opening replay in the browser. Keep a real pre-chapter lookbook fixture outside the release for the migration check. Next possible addition: a new chapter that remembers the chosen ending, without changing Chapter I’s replay actions.
+Run `npm run test:story` after building. Cover all 16 paths in `npm test`; exercise both romantic leads and their alternate expressions, dialogue rewind, a saved reply, portrait and landscape layouts, shared-look entry and opening replay in the browser. Keep a real pre-chapter lookbook fixture outside the release for the migration check.
+
+## Chapter II · Two Seats to the Sea
+
+- [x] Start from any of the festival endings, dress again, and have the next date recognize a specific choice and what the heroine wore. No changes to Chapter I path IDs.
+- [x] Give both women a playable train trip with new clothes, a flower workshop, different choices, and distinct closings. Preserve slow-burn options.
+- [x] Put flowers in the wardrobe as well as the gift. Frame both women together in downloadable keepsakes using their actual outfits.
+- [x] Give replayers a conversation log and a shortcut for lines they already read. Check new and returning saves, desktop, touch, old links and the public shelf.
+
+`npm run test:sea` plays the festival to a real ending, continues to the train, changes a decision, remakes a pin, rotates a touch viewport, reloads a gifted corsage, and saves both sides of a paired print. Next: allow custom layouts to be kept in a local album, separately from first-earned story memories.
 
 ## Original release checks
 
