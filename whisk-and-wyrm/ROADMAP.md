@@ -1,5 +1,11 @@
 # Whisk & Wyrm · roadmap
 
+## v0.3.0 · Starfall Crossing — local milestone
+
+- [x] Carry the idle loop through Pearl Quay, Maple Hollow and Frostspire. Six new enemies and allies earn stamps on victory. A complete Atlas unlocks a single-use ticket for the following morning. Earlier saves retain the original rotation’s credits only.
+- [x] Add an illustrated Atlas, local work orders, mail seals and three selectable courier bonuses. Check both shops through the full voyage, ally selection, an Asterwing reload and a booked crossing on desktop and touch emulation.
+- This milestone is included in the next public update, not a separately deployed build.
+
 ## v0.2.0 · The Lantern Shift — browser
 
 **Critique of the unversioned release.** The kitchen was lovely, but nine nearly identical work cycles left the stage empty. A 30-minute rules run stopped on the level-10 gate with Auto enabled. Starting the fight manually just moved the stop to the victory prompt. Jamjaw lasted about seven seconds; leftovers accumulated without purpose. A stage counter was doing the job of an XP system.
@@ -25,4 +31,4 @@
 
 ## Later — not started
 
-Coder and Woodmaker remain design ideas. Further progression beyond the repeating six-boss cycle is open. A desktop taskbar companion is a separate project; this browser release does not install or run one.
+Coder and Woodmaker remain design ideas. A desktop taskbar companion is a separate project; this browser release does not install or run one.

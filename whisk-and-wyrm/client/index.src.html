@@ -7,8 +7,8 @@
   <title>Whisk &amp; Wyrm</title>
   <meta name="description" content="Run a magical bakery or a dress shop. Meet your neighbors, train your craft and fend off a hungry wyrm every night in this pixel idle RPG.">
   <meta property="og:title" content="Whisk &amp; Wyrm">
-  <meta property="og:description" content="The Lantern Shift · Two shops, six tiny allies and a village that keeps going while you work.">
-  <meta property="og:image" content="https://zhnyr.dev/whisk-and-wyrm/preview.jpg?v=0.2.0">
+  <meta property="og:description" content="Starfall Crossing · Two shops, twelve allies and a ferry to three new islands. Pick your craft and watch the voyage unfold.">
+  <meta property="og:image" content="https://zhnyr.dev/whisk-and-wyrm/preview.jpg?v=0.3.0">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext x='0' y='26' font-size='28'%3E%F0%9F%A5%90%3C/text%3E%3C/svg%3E">
   <style>@@CSS@@</style>
 </head>
@@ -18,7 +18,8 @@
   <div class="world" id="road" aria-hidden="true"></div>
   <div id="light" aria-hidden="true"></div><div id="motes" aria-hidden="true"></div>
   <div id="lobby">
-    <div class="mast"><h1>Whisk <em>&amp;</em> <span>Wyrm</span></h1><strong>The Lantern Shift</strong></div>
+    <div class="mast"><h1>Whisk <em>&amp;</em> <span>Wyrm</span></h1><strong>Starfall Crossing</strong></div>
+    <button class="wood" id="chart" data-cmd="journal" data-arg="atlas"><i class="souvenir" aria-hidden="true"></i>Atlas</button>
     <div class="choose" role="group" aria-label="Choose a shop. Each has its own save.">
       <button data-cmd="choose" data-arg="baker" aria-pressed="true">
         <i class="actor pippa" id="baker-art"></i>
@@ -34,7 +35,7 @@
       <button class="chunk primary" data-cmd="play" id="play"><i class="triangle"></i><span>Play</span></button>
       <button class="chunk" data-cmd="journal"><i class="icon" data-i="9"></i>Journal</button>
     </nav>
-    <div id="tip"></div><b class="version">v0.2.0</b>
+    <div id="tip"></div><b class="version">v0.3.0</b>
   </div>
   <div id="shift" hidden>
     <header>
@@ -42,7 +43,7 @@
         <i class="actor" id="face"></i>
         <span><b id="player"></b><span class="bar"><i id="xp"></i></span><small id="xp-text"></small></span>
       </button>
-      <button class="wood" id="calendar" data-cmd="journal" data-arg="town" aria-label="Day and village journal">
+      <button class="wood" id="calendar" data-cmd="journal" data-arg="atlas" aria-label="Day and ferry atlas">
         <span><b id="day"></b><span id="steps"></span></span><i class="monster" id="forecast"></i>
       </button>
       <nav id="controls" aria-label="Shop controls">
@@ -50,6 +51,9 @@
         <button class="wood" data-cmd="menu" aria-label="Menu"><i class="icon" data-i="7"></i><span>Menu</span></button>
       </nav>
     </header>
+    <button class="wood" id="mail" data-cmd="mailbox" aria-label="Courier contracts">
+      <i class="souvenir" style="--x:50%" aria-hidden="true"></i><span><b id="location"></b><small id="seals"></small></span>
+    </button>
     <div id="cast" aria-hidden="true">
       <div id="omen"><i class="monster"></i></div>
       <div id="line"></div>

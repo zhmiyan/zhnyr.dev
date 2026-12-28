@@ -8,6 +8,9 @@
   const bar=(id,value)=>{$(id).style.transform=`scaleX(${Math.max(0,Math.min(1,value))})`;};
   const cap=str=>str[0].toUpperCase()+str.slice(1);
   function tile(el,index,cols=3,rows=2){
+    if(el.classList.contains('monster')){
+      el.classList.toggle('overseas',index>=6);index%=6;
+    }
     if(el.dataset.pose===String(index))return;
     el.dataset.pose=index;
     el.style.setProperty('--x',`${(index%cols)*100/(cols-1)}%`);
@@ -20,7 +23,7 @@
     spark.style.cssText=`left:${i*53%98}%;top:${17+i*13%67}%;animation-delay:-${i*7%41/10}s;animation-duration:${4+i%5}s`;
     $('motes').append(spark);
   }
-  const key='whisk-and-wyrm:v2:', old='whisk-and-wyrm:v1';
+  const key='whisk-and-wyrm:v3:', prior='whisk-and-wyrm:v2:', old='whisk-and-wyrm:v1';
   let store=true, home=true, sound=false, speed=1, clock=0, hitUntil=0, last=Date.now(), saved=last;
   let lastView='', lastPhase='', lastStats='', hiddenAt=null;
   const cache=new Map();
@@ -29,13 +32,13 @@
   function load(role){
     const encoded=read(key+role), cached=cache.get(role);
     if(cached&&(!store||cached.encoded===encoded))return cached.state;
-    const state=g.restore(encoded??(role==='baker'?read(old):null),role);
+    const state=g.restore(encoded??read(prior+role)??(role==='baker'?read(old):null),role);
     const slot={encoded,state:state.role===role?state:g.fresh(role)};
     cache.set(role,slot);return slot.state;
   }
-  let s=load(read(key+'selected')==='dresser'?'dresser':'baker');
-  speed=(read(key+'speed')??read(old+':speed'))==='2'?2:1;
-  sound=(read(key+'sound')??read(old+':sound'))==='true';fx.setSound(sound);
+  let s=load((read(key+'selected')??read(prior+'selected'))==='dresser'?'dresser':'baker');
+  speed=(read(key+'speed')??read(prior+'speed')??read(old+':speed'))==='2'?2:1;
+  sound=(read(key+'sound')??read(prior+'sound')??read(old+':sound'))==='true';fx.setSound(sound);
   function save(){
     saved=Date.now();
     const slot=cache.get(s.role);
@@ -61,17 +64,19 @@
   function milestone(scene,b){
     const c=g.craft(s),won=scene==='won',lost=scene==='lost';
     const title=won?`${b.name} defeated!`:lost?'Regrouping…':`${b.name} arrives!`;
-    const copy=won?(s.wins<=g.allies.length?`${g.allies[b.id][0]} joined! ${g.allies[b.id][1]}`:`${g.total(s.bag)} goods delivered to the village.`):
+    const copy=won?(s.stamps[b.id]===1?`${g.allies[b.id][0]} joined! ${g.allies[b.id][1]}`:`${g.total(s.bag)} goods delivered to ${g.port(s).name}.`):
       lost?'Stock restored. Rally strengthens your next try.':`${c.goods[b.weak].name} deals double damage.`;
+    const onward=g.port({route:g.next(s)});
+    const ship=won&&onward!==g.port(s)?`<b class="crossing">${ledger.sprite('souvenir',0)} Next stop: ${onward.name}</b>`:'';
     const symbol=won?ledger.sprite('monster',b.id):lost?ledger.sprite('prop',2):ledger.icon(b.weak+8,s.role);
-    $('milestone').innerHTML=`${symbol}<div><small>${won?'Victory · +50 XP · +40 gear XP':lost?'Rally · retry':'Night raid · stage '+s.level}</small><h2>${title}</h2><p>${copy}</p></div>
+    $('milestone').innerHTML=`${symbol}<div><small>${won?'Victory · +50 XP · +40 gear XP':lost?'Rally · retry':'Night raid · stage '+s.level}</small><h2>${title}</h2><p>${copy}</p>${ship}</div>
       <div class="count"><small>${won?'Next day':lost?'Retry':'Auto start'}</small><b id="wait"></b></div>`;
   }
   function ticket(w,b){
     const {job}=w,v=job.visit,c=g.craft(s), clerk=g.residents[v.guest];
     text('order-label',`Order ${job.slot+1}/9 · ${v.title}`);
     text('recipe',`${job.name} ×${g.countFor(s,job)}`);
-    text('pay',`+${v.xp} XP`);text('training',`+${v.tools} tool XP`);
+    text('pay',`+${v.xp} XP`);text('training',`+${v.tools+(s.ally===8?3:0)} tool XP`);
     text('guest-name',clerk.name);
     text('dialogue',job.slot===8?`${b.name} is at the gate!`:s.friends[v.guest]===3?clerk.greeting:v.line);
     tile($('visitor'),v.guest);tile($('desk'),s.role==='baker'?0:1);
@@ -90,8 +95,9 @@
     const arena=!['home','work'].includes(scene), raid=scene==='fight', win=scene==='won';
     stage.dataset.scene=scene;stage.dataset.role=s.role;stage.classList.toggle('arena',arena);
     show('lobby',home);show('shift',!home);
+    stage.dataset.port=home?'title':g.port(s).key;
     if(home){stage.dataset.time='Morning';homeView();return;}
-    const level=win?s.level-1:s.level,day=g.chapter(level)+1,b=g.boss(level),w=arena?null:g.work(s);
+    const level=win?s.level-1:s.level,day=g.chapter(level)+1,b=g.boss(s),w=arena?null:g.work(s);
     const time=arena?'Night':w.job.visit.time;
     stage.dataset.time=time;stage.dataset.road=day%2?'street':'hill';
     stage.dataset.event='';stage.dataset.phase='';
@@ -101,6 +107,9 @@
     show('ally',s.ally>=0);if(s.ally>=0)tile($('ally').firstElementChild,s.ally);
     text('day',`Day ${day} · ${time}`);
     $('steps').innerHTML=Array.from({length:9},(_,i)=>`<i class="${i<(level-1)%10?'lit':''}"></i>`).join('');
+    show('mail',!arena);
+    text('location',g.port(s).name);
+    text('seals',`${g.mail[s.mail][0]} · ${g.seals(s)}/3`);
     show('task',!arena);show('speech',!arena);show('health',raid);show('combat',raid);
     show('milestone',arena&&!raid);show('warning',false);show('shield',false);show('echo',false);
     if(!arena)ticket(w,b);
@@ -138,7 +147,7 @@
     if(step===3)text('dialogue',w.job.slot===8?'Run!':w.job.slot===3?'Fair and square!':'Thank you, '+c.name+'!');
   }
   function drawFight(){
-    const f=s.fight, b=g.boss(s.level), hp=g.bonuses(s).health, c=g.craft(s);
+    const f=s.fight, b=g.boss(s), hp=g.bonuses(s).health, c=g.craft(s);
     const phase=f.echo?'echo':String(f.phase);
     if(lastPhase!==phase){
       lastPhase=stage.dataset.phase=phase;
@@ -171,19 +180,19 @@
   }
   function openPanel(title,html,back=true){
     const active=document.activeElement, same=panel.open&&$('panel-title').textContent===title;
-    const top=same?panel.scrollTop:0;
+    const top=same?pages.scrollTop:0;
     const id=active?.dataset.cmd, arg=active?.dataset.arg;
     stage.classList.add('paused');text('panel-title',title);
     pages.innerHTML=html+(back?ledger.button('close',home?'Back':'Resume','chunk primary'):'');
     if(!panel.open)panel.showModal();
     const focus=same&&[...pages.querySelectorAll('button')].find(b=>b.dataset.cmd===id&&b.dataset.arg===arg&&!b.disabled);
-    (focus||$('close')).focus({preventScroll:true});panel.scrollTop=top;
+    (focus||$('close')).focus({preventScroll:true});pages.scrollTop=top;
   }
   function closePanel(){
     panel.close();stage.classList.remove('paused');last=Date.now();
   }
   function menu(){openPanel('Menu',ledger.menu(s,home,speed,sound,store));}
-  function journal(tab){openPanel('Journal',ledger.journal(s,tab));}
+  function journal(tab,idx){openPanel('Journal',ledger.journal(s,tab,idx));}
   function inventory(tab){openPanel('Inventory',ledger.inventory(s,tab));}
   function command(cmd,arg){
     if(!save())return;
@@ -204,6 +213,13 @@
         promise.catch(()=>openPanel('Display','<p>Fullscreen unavailable here.</p>'));break;
       }
       case 'journal':journal(arg||'gear');break;
+      case 'pin':journal('atlas',Number(arg));break;
+      case 'book':if(g.book(s,Number(arg)))journal('atlas',s.booking<0?undefined:s.booking);break;
+      case 'mailbox':openPanel('Courier',ledger.mailbox(s));break;
+      case 'mail':if(g.chooseMail(s,arg)){
+        text('seals',`${g.mail[s.mail][0]} · ${g.seals(s)}/3`);
+        openPanel('Courier',ledger.mailbox(s));
+      }break;
       case 'inventory':inventory(arg||'stock');break;
       case 'equip':{
         const n=Number(arg);

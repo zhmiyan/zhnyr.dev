@@ -6,7 +6,7 @@ const {resolve}=require('node:path');
 const g=require('../core/bakery.js');
 const base=process.env.BASE||pathToFileURL(resolve(__dirname,'../dist/index.html')).href;
 const errors=[];
-const key='whisk-and-wyrm:v2:';
+const key='whisk-and-wyrm:v3:';
 async function launch(browser,touch){
   const ctx=await browser.newContext({viewport:touch?{width:390,height:844}:{width:1280,height:720},
     isMobile:touch,hasTouch:touch,reducedMotion:touch?'reduce':'no-preference'});
@@ -29,7 +29,7 @@ async function launch(browser,touch){
     const link=page.locator('a[href="/whisk-and-wyrm/"]');assert.equal(await link.count(),1);
     await link.click();await page.waitForURL(base);
   }else await page.goto(base,{waitUntil:'domcontentloaded'});
-  assert.equal(await page.locator('.version').innerText(),'v0.2.0');
+  assert.equal(await page.locator('.version').innerText(),'v0.3.0');
   await page.evaluate(()=>document.fonts.ready);
   return {ctx,page,click,save,scene,move,view};
 }
