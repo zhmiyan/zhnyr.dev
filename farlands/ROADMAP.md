@@ -1,5 +1,11 @@
 # Farlands · release ledger
 
+## v0.2.0 · Footfall
+
+Local gates: hold inbound frames and observe the actual rendered pivot and camera walking before replies; change direction, stop, cancel and blur. Check identical paths, collision, short taps, capped movement, stale acknowledgements, bounded queues, lag, lost receipt and same-cookie recovery. Check the old collection, multiplayer visibility and extension fixture. See README for reproducible commands. A passing synthetic test does not guarantee a particular device's frame rate.
+
+Deployment: use a quiet window for the protocol change, verify a SQLite online backup, keep the previous target and client assets, verify the public health revision and open via the homepage. Next: compare feel on a physical phone and a real player connection before tuning the interpolation delay.
+
 ## v0.1.0 · Windmill Vale
 
 Acceptance gates: native modules; two browsers can see each other and contend for one harvest; crossing a chunk does not create a new world; gathering advances mastery; a second consumable works via data only; rejoining restores personal progress and the shared plant timers. Inspect first/third person, touch, keyboard, bag, errors and release paths.

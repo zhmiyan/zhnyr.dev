@@ -3,6 +3,9 @@ import { validate } from '../core/harvest.js';
 import { interfaceFor } from './hud.js';
 import { bind } from './controls.js';
 import { createView } from './view.js';
+import { predictor } from './predict.js';
+import { peers } from './peers.js';
+import { connect } from './session.js';
 
 const $ = (id) => document.getElementById(id);
 $('retry').onclick = () => location.reload();
@@ -16,81 +19,134 @@ function fail(message) {
   document.body.dataset.ready = 'no';
 }
 async function start() {
-  const book = validate(vale);
-  const view = createView($('field'), book);
+  const book = validate(vale),
+    view = createView($('field'), book);
   if (!view)
     return fail(
       'This valley needs WebGL 2. Enable hardware acceleration or try a different browser.',
     );
-  let state,
-    last = 0,
-    painted = false,
-    stopped = false,
-    reason = 'The trail went quiet. Reconnect to your save.';
   const response = await fetch('./session', { method: 'POST', signal: AbortSignal.timeout(12000) });
   if (!response.ok) return fail('The valley is unavailable. Please try again in a moment.');
-  const url = new URL('./socket', location.href);
-  url.protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
-  const socket = new WebSocket(url);
-  const deadline = setTimeout(() => {
-    if (!state) {
-      reason = 'Connection timed out. Check cookies and retry.';
-      socket.close();
-    }
-  }, 16000);
-  const send = (message) => {
-    if (socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify(message));
-  };
-  const ui = interfaceFor(book, send, view.sites),
-    controls = bind(view.canvas, { send, ...ui });
-  ui.setClear(controls.clear);
-  view.canvas.addEventListener('webglcontextlost', () => {
-    reason = 'Graphics paused. Reopen your saved trail.';
-    socket.close();
+  let state,
+    local,
+    remote,
+    last = 0,
+    running = false,
+    paused = true,
+    request = null,
+    frameID;
+  const ui = interfaceFor(book, act, view.world.sites);
+  const controls = bind(view.canvas, {
+    ...ui,
+    drive: (axis) => {
+      if (!paused) local.input(axis, performance.now());
+    },
   });
-  socket.onclose = () => {
-    clearTimeout(deadline);
-    stopped = true;
+  ui.setClear(controls.clear);
+  // The movement timer is independent of frame rate. Do not let a slow draw postpone a stop or a pickup.
+  const timer = setInterval(() => {
+    if (!paused && !document.hidden) controls.motion();
+  }, 25);
+  function pause(message) {
+    paused = true;
+    local?.halt();
     controls.clear();
-    fail(reason);
-  };
-  socket.onmessage = (e) => {
-    const packet = JSON.parse(e.data);
-    if (packet.type === 'busy')
-      reason = 'Your traveler is already here. Close the other tab before rejoining.';
-    else if (packet.type === 'full') reason = 'The vale is full. Come back in a little while.';
-    else if (packet.type === 'state') {
-      if (!state) {
-        clearTimeout(deadline);
-        requestAnimationFrame(frame);
-      }
-      state = packet;
-      ui.refresh(state);
-    } else ui.event(packet);
-  };
-  function frame(time) {
-    if (stopped) return;
-    const dt = Math.min(0.15, (time - last) * 0.001);
-    last = time;
-    try {
-      controls.turn(dt);
-      const info = view.draw(state, controls.state, dt, time, ui.getTarget());
-      ui.draw(info, controls.state.yaw);
-      document.body.dataset.camera = info.first ? 'first' : 'third';
-      if (!painted) {
-        $('hud').hidden = false;
-        $('loading').hidden = true;
-        painted = true;
-        document.body.dataset.ready = 'yes';
-      }
-      requestAnimationFrame(frame);
-    } catch (error) {
-      console.error(error);
-      reason = 'The valley could not render. Try a reload.';
-      socket.close();
+    $('connection').textContent = message;
+    $('connection').hidden = false;
+  }
+  function finish(message) {
+    paused = true;
+    running = false;
+    clearInterval(timer);
+    cancelAnimationFrame(frameID);
+    connection.stop();
+    controls.clear();
+    if (message) fail(message);
+  }
+  function act(command) {
+    if (paused || !state || request) return;
+    // TCP preserves this order. The server resolves interaction range after the final walk slice.
+    local.beforeAction(performance.now());
+    if (connection.send(command)) {
+      request = command;
+      ui.waiting(request);
     }
   }
-  window.addEventListener('pagehide', () => socket.close());
+  const connection = connect({
+    onFail: finish,
+    onPause: pause,
+    onLatency: (ms) => {
+      $('network').textContent = `Round trip · ${ms} ms`;
+    },
+    onState(packet, now, fresh) {
+      if (fresh) {
+        local = predictor(view.world, connection.send);
+        remote = peers();
+        request = null;
+        ui.waiting(null);
+      }
+      if (!local.accept(packet, now)) return;
+      if (paused) controls.clear();
+      paused = false;
+      $('connection').hidden = true;
+      state = packet;
+      remote.push(packet, now);
+      ui.refresh(packet, local.position());
+      if (!running) {
+        running = true;
+        frameID = requestAnimationFrame(frame);
+      }
+    },
+    onEvent(packet) {
+      request = null;
+      ui.waiting(null);
+      ui.event(packet);
+      if (state) ui.target(local.position());
+    },
+  });
+  view.canvas.addEventListener('webglcontextlost', () =>
+    finish('Graphics paused. Reopen your saved trail.'),
+  );
+  function frame() {
+    if (!running) return;
+    const time = performance.now(),
+      dt = Math.min(0.15, (time - last) * 0.001);
+    last = time;
+    try {
+      if (!paused) controls.turn(dt);
+      const pose = local.sample(time);
+      const visible = {
+        ...state,
+        me: { ...state.me, pos: pose.pos },
+        angle: pose.angle,
+        moving: pose.moving,
+        others: remote.sample(time),
+      };
+      const info = view.draw(
+        visible,
+        controls.state,
+        dt,
+        time,
+        ui.target(local.position()),
+        ui.reach(time),
+      );
+      ui.draw(info, controls.state.yaw, visible);
+      document.body.dataset.camera = info.first ? 'first' : 'third';
+      if ($('hud').hidden) {
+        $('hud').hidden = false;
+        $('loading').hidden = true;
+        document.body.dataset.ready = 'yes';
+      } else connection.painted();
+      frameID = requestAnimationFrame(frame);
+    } catch (error) {
+      console.error(error);
+      finish('The valley could not render. Try a reload.');
+    }
+  }
+  window.addEventListener('pagehide', () => {
+    controls.clear();
+    finish();
+  });
   window.addEventListener('pageshow', (e) => {
     if (e.persisted) location.reload();
   });

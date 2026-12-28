@@ -1,14 +1,13 @@
 const $ = (id) => document.getElementById(id);
 const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
 
-export function bind(canvas, { send, pick, toggle, announce }) {
+export function bind(canvas, { drive, pick, toggle, announce }) {
   const keys = new Set(),
     pointers = new Map();
   const state = { yaw: 0, pitch: 0.225, zoom: 4.8 };
   let pad = null,
     sx = 0,
     sz = 0,
-    walking = false,
     pinch = 0,
     dragged = false,
     warp = null;
@@ -108,7 +107,8 @@ export function bind(canvas, { send, pick, toggle, announce }) {
       x = e.clientX - box.x - box.width * 0.5,
       z = e.clientY - box.y - box.height * 0.5;
     const d = Math.max(34, Math.hypot(x, z));
-    steer(x / d, z / d);
+    if (Math.hypot(x, z) < 4) steer(0, 0);
+    else steer(x / d, z / d);
     motion();
   }
   stick.onpointerdown = (e) => {
@@ -127,7 +127,7 @@ export function bind(canvas, { send, pick, toggle, announce }) {
       }
     });
   const held = (k) => Number(keys.has(k));
-  function motion(force = false) {
+  function motion() {
     const x = held('KeyD') - held('KeyA') + sx,
       z = held('KeyS') - held('KeyW') + sz;
     const scale = Math.max(1, Math.hypot(x, z)),
@@ -135,9 +135,7 @@ export function bind(canvas, { send, pick, toggle, announce }) {
       s = Math.sin(state.yaw);
     const dx = clamp((c * x + s * z) / scale, -1, 1),
       dz = clamp((c * z - s * x) / scale, -1, 1);
-    const moving = dx !== 0 || dz !== 0;
-    if (moving !== walking || (moving && force)) send({ type: 'move', x: dx, z: dz });
-    walking = moving;
+    drive({ x: dx, z: dz });
   }
   function clear() {
     keys.clear();
@@ -149,6 +147,7 @@ export function bind(canvas, { send, pick, toggle, announce }) {
   }
   window.addEventListener('keydown', (e) => {
     if (e.ctrlKey || e.altKey || e.metaKey || e.repeat) return;
+    if (document.body.dataset.ready !== 'yes') return;
     if (e.code === 'KeyB') {
       toggle('items');
       return;
@@ -166,15 +165,20 @@ export function bind(canvas, { send, pick, toggle, announce }) {
   });
   addEventListener('blur', clear);
   document.addEventListener('visibilitychange', clear);
-  setInterval(() => motion(true), 90);
+  // Pointer lock can be lost via Esc without the tab losing focus.
+  document.addEventListener('pointerlockchange', () => {
+    if (!document.pointerLockElement) clear();
+  });
   return {
     state,
     clear,
+    motion,
     turn(dt) {
       look(
         (held('ArrowRight') - held('ArrowLeft')) * dt * 450,
         (held('ArrowDown') - held('ArrowUp')) * dt * 380,
       );
+      motion();
     },
   };
 }

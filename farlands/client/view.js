@@ -1,6 +1,7 @@
 import * as T from '../vendor/three.module.js';
 import { distance, crowned } from '../core/harvest.js';
-import { makeWorld, key, neighbors, height, mill } from '../world/terrain.js';
+import { streamCache } from './stream.js';
+import { makeWorld, key, height, mill } from '../world/terrain.js';
 import { landscape, berries, windmill, backdrop } from './scenery.js';
 import { traveler } from './traveler.js';
 import { dispose } from './shapes.js';
@@ -67,30 +68,34 @@ export function createView(host, book) {
   }
   new ResizeObserver(resize).observe(host);
   resize();
-  function stream(pos) {
-    if (key(pos.x, pos.z) === oldKey) return;
-    oldKey = key(pos.x, pos.z);
-    near = world.around(pos);
-    const wanted = new Set(neighbors(pos));
-    for (const [id, chunk] of live)
-      if (!wanted.has(id)) {
-        dispose(chunk.group);
-        live.delete(id);
-      }
-    for (const id of wanted) {
-      if (live.has(id)) continue;
+  const terrain = streamCache(
+    (id) => {
       const chunk = world.chunks.get(id),
         group = landscape(chunk),
         fruit = [];
       for (const s of chunk.sites) {
-        const item = book.items[book.plants[s.kind].item];
-        const mesh = berries(s, item);
+        const mesh = berries(s, book.items[book.plants[s.kind].item]);
         group.add(mesh);
         fruit.push([s.id, mesh]);
       }
       scene.add(group);
-      live.set(id, { group, fruit });
-    }
+      return { id, group, fruit };
+    },
+    (entry, shown) => {
+      entry.group.visible = shown;
+      if (shown) live.set(entry.id, entry);
+      else live.delete(entry.id);
+    },
+    (entry) => {
+      live.delete(entry.id);
+      dispose(entry.group);
+    },
+  );
+  function stream(pos) {
+    terrain.visit(pos);
+    if (key(pos.x, pos.z) === oldKey) return;
+    oldKey = key(pos.x, pos.z);
+    near = world.around(pos);
     host.dataset.chunk = oldKey;
   }
   function project(pos, top) {
@@ -99,9 +104,13 @@ export function createView(host, book) {
       return null;
     return { left: (point.x + 1) * 50, top: (1 - point.y) * 50 };
   }
-  function draw(state, controls, dt, now, spot) {
+  function draw(state, controls, dt, now, spot, reach) {
     focus(spot, now);
     const { me, number, others, delays } = state;
+    if (!oldKey) {
+      // First paint is behind the loading screen. Start with the whole foreground, including spawn seams.
+      for (let i = 0; i < 8; i++) terrain.visit(me.pos);
+    }
     stream(me.pos);
     for (const chunk of live.values()) for (const [id, f] of chunk.fruit) f.visible = !delays[id];
     for (const [id, model] of figures)
@@ -118,7 +127,7 @@ export function createView(host, book) {
       }
       const avatar = figures.get(p.number);
       avatar.model.visible = p.number === number ? !first : distance(me.pos, p.pos) > 0.48;
-      avatar.update(p.pos, p.angle, p.moving, p.crown, dt, now);
+      avatar.update(p.pos, p.angle, p.moving, p.crown, dt, now, p.number === number ? reach : 0);
     }
     const pivot = figures.get(number).model.position;
     const { yaw, pitch, zoom } = controls;
@@ -157,5 +166,5 @@ export function createView(host, book) {
     }
     return { near: near.sites, project, first };
   }
-  return { draw, canvas: renderer.domElement, sites: world.sites };
+  return { draw, canvas: renderer.domElement, world };
 }

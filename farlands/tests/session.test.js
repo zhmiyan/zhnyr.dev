@@ -38,6 +38,8 @@ async function pair(t) {
 
 test('two real clients: one shared bush, authoritative grants, saved bag, refusal of concurrent tab', async (t) => {
   const { join, base } = await pair(t);
+  const health = await (await fetch(base + 'health')).json();
+  assert.equal(health.version, '0.2.0');
   assert.equal(
     (
       await fetch(base + 'session', {
@@ -50,6 +52,8 @@ test('two real clients: one shared bush, authoritative grants, saved bag, refusa
   const a = await join(),
     b = await join();
   await Promise.all([a, b].map((c) => c.until((m) => m.type === 'state' && m.others.length === 1)));
+  a.send({ type: 'ping', nonce: 271 });
+  await a.until((m) => m.type === 'pong' && m.nonce === 271);
   const twin = await join(a.cookie);
   await twin.until((m) => m.type === 'busy');
   a.send({ type: 'pick', id: 'gate', xp: 9000 });
@@ -77,8 +81,22 @@ test('two real clients: one shared bush, authoritative grants, saved bag, refusa
   assert.equal((await back.until(match)).me.bag.sunberry, 1);
   back.send({ type: 'eat', id: 'sunberry' });
   await back.until((m) => m.type === 'state' && !m.me.bag.sunberry && m.me.stats.hunger > 60);
-  back.send({ type: 'move', x: 0, z: -1 });
-  await back.until((m) => m.type === 'state' && m.me.pos.z < 5);
+  for (let seq = 1; seq <= 6; seq++) {
+    await wait(44);
+    back.send({ type: 'walk', seq, spans: [[0, -1, 40]], stop: false });
+  }
+  await back.until((m) => m.type === 'state' && m.ack === 6 && m.me.pos.z < 5);
   await wait(850);
-  assert.ok(back.messages.filter(match).at(-1).me.pos.z > 1, 'stale movement expires');
+  const last = back.messages.filter(match).at(-1);
+  assert.equal(last.moving, false);
+  assert.ok(last.me.pos.z > 1, 'stale movement expires');
+  const peerView = await other.until(
+    (m) =>
+      m.type === 'state' &&
+      m.others.some((p) => p.number === last.number && p.pos.z === last.me.pos.z),
+  );
+  assert.ok(!('ack' in peerView.others[0]));
+  back.send({ type: 'walk', seq: 100, spans: [[1, 0, 99]], stop: false });
+  await back.until((m) => m.type === 'resync');
+  assert.equal(back.messages.filter(match).at(-1).ack, 6);
 });

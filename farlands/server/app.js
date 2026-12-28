@@ -57,7 +57,7 @@ export async function launch({
     if (path === base + 'health')
       return res
         .writeHead(200, { 'Content-Type': 'application/json' })
-        .end(JSON.stringify({ version: '0.1.0', revision }));
+        .end(JSON.stringify({ version: '0.2.0', revision }));
     if (path === base.slice(0, -1)) return res.writeHead(308, { Location: base }).end();
     view(path, res).catch((e) => {
       console.error('Read failed', e.message);
@@ -113,14 +113,20 @@ export async function launch({
           return ws.close(1007);
         }
         if (!command || typeof command !== 'object') return;
+        if (command.type === 'ping' && Number.isSafeInteger(command.nonce)) {
+          send(ws, { type: 'pong', nonce: command.nonce });
+          return;
+        }
+        if (command.type === 'move') return ws.close(1008, 'Refresh Farlands');
         try {
           const event = world.act(actor, command, now);
           if (event) {
-            send(ws, event);
             send(ws, world.snapshot(actor, now));
+            send(ws, event);
           }
         } catch (e) {
           console.error('Action failed', e.message);
+          if (command.type === 'walk') return ws.close(1011, 'Movement unavailable');
           send(ws, { type: 'error', message: 'Could not save. Try again.' });
         }
       });
@@ -137,7 +143,7 @@ export async function launch({
     const now = Date.now();
     n++;
     try {
-      world.tick(now, 0.05);
+      world.tick(now);
     } catch (e) {
       console.error('Checkpoint failed', e.message);
     }

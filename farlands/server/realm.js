@@ -1,12 +1,12 @@
 import { distance, drain, eat, forage, crowned } from '../core/harvest.js';
 import { makeWorld } from '../world/terrain.js';
+import { stride, walk } from './stride.js';
 
 export const capacity = 32;
-export function realm(book, store) {
+export function realm(book, store, clock = () => performance.now()) {
   const map = makeWorld(book),
     players = new Map(),
     delays = store.delays(Date.now());
-  const still = { x: 0, z: 0 };
   let serial = 0,
     lastSave = Date.now(),
     lastStats = Date.now();
@@ -15,10 +15,9 @@ export function realm(book, store) {
       id,
       number: ++serial,
       player,
-      axis: still,
+      stride: stride(clock()),
       angle: 0,
       moving: false,
-      stop: 0,
       next: 0,
     };
     players.set(id, actor);
@@ -29,17 +28,12 @@ export function realm(book, store) {
     players.delete(actor.id);
     store.save(actor.id, actor.player);
   }
-  function tick(now, dt) {
+  function tick(now) {
+    const at = clock();
     const advance = now - lastStats >= 1000,
       save = now - lastSave >= 10000;
     for (const actor of players.values()) {
-      if (now > actor.stop) actor.axis = still;
-      const axis = actor.axis;
-      actor.moving = !!(axis.x || axis.z);
-      if (actor.moving) {
-        actor.angle = Math.atan2(-axis.x, -axis.z);
-        actor.player.pos = map.step(actor.player.pos, axis, dt);
-      }
+      if (at >= actor.stride.until) actor.moving = false;
       if (advance) actor.player = drain(book, actor.player, 1);
       if (save) store.save(actor.id, actor.player);
     }
@@ -48,15 +42,13 @@ export function realm(book, store) {
     for (const [site, until] of delays) if (until <= now) delays.delete(site);
   }
   function act(actor, command, now) {
-    const { type, x, z, id } = command;
-    if (type === 'move') {
-      if (Number.isFinite(x) && Number.isFinite(z) && Math.abs(x) <= 1 && Math.abs(z) <= 1) {
-        actor.axis = { x, z };
-        actor.stop = now + 450;
-      }
+    const { type, id } = command;
+    if (type === 'walk') {
+      if (!walk(map, actor, command, clock())) return { type: 'resync' };
       return;
     }
-    if (typeof id !== 'string' || now < actor.next) return;
+    if (typeof id !== 'string' || !['pick', 'eat'].includes(type)) return;
+    if (now < actor.next) return { type: 'error', message: 'One moment — try again.' };
     let result;
     if (type === 'pick')
       result = forage(book, actor.player, map.lookup.get(id), delays.get(id) ?? 0, now);
@@ -92,6 +84,8 @@ export function realm(book, store) {
     }
     return {
       type: 'state',
+      ack: actor.stride.ack,
+      protocol: 2,
       now,
       me: actor.player,
       others,

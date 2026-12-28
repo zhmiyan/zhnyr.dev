@@ -54,7 +54,7 @@ async function device(width, height, touch = false) {
     window.WebSocket = class extends WebSocket {
       send(data) {
         const m = JSON.parse(data);
-        if (m.type !== 'move') actions.push(m);
+        if (m.type !== 'walk' && m.type !== 'ping') actions.push(m);
         super.send(data);
       }
       constructor(...args) {
@@ -140,14 +140,23 @@ async function run() {
   );
   console.log('two players, exclusive harvest, consume, camera, lock, reload OK');
   await a.keyboard.down('w');
-  await a.waitForFunction(() => snap.me.pos.z < -0.9, null, { polling: 30 });
+  await a.waitForFunction(
+    () =>
+      !document.querySelector('#pick').hidden &&
+      document.querySelector('#pick span').textContent === 'Pick Dewplum',
+    null,
+    { polling: 20 },
+  );
   await a.keyboard.up('w');
-  await a.waitForTimeout(400);
+  await a.waitForFunction(() => snap.me.pos.z < 0 && !snap.moving && snap.ack > 0);
+  const aid = await a.evaluate(() => snap.number);
+  await b.waitForFunction((id) => snap.others.some((o) => o.number === id && o.pos.z < 0), aid);
+  await a.waitForFunction(() => document.querySelector('#field').dataset.chunk === '0:-1');
   console.log('crossed seam', await a.evaluate(() => snap.me.pos));
   assert.equal(
     await a.locator('#pick span').textContent(),
     'Pick Dewplum',
-    'latest server position must update the interaction, even between rendered frames',
+    'the predicted and settled positions must both expose the correct interaction',
   );
   await a.keyboard.press('e');
   await a.waitForFunction(() => snap.me.bag.dewplum === 1);
@@ -156,14 +165,30 @@ async function run() {
     1,
   );
   await a.keyboard.down('w');
-  await a.waitForFunction(() => snap.me.pos.z < -8.3, null, { polling: 30 });
+  await a.waitForFunction(
+    () =>
+      !document.querySelector('#pick').hidden &&
+      document.querySelector('#pick span').textContent === 'Pick Bellpear',
+    null,
+    { polling: 20 },
+  );
   await a.keyboard.up('w');
-  await a.waitForTimeout(400);
   await a.keyboard.press('e');
   await a.waitForFunction(() => snap.me.found.length === 3);
   await a.waitForFunction(() => document.body.dataset.crown === 'yes');
   await shot(a, 'wreath');
   console.log('collection', await a.evaluate(() => [snap.me.found, snap.me.xp]));
+  await a.keyboard.down('s');
+  await a.waitForFunction(() => snap.me.pos.z > 0.25, null, { polling: 25 });
+  await a.keyboard.up('s');
+  await a.waitForFunction(
+    () => !snap.moving && document.querySelector('#field').dataset.chunk === '0:0',
+  );
+  await b.waitForFunction(
+    (id) => snap.others.some((o) => o.number === id && o.pos.z > 0 && !o.moving),
+    aid,
+  );
+  console.log('outward and return seam visible to both players');
   const num = await a.evaluate(() => snap.number);
   await a.close();
   await b.bringToFront();

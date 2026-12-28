@@ -83,11 +83,12 @@ export function traveler(number) {
   model.add(body, shade);
   let phase = 0,
     placed = false;
-  function update(pos, angle, moving, earned, dt, now) {
+  function update(pos, angle, moving, earned, dt, now, reach = 0) {
     const factor = placed ? 1 - Math.exp(-dt * 18) : 1;
     const p = model.position;
-    p.x += (pos.x - p.x) * factor;
-    p.z += (pos.z - p.z) * factor;
+    // Already predicted (local) or interpolated (remote); never ease the camera behind inputs.
+    p.x = pos.x;
+    p.z = pos.z;
     p.y = height(p.x, p.z);
     body.rotation.y +=
       Math.atan2(Math.sin(angle - body.rotation.y), Math.cos(angle - body.rotation.y)) * factor;
@@ -97,8 +98,9 @@ export function traveler(number) {
     const stride = moving ? Math.sin(phase) * 0.68 : 0;
     for (const { arm, leg, side } of limbs) {
       leg.rotation.x = side * stride;
-      arm.rotation.x = -side * stride * 0.72;
+      arm.rotation.x = -side * stride * 0.72 + reach * 1.2;
     }
+    body.rotation.x = -reach * 0.28;
     body.position.y = moving ? 0.072 * Math.abs(Math.sin(phase)) : 0.012 * Math.sin(now * 0.003);
   }
   return {

@@ -58,6 +58,22 @@ export function interfaceFor(book, send, sites) {
       $('bagmsg').textContent = '';
     }, 2900);
   }
+  let pending = null,
+    reachStart = -Infinity;
+  function waiting(command) {
+    pending = command;
+    if (command?.type === 'pick') reachStart = performance.now();
+    for (const button of document.querySelectorAll('[data-eat]')) {
+      const active = command?.type === 'eat' && command.id === button.dataset.eat;
+      button.disabled = !!command;
+      button.setAttribute('aria-busy', String(active));
+      button.textContent = active ? 'Eating…' : 'Eat';
+    }
+    $('pick').disabled = !!command;
+    $('pick').setAttribute('aria-busy', String(command?.type === 'pick'));
+    if (command?.type === 'pick') $('pick').lastElementChild.textContent = 'Picking…';
+    if (!command) lastTarget = undefined;
+  }
   function event(m) {
     if (m.type === 'error') announce(m.message);
     else if (m.ate) announce(`Ate a ${book.items[m.ate].name}`);
@@ -108,9 +124,10 @@ export function interfaceFor(book, send, sites) {
   }
   let goal;
   const item = (s) => book.plants[s.kind].item;
-  // Use the last accepted position, not where the camera happened to be last frame.
-  function interaction({ me, delays }) {
-    const d = (s) => distance(me.pos, s);
+  // Predict reach, never ownership. Check on input and snapshots even when renders are throttled.
+  let lastTarget;
+  function interaction({ me, delays }, pos) {
+    const d = (s) => distance(pos, s);
     const ripe = sites.filter((s) => !delays[s.id] && d(s) < 46).sort((a, b) => d(a) - d(b));
     const next = book.collection.goal
       .filter((id) => !me.found.includes(id))
@@ -118,18 +135,22 @@ export function interfaceFor(book, send, sites) {
       .find(Boolean);
     selected = ripe.find((s) => d(s) <= book.region.reach);
     goal = selected || next || ripe[0];
+    if (pending?.type === 'pick') return;
+    if (lastTarget === selected?.id && selected) return;
+    lastTarget = selected?.id;
     $('pick').hidden = !selected;
     if (selected)
       $('pick').lastElementChild.textContent = `Pick ${book.items[item(selected)].name}`;
   }
-  function refresh(state) {
-    interaction(state);
+  function refresh(state, pos) {
+    interaction(state, pos);
     snapshot = state;
     const { me, others } = state;
     const sig = JSON.stringify([me.name, me.bag, me.found]);
     if (previous !== sig) {
       previous = sig;
       renderBag(me);
+      if (pending) waiting(pending);
     }
     $('people').textContent = others.length ? `${others.length} nearby` : 'Online';
     for (const [id, s] of Object.entries(book.stats)) {
@@ -171,9 +192,7 @@ export function interfaceFor(book, send, sites) {
   $('pick').onclick = (e) => {
     if (e.pointerType !== 'touch') pick();
   };
-  function draw({ project, first }, yaw) {
-    if (!snapshot) return;
-    const { me, others } = snapshot;
+  function draw({ project, first }, yaw, { me, others }) {
     $('aim').hidden = !first;
     const d = (s) => distance(me.pos, s);
     const ahead = new Set();
@@ -221,7 +240,15 @@ export function interfaceFor(book, send, sites) {
     refresh,
     pick,
     toggle,
-    getTarget: () => selected,
+    target(pos) {
+      if (snapshot) interaction(snapshot, pos);
+      return selected;
+    },
+    waiting,
+    reach(now) {
+      const t = (now - reachStart) / 380;
+      return t >= 0 && t < 1 ? Math.sin(t * Math.PI) : 0;
+    },
     setClear(fn) {
       clear = fn;
     },
