@@ -6,6 +6,13 @@
 - **With friends:** **Online co-op → Create crew**. Friends select their classes and tap **Join** on the same page; the host selects **Launch shift**. No login or invite code. If a partner goes down, stand beside them to revive them. Gear and fares belong to the whole crew. The host chooses gear, shops and starts the next station. A local pause releases your controls, not the crew clock. If the host leaves, another keeper inherits the host role. Closing a tab releases its seat; mid-shift reconnect is not supported.
 - **Controls:** WASD / arrows to walk, Space / Shift to dash, hold J or the left mouse button to swing. Press **E** or tap your named skill to use it; seconds show the cooldown. Touch has a separate stick, Swing and Dash. Fullscreen and sound are optional; the same rules work in illustrated mode without WebGL.
 
+## Signal Lights · v1.2.0
+
+- **Read the floor.** A danger strip names the most urgent attack covering your keeper. Step out of a flare, sidestep a rush or cut inside a Halo. A pink spotlight tracks you before locking. The timer estimates when the strike reaches your current spot, not when you will be safe. Dash and skill recovery have separate meters. On tall phones, the illustrated camera now follows your keeper.
+- **Plan kit** on the main menu opens the **Kit** section of the Night pass. Pin up to four favorites in the order you want. The first bell and fare kiosk open **★ Picks** when a pinned tool is available. Prices and the free choice are unchanged. See how stat upgrades change your current keeper before picking one. Pins stay on this browser; the host still chooses shared gear.
+- **Read your ticket.** Express and Boss rush show points, time and kitten status for each stop. Finish to see each star goal, your margin against par and any improvement on previous records. Apply earned tram paint right on the ticket. **Night pass → Tickets → Last ride** keeps your latest completed breakdown per ticket and mode. Records from earlier versions stay intact, with no invented splits. Lost or abandoned trips do not replace a complete ride.
+- Use **Cats**, **Kit**, **Tickets**, **Stamps** and **Moths** in the Night pass to go straight to a section. Solo and crew records are separate; favorites and tram paint are shared on this browser.
+
 ## Curtain Call · v1.1.0
 
 Choose **Boss rush** for the Curtain Call ticket. Take on the Lantern Regent, Eclipse Queen and Prima, in that order. A crew follows the host’s ticket. Each extra seat at the start of a fight gives the guardian two extra hearts.

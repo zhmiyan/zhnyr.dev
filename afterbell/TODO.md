@@ -12,10 +12,12 @@
 
 ## v1.2.0 · Signal Lights
 
-- [ ] **Read the fight.** Show the next warning that reaches this keeper, distinguish a moving spotlight from a locked one, respect the safe center of a Halo and keep dash recovery separate from skill cooldowns.
-- [ ] **Pack a kit.** Pin up to four items. Keep the quick shelf local, preview actual stat changes and preserve host-only gear selection. Reach pass sections without scrolling past all the previous ones.
-- [ ] **Know the result.** Separate stop and ticket totals, show rescue and par results for each stop, compare personal bests and put earned paint on the tram from the final ticket.
+- [x] **Read the fight.** Show the next warning that reaches this keeper, distinguish a moving spotlight from a locked one, respect the safe center of a Halo and keep dash recovery separate from skill cooldowns.
+- [x] **Pack a kit.** Pin up to four items. Keep the quick shelf local, preview actual stat changes and preserve host-only gear selection. Reach pass sections without scrolling past all the previous ones.
+- [x] **Know the result.** Separate stop and ticket totals, show rescue and par results for each stop, compare personal bests and put earned paint on the tram from the final ticket.
 - [ ] **Publish the client only.** Preserve old records and a connected crew through cutover. Verify the game on the public shelf, phone-sized screens and GitHub.
+
+**Local evidence:** A complete illustrated Boss rush produced a three-stop receipt with 7,755 points, two stars and Velvet Rose. The selected paint and splits survived reload; switching to crew hid the solo breakdown. Two independent clients checked the host’s pinned masks, equal scores and travel to the Observatory. A v1.1.0 rescue, 2,536 points and four solo stamps survived a real client change on one origin. Checked the ordinary shift, Last Call and touch controls separately. No physical phone or load benchmark.
 
 ## v1.1.0 · Curtain Call
 
