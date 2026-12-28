@@ -66,6 +66,16 @@ The **Flower press** in the field journal keeps your best step count for each bi
 
 `CHROME=/usr/bin/brave-browser CHECK=bloom npm run test:browser` tests the solo walk, rotation, gold and reload. Use `CHECK=duet` for the two-seat walk and both restored rewards, `CHECK=deck` for bed targeting, ingredient hints, previews and reload, `CHECK=fit` for compact screens. `FLAT=1 CHECK=all` exercises interaction without WebGL; do not substitute it for checking the actual 3D camera or motion.
 
+## Fireside Friends · v1.4.0
+
+Open **Camp → Bake biscuits → Start baking**. Choose three different ingredients; the third pick bakes a batch. Check = correct, arrows = in the recipe but misplaced, cross = not in it. Take up to five tries. Get one star biscuit for a win or two in three tries or fewer. There's no timer and the pantry never consumes your bag. With a bridge both cooks can add to the same bowl. Each contributing cook gets one more biscuit on a shared win. An undone ingredient doesn't count. Unfinished recipes belong to the session, not the save.
+
+Harvest a carrot from your starter garden, befriend Pip on the trail and return to Camp. Each friend accepts one biscuit per **travel day**, not a calendar day. The first heart opens their story, the second adds a wearable charm, and the third improves their perk while called. There are six friends and eighteen chapters. Read them again from **Field journal → Stories**. A friend never loses affection. The biscuit tin is personal, not part of the trade bag.
+
+`core/oven.js` owns the secret, ingredient order, awards and seat changes. `ovenView` withholds the solution until the end. The pocket oven and vault use a round ID plus a monotonic turn for stale input. `content/fireside.js` owns stories, perk text and the pantry. Schema v5 adds only `camp` to v4 homes: tin balance, lifetime successful batches and friendship records. `core/camp.js` validates the data and calculates bonus tiers. Visitors see the charm but not your biscuit balance or chapter log. `client/scene/campfire.js` borrows the stage renderer, and `client/fireside.js` uses the same controls in illustrated mode.
+
+Use `CHECK=camp` for a fresh solo friendship and `CHECK=bake` for the shared bowl and both independent reloads. `CHECK=fit` covers camp controls as well as garden and walk sizes. Use `CHROME` and `BASE` as above. The public version label and the service package should match.
+
 ## Operations
 
 [Play on zhnyr.dev](https://zhnyr.dev/shellbound/) · `deploy/nginx.conf` is scoped to this route; `deploy/shellbound.service` binds a room worker to loopback port 17981. `health` returns the installed server version and player count; do not restart occupied rooms for static changes.

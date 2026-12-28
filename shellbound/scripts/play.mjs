@@ -1,3 +1,4 @@
+import { fireside } from './fireside.mjs';
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 import { mkdirSync } from 'node:fs';
@@ -115,6 +116,9 @@ try {
   if (mode === 'all' || mode === 'relay') await relay();
   if (mode === 'motion') await motion();
   if (mode === 'fit') await smallFit();
+  for (const id of ['camp', 'bake'])
+    if (mode === id || mode === 'all')
+      await fireside({ open, ready, shot, close, panel, act, page, fieldFit, fit }, id === 'bake');
   if (mode === 'bloom' || mode === 'all') await bloom();
   if (mode === 'duet' || mode === 'all') await duet();
   if (mode === 'deck' || mode === 'all') await deck();
@@ -135,6 +139,8 @@ try {
       'duet',
       'deck',
       'fit',
+      'camp',
+      'bake',
     ].includes(mode),
   );
   assert.deepEqual(errors, []);
@@ -647,7 +653,7 @@ async function bloom() {
   const p = await open(390, 844, true);
   let sockets = 0;
   p.on('websocket', () => sockets++);
-  assert.match(await p.locator('#title').innerText(), /1\.3\.0/);
+  assert.match(await p.locator('#title').innerText(), /1\.4\.0/);
   await p.tap('#solo');
   await p.tap('#walk');
   if (!process.env.FLAT) await p.waitForSelector('canvas[data-clearing=meadow]');
@@ -833,7 +839,7 @@ async function smallFit() {
   ]) {
     await p.setViewportSize({ width, height });
     await fit(p);
-    for (const selector of ['#dock [data-panel=garden]', '#walk']) {
+    for (const selector of ['#dock [data-panel=garden]', '#walk', '#camp']) {
       await p.tap(selector);
       await p.waitForSelector('[data-lens]');
       try {

@@ -9,6 +9,8 @@ import {
   Vector2,
   MathUtils,
 } from 'three';
+import { campfire } from './campfire.js';
+import { wearsCharm } from './charm.js';
 import { clearing, frameAt } from './clearing.js';
 import { dressed } from '../terrace.js';
 import { workshop, discard } from './shapes.js';
@@ -74,7 +76,7 @@ export function mount(world, open) {
     renderer.setPixelRatio(Math.min(devicePixelRatio, ratio, Math.sqrt(1600000 / (w * h))));
     renderer.setSize(w, h, false);
   }
-  let lens, field, walkId;
+  let lens, field, fieldId;
   const lensObserver = new ResizeObserver(() => {
     dirty = true;
   });
@@ -92,14 +94,18 @@ export function mount(world, open) {
       sync(current, Date.now() + offset);
     dirty = true;
     const walk = lens?.dataset.lens === 'walk' ? current.walk : null;
-    if (walk?.id !== walkId) {
+    const camp = lens?.dataset.lens === 'camp';
+    const next = camp ? 'camp' : walk?.id;
+    if (next !== fieldId) {
       field?.dispose();
       field = null;
-      walkId = walk?.id;
-      if (walk) field = clearing(kit.part, walk);
+      fieldId = next;
+      delete canvas.dataset.clearing;
+      delete canvas.dataset.camp;
+      if (camp) field = campfire(kit.part);
+      else if (walk) field = clearing(kit.part, walk);
     }
-    if (!field) delete canvas.dataset.clearing;
-    if (field) field.sync(walk);
+    if (field) field.sync(camp ? current : walk);
     if (node) lensObserver.observe(node);
   }
   const observer = new ResizeObserver(resize);
@@ -127,6 +133,7 @@ export function mount(world, open) {
       h.hat,
       h.flowers ?? Object.keys(h.press),
       h.pet,
+      wearsCharm(h),
       h.beds.map((b) => b && [b.id, b.ready <= now]),
     ];
     const next = JSON.stringify([model(home), peer && model(peer), linked]);
@@ -186,7 +193,8 @@ export function mount(world, open) {
       }
       field.frame(world.clientWidth, world.clientHeight, rect, time, still ? 1 : dt);
       renderer.render(field.scene, field.camera);
-      canvas.dataset.clearing = current.walk.place;
+      if (fieldId === 'camp') canvas.dataset.camp = current.home.pet || 'guest';
+      else canvas.dataset.clearing = current.walk.place;
       canvas.dataset.paint = 'ready';
       if (still) canvas.dataset.frames = ++paints;
       return;

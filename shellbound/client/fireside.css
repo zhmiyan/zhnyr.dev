@@ -1,0 +1,422 @@
+/* Explore: the stage fills the viewport. Keep the oven beside or beneath the fire. */
+body #title {
+  background-color: #101d34;
+  background-image: url('./fireside.webp');
+  background-position: 61% 51%;
+}
+body #title::before {
+  background: linear-gradient(90deg, #11163480, transparent 59%);
+}
+#title .start p {
+  color: #fff0be;
+  text-shadow: 0 2px 6px #091e38;
+  letter-spacing: 0.01em;
+}
+#title .start h1 {
+  color: #243950;
+  -webkit-text-stroke-color: #fff5db;
+  text-shadow:
+    0 0.071em #ec9645,
+    0 0.13em 0.2em #121a2f;
+}
+#title #solo {
+  background: #f8ae4e;
+  color: #462217;
+}
+@media (max-aspect-ratio: 1/1) {
+  body #title {
+    background-position: 81% top;
+    background-size: auto 64%;
+  }
+  body #title::before {
+    background: linear-gradient(transparent 42%, #101d34 64%);
+  }
+  body #title .start {
+    margin-bottom: max(9dvh, 68px);
+  }
+}
+#hud #camp {
+  position: absolute;
+  right: max(var(--pad), env(safe-area-inset-right));
+  bottom: max(var(--pad), env(safe-area-inset-bottom));
+  border-radius: 32px;
+  background: #953e27;
+  color: #fff2cd;
+  font-size: 15px;
+  gap: 6px;
+  padding-inline: 14px;
+}
+#camp svg {
+  fill: #ffbc49;
+  color: #ffdc81;
+}
+@media (max-width: 965px) and (min-height: 521px) {
+  #hud #camp {
+    bottom: calc(max(15px, env(safe-area-inset-bottom)) + 90px);
+  }
+}
+@media (max-height: 520px) {
+  #hud #camp {
+    font-size: 13px;
+    padding: 6px 11px;
+    bottom: 15px;
+  }
+}
+@media (max-height: 520px) and (max-width: 757px) {
+  #hud #camp {
+    bottom: 80px;
+  }
+}
+@media (max-width: 355px) {
+  #hud #walk {
+    font-size: 12px;
+    gap: 4px;
+    padding-inline: 10px;
+  }
+  #hud #camp {
+    font-size: 13px;
+    padding-inline: 11px;
+  }
+}
+body[data-focus='camp'] #world.paper {
+  background: #111f37 url('./fireside.webp') 78% 12% / cover no-repeat;
+}
+dialog[data-focus='camp'] #pages {
+  padding: max(14px, env(safe-area-inset-top)) max(15px, env(safe-area-inset-right))
+    max(18px, env(safe-area-inset-bottom)) max(15px, env(safe-area-inset-left));
+  gap: 14px;
+}
+#pages .hearth {
+  position: relative;
+  flex: 1 1 auto;
+  width: min(100%, 780px);
+  min-height: 112px;
+  max-height: 580px;
+}
+.camp-sign {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  min-height: 40px;
+  color: #ffefc1;
+  background: #162638e6;
+  padding: 7px 14px 7px 11px;
+  border-radius: 22px;
+  box-shadow: 0 2px 0 #0914295e;
+}
+.camp-sign svg {
+  color: #ffd772;
+  fill: #ef803a;
+}
+#pages .fireside {
+  width: min(100%, 442px);
+  border: 3px solid #ffdc98;
+  box-shadow:
+    0 5px #955126,
+    0 14px 30px #021a3140;
+  border-radius: 23px;
+  padding: 16px 18px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 11px;
+  background: #fff5d9;
+  align-content: start;
+  max-height: calc(100dvh - 167px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.fireside h3 {
+  margin: 0;
+  font-size: clamp(20px, 3.45vw, 26px);
+  line-height: 1.07;
+  color: #713622;
+  text-wrap: balance;
+}
+.fireside button {
+  padding: 8px;
+  gap: 5px;
+  min-width: 44px;
+  font-size: 15px;
+}
+.fireside .line {
+  gap: 8px;
+}
+.fireside .note {
+  font-size: 14px;
+  line-height: 1.3;
+}
+.fireside .tale,
+.story-book p {
+  font:
+    605 16px/1.4 Fraunces,
+    serif;
+  color: #473727;
+}
+.camp-notes .tale {
+  padding-block: 10px;
+  border-block: 1px dashed #cbad6b;
+}
+.tin,
+.heart-line,
+.keyline,
+.keyline span,
+.taste,
+.tasting {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.tin {
+  color: #78401d;
+  font-weight: 950;
+  font-size: 17px;
+  background: #ffe19a;
+  padding: 6px 12px;
+  border-radius: 18px;
+}
+.tin svg {
+  fill: #ffbb55;
+}
+.heart-line svg {
+  color: #987558;
+  width: 22px;
+  height: 22px;
+}
+.heart-line .full {
+  fill: #e9544a;
+  color: #a53e2a;
+}
+.bond-state {
+  font-size: 14px;
+  color: #7d472d;
+}
+.story-book {
+  display: grid;
+  gap: 10px;
+}
+.story-book .row {
+  padding-bottom: 6px;
+}
+.story-book p b {
+  color: #a34724;
+}
+.pantry,
+.recipe {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px;
+}
+.recipe {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-radius: 16px;
+  padding: 7px;
+  background: #83422a;
+  box-shadow: inset 0 3px 0 #583022;
+}
+.ingredient {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  font-size: 14px;
+  gap: 4px;
+  color: #f6daab;
+  background: #683323;
+  border-radius: 11px;
+}
+.ingredient.next {
+  border: 2px dashed #ffe58f;
+  background: #965034;
+}
+.ingredient:has(svg) {
+  background: #ffdb85;
+  color: #60311e;
+}
+#pages .pantry .flavor {
+  flex-direction: column;
+  padding: 6px 1px;
+  font-size: 13px;
+  gap: 3px;
+  min-height: 60px;
+  border-radius: 13px;
+}
+.flavor:not(:disabled) svg {
+  color: #b66c15;
+}
+.flavor[data-flavor='berry']:enabled svg {
+  color: #b92d4b;
+}
+.flavor[data-flavor='mint']:enabled svg {
+  color: #277644;
+}
+.flavor[data-flavor='milk']:enabled svg {
+  color: #305394;
+}
+.keyline {
+  justify-content: space-evenly;
+  gap: 10px;
+  font-size: 13px;
+  color: #493625;
+}
+.keyline svg,
+.taste svg {
+  width: 17px;
+  height: 17px;
+}
+.keyline span:nth-child(1) svg {
+  color: #19633a;
+}
+.keyline span:nth-child(2) svg {
+  color: #9d5318;
+}
+.keyline span:nth-child(3) svg {
+  color: #bb3a27;
+}
+.taste-list {
+  display: grid;
+  gap: 5px;
+}
+.tasting b {
+  text-align: center;
+  width: 15px;
+  color: #835235;
+}
+.taste {
+  flex: 1;
+  justify-content: center;
+  font-size: 14px;
+  padding: 4px;
+  border-radius: 8px;
+  color: #164e36;
+  background: #c5eac9;
+}
+.taste[data-mark='move'] {
+  background: #ffdc86;
+  color: #6d3612;
+}
+.taste[data-mark='out'] {
+  background: #efd3c8;
+  color: #81372b;
+}
+@media (min-aspect-ratio: 6/5) {
+  dialog[data-focus='camp'] #pages {
+    flex-direction: row;
+    padding-right: max(74px, env(safe-area-inset-right));
+    gap: 1.5vw;
+  }
+  #pages .hearth {
+    height: 94dvh;
+    max-height: 720px;
+  }
+  #pages .fireside {
+    max-height: calc(100dvh - 40px);
+    width: min(42vw, 420px);
+  }
+}
+@media (max-height: 704px), (max-width: 382px) {
+  #pages .fireside {
+    padding: 10px 12px;
+    gap: 7px;
+  }
+  .fireside button {
+    font-size: 14px;
+    padding: 6px 4px;
+  }
+  .fireside .line {
+    gap: 5px;
+  }
+  .fireside .tale,
+  .story-book p {
+    font-size: 15px;
+  }
+  .fireside .note {
+    font-size: 13px;
+  }
+  .camp-notes .tale {
+    padding-block: 6px;
+  }
+  .camp-sign {
+    font-size: 13px;
+  }
+  .fireside h3 {
+    font-size: 20px;
+  }
+  .fireside .ingredient {
+    min-height: 32px;
+    font-size: 12px;
+  }
+  .ingredient svg {
+    width: 17px;
+  }
+  .fireside .taste {
+    font-size: 12px;
+    gap: 2px;
+  }
+  #pages .pantry .flavor {
+    min-height: 47px;
+    font-size: 12px;
+  }
+  .flavor svg {
+    height: 18px;
+  }
+  .recipe {
+    padding: 4px;
+  }
+}
+@media (max-height: 485px) and (min-aspect-ratio: 6/5) {
+  dialog[data-focus='camp'] #pages {
+    padding-inline: 10px max(64px, env(safe-area-inset-right));
+    padding-block: 8px 13px;
+    gap: 9px;
+  }
+  #pages .fireside {
+    width: clamp(270px, 45vw, 390px);
+    max-height: calc(100dvh - 28px);
+    gap: 6px;
+  }
+  .fireside .taste {
+    padding: 2px;
+  }
+  .taste-list {
+    max-height: 70px;
+    overflow-y: auto;
+  }
+  .camp-sign {
+    font-size: 12px;
+    gap: 3px;
+    padding: 4px 7px;
+  }
+  .fireside .line button svg {
+    display: none;
+  }
+  .fireside h3 {
+    font-size: 18px;
+  }
+  .fireside .tale {
+    font-size: 14px;
+  }
+  .heart-line svg {
+    width: 18px;
+    height: 18px;
+  }
+  .tin {
+    font-size: 14px;
+    padding: 4px 9px;
+  }
+}
+
+.fireside button:disabled {
+  background: #e0d7c3;
+  color: #594a37;
+  border-color: #bfa37d;
+}
+@media (max-width: 355px) {
+  .fireside .line button {
+    font-size: 13px;
+  }
+  .fireside .line button svg {
+    width: 17px;
+  }
+}

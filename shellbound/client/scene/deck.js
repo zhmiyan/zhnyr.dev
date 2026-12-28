@@ -1,3 +1,4 @@
+import { charm } from './charm.js';
 import { garland } from './blossoms.js';
 import { Group } from 'three';
 import { random } from './shapes.js';
@@ -105,6 +106,7 @@ export function village(parent, part, h, other, x, now) {
   let pet;
   if (h.pet) {
     pet = critter(deck, part, h.pet);
+    charm(pet, part, h);
     pet.position.set(-0.67, 0, 1.51);
     pet.scale.setScalar(0.68);
   }

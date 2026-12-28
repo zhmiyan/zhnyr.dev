@@ -1,3 +1,5 @@
+import { hearts } from '../core/camp.js';
+import { diaries } from '../content/fireside.js';
 import { items, places, plans } from '../content/world.js';
 import { biteWindow, freeTrip } from '../core/home.js';
 import { goal } from './guide.js';
@@ -15,7 +17,7 @@ export function trail({ h, act, now }) {
       act(wait ? `${wait}s` : 'Gather', 'gather', {}, !wait),
     ),
     line(link('Flower walk', 'walk', 'pet'), link('Local delivery', 'post', 'stamp')),
-    el('h3', '', 'Trail friends'),
+    line(el('h3', '', 'Trail friends'), link('Camp', 'camp', 'camp')),
     ...entries(places).map(([id, p]) => {
       const owned = h.friends.includes(id),
         near = id === h.place;
@@ -23,7 +25,13 @@ export function trail({ h, act, now }) {
         icon(owned ? 'heart' : id),
         detail(
           p.buddy,
-          owned ? p.perk : near ? `Likes ${items[p.treat]} · ${h.bag[p.treat]} in bag` : p.name,
+          owned
+            ? hearts(h, id) === 3
+              ? diaries[id].perk
+              : p.perk
+            : near
+              ? `Likes ${items[p.treat]} · ${h.bag[p.treat]} in bag`
+              : p.name,
         ),
         owned
           ? act(h.pet === id ? 'With you' : 'Call', 'call', { id }, h.pet !== id)
@@ -110,7 +118,7 @@ export function bag({ h, draft }) {
     panel !== 'bag'
       ? link(task, panel, 'next')
       : note('The beacon is lit. Your village has a story in every valley.'),
-    link('Flower press', 'album', 'meadow'),
+    line(link('Flower press', 'album', 'meadow'), link('Stories', 'stories', 'book')),
     el(
       'div',
       'bag',

@@ -12,7 +12,11 @@ import { tide, post, wardrobe, mail } from './tide.js';
 import { sandbar } from './sandbar.js';
 import { shoals } from './shoals.js';
 import { walk, walkKey, album } from './walk.js';
+import { camp, stories, oven } from './fireside.js';
 const pages = {
+  camp,
+  stories,
+  oven,
   walk,
   album,
   sandbar,
@@ -37,6 +41,9 @@ const pages = {
   menu,
 };
 const titles = {
+  camp: 'Fireside friends',
+  stories: 'Campfire stories',
+  oven: 'Pocket oven',
   walk: 'Wildflower walks',
   album: 'Flower press',
   sandbar: 'Sandbar hunt',
@@ -206,6 +213,7 @@ function paint() {
   );
   $('#tools').replaceChildren(...tools);
   const ongoing = state.walk && !state.walk.end;
+  $('#camp').classList.toggle('ping', !!state.oven && !state.oven.end);
   $('#walk').classList.toggle('ping', !!ongoing);
   $('#walk').replaceChildren(
     icon('pet'),
@@ -351,6 +359,7 @@ setInterval(() => {
     renderPage();
   }
 }, 140);
+$('#camp').prepend(icon('camp'));
 $('#tide').prepend(icon('tide'));
 $('#festival').prepend(icon('festival'));
 $('#solo').prepend(icon('snail'));
