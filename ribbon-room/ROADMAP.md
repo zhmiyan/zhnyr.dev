@@ -30,3 +30,12 @@ Run `npm run test:story` after building. Cover all 16 paths in `npm test`; exerc
 ## Original release checks
 
 The packaged client passed the rules suite (including every stamp) and a clean install/build. Chromium completed the public dress → photograph → share → try on loop, collection and deletion, a picnic and a cat café card, and rotated phone and tablet touch emulation. The desktop and touch downloads of the same shared look matched. Both profiles entered the game from **To play**. Physical mobile browsers were not tested.
+
+## Chapter III · A Sky of Our Own
+
+- [x] Continue each coastal ending without losing earlier actions, gift, matching relationship or saved versions.
+- [x] Dress for an after-hours planetarium visit. Use celestial clips and their dyes as projection colors.
+- [x] Trace and name a constellation. Light the dome, replay the moment, choose the ending, and save a paired night photo and a personalized sky chart.
+- [x] Verify replay and migration on real browser-earned histories and test touch, keyboard, rotation and the canonical public game.
+
+Run `npm run test:stars` for both dates through the planetarium, drafts, player-designed star paths and the two printed faces. Preserve the twelve star anchors and the first two chapters’ action order for replay. Next possible addition: an album for alternate charts separate from the original ending keepsakes.

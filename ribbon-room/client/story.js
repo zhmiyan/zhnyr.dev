@@ -2,6 +2,8 @@ import { beginDate, continueDate, advance, line, readJournal, keepsakes, cast, t
 import { decode, find } from '../core/studio.js';
 import { corsage, withPin, thumbnail, drawPostcard, writeNote } from './art.js';
 import { flowers, pinOf, seaEndings, letter } from '../core/coast.js';
+import { chapterOf, nightEndings, nightNote, skyOf, starlight } from '../core/stars.js';
+import { traceSky, revealSky } from './observatory.js';
 
 export function storyMode({images,el,icon,button,printLook,sheet,showRack,current}) {
   const root = document.querySelector('#story');
@@ -44,6 +46,7 @@ export function storyMode({images,el,icon,button,printLook,sheet,showRack,curren
   function view(screen,place='river') {
     const dressing = screen==='dress';
     book.screen=screen;
+    if (screen!=='date') book.draft=null;
     document.body.dataset.screen=screen;
     studio.inert=!dressing;
     root.hidden=dressing;
@@ -55,34 +58,43 @@ export function storyMode({images,el,icon,button,printLook,sheet,showRack,curren
     if (!dressing) root.focus({preventScroll:true});
     remember();
   }
+  const pages=[keepsakes,seaEndings,nightEndings];
+  const roman=['I','II','III'];
   const go=document.querySelector('#go-date');
   const ticket=document.querySelector('#ticket');
   function dress() {
     view('dress');
     const trip=book.ticket;
-    const label=trip ? 'Board train' : 'Go on a date';
+    const label=trip ? (trip.from ? 'Meet her' : 'Board train') : 'Go on a date';
     go.replaceChildren(icon('heart'),label);
     go.setAttribute('aria-label',label);
     ticket.hidden=!trip;
-    if(trip) ticket.textContent='Trip info';
+    if(trip) ticket.textContent=trip.from ? 'Star clips' : 'Trip info';
     go.focus({preventScroll:true});
   }
   const dismiss=()=>document.querySelector('#sheet').close();
   function departure(origin) {
     book.ticket=origin;
-    view('departure','platform');
+    const night=chapterOf(origin)===2;
+    view('departure',night?'hill':'platform');
     const center=el('div','chapter');
-    center.append(el('p','kicker','Chapter II   ·   '+cast[origin.who].name),el('h1','','Two Seats to the Sea'),art('crest','flourish'));
+    const label=night?'Chapter III':'Chapter II';
+    center.append(el('p','kicker',label+'   ·   '+cast[origin.who].name),
+      el('h1','',night?'A Sky of Our Own':'Two Seats to the Sea'),art('crest','flourish'));
     const resume=control('dress-now','Choose your outfit',dress);
     resume.append(icon('chevron-right'));
-    const note=el('p','postmark','A note from the florist: wear a flower clip to make a matching pair.');
+    const note=el('p','postmark',night ? 'Wear a celestial clip to choose the color of your constellation.' :
+      'A note from the florist: wear a flower clip to make a matching pair.');
     act.append(el('div','brand','Ribbon Room'),center,note,resume);
   }
   ticket.onclick=()=>{
     const name=cast[book.ticket.who].name;
-    const flower=control('pick-clip','Try on flowers',()=>{ dismiss();showRack('bows',1); },'pill primary');
+    const night=chapterOf(book.ticket)===2;
+    const flower=control('pick-clip',night?'Try on stars':'Try on flowers',()=>{ dismiss();showRack('bows',night?2:1); },'pill primary');
     const cancel=control('cancel-trip','Other dates',()=>{ dismiss();book.ticket=null;invitations(); },'pill');
-    sheet('Two seats for the coast',el('p','',name+' is waiting at the station. Wear a flower clip to match the corsage you’ll make on the train.'),flower,cancel);
+    const plan=night ? ' has the keys to the planetarium. Your hair clip’s color will follow you into the dome. Wear it as it is or try a dye.' :
+      ' is waiting at the station. Wear a flower clip to match the corsage you’ll make on the train.';
+    sheet(night?'Starling Hill':'Two seats for the coast',el('p','',name+plan),flower,cancel);
   };
   go.onclick=()=>{
     if (!book.ticket) return invitations();
@@ -132,19 +144,22 @@ export function storyMode({images,el,icon,button,printLook,sheet,showRack,curren
     seen.add(lineKey(line(book.run)));
     try { localStorage.setItem(seenKey,JSON.stringify([...seen].slice(-500))); } catch { /* In memory. */ }
     book.run=next;
+    book.draft=null;
     dateScene();
   }
   function back() {
     if (book.run.path.length) {
+      if(line(book.run).projection) book.draft=skyOf(book.run);
       book.run={...book.run,path:book.run.path.slice(0,-1)};
       dateScene();
     } else invitations();
   }
   function postcard(run) {
     const {who}=run;
-    const title=(run.from ? seaEndings : keepsakes)[line(run).end][1];
-    const photo={look:decode(run.outfit),name:cast[who].name,who,title,pin:pinOf(run),
-      place:run.from?'shore':'river',flip:false,message:''};
+    const sky=skyOf(run);
+    const title=sky?.name ?? pages[chapterOf(run)-1][line(run).end][1];
+    const photo={look:decode(run.outfit),name:cast[who].name,who,title,pin:pinOf(run),sky,
+      place:sky?'roof':run.from?'shore':'river',flip:false,message:''};
     const board=el('div','printDesk');
     const canvas=Object.assign(el('canvas'),{id:'souvenir',width:1080,height:1260});
     const choices=el('div','printScenes');
@@ -152,13 +167,14 @@ export function storyMode({images,el,icon,button,printLook,sheet,showRack,curren
     const input=Object.assign(el('input'),{id:'dedication',maxLength:34,placeholder:title});
     input.setAttribute('aria-label','Postcard caption');
     let reverse=false;
-    const note=photo.pin ? letter(run) : null;
+    const note=sky ? nightNote(run) : photo.pin ? letter(run) : null;
     const renderCard=()=>{
       if (reverse) writeNote(canvas,photo,note);
       else drawPostcard(canvas,photo);
       for(const b of choices.children) b.setAttribute('aria-pressed',b.dataset.print===photo.place);
     };
-    const scenes={river:'Lanterns',market:'Market',walk:'Bridge',platform:'Station',train:'Train',shore:'Sunset'};
+    const scenes=sky ? {roof:'Rooftop',hill:'Hill',dome:'Dome',river:'Lanterns',walk:'Bridge',shore:'Sunset'} :
+      {river:'Lanterns',market:'Market',walk:'Bridge',platform:'Station',train:'Train',shore:'Sunset'};
     for (const [id,label] of Object.entries(scenes)) {
       const b=button(label,()=>{ photo.place=id;renderCard(); });
       b.dataset.print=id;
@@ -176,10 +192,11 @@ export function storyMode({images,el,icon,button,printLook,sheet,showRack,curren
     const btns=el('div','actions');btns.append(flip,save);
     tools.append(choices,input);
     if (note) {
-      const changeSide=control('turn-print','Read her note',()=>{
+      const noteLabel=sky?'Star chart & note':'Read her note';
+      const changeSide=control('turn-print',noteLabel,()=>{
         reverse=!reverse;
         choices.hidden=input.hidden=flip.hidden=reverse;
-        changeSide.textContent=reverse?'Back to photo':'Read her note';
+        changeSide.textContent=reverse?'Back to photo':noteLabel;
         renderCard();
       },'pill');
       tools.append(changeSide);
@@ -235,14 +252,25 @@ export function storyMode({images,el,icon,button,printLook,sheet,showRack,curren
     redraw();
     sheet('Silk flower cart',area);
   }
+  function editSky() {
+    traceSky({act,run:book.run,el,button,control,draft:book.draft,step,
+      save:draft=>{book.draft=draft;remember();},
+      back:()=>{book.draft=null;dateScene();}});
+  }
   function dateScene() {
     const run=book.run;
     const person=cast[run.who];
     const beat=line(run);
     view('date',beat.background);
+    if(beat.trace && book.draft) { editSky();return; }
+    if(beat.projection) {
+      revealSky({act,run,el,control,back,step});
+      return;
+    }
     const toolbar=nav(invitations,'Invitations');
     toolbar.append(el('span','place',beat.place));
-    const model=run.who+(beat.pose+(run.from ? 2 : 0));
+    const chapter=chapterOf(run);
+    const model=run.who+(beat.pose+2*(chapter-1));
     const pin=pinOf(run);
     const hero=pin ? withPin(model,pin) : art(model,'hero',person.name);
     if (pin) {
@@ -266,7 +294,10 @@ export function storyMode({images,el,icon,button,printLook,sheet,showRack,curren
     words.id='speech';
     words.setAttribute('aria-live','polite');
     box.append(head,words);
-    if (beat.craft) {
+    if (beat.trace) {
+      const trace=control('trace','Trace our stars',editSky,'storyAction','sparkles');
+      box.append(trace);
+    } else if (beat.craft) {
       const make=control('make-pin','Make her a corsage',workshop,'storyAction','heart');
       box.append(make);
     } else if (beat.options) {
@@ -282,20 +313,20 @@ export function storyMode({images,el,icon,button,printLook,sheet,showRack,curren
         book.endings[beat.end] = run;
         remember();
       }
-      const ending=el('strong','',(run.from ? seaEndings : keepsakes)[beat.end][1]);
+      const ending=el('strong','',pages[chapter-1][beat.end][1]);
       ending.id='ending';
       ending.dataset.ending=beat.end;
       head.firstChild.replaceWith(ending);
       const actions=el('div','finalActions');
       actions.append(control('memories','Memories',memories,'ghost','book-heart'),control('replay','Dress again',dress));
-      if (!run.from) actions.prepend(control('continue','Chapter II',()=>departure(run)));
-      if (run.from) actions.prepend(control('postcard','Photo',()=>postcard(run),'storyAction','camera'));
+      if (chapter<3) actions.prepend(control('continue','Chapter '+roman[chapter],()=>departure(run)));
+      if (chapter===3) actions.prepend(control('postcard','Photo',()=>postcard(run),'storyAction','camera'));
       else {
         const camera=control('postcard','',()=>postcard(run),'','camera');
         camera.setAttribute('aria-label','Photo for two');
         head.insertBefore(camera,prev);
       }
-      box.prepend(el('small','eyebrow',person.name+'  ·  Chapter '+(run.from?'II':'I')+' complete'));
+      box.prepend(el('small','eyebrow',person.name+'  ·  Chapter '+roman[chapter-1]+' complete'));
       box.append(actions);
     } else {
       const next = control('next','Next',()=>step('next'),'');
@@ -307,21 +338,20 @@ export function storyMode({images,el,icon,button,printLook,sheet,showRack,curren
     act.append(hero,box);
   }
   function memories(which) {
-    const chapter=typeof which==='number' ? which : (book.run?.from ? 2 : 1);
-    view('memories',chapter===2?'platform':'river');
+    const chapter=typeof which==='number' ? which : chapterOf(book.run);
+    view('memories',['river','platform','hill'][chapter-1]);
     nav(book.run && line(book.run).end ? dateScene : invitations,'Back');
     const panel = el('div','invitePanel');
     const tabs=el('div','chapTabs');
-    const pages=[keepsakes,seaEndings];
     pages.forEach((page,i)=>{
       const count=Object.keys(page).filter(id=>book.endings[id]).length;
-      const label=(i ? 'II · Coast' : 'I · Festival')+'  '+count+'/'+Object.keys(page).length;
-      const tab=control(i?'coast-tab':'festival-tab',label,()=>memories(i+1),'ghost');
+      const label=['I · Festival','II · Coast','III · Stars'][i]+'  '+count+'/'+Object.keys(page).length;
+      const tab=control(['festival-tab','coast-tab','stars-tab'][i],label,()=>memories(i+1),'ghost');
       tab.setAttribute('aria-pressed',chapter===i+1);
       tabs.append(tab);
     });
     panel.append(el('h2','','Memories'),tabs);
-    const list = el('div',chapter===2?'scraps coastScraps':'scraps');
+    const list = el('div',chapter>1?'scraps coastScraps':'scraps');
     for (const [id,[who,title]] of Object.entries(pages[chapter-1])) {
       const run = book.endings[id];
       if (!run) {
@@ -333,21 +363,24 @@ export function storyMode({images,el,icon,button,printLook,sheet,showRack,curren
       const show = () => {
         const actions=el('div','actions');
         actions.append(control('from-memory','Photo',()=>postcard(run),'pill','camera'));
-        actions.append(control('another',run.from?'Replay trip':'Chapter II',()=>{
-          dismiss();departure(run.previous||run);
+        if(chapter<3) actions.append(control('another','Chapter '+roman[chapter],()=>{
+          dismiss();departure(run);
         },'pill primary'));
+        if(chapter>1) actions.append(control('revisit',chapter===3?'Replay night':'Replay trip',()=>{
+          dismiss();departure(run.previous);
+        },'pill'));
         sheet(title,printLook(decode(run.outfit),530),el('p','',line(run).text),actions);
       };
       const m=button('',show,'scrap');
       m.dataset.memory=id;
-      m.append(art(who+(run.from?'3':'1'),'',cast[who].name),el('strong','',title));
+      m.append(art(who+(2*chapter-1),'',cast[who].name),el('strong','',title));
       list.append(m);
     }
     panel.append(list);
     if (chapter===1) panel.append(el('p','warning','Open a festival memory to take her on a second date.'));
-    else if (!Object.keys(book.endings).some(id=>seaEndings[id])) {
-      panel.append(el('p','warning','Pick a Chapter I memory, then tap Chapter II.'));
-    }
+    else if (chapter===2) panel.append(el('p','warning',Object.keys(book.endings).some(id=>seaEndings[id]) ?
+      'Open a coast memory to continue to Chapter III.' : 'Pick a Chapter I memory, then tap Chapter II.'));
+    else if (!Object.keys(book.endings).some(id=>nightEndings[id])) panel.append(el('p','warning','Open a coast memory and tap Chapter III.'));
     act.append(panel);
   }
   function cover() {
@@ -367,7 +400,12 @@ export function storyMode({images,el,icon,button,printLook,sheet,showRack,curren
   document.querySelector('#title-screen').onclick=()=>book.ticket ? departure(book.ticket) : cover();
 
   root.addEventListener('keydown',event=>{
-    if (event.repeat || event.target.closest('button') || book.screen!=='date') return;
+    if (event.repeat || book.screen!=='date') return;
+    if (act.querySelector('.starDesk')) {
+      if(event.key==='Escape') document.querySelector('#cancel-chart').click();
+      return;
+    }
+    if (event.target.closest('button,input')) return;
     if (event.key==='ArrowLeft') back();
     if (['Enter',' ','ArrowRight'].includes(event.key)) {
       event.preventDefault();

@@ -1,0 +1,67 @@
+/* Starling Hill */
+#story:has([data-place=hill]) .still{background-position:67% center}
+#story:has(.starDesk):before{background:#060e29ac}
+#story:has(#projection):before{background:linear-gradient(#020a2280,#08133526 60%,#06091eae)}
+#trace{display:flex;margin:12px auto 4px}
+.starDesk,#projection{position:absolute;inset:0}
+.starDesk{display:grid;align-items:center;justify-content:center;grid-template-columns:minmax(0,1.7fr) minmax(310px,1fr);
+  max-width:1450px;margin:auto;gap:4vw;padding:clamp(22px,5vw,80px);padding-top:max(68px,8dvh);overflow:auto}
+#cancel-chart,#projection #back-line{position:absolute;top:max(10px,3dvh);left:3vw;min-width:90px;width:auto;color:#fff0d4}
+.starBoard,.starPanel{min-width:0}
+.starBoard{position:relative;aspect-ratio:5/3;width:100%;background:#0b16445e;border:1px solid #fcd89968;border-radius:46% 46% 26px 26px/15% 15% 26px 26px;
+ box-shadow:inset 0 0 60px #1c316980,0 0 0 5px #fff4ca09;isolation:isolate}
+.skyMap{display:block;pointer-events:none;width:100%;height:100%}
+.starBoard .skyMap{position:absolute;inset:0}
+.starPanel{display:flex;flex-direction:column;align-items:stretch;gap:15px;max-width:440px}
+.starPanel h2,.skyName{font:600 clamp(37px,4.6vw,69px)/1 var(--serif);text-shadow:0 3px 15px #0b0d21;letter-spacing:-.04em}
+.skyTip{font-size:clamp(15px,1.4vw,19px);line-height:1.4;font-weight:650;max-width:40ch}
+.skyNode{position:absolute;width:48px;height:48px;border-radius:50%;translate:-50% -50%;font-size:29px;color:#fffcea;
+  text-shadow:0 0 7px var(--tint),0 0 17px var(--tint);transition:scale .15s}
+.skyNode[aria-pressed=true]{background:radial-gradient(circle,#18233c 39%,var(--tint) 41%,transparent 48%);font-size:15px;color:white;text-shadow:none}
+.skyNode:disabled{opacity:.24}
+@media(hover:hover){.skyNode:hover:not(:disabled){scale:1.15}}
+.starCount{color:var(--tint);font-size:15px}
+.starTools{display:flex;gap:6px}
+.starTools button{flex:1;padding:4px 7px;min-height:44px;font-size:14px;gap:5px}
+.starTools .icon{width:16px}#loop{flex:1.4}
+#loop[aria-pressed=true]{background:var(--tint);color:#17223d}
+.skyLabel{color:#ffe5b6;font-weight:850}
+#chart-name{font:700 17px Button,sans-serif;color:white;background:#081531cf;border:1px solid #f5d39985;min-width:0;width:100%;padding:11px 16px;border-radius:18px;user-select:text;-webkit-user-select:text}
+#chart-name::placeholder{color:#bcbdd9}
+#project{font-size:17px}
+#projection{text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.3dvh}
+#projection .skyMap{width:min(96vw,96dvh,1060px);height:auto;aspect-ratio:5/3}
+.skyName{font-size:clamp(36px,min(6vw,7dvh),83px);max-width:91vw;overflow-wrap:anywhere;text-wrap:balance;line-height:1.05;color:#fff8df}
+#projection #next{margin:1.5dvh 0 0;justify-content:center;font-size:17px;padding:8px 34px;color:#402539}
+@media(prefers-reduced-motion:no-preference){.skyName{animation:chapterIn .65s .85s both}}
+#contents .actions:has(#revisit){gap:6px;flex-wrap:wrap}
+#contents .actions:has(#revisit) .pill{font-size:14px;padding:6px 12px}
+@media(max-aspect-ratio:1/1){
+  .starDesk{display:flex;flex-direction:column;gap:clamp(14px,3vh,38px);padding:72px 5vw 16px;justify-content:safe center}
+  .starBoard{flex:none;width:min(100%,65dvh);min-height:185px}
+  .starPanel{width:100%;text-align:center;gap:10px}.starPanel h2{font-size:38px}.skyTip{margin:auto}
+  #projection .skyMap{width:98vw}
+  #projection{gap:3vh}
+}
+@media(max-width:650px){
+  .chapTabs{gap:3px}.chapTabs .ghost{font-size:12px;padding:5px 8px;min-height:44px;line-height:1.1}
+  #contents .actions:has(#revisit) .pill{font-size:12px;padding:6px 9px}
+  #contents .actions:has(#revisit) .icon{display:none}
+  .skyNode{width:44px;height:44px}
+  .skyName{font-size:clamp(28px,8vw,45px)}
+  [data-screen=memories] .warning{font-size:12px}
+}
+@media(max-height:705px) and (orientation:portrait){
+ .starDesk{padding:64px 5vw 10px;gap:12px}.starPanel{gap:6px}.starPanel h2{font-size:29px}.skyTip{font-size:14px;line-height:1.22}
+ .skyLabel,.starCount{font-size:13px}.starBoard{max-width:52dvh}.starTools button{font-size:13px}
+}
+@media(orientation:landscape) and (max-height:625px){
+  .starDesk{grid-template-columns:minmax(0,1.3fr) minmax(275px,1fr);padding:8px 3vw;gap:4vw}
+  .starPanel{gap:6px}.starPanel h2{font-size:30px}.skyTip{font-size:14px;line-height:1.24}
+  .starBoard{max-width:125dvh;min-height:185px;justify-self:center;margin-top:34px}
+  .starTools button{font-size:12px;padding-inline:4px}
+  #cancel-chart{top:5px;left:2vw;min-height:44px;padding:4px 13px}
+  .starCount,.skyLabel{font-size:13px}.skyNode{width:44px;height:44px}
+  #projection .skyMap{width:86dvh}#projection .skyName{font-size:30px}#projection #next{min-height:44px;margin-top:0}
+  .chapTabs .ghost{font-size:13px;padding-inline:8px}
+}

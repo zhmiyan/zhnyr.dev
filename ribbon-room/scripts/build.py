@@ -17,9 +17,10 @@ images = {name: embed('art/'+name+'.webp','image/webp') for name in
           ['hair','tops','bottoms','shoes','bows','pals','mask','room','places',
            'river','crest','walk','market','ren0','ren1','leo0','leo1',
            'ren2','ren3','leo2','leo3','mini0','mini1','mini2','mini3',
-           'flowers','platform','train','shore']}
+           'flowers','platform','train','shore','hill','dome','roof','jewels',
+           'ren4','ren5','leo4','leo5','mini4','mini5']}
 modules = []
-for name in ['core/studio.js','core/coast.js','core/date.js','client/art.js','client/story.js','client/app.js']:
+for name in ['core/studio.js','core/coast.js','core/stars.js','core/date.js','client/observatory.js','client/art.js','client/story.js','client/app.js']:
     path = root / name
     subprocess.run(['node','--check',str(path)],check=True)
     modules.append(re.sub('^import .*?;$','',path.read_text(),flags=re.M))
@@ -28,7 +29,7 @@ subprocess.run(['node','--input-type=module','--check'],input=script,text=True,c
 licenses = '\n'.join((client/name).read_text() for name in
                      ['fraunces-OFL.txt','nunito-OFL.txt','cormorant-OFL.txt','caveat-OFL.txt','lucide-license.txt'])
 contents = (client/'index.html').read_text()
-for key, text in [('CSS',(client/'game.css').read_text()+(client/'story.css').read_text()+(client/'sea.css').read_text()),
+for key, text in [('CSS',(client/'game.css').read_text()+(client/'story.css').read_text()+(client/'sea.css').read_text()+(client/'stars.css').read_text()),
                   ('CHAPTERFONT',embed('cormorant.woff2','font/woff2')),
                   ('NOTEFONT',embed('caveat.woff2','font/woff2')),('ICONS',(client/'icons.svg').read_text()),
                   ('LICENSES',licenses),('IMAGES',json.dumps(images)),('MODULES',script),
