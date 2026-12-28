@@ -1490,3 +1490,19 @@ h2 {
 #skill.parry #skill-state {
   color: inherit;
 }
+
+/* Keep the ticket controls and Night pass in view on shallow screens. */
+@media (max-height: 680px) {
+  #sheet[data-mode="menu"] :is(.line, #eyebrow) {
+    display: none;
+  }
+  #sheet[data-mode="menu"] #setup {
+    margin-top: 6px;
+    row-gap: 4px;
+  }
+}
+@media (min-width: 640px) and (max-height: 480px) {
+  #sheet[data-mode="menu"] #setup {
+    grid-row: 1/5;
+  }
+}

@@ -12,10 +12,12 @@
 
 ## v1.1.0 · Curtain Call
 
-- [ ] **Theatre.** Reach Roseglass Theatre as a normal ninth stop, rescue Purl, dodge a tracking spotlight and bypass or defeat Prima. Check the illustrated and WebGL stages.
-- [ ] **Boss rush.** Three stops. A guardian wears a mask at the opening and again at half health. Deliver one note to break each mask, fight in between, board only after the knockout. Share progress in co-op; keep the other tickets unchanged. Unlock an exclusive tram paint.
-- [ ] **Dressing room.** Vesper counters an incoming blow. Add four masks to the kiosk and test ownership, perks and resets.
+- [x] **Theatre.** Reach Roseglass Theatre as a normal ninth stop, rescue Purl, dodge a tracking spotlight and bypass or defeat Prima. Check the illustrated and WebGL stages.
+- [x] **Boss rush.** Three stops. A guardian wears a mask at the opening and again at half health. Deliver one note to break each mask, fight in between, board only after the knockout. Share progress in co-op; keep the other tickets unchanged. Unlock an exclusive tram paint.
+- [x] **Dressing room.** Vesper counters an incoming blow. Add four masks to the kiosk and test ownership, perks and resets.
 - [ ] **Release.** Play the ticket from scratch, replay a normal shift, test touch and two independent clients. Verify the visible version, public service and GitHub tree.
+
+**Local checks:** 104 tests passed. Bellguard finished all three illustrated duels in 32.6s with two stars and 9,467 points. Velvet Rose survived reload. Two independent illustrated clients earned 2,414 shared points at the Pier and carried Tiger and Owl into the Observatory. In WebGL, Vesper got Purl aboard at Roseglass in 16.0s without a kill. Ordinary Mothline, Last Call, the Night pass and emulated multi-touch were checked separately. No physical-device or load benchmark.
 
 ## Starfall Express · acceptance checks
 

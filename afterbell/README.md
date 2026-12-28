@@ -87,6 +87,8 @@ Catch a note, defeat a moth or ring a bell to add a link. Every fourth link rais
 
 ## Extending it
 
+- A `duel: true` tour uses three stations that already have guardians. `game/duel.js` starts the fight, removes each mask on delivery and calls the tram on defeat. The lock is applied inside `hit()` so a second swing, a partner or a counter cannot skip the second mask. A moving disc attack uses `lock` for the final fixed portion of its windup. Test with `TOUR=curtain PAPER=1 npm run test:crew`.
+
 - Stations can opt into `duet: true` with two sources or provide a `stray` (name, coat, bib, story and a reachable x/z away from clocks and bells). `game/rescue.js` owns escort and payout rules; `client/passenger.js` maps the same snapshot to the two views. Portraits unlock from the rescue stamp, not a second save file.
 
 - `game/rules.js` defines the named presets; `game/score.js` handles chain timing, multipliers and boarding bonuses. Clients select a rule ID, not its numbers. `tests/night.test.js` and `tests/score.test.js` exercise both modes.

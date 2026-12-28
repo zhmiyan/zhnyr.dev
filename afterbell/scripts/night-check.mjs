@@ -46,8 +46,11 @@ async function inspectNight(browser, url) {
       return [
         el.scrollWidth,
         el.clientWidth,
-        ...["#start", "#co-op", "#rule"].map((sel) =>
-          Math.ceil(document.querySelector(sel).getBoundingClientRect().bottom),
+        ...["#start", "#co-op", "#rule", "#pass-open", "#rush", "#release"].map(
+          (sel) =>
+            Math.ceil(
+              document.querySelector(sel).getBoundingClientRect().bottom,
+            ),
         ),
       ];
     });

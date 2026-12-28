@@ -173,7 +173,7 @@ const active = () => mode === "play";
 function instructions() {
   return touch
     ? "Move with the stick. Tap Dash, hold Swing or tap your skill."
-    : "WASD / arrows move · Space / Shift dash · Hold J or click to swing · E skill";
+    : "WASD / arrows move · Space dash · Hold J to swing · E skill";
 }
 function enableTouch() {
   touch = true;
