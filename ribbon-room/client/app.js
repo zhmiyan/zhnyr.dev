@@ -52,12 +52,18 @@ function change(look,mode='edit') {
     }
   }
 }
-function showRack(key) {
+function showRack(key, page) {
   active = key;
   const rack = catalog[key];
-  $('heading').textContent = rack.name;
+  const worn=find(key,state.look[key]);
+  const number=page ?? Math.floor((worn?.index||0)/6);
+  const switcher=$('rack-page');
+  switcher.hidden=rack.items.length<=6;
+  switcher.textContent=number ? 'Bows' : 'Flowers';
+  switcher.onclick=()=>showRack(key,1-number);
+  $('heading').textContent = number ? 'Flowers' : rack.name;
   for (const b of $('racks').children) b.setAttribute('aria-pressed',b.dataset.slot===key);
-  const items = rack.items.map(item => {
+  const items = rack.items.slice(number*6,number*6+6).map(item => {
     const b = button('',() => change(wear(state.look,key,item.id)),'tile');
     b.dataset.id=item.id;
     const tick=el('span','selected'); tick.append(icon('check'));
@@ -112,6 +118,8 @@ function refreshRack() {
   }
 }
 function refresh() {
+  const worn=find(active,state.look[active]);
+  if (worn && ![...$('items').children].some(b=>b.dataset.id===worn.id)) showRack(active);
   render($('stage'),state.look);
   $('undo').disabled = !undo.length;
   $('redo').disabled = !redo.length;
@@ -288,7 +296,7 @@ async function start() {
   $('photo').onclick = openPhoto;
   $('close').onclick = () => $('sheet').close();
   $('sheet').onclick = e => { if (e.target === $('sheet')) $('sheet').close(); };
-  const chapter = storyMode({images, el, icon, button, printLook, sheet, current:()=>state.look});
+  const chapter = storyMode({images, el, icon, button, printLook, sheet, showRack, current:()=>state.look});
   window.addEventListener('hashchange',() => {
     if (decode(location.hash.slice(1))) chapter.dress();
     sharedLook();

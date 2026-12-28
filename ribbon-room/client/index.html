@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Ribbon Room · A Wish for Two</title>
 <meta name="theme-color" content="#ffede9">
-<meta name="description" content="A sapphic dress-up romance. Choose your outfit and meet Rina or Lia at the lantern festival.">
+<meta name="description" content="A sapphic dress-up romance. Dress for a lantern festival, then take Rina or Lia on a seaside train date.">
 <meta property="og:title" content="Ribbon Room · A Wish for Two">
-<meta property="og:description" content="Dress up for a date with Rina or Lia in this sapphic lantern festival romance.">
+<meta property="og:description" content="Two dates, one favorite outfit. Catch the coastal train with Rina or Lia and make a corsage for her.">
 <meta property="og:image" content="https://zhnyr.dev/ribbon-room/preview.jpg?v=2">
 <link rel="icon" href="@@LOGO@@">
 <style>@@CSS@@</style>
@@ -30,6 +30,7 @@
       <div id="mirror">
         <canvas role="img" id="stage" width="1024" height="1024"></canvas>
         <div id="glints" aria-hidden="true"><b>✦</b><b>✧</b><b>✦</b><b>✧</b></div>
+        <button id="ticket" hidden></button>
         <div class="history">
           <button class="round" id="undo" title="Undo" aria-label="Undo"><i data-icon="undo-2"></i></button>
           <button class="round" id="redo" title="Redo" aria-label="Redo"><i data-icon="redo-2"></i></button>
@@ -47,6 +48,7 @@
       <div class="drawer">
         <div class="rack-title">
           <h2 id="heading"></h2><div class="rule"></div>
+          <button id="rack-page" hidden></button>
           <button id="remove" hidden><i data-icon="x"></i>Remove</button>
           <button id="lock"></button>
         </div>

@@ -86,9 +86,10 @@ export function sprite(key,id,look) {
   if (key === 'scenes') result = scene(item.index);
   else {
     const [w,h,maskY] = pieces[key];
-    const box = [item.index%3*w,Math.floor(item.index/3)*h,w,h];
+    const flowers=key==='bows' && item.index>=6;
+    const box = [item.index%3*w,Math.floor(item.index%6/3)*h,w,h];
     const ctx = canvasOf(w,h).getContext('2d');
-    ctx.drawImage(atlases[key],...box,0,0,w,h);
+    ctx.drawImage(flowers ? atlases.flowers : atlases[key],...box,0,0,w,h);
     if (tone !== 'peach' || dye) tint(ctx,box,maskY,tone,dye,item.mid);
     result = ctx.canvas;
   }
@@ -147,19 +148,7 @@ export function render(canvas,look) {
   const unit = h/1024;
   const scale = unit*1.19;
   const foot = .863*h, center = look.pals ? w*.478 : w/2;
-  ground(ctx,center,foot-5*unit,168*unit);
-  ctx.save();
-  ctx.translate(center-192*scale,foot-647*scale);
-  ctx.scale(scale,scale);
-  for (const key of ['shoes','bottoms','tops','hair']) {
-    ctx.drawImage(sprite(key,look[key],look),pieces[key][3],pieces[key][4]);
-  }
-  if (look.bows) {
-    const [x,y,size,angle] = clips[find('bows',look.bows).index];
-    ctx.translate(x+192,y); ctx.rotate(angle);
-    ctx.drawImage(sprite('bows',look.bows,look),-size/2,-size/2,size,size);
-  }
-  ctx.restore();
+  drawDoll(ctx,look,center,foot,scale,unit);
   if (look.pals) {
     const size = Math.min(218*unit,w*.26);
     const x = Math.min(w-size*.57,center+258*unit);
@@ -170,4 +159,102 @@ export function render(canvas,look) {
   const alt = slots.map(k => find(k,look[k])?.label).filter(Boolean).join(', ');
   canvas.setAttribute('aria-label',alt);
   return canvas;
+}
+
+function drawDoll(ctx,look,center,foot,scale,unit=scale/1.19) {
+  ground(ctx,center,foot-5*unit,168*unit);
+  ctx.save();
+  ctx.translate(center-192*scale,foot-647*scale);
+  ctx.scale(scale,scale);
+  for (const key of ['shoes','bottoms','tops','hair']) {
+    ctx.drawImage(sprite(key,look[key],look),pieces[key][3],pieces[key][4]);
+  }
+  if (look.bows) {
+    const [x,y,size,angle] = clips[find('bows',look.bows).index] ?? [-91,76,93,-.18];
+    ctx.translate(x+192,y); ctx.rotate(angle);
+    ctx.drawImage(sprite('bows',look.bows,look),-size/2,-size/2,size,size);
+  }
+  ctx.restore();
+}
+
+// Use the exact same petals on the workbench, the character sprite and the photo.
+export function corsage(ids) {
+  const canvas=canvasOf(420,310);
+  const ctx=canvas.getContext('2d');
+  ctx.imageSmoothingQuality='high';
+  ctx.drawImage(sprite('bows','ribbon'),85,65,250,250);
+  for(const [slot,x,y,size] of [[1,0,49,160],[2,260,49,160],[0,103,2,214]]) {
+    if (ids[slot]) ctx.drawImage(sprite('bows',ids[slot]),x,y,size,size);
+  }
+  return canvas;
+}
+export function withPin(id,ids) {
+  const model=atlases[id];
+  const c=canvasOf(model.width,model.height);
+  const ctx=c.getContext('2d');
+  ctx.drawImage(model,0,0);
+  const [x,y]=id.startsWith('ren') ? [.798,.555] : [.875,.572];
+  const size=model.height*.099;
+  ctx.shadowColor='#36152596';ctx.shadowBlur=4;ctx.shadowOffsetY=3;
+  ctx.drawImage(corsage(ids),x*c.width-size*.5,y*c.height-size*.4,size,size*31/42);
+  c.dataset.flowers=ids.join(',');
+  c.id='lapel';
+  c.className='hero';
+  return c;
+}
+
+// Print from the recorded looks, rather than taking a screenshot of the live scene.
+export function drawPostcard(canvas,{look,who,name,title,pin,place,flip,message}) {
+  const ctx=canvas.getContext('2d');
+  ctx.imageSmoothingQuality='high';
+  ctx.fillStyle='#fff7e9';ctx.fillRect(0,0,1080,1260);
+  const back=atlases[place];
+  const span=Math.min(back.width,back.height);
+  const focus=place==='platform' ? .78 : .5;
+  ctx.drawImage(back,(back.width-span)*focus,(back.height-span)/2,span,span,32,32,1016,1016);
+  const heroineX=flip ? 747 : 333;
+  const partnerX=1080-heroineX;
+  const foot=930;
+  const partner=atlases['mini'+((pin?2:0)+(who==='leo'?1:0))];
+  const height=775,width=partner.width*height/partner.height;
+  ground(ctx,partnerX,foot-7,192);
+  ctx.drawImage(partner,partnerX-width/2,foot-height,width,height);
+  drawDoll(ctx,look,heroineX,foot,1.17);
+  if(look.pals) {
+    ground(ctx,540,965,135);
+    ctx.drawImage(sprite('pals',look.pals),419,732,242,242);
+  }
+  if(pin) ctx.drawImage(corsage(pin),partnerX+24,foot-height*.588,115,85);
+  ctx.textAlign='center';ctx.fillStyle='#7d3948';ctx.font='600 73px Chapter,serif';
+  ctx.fillText(message.trim() || title,540,1141,910);
+  ctx.font='900 26px Button,sans-serif';ctx.fillStyle='#844e50';
+  ctx.fillText(`RIBBON ROOM     ·     ${name.toUpperCase()} & ME     ·     CHAPTER ${pin?'II':'I'}`,540,1206);
+  canvas.setAttribute('aria-label',`You and ${name} · ${title}`);
+}
+
+export function writeNote(canvas,photo,lines) {
+  const ctx=canvas.getContext('2d');
+  ctx.fillStyle='#fff6e3'; ctx.fillRect(0,0,1080,1260);
+  ctx.textAlign='left';
+  ctx.fillStyle='#8d3847';ctx.font='900 34px Button,sans-serif';
+  ctx.fillText('LIGHTHOUSE BAY    /    RETURN TICKET',87,122);
+  ctx.save();ctx.translate(900,153);ctx.rotate(.15);
+  ctx.drawImage(corsage(photo.pin),-125,-90,250,185);ctx.restore();
+  ctx.fillStyle='#412945';ctx.font='500 66px Hand,serif';
+  let y=345;
+  for (const message of lines) {
+    let row='';
+    for (const part of message.split(' ')) {
+      if (ctx.measureText(row+' '+part).width>885) {
+        ctx.fillText(row,86,y); y+=82;row='';
+      }
+      row+= (row?' ':'')+part;
+    }
+    ctx.fillText(row,86,y);y+=133;
+  }
+  ctx.textAlign='right';ctx.font='500 100px Hand,serif';
+  ctx.fillText('— '+photo.name,969,1090);
+  ctx.fillStyle='#8d3847';ctx.font='900 32px Button,sans-serif';ctx.textAlign='center';
+  ctx.fillText('RIBBON ROOM    ·    TWO SEATS TO THE SEA',540,1190);
+  canvas.setAttribute('aria-label',photo.name+': '+lines.join(' '));
 }
