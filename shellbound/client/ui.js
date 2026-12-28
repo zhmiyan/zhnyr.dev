@@ -1,5 +1,8 @@
 import {
   createElement,
+  Flag,
+  ArrowRight,
+  Footprints,
   Cookie,
   Milk,
   Cat,
@@ -76,6 +79,9 @@ import {
 } from 'lucide';
 export const $ = (sel) => document.querySelector(sel);
 const icons = {
+  flag: Flag,
+  arrow: ArrowRight,
+  roam: Footprints,
   camp: Flame,
   biscuit: Cookie,
   milk: Milk,

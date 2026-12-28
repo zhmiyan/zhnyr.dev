@@ -37,8 +37,8 @@ Read this and [README](README.md) first. Keep this as the **one** progress file.
 - [x] S20 · Clean archive at `1d79225` passed all 75 tests and reproduced the build. The private SQLite backup passed integrity checks and all twelve journals upgraded and round-tripped. Nobody connected at cutover. All twelve live files matched. Verified the service and title version, the shelf link at desktop and phone sizes, a live 3D three-heart journey with solo reload, and separate low-graphics HTTPS players baking and trading with independent restores. Two-player 3D was tested locally. Emulation is not a physical device check. See push history for the final ledger commit.
 
 ## Little Wanderers · 1.5.0
-- [x] S21 · Journal v6, six free-roam fields, server-checked motion and rescues. Tested all 18 targets, a contested pickup, simultaneous guides, an escort disconnect, one-time rewards, passenger selection, boundaries and migration from a real Fireside journey.
-- [ ] S22 · Independent controls, map and scout book. Verify prediction with delayed acknowledgments, losing focus, touch and keyboard input and leaving safely.
+- [x] S21 · `39ede80` Journal v6, six free-roam fields, server-checked motion and rescues. Tested all 18 targets, a contested pickup, simultaneous guides, an escort disconnect, one-time rewards, passenger selection, boundaries and migration from a real Fireside journey.
+- [x] S22 · On-foot controls, map and Scout book. In the illustrated client tested blur, rotation, cancelling the stick, second-thumb whistle, leaving, rejoining and two guides moving independently while host acknowledgments were withheld. Edge labels yield to the controls in close-up.
 - [ ] S23 · Six outdoor scenes, toddler procession, passenger, release art and paired rescue checks.
 - [ ] S24 · Check archive, snapshot journals, release while empty, verify live play and push history.
 

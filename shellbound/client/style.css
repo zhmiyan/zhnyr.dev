@@ -5,6 +5,7 @@
 @import './bloom.css';
 @import './terrace.css';
 @import './fireside.css';
+@import './scouts.css';
 @font-face {
   font-family: Nunito;
   src: url('../node_modules/@fontsource-variable/nunito/files/nunito-latin-wght-normal.woff2');

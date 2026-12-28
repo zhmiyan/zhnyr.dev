@@ -1,0 +1,422 @@
+/* Little Wanderers uses its own full-viewport terrain, not a scrollable sheet. */
+body main#title {
+  background-image: url('./wanderers.webp');
+  background-position: 65% center;
+}
+@media (max-aspect-ratio: 1/1) {
+  body main#title {
+    background-position: 80% top;
+  }
+}
+#hud #roam {
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+  bottom: calc(max(15px, env(safe-area-inset-bottom), var(--pad)) + 90px);
+  font-size: 15px;
+  padding: 7px 19px;
+  background: #ffe098;
+  color: #523410;
+  border: 2px solid #fff3d0;
+  border-radius: 32px;
+  gap: 6px;
+}
+@media (max-width: 550px) {
+  #hud #roam {
+    font-size: 14px;
+    padding: 6px 12px;
+    gap: 4px;
+  }
+  #hud #walk {
+    font-size: 13px;
+    padding: 6px 10px;
+    gap: 3px;
+  }
+  #hud #camp {
+    font-size: 13px;
+    padding-inline: 10px;
+  }
+  #hud #walk.ping {
+    font-size: 0;
+    gap: 3px;
+  }
+  #hud #walk.ping:before {
+    content: 'Walk';
+    font-size: 13px;
+  }
+  #hud #walk.ping svg + svg {
+    display: none;
+  }
+}
+@media (max-width: 405px) {
+  #hud #roam {
+    margin-left: 16px;
+  }
+  #hud #walk svg + svg {
+    display: none;
+  }
+  #hud #roam svg {
+    width: 18px;
+  }
+}
+@media (max-width: 350px) {
+  #hud #roam {
+    margin-left: 6px;
+    padding: 5px 9px;
+  }
+  #hud #camp svg {
+    display: none;
+  }
+  #hud #walk {
+    gap: 5px;
+    font-size: 12px;
+  }
+}
+@media (max-height: 520px) {
+  #hud #roam {
+    bottom: 80px;
+    font-size: 13px;
+    padding: 6px 12px;
+  }
+}
+#pages .swatch.aurora {
+  background: #633da9;
+  color: #89ffe2;
+}
+#pages .range {
+  position: fixed;
+  inset: 0;
+  isolation: isolate;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  cursor: crosshair;
+  --rim: #fff1c8;
+  --sky: #184f43;
+  --rim-pad: max(14px, env(safe-area-inset-left));
+  --feet: max(16px, env(safe-area-inset-bottom));
+}
+.range button {
+  touch-action: none;
+}
+.range .map-mode,
+.range .scout-link,
+.range-status,
+.range .bearing,
+.range .call-snail,
+.range .pad,
+.range .steer-tip {
+  position: absolute;
+  z-index: 4;
+  box-shadow:
+    0 3px 0 #56381e70,
+    0 6px 15px #172b2036;
+}
+.range-status {
+  top: max(12px, env(safe-area-inset-top));
+  left: var(--rim-pad);
+  display: grid;
+  gap: 3px;
+  border-radius: 20px;
+  padding: 10px 17px;
+  background: #fff7daed;
+  color: var(--sky);
+  border: 2px solid #ffe09a;
+  pointer-events: none;
+}
+.range-status strong {
+  font: 800 21px/1 Fraunces;
+  letter-spacing: -0.03em;
+}
+.range-status .count {
+  font-size: 14px;
+  font-weight: 900;
+  color: #715231;
+}
+.range .bearing {
+  top: max(93px, calc(env(safe-area-inset-top) + 84px));
+  left: var(--rim-pad);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  border-radius: 22px;
+  background: #134d40f5;
+  color: #ffefb5;
+  font-size: 14px;
+  padding: 6px 12px;
+  pointer-events: none;
+}
+.range .bearing svg {
+  stroke-width: 3;
+  color: #ffe995;
+}
+.range .map-mode {
+  top: max(12px, env(safe-area-inset-top));
+  right: max(70px, calc(env(safe-area-inset-right) + 59px));
+  border-radius: 28px;
+  padding: 8px 13px;
+}
+.range .scout-link {
+  right: max(16px, env(safe-area-inset-right));
+  bottom: calc(var(--feet) + 70px);
+  border-radius: 30px;
+  font-size: 14px;
+}
+#pages .call-snail {
+  right: max(16px, env(safe-area-inset-right));
+  bottom: var(--feet);
+  border-radius: 36px;
+  background: #ffcd59;
+  color: #603308;
+  font-size: 18px;
+  min-height: 59px;
+  min-width: 155px;
+  border: 3px solid var(--rim);
+}
+#pages .call-snail:disabled {
+  background: #254739e3;
+  color: #f9efd6;
+  border-color: #fbf4d0b3;
+}
+.range .pad {
+  left: max(23px, env(safe-area-inset-left));
+  bottom: calc(var(--feet) + 10px);
+  width: 114px;
+  height: 114px;
+  display: grid;
+  place-items: center;
+  border: 3px solid #fff3cfcc;
+  border-radius: 50%;
+  background: #143a2c69;
+  cursor: grab;
+  touch-action: none;
+}
+.range .knob {
+  color: #20534a;
+  width: 50px;
+  height: 50px;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 4px 0 #7f592f;
+  background: #fff1c4;
+  border-radius: 50%;
+  border: 2px solid #fff9e6;
+  pointer-events: none;
+}
+.range .steer-tip {
+  left: 50%;
+  bottom: var(--feet);
+  translate: -50% 0;
+  background: #15453ded;
+  color: white;
+  border-radius: 30px;
+  font-size: 13px;
+  padding: 10px 16px;
+  pointer-events: none;
+}
+#pages .range .where {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  justify-items: center;
+  grid-template-columns: 1fr;
+  align-content: center;
+  z-index: 2;
+  gap: 0;
+  border: none;
+  background: none;
+  color: #21433e;
+  box-shadow: none;
+  transition: none;
+  min-width: 46px;
+  min-height: 46px;
+  padding: 0;
+}
+.range .where svg {
+  color: #532f15;
+  width: 28px;
+  height: 28px;
+  stroke-width: 2.4;
+  background: #fff5d7;
+  border: 2px solid white;
+  box-shadow: 0 2px 0 #8356287d;
+  padding: 1px;
+  border-radius: 50%;
+  fill: #ffc83d;
+}
+.range .where small {
+  font-size: 13px;
+  font-weight: 900;
+  background: #fff6d8;
+  padding: 3px 9px;
+  border-radius: 18px;
+  box-shadow: 0 2px 0 #643c248c;
+  color: #254339;
+}
+.range .where[data-waypoint='home'] small {
+  background: #ffce69;
+  color: #542c15;
+}
+.range .ranger,
+.little-dot,
+.painted-land,
+.painted-land i {
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+.painted-land {
+  inset: 0;
+  overflow: hidden;
+  z-index: -1;
+  background-image: radial-gradient(#ffffff45 8%, transparent 9%);
+  background-size: 27px 27px;
+}
+.painted-land i {
+  border-radius: 50%;
+  border: 3px solid #fcf8d342;
+  box-shadow: 0 3px 0 #28392945;
+}
+.range .ranger {
+  color: #903d2a;
+  background: #fff7cd;
+  border-radius: 50%;
+  border: 3px solid white;
+  box-shadow: 0 2px 4px #4d3427b3;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+}
+.range .other {
+  background: #d9cbff;
+  color: #481b7d;
+}
+.little-dot {
+  color: #4f3417;
+}
+body:has(canvas[data-roam]) .range :is(.ranger, .painted-land, .little-dot) {
+  display: none;
+}
+.family {
+  display: grid;
+  gap: 10px;
+  border-bottom: 2px dashed #e0c593;
+  padding-bottom: 12px;
+}
+.family .line button {
+  flex: 0 auto;
+}
+.family .line .detail {
+  min-width: 0;
+}
+.family .line svg {
+  color: #864e29;
+}
+.scout-victory {
+  background: #164f43;
+  border-radius: 20px;
+  text-align: center;
+  color: #fff2c7;
+  padding: 25px 10px;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+}
+.scout-victory h3,
+.scout-victory svg {
+  color: #ffd97e;
+  margin: 0;
+}
+.scout-victory svg {
+  width: 40px;
+  height: 40px;
+}
+@media (max-width: 655px), (max-height: 478px) {
+  .range .steer-tip {
+    display: none;
+  }
+  .range .pad {
+    width: 94px;
+    height: 94px;
+    left: var(--rim-pad);
+    bottom: var(--feet);
+  }
+  .range .knob {
+    width: 44px;
+    height: 44px;
+  }
+  .range .map-mode {
+    font-size: 13px;
+    gap: 4px;
+    padding: 6px 10px;
+  }
+  .range .scout-link {
+    font-size: 12px;
+    bottom: calc(var(--feet) + 58px);
+    padding: 7px 10px;
+  }
+  #pages .call-snail {
+    min-height: 50px;
+    font-size: 14px;
+    min-width: 125px;
+  }
+  .range-status {
+    padding: 8px 12px;
+    gap: 3px;
+  }
+  .range-status strong {
+    font-size: 17px;
+  }
+  .range-status .count {
+    font-size: 12px;
+  }
+  .range .bearing {
+    top: max(77px, calc(env(safe-area-inset-top) + 66px));
+    font-size: 12px;
+  }
+  .range .where small {
+    font-size: 12px;
+  }
+  .range .bearing svg {
+    width: 17px;
+    height: 17px;
+  }
+}
+@media (max-width: 360px) {
+  .range-status {
+    max-width: 155px;
+    padding: 6px 9px;
+  }
+  .range .map-mode svg {
+    display: none;
+  }
+  .range-status strong {
+    font-size: 15px;
+  }
+  .range-status .count {
+    font-size: 11px;
+  }
+}
+@media (max-height: 475px) {
+  .range-status {
+    top: 7px;
+    padding: 6px 11px;
+  }
+  .range .bearing {
+    top: 62px;
+  }
+  .range .scout-link {
+    right: max(10px, env(safe-area-inset-right));
+  }
+  .range {
+    --feet: 10px;
+  }
+  .range .pad {
+    width: 84px;
+    height: 84px;
+  }
+}

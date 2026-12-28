@@ -305,6 +305,9 @@ export function mount(world, open) {
   frame = requestAnimationFrame(render);
   return {
     sync,
+    invalidate() {
+      dirty = true;
+    },
     focus: setLens,
     dispose() {
       field?.dispose();

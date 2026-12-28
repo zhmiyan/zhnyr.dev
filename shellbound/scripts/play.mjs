@@ -1,4 +1,5 @@
 import { fireside } from './fireside.mjs';
+import { scouts, scoutTouch } from './scouts.mjs';
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 import { mkdirSync } from 'node:fs';
@@ -27,6 +28,7 @@ const errors = [];
 async function open(width, height, touch = false) {
   const p = await browser.newPage({
     viewport: { width, height },
+    deviceScaleFactor: Number(process.env.QA_DPR || 1),
     hasTouch: touch,
     isMobile: touch,
     reducedMotion: process.env.CHECK === 'motion' ? 'no-preference' : 'reduce',
@@ -116,6 +118,10 @@ try {
   if (mode === 'all' || mode === 'relay') await relay();
   if (mode === 'motion') await motion();
   if (mode === 'fit') await smallFit();
+  if (mode === 'scout-touch') await scoutTouch({ open, ready, close, page });
+  for (const id of ['scout', 'scout-pair'])
+    if (mode === id || mode === 'all')
+      await scouts({ open, ready, panel, close, page, fit, shot }, id === 'scout-pair');
   for (const id of ['camp', 'bake'])
     if (mode === id || mode === 'all')
       await fireside({ open, ready, shot, close, panel, act, page, fieldFit, fit }, id === 'bake');
@@ -139,6 +145,9 @@ try {
       'duet',
       'deck',
       'fit',
+      'scout',
+      'scout-pair',
+      'scout-touch',
       'camp',
       'bake',
     ].includes(mode),
@@ -655,7 +664,7 @@ async function bloom() {
   const p = await open(390, 844, true);
   let sockets = 0;
   p.on('websocket', () => sockets++);
-  assert.match(await p.locator('#title').innerText(), /1\.4\.0/);
+  assert.match(await p.locator('#title').innerText(), /1\.5\.0/);
   await p.tap('#solo');
   await p.tap('#walk');
   if (!process.env.FLAT) await p.waitForSelector('canvas[data-clearing=meadow]');

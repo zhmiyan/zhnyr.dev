@@ -13,7 +13,11 @@ import { sandbar } from './sandbar.js';
 import { shoals } from './shoals.js';
 import { walk, walkKey, album } from './walk.js';
 import { camp, stories, oven } from './fireside.js';
+import { roam, scoutbook } from './scoutbook.js';
+import { scouting } from './scouting.js';
 const pages = {
+  roam,
+  scoutbook,
   camp,
   stories,
   oven,
@@ -41,6 +45,8 @@ const pages = {
   menu,
 };
 const titles = {
+  roam: 'Little wanderers',
+  scoutbook: 'Scout book',
   camp: 'Fireside friends',
   stories: 'Campfire stories',
   oven: 'Pocket oven',
@@ -72,7 +78,8 @@ const dialog = $('dialog'),
   body = $('#pages'),
   world = $('#world'),
   message = $('#message');
-let session,
+let ranger,
+  session,
   state,
   scene,
   current,
@@ -93,7 +100,14 @@ function notify(text) {
   node.textContent = text;
   timer = setTimeout(() => (node.textContent = ''), 3200);
 }
+function stopRoam(push = true) {
+  if (!ranger) return;
+  const previous = ranger;
+  ranger = null;
+  previous.dispose(push);
+}
 function dismiss() {
+  stopRoam();
   dialog.close();
   scene?.focus(null);
   delete dialog.dataset.focus;
@@ -104,6 +118,7 @@ function dismiss() {
   message.textContent = '';
 }
 function show(id) {
+  stopRoam();
   if (id === 'post') draft.port = state.home.place;
   draft.preview = null;
   current = id;
@@ -116,6 +131,7 @@ function show(id) {
   else renderPage();
   if (!dialog.open) dialog.showModal();
   body.scrollTop = 0;
+  if (id === 'roam' && !state.roam) send({ type: 'scout', place: state.home.place, after: 0 });
   if (id === 'walk' && (!state.walk || state.walk.end))
     send({ type: 'walk', place: state.home.place });
 }
@@ -131,6 +147,8 @@ function focusScene() {
 }
 function renderPage() {
   if (!current || !state || !pages[current]) return;
+  if (current === 'roam' && ranger?.sync(state)) return;
+  stopRoam(false);
   const scroll = body.scrollTop,
     focus = [...body.querySelectorAll('button,select')].indexOf(document.activeElement);
   body.replaceChildren(
@@ -145,6 +163,8 @@ function renderPage() {
       refresh: renderPage,
     }),
   );
+  const field = body.querySelector('[data-lens=roam]');
+  if (field) ranger = scouting(field, state, send, draft, () => scene?.invalidate());
   focusScene();
   body.scrollTop = scroll;
   if (focus >= 0) body.querySelectorAll('button,select')[focus]?.focus({ preventScroll: true });
@@ -212,6 +232,7 @@ function paint() {
     tool('Menu', () => show('menu'), 'menu'),
   );
   $('#tools').replaceChildren(...tools);
+  $('#roam').classList.toggle('ping', !!state.roam && !state.roam.end);
   const ongoing = state.walk && !state.walk.end;
   $('#camp').classList.toggle('ping', !!state.oven && !state.oven.end);
   $('#walk').classList.toggle('ping', !!ongoing);
@@ -244,6 +265,14 @@ async function display() {
   }
 }
 function update(next) {
+  if (next.kind === 'motion') {
+    if (!state || state.roam?.id !== next.roam.id) return;
+    state.roam = next.roam;
+    if (ranger) ranger.sync(state);
+    else draft.pilot?.accept(next.roam, state.seat);
+    return;
+  }
+  if (!next.roam?.players[next.seat] || next.roam.end) delete draft.pilot;
   const prior = state,
     start = !state,
     withdrawn = state?.offer && !next.offer && next.linked && !next.notice,
@@ -272,6 +301,7 @@ function update(next) {
   else if (next.notice) chime(travel ? [392, 494, 587, 784] : [659, 880]);
 }
 function leave(why) {
+  stopRoam(false);
   dismiss();
   busy = false;
   session?.close();
@@ -363,6 +393,7 @@ setInterval(() => {
     renderPage();
   }
 }, 140);
+$('#roam').prepend(icon('roam'));
 $('#camp').prepend(icon('camp'));
 $('#tide').prepend(icon('tide'));
 $('#festival').prepend(icon('festival'));

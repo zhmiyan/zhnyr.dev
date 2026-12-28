@@ -17,6 +17,7 @@ export function trail({ h, act, now }) {
       detail(items[place.find], `In bag: ${h.bag[place.find]}`),
       act(wait ? `${wait}s` : 'Gather', 'gather', {}, !wait),
     ),
+    link('Roam with the little snails', 'roam', 'roam'),
     line(link('Flower walk', 'walk', 'pet'), link('Local delivery', 'post', 'stamp')),
     line(el('h3', '', 'Trail friends'), link('Camp', 'camp', 'camp')),
     ...entries(places).map(([id, p]) => {
@@ -121,6 +122,7 @@ export function bag({ h, draft }) {
     panel !== 'bag'
       ? link(task, panel, 'next')
       : note('The beacon is lit. Your village has a story in every valley.'),
+    link('Scout book', 'scoutbook', 'snail'),
     line(link('Flower press', 'album', 'meadow'), link('Stories', 'stories', 'book')),
     el(
       'div',
