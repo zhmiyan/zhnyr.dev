@@ -1,0 +1,673 @@
+/* One travel rail; keep the six large tools on their own row. */
+#hud .journeys {
+  position: absolute;
+  bottom: calc(max(15px, env(safe-area-inset-bottom), var(--pad)) + 88px);
+  width: min(
+    510px,
+    calc(100vw - max(18px, env(safe-area-inset-left) + env(safe-area-inset-right)))
+  );
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+#hud .journeys :is(#walk, #roam, #camp, #haven) {
+  position: relative;
+  inset: auto;
+  translate: none;
+  margin: 0;
+  font-size: 14px;
+  padding: 6px 13px;
+  gap: 5px;
+  border-radius: 40px;
+  white-space: nowrap;
+  min-width: 44px;
+}
+#hud .journeys #haven {
+  background: #0f676a;
+  color: #fff6cf;
+  border: 2px solid #bcede1;
+}
+#haven svg {
+  fill: #e37451;
+  color: #ffe4a4;
+}
+@media (max-height: 520px) {
+  #hud .journeys {
+    bottom: 80px;
+  }
+}
+@media (max-width: 550px) {
+  #hud .journeys {
+    gap: 5px;
+  }
+  #hud .journeys :is(#walk, #roam, #camp, #haven) {
+    font-size: 13px;
+    gap: 3px;
+    padding-inline: 8px;
+    flex: 1;
+  }
+  #hud .journeys #walk {
+    font-size: 0;
+    gap: 0;
+  }
+  #hud .journeys #walk:before {
+    content: 'Walk';
+    font-size: 13px;
+    order: 1;
+    margin-left: 3px;
+  }
+  #hud .journeys #walk svg + svg {
+    display: none;
+  }
+  #hud .journeys button svg {
+    width: 18px;
+  }
+}
+@media (max-width: 376px) {
+  #hud .journeys :is(#walk, #roam, #camp, #haven) {
+    padding-inline: 4px;
+    font-size: 12px;
+  }
+  #hud .journeys #walk {
+    font-size: 0;
+  }
+  #hud .journeys #walk:before {
+    font-size: 12px;
+  }
+  #hud .journeys button svg {
+    width: 16px;
+  }
+}
+@media (max-width: 350px) {
+  #hud .journeys button svg {
+    display: none;
+  }
+}
+/* A close view of the same planter doubles as the home inspector. */
+.hv-shell {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+  padding: max(12px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right))
+    max(14px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+  isolation: isolate;
+}
+.hv-nav,
+.hv-meter,
+.hv-meter span,
+.hv-row,
+.hv-title,
+.plot-sign,
+.paper-family {
+  display: flex;
+  align-items: center;
+}
+.hv-nav {
+  gap: 7px;
+  height: 46px;
+  margin-right: 56px;
+  z-index: 1;
+}
+.hv-meter {
+  background: #123f39;
+  color: #fff6cc;
+  box-shadow:
+    inset 0 0 0 2px #ffe2a6,
+    0 3px #6d4a34;
+  gap: 14px;
+  padding: 6px 17px;
+  border-radius: 28px;
+  height: 46px;
+  white-space: nowrap;
+}
+.hv-meter strong,
+.hv-title strong {
+  font: 850 21px/1.05 Fraunces;
+  letter-spacing: -0.03em;
+}
+.hv-meter span {
+  font-size: 14px;
+  color: #ffdc80;
+  gap: 4px;
+}
+.hv-meter svg {
+  width: 17px;
+  fill: #ffba41;
+}
+.hv-shell button {
+  font-size: 15px;
+  min-width: 44px;
+  padding: 6px 10px;
+  gap: 5px;
+}
+.hv-shell .tool {
+  flex-shrink: 0;
+  padding: 0;
+  box-shadow: 0 3px #865833;
+}
+.hv-nav button[aria-pressed='true'] {
+  background: var(--gold);
+  color: #5a3914;
+}
+.hv-nav button:last-child:not(.tool) {
+  background: #e7f6bc;
+  border-color: #74482477;
+  box-shadow: 0 3px #704226;
+}
+.hv-window {
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  container-type: size;
+  display: grid;
+  place-items: center;
+}
+.hv-plots {
+  display: grid;
+  width: min(97cqw, 169.18cqh);
+  aspect-ratio: 12/6.88;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+}
+@container (aspect-ratio < 1.11) {
+  .hv-plots {
+    width: min(97cqw, 75.19cqh);
+    aspect-ratio: 8/10.32;
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+  }
+}
+.hv-shell[data-zoom='true'] .hv-plots {
+  width: min(97cqw, 112.79cqh);
+  aspect-ratio: 4/3.44;
+  grid-template-columns: 1fr;
+  grid-template-rows: 1fr;
+}
+.hv-shell[data-zoom='true'] .plot[aria-pressed='false'] {
+  display: none;
+}
+#pages .hv-plots .plot {
+  background: none;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  border: 0;
+  box-shadow: none;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  gap: 0;
+  min-width: 0;
+  min-height: 0;
+  container-type: size;
+  transform: none;
+  touch-action: manipulation;
+}
+.plot-sign {
+  position: absolute;
+  bottom: 0;
+  max-width: 97%;
+  color: #fff5cf;
+  background: #173f39;
+  box-shadow: 0 2px 1px #3c2d1fd9;
+  gap: 0.28em;
+  padding: 3px 8px;
+  border: 1.5px solid #ffe195;
+  border-radius: 30px;
+  font-size: clamp(10px, 9cqw, 15px);
+  line-height: 1.15;
+  white-space: nowrap;
+}
+.plot-sign svg {
+  width: 1em;
+  height: 1em;
+  flex-shrink: 0;
+  color: #ffdc88;
+}
+.plot[aria-pressed='true'] .plot-sign {
+  color: #60301a;
+  background: #ffda77;
+  border-color: #fffae3;
+}
+.plot[aria-pressed='true'] .plot-sign svg {
+  color: #843b27;
+}
+.plot[data-lit='true'] .plot-sign svg {
+  fill: #ffa938;
+}
+@container (width < 116px) {
+  .plot-sign {
+    padding: 2px 5px;
+  }
+  .plot-sign svg {
+    display: none;
+  }
+}
+@container (width < 91px) {
+  .plot-sign b {
+    display: none;
+  }
+  .plot-sign svg {
+    display: block;
+    width: 14px;
+    height: 14px;
+  }
+}
+.hv-shell[data-zoom='true'] .plot-sign {
+  display: none;
+}
+.hv-desk {
+  position: relative;
+  width: min(100%, 610px);
+  justify-self: center;
+  box-sizing: border-box;
+  padding: 10px 14px 12px;
+  border-radius: 23px;
+  border: 3px solid #eec481;
+  background: var(--paper);
+  box-shadow:
+    0 4px #874727,
+    0 7px 22px #18282077;
+  display: grid;
+  gap: 8px;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+}
+.hv-title,
+.hv-row {
+  gap: 7px;
+  justify-content: space-between;
+  min-width: 0;
+}
+.hv-title .tool {
+  background: #eedcb3;
+  box-shadow: none;
+  border: 0;
+  width: 44px;
+  height: 44px;
+}
+.hv-title .detail {
+  text-align: center;
+}
+.hv-title strong {
+  color: #174b40;
+}
+.hv-title .detail small {
+  font-size: 13px;
+  line-height: 1.14;
+}
+.hv-prev svg {
+  transform: rotate(180deg);
+}
+.hv-row button {
+  flex: 1;
+  line-height: 1.06;
+}
+.hv-row:last-child button {
+  background: #e7edce;
+  border-color: #72936688;
+  color: #235748;
+}
+.hv-row:last-child button[data-panel='dew'] {
+  background: #11686b;
+  color: #fff7d9;
+  border-color: #145e69;
+}
+.hv-row .hv-name {
+  background: #fff2d1;
+}
+.hv-row .hv-name[aria-pressed='true'] {
+  background: #205142;
+  border-color: #19483b;
+  color: #fff9da;
+}
+.hv-quote,
+.hv-visitor {
+  font-size: 15px;
+  line-height: 1.24;
+  color: #64472f;
+  margin: 0;
+  text-wrap: pretty;
+}
+.hv-visitor {
+  color: #2b6251;
+  font-size: 13px;
+}
+.hv-row .hv-quote {
+  flex: 1.5;
+}
+.hv-quote {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+.hv-row .hv-give {
+  max-width: 46%;
+  padding: 7px 8px;
+}
+.hv-shell .hv-row svg {
+  width: 19px;
+  flex-shrink: 0;
+}
+@media (max-width: 580px), (max-height: 560px) {
+  .hv-shell {
+    gap: 5px;
+  }
+  .hv-nav {
+    gap: 5px;
+  }
+  .hv-meter {
+    height: 46px;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 4px 13px;
+    gap: 0;
+    border-radius: 15px;
+  }
+  .hv-meter strong {
+    font-size: 16px;
+  }
+  .hv-meter span {
+    font-size: 12px;
+    line-height: 1;
+  }
+  .hv-meter svg {
+    width: 13px;
+    height: 15px;
+  }
+  .hv-title strong {
+    font-size: 19px;
+  }
+  .hv-desk {
+    padding: 8px 9px 10px;
+    gap: 7px;
+  }
+  .hv-row {
+    gap: 5px;
+  }
+  .hv-quote {
+    font-size: 14px;
+  }
+  .hv-shell button {
+    font-size: 14px;
+    gap: 3px;
+    padding-inline: 6px;
+  }
+  .hv-shell .hv-row svg {
+    width: 16px;
+  }
+  .hv-shell .tool {
+    width: 44px;
+    height: 44px;
+  }
+  .hv-nav button:last-child:not(.tool) {
+    padding-inline: 8px;
+  }
+}
+@media (max-width: 375px), (max-height: 370px) {
+  .hv-nav {
+    gap: 4px;
+  }
+  .hv-meter {
+    padding-inline: 9px;
+  }
+  .hv-meter strong {
+    font-size: 14px;
+  }
+  .hv-shell button {
+    font-size: 13px;
+  }
+  .hv-shell .hv-row svg {
+    display: none;
+  }
+  .hv-desk {
+    padding: 5px 7px 9px;
+    gap: 6px;
+  }
+  .hv-quote,
+  .hv-visitor {
+    font-size: 13px;
+  }
+  .hv-nav button:last-child:not(.tool) {
+    font-size: 12px;
+    padding-inline: 4px;
+  }
+}
+@media (min-aspect-ratio: 5/4) and (max-height: 560px) {
+  .hv-shell {
+    grid-template-columns: minmax(0, 1fr) clamp(255px, 40vw, 350px);
+    grid-template-rows: 46px minmax(0, 1fr);
+    column-gap: 4px;
+  }
+  .hv-nav {
+    grid-column: 1/-1;
+  }
+  .hv-desk {
+    align-self: center;
+    gap: 5px;
+    padding: 6px 8px 9px;
+  }
+  .hv-title strong {
+    font-size: 17px;
+  }
+  .hv-row .hv-quote {
+    font-size: 13px;
+  }
+  .hv-row .hv-give {
+    font-size: 13px;
+    padding-inline: 4px;
+  }
+  .hv-title .detail small {
+    font-size: 12px;
+  }
+  .hv-shell .hv-row svg {
+    display: none;
+  }
+}
+/* Illustrated mode keeps the same selectable map and all the actions. */
+body[data-focus='haven'] #world.paper {
+  background: #174a42 url('./snailhaven.webp') 65% 54% / cover no-repeat;
+}
+.paper-plot {
+  display: none;
+}
+#world.paper ~ dialog .hv-window {
+  background: #14443dcf;
+  border-radius: 32px;
+}
+#world.paper ~ dialog .paper-plot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: absolute;
+  inset: 5% 8% 13%;
+  color: #205946;
+  background: #ccda88;
+  border: 3px solid #f4dc87;
+  border-radius: 48%;
+  box-shadow: 0 5px #754f33;
+}
+#world.paper ~ dialog .hv-shell[data-night='true'] .hv-window {
+  background: #10223ded;
+}
+#world.paper ~ dialog .hv-shell[data-night='true'] .paper-plot {
+  background: #839d83;
+}
+#world.paper ~ dialog .plot[data-wet='true'] .paper-plot {
+  background: #86d8bc;
+  border-color: #cffdff;
+}
+#world.paper ~ dialog .plot[data-lit='true'] .paper-plot {
+  background: #fff1a1;
+  border-color: #ffb447;
+}
+.paper-plot > svg {
+  width: 49%;
+  height: 51%;
+  position: absolute;
+  top: 12%;
+  fill: var(--roof, #ffecb7);
+  color: #54301b;
+}
+.paper-family {
+  position: absolute;
+  bottom: 12%;
+  height: 33%;
+  justify-content: center;
+}
+.paper-family svg {
+  width: 21cqw;
+  height: 100%;
+  color: #463323;
+}
+/* Waterways: four matching half channels meet at the center of every tile. */
+.dew-board {
+  display: grid;
+  grid-template-columns: repeat(var(--n), 1fr);
+  grid-auto-rows: 1fr;
+  padding: 6px;
+  gap: 3px;
+  background: #50382e;
+  border-radius: 18px;
+  width: min(100%, max(227px, 44dvh));
+  aspect-ratio: 1;
+  align-self: center;
+  box-shadow: 0 4px #38291d;
+}
+#pages .water-tile {
+  padding: 0;
+  min-height: 44px;
+  min-width: 44px;
+  border: 0;
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 2px #342a1426;
+  position: relative;
+  background: #e3ad61;
+  --canal: #864833;
+  color: #58301e;
+  transform: none;
+  touch-action: manipulation;
+}
+#pages .water-tile.flowing {
+  background: #246753;
+  --canal: #8df6ff;
+  color: #105963;
+}
+.water-tile[data-tip='yes'] {
+  z-index: 1;
+  outline: 4px solid #ffed72;
+  outline-offset: -4px;
+}
+.water-tile i,
+.water-tile span {
+  background: var(--canal);
+  position: absolute;
+  pointer-events: none;
+}
+.water-tile i {
+  width: 22%;
+  height: 51%;
+  top: 0;
+  left: 39%;
+}
+.water-tile .south {
+  top: 49%;
+}
+.water-tile .east,
+.water-tile .west {
+  width: 51%;
+  height: 22%;
+  left: 49%;
+  top: 39%;
+}
+.water-tile .west {
+  left: 0;
+}
+.water-tile span {
+  border-radius: 50%;
+  width: 23%;
+  height: 23%;
+  display: grid;
+  place-items: center;
+}
+.water-tile :is(.spring, .bud) {
+  width: 63%;
+  height: 63%;
+  color: #fff2ba;
+}
+.water-tile.flowing .bud {
+  background: #ffd177;
+  color: #b03942;
+}
+.water-tile.flowing .spring {
+  background: #a2f7ff;
+  color: #176c9f;
+  border: 2px solid white;
+}
+.water-tile svg {
+  height: 74%;
+  width: 74%;
+}
+.water-tile.flowing .bud svg {
+  fill: #fff6d2;
+}
+.dew-done {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 17px;
+  background: #ddedbf;
+  border-radius: 16px;
+}
+.dew-done svg {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  color: #b84941;
+}
+@media (min-width: 560px) and (max-height: 520px) {
+  dialog[data-page='dew'] {
+    width: min(95vw, 740px);
+    margin: auto;
+  }
+  dialog[data-page='dew'] #pages {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    padding: 9px 14px 14px;
+    gap: 9px;
+    align-content: center;
+    align-items: center;
+  }
+  dialog[data-page='dew'] .dew-board {
+    width: clamp(200px, 60dvh, 290px);
+    grid-column: 1;
+    grid-row: 1/5;
+  }
+  dialog[data-page='dew'] #pages:has(.dew-done) {
+    display: flex;
+  }
+  dialog[data-page='dew'] #pages .note {
+    font-size: 13px;
+  }
+  dialog[data-page='dew'] #pages button {
+    font-size: 13px;
+    padding: 4px;
+  }
+  dialog[data-page='dew'] #pages .line {
+    gap: 5px;
+  }
+}
+
+/* Unlike the other lenses this one has a full navigation bar. */
+dialog[data-focus='haven'] #message:not(:empty) {
+  top: calc(max(12px, env(safe-area-inset-top)) + 53px);
+  max-width: min(92vw, 480px);
+  padding: 7px 13px;
+  font-size: 13px;
+}

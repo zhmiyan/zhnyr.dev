@@ -46,7 +46,7 @@ Read this and [README](README.md) first. Keep this as the **one** progress file.
 
 ## Snailhaven · 1.6.0
 - [x] S25 · Journal v7 adds `haven`. Verified a v6 journey with Purl, all six irrigation layouts, unique gifts, grants, a failed two-journal save and bridge replacement.
-- [ ] S26 · Six playable Dewpaths, an interactive garden, household wishes, guest gifts and reload checks.
+- [x] S26 · `8b19593` rules integrated into the garden. Played all six Dewpaths by rotating tiles, settled Daisy Lane, restyled a roof, equipped Rosewater and tested two separate illustrated sessions before and after a visit. Checked gift notices clear the navigation.
 - [ ] S27 · 3D planter and residents, close-up, dusk and touch layouts. Check scene projection and cleanup.
 - [ ] S28 · Clean export, private save check, quiet release, live journeys and published verification.
 

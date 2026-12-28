@@ -1,3 +1,4 @@
+import { havenCheck } from './haven.mjs';
 import { fireside } from './fireside.mjs';
 import { scouts, scoutTouch, allFamilies } from './scouts.mjs';
 import { chromium } from 'playwright';
@@ -116,6 +117,8 @@ try {
   if (mode === 'all' || mode === 'crew') await crew();
   if (mode === 'all' || mode === 'festival') await festival();
   if (mode === 'all' || mode === 'relay') await relay();
+  for (const id of ['haven', 'haven-pair', 'dew'])
+    if (mode === id) await havenCheck({ open, ready, shot, panel, close, fit, fieldFit, page }, id);
   if (mode === 'motion') await motion();
   if (mode === 'fit') await smallFit();
   if (mode === 'families') await allFamilies({ open, ready, panel, close, page, shot });
@@ -149,6 +152,9 @@ try {
       'scout',
       'scout-pair',
       'families',
+      'haven',
+      'haven-pair',
+      'dew',
       'scout-touch',
       'camp',
       'bake',

@@ -15,7 +15,11 @@ import { walk, walkKey, album } from './walk.js';
 import { camp, stories, oven } from './fireside.js';
 import { roam, scoutbook } from './scoutbook.js';
 import { scouting } from './scouting.js';
+import { haven } from './haven.js';
+import { dew } from './dew.js';
 const pages = {
+  haven,
+  dew,
   roam,
   scoutbook,
   camp,
@@ -45,6 +49,8 @@ const pages = {
   menu,
 };
 const titles = {
+  haven: 'Snailhaven',
+  dew: 'Dewpaths',
   roam: 'Little wanderers',
   scoutbook: 'Scout book',
   camp: 'Fireside friends',
@@ -119,6 +125,11 @@ function dismiss() {
 }
 function show(id) {
   stopRoam();
+  if (id === 'haven' && current === 'roam' && state.roam?.end) {
+    draft.plot = state.roam.place;
+    draft.zoom = false;
+    draft.tinker = null;
+  }
   if (id === 'post') draft.port = state.home.place;
   draft.preview = null;
   current = id;
@@ -180,7 +191,7 @@ function menu() {
         : 'Solo progress saves in this browser, separate from your online village.',
     ),
     line(link('Tidepost', 'tide', 'tide'), link('Lanternwake', 'festival', 'festival')),
-    link('Field journal', 'bag', 'bag'),
+    line(link('Field journal', 'bag', 'bag'), link('Snailhaven', 'haven', 'home')),
   ];
   if (document.fullscreenEnabled)
     controls.push(
@@ -232,6 +243,10 @@ function paint() {
     tool('Menu', () => show('menu'), 'menu'),
   );
   $('#tools').replaceChildren(...tools);
+  $('#haven').classList.toggle(
+    'ping',
+    h.rescues.some((k) => !h.haven[k]?.roof),
+  );
   $('#roam').classList.toggle('ping', !!state.roam && !state.roam.end);
   const ongoing = state.walk && !state.walk.end;
   $('#camp').classList.toggle('ping', !!state.oven && !state.oven.end);
@@ -393,6 +408,7 @@ setInterval(() => {
     renderPage();
   }
 }, 140);
+$('#haven').prepend(icon('home'));
 $('#roam').prepend(icon('roam'));
 $('#camp').prepend(icon('camp'));
 $('#tide').prepend(icon('tide'));

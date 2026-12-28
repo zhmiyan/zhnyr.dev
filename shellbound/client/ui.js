@@ -1,6 +1,7 @@
 import {
   createElement,
   Flag,
+  ZoomIn,
   ArrowRight,
   Footprints,
   Cookie,
@@ -80,6 +81,7 @@ import {
 export const $ = (sel) => document.querySelector(sel);
 const icons = {
   flag: Flag,
+  focus: ZoomIn,
   arrow: ArrowRight,
   roam: Footprints,
   camp: Flame,

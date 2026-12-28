@@ -88,6 +88,11 @@ export function crew({ state: s, h, act, send, draft }) {
       act(s.visiting[s.seat] ? 'Go home' : 'Cross bridge', 'cross'),
       link('Shared ruins', 'ruin', 'ruin'),
     ),
+    link(
+      s.visiting[s.seat] ? 'Neighbor’s Snailhaven' : 'Snailhaven · visit & give',
+      'haven',
+      'home',
+    ),
     line(link('Roam together', 'roam', 'roam'), link('Bake together', 'oven', 'camp')),
     line(link('Mail', 'mail', 'tide'), link('Sandbar', 'sandbar', 'sandbar')),
     line(link('Walk together', 'walk', 'pet'), link('Lantern flight', 'flight', 'flight')),

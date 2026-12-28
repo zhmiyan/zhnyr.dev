@@ -33,6 +33,13 @@ export function roam({ h, state, act }) {
             ? 'Everyone is safe. You’ve already earned this family’s gifts.'
             : 'Your neighbor led them home. Guide at least one yourself on the next search to earn the family.',
       ),
+      h.rescues.includes(w.place)
+        ? link(
+            h.haven[w.place]?.roof ? 'Visit Snailhaven' : 'Build their free cottage',
+            'haven',
+            'home',
+          )
+        : link('Snailhaven', 'haven', 'home'),
       link('Choose a passenger', 'scoutbook', 'snail'),
       h.rescues.length === regions.length
         ? link('Wear Aurora ribbon', 'dyes', 'dyes')
@@ -67,6 +74,7 @@ export function scoutbook({ h, state, act, send }) {
       ),
       link(live ? 'Resume' : 'Roam', 'roam', 'pet'),
     ),
+    link('Snailhaven · family cottages', 'haven', 'home'),
     note(
       'Steer with the stick or WASD. Tap the ground to walk. Map shows every hiding spot. Press E or tap Whistle, then head for the gold flag. Bring all three home before leaving the search.',
     ),

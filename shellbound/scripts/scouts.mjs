@@ -8,14 +8,14 @@ const walkTo = async (p, id) => {
   await mark.tap({ timeout: 7500 });
   await p.waitForSelector(`#guide[data-ready="${id}"]:enabled`);
 };
-async function bring(p, id) {
+export async function bring(p, id) {
   await walkTo(p, id);
   await p.tap('#guide');
   await wait(p, '[data-towing="1"]');
   await walkTo(p, 'home');
   await p.tap('#guide');
 }
-async function openField(p) {
+export async function openField(p) {
   await p.tap('#roam');
   await p.waitForSelector(field);
   if (!process.env.FLAT) await p.waitForSelector('canvas[data-roam=meadow]');

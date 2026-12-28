@@ -123,6 +123,7 @@ export function bag({ h, draft }) {
       ? link(task, panel, 'next')
       : note('The beacon is lit. Your village has a story in every valley.'),
     link('Scout book', 'scoutbook', 'snail'),
+    link('Snailhaven', 'haven', 'home'),
     line(link('Flower press', 'album', 'meadow'), link('Stories', 'stories', 'book')),
     el(
       'div',
