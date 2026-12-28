@@ -50,6 +50,11 @@ export function validate({
       id,
     );
     assert.ok(["target", "self", undefined].includes(move.at), id);
+    if (move.lock !== undefined)
+      assert.ok(
+        move.shape === "disc" && positive(move.lock) && move.lock < move.windup,
+        `${id}: the spotlight needs time to follow and lock`,
+      );
     if (move.inner !== undefined)
       assert.ok(
         move.shape === "disc" &&

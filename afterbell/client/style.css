@@ -1077,7 +1077,7 @@ h2 {
 }
 #car-windows {
   display: grid;
-  grid-template-columns: repeat(8, minmax(0, 1fr));
+  grid-template-columns: repeat(9, minmax(0, 1fr));
   gap: 5px;
   margin: 0.6rem 0;
   background: #b2543c;
@@ -1140,9 +1140,9 @@ h2 {
   color: var(--mint);
   font-size: 0.8rem;
 }
-@media (max-width: 630px) {
+@media (max-width: 670px) {
   #car-windows {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   #car-windows img {
     max-width: 44px;

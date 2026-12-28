@@ -56,6 +56,7 @@ export function drawMoth(m, e, t, reduced) {
     rail.scale.z = length;
   });
   for (const ring of [m.target, m.timer]) ring.position.z = length;
+  m.target.material = mat(w.tracking ? 0xff86cf : 0xff7155, true);
   m.target.scale.setScalar(w.radius);
   if (w.inner) drawBand(m, w);
   if (m.band) m.band.visible = m.refuge.visible = !!w.inner;

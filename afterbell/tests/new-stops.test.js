@@ -8,6 +8,7 @@ import { leaveShop } from "../game/fares.js";
 for (const [line, name, cat, bells] of [
   ["kite", "Kite Market", "Bobbin", 4],
   ["crown", "Crown Observatory", "Orbit", 5],
+  ["theatre", "Roseglass Theatre", "Purl", 4],
 ]) {
   test(`${name} leaves room between the rescue, clocks, bells and crew`, () => {
     const level = stationFor(line);
@@ -53,7 +54,11 @@ for (const [line, name, cat, bells] of [
     assert.equal(s.swats, 0);
     assert.deepEqual(
       boss,
-      line === "crown" ? [bells - 1, "eclipse"] : undefined,
+      line === "theatre"
+        ? [bells - 1, "prima"]
+        : line === "crown"
+          ? [bells - 1, "eclipse"]
+          : undefined,
     );
   });
 }

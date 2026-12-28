@@ -1,5 +1,13 @@
 // A species can reuse an attack, or cycle through several during one encounter.
 export const attacks = {
+  spotlight: {
+    shape: "disc",
+    range: 6.75,
+    windup: 1.6,
+    lock: 0.65,
+    radius: 1.58,
+    rest: 1.2,
+  },
   halo: {
     shape: "disc",
     at: "self",
@@ -38,6 +46,29 @@ export const attacks = {
   },
 };
 export const species = {
+  spot: {
+    name: "Limelight",
+    tip: "Its pink spotlight follows one keeper. When it turns coral, leave the circle.",
+    color: 0xfc70aa,
+    scale: 1.19,
+    wing: [1.5, 0.6, 1.1],
+    hp: 2,
+    speed: 1.68,
+    fares: 2,
+    pattern: ["spotlight"],
+  },
+  prima: {
+    name: "Prima",
+    tip: "Her spotlight follows, then locks. Dodge the long rush and step inside her hollow ring.",
+    color: 0xff4679,
+    scale: 1.87,
+    wing: [1.42, 1.46, 1.18],
+    hp: 8,
+    speed: 2.25,
+    fares: 5,
+    repair: true,
+    pattern: ["spotlight", "rush", "halo", "spotlight", "burst"],
+  },
   halo: {
     name: "Halo moth",
     tip: "Only the coral band burns. Step into the mint center or stay outside the ring.",
@@ -141,6 +172,7 @@ export function warning(e) {
     progress: 1 - e.t / a.windup,
     shape: a.shape,
   };
+  if (a.lock) info.tracking = e.t > a.lock && e.track != null;
   if (a.inner !== undefined) info.inner = a.inner;
   return a.shape === "lane"
     ? {

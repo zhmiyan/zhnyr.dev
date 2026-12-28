@@ -49,6 +49,7 @@ function approach(s, e, target, move, dt) {
   if (d <= move.range) {
     e.mode = "warn";
     e.t = move.windup;
+    if (move.lock) e.track = s.crew?.find((a) => a.p === target)?.slot ?? 0;
     const mark = move.at === "self" ? e : target;
     e.markX = mark.x;
     e.markZ = mark.z;
@@ -77,6 +78,18 @@ export function moths(s, dt, players = [s.p]) {
         null,
       );
       if (target) approach(s, e, target, move, dt);
+    } else if (
+      e.mode === "warn" &&
+      move.lock &&
+      e.t > move.lock &&
+      e.track != null
+    ) {
+      // Seat ids survive host handoff. Freeze the last honest mark if the target leaves.
+      const p = s.crew ? s.crew.find((a) => a.slot === e.track)?.p : s.p;
+      if (p?.hp > 0) {
+        e.markX = p.x;
+        e.markZ = p.z;
+      } else e.track = null;
     } else if (e.mode === "warn" && e.t <= 0) {
       if (move.shape === "disc") {
         const spot = { x: e.markX, z: e.markZ };
