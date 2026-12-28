@@ -1,6 +1,7 @@
 import { limit, level } from '../core/kitchen.js';
 import { roomAt } from '../world/village.js';
 import { distance } from '../core/harvest.js';
+import { bonus } from '../core/threads.js';
 const $ = (id) => document.getElementById(id);
 function el(tag, text, style) {
   const e = document.createElement(tag);
@@ -139,7 +140,7 @@ export function hearthUI(book, send, open, announce) {
         make.textContent = locked
           ? `Unlock at ${book.skills[r.skill].label} ${r.level}`
           : max
-            ? `Cook × ${qty}  ·  ${Number(((r.ms * qty) / 1000).toFixed(1))}s  ·  +${qty * r.xp} XP`
+            ? `Cook × ${qty}  ·  ${Number(((r.ms * qty) / 1000).toFixed(1))}s  ·  +${qty * (r.xp + bonus(book, me, r.skill))} XP`
             : me.bag[r.output] >= output.limit
               ? 'Stack full'
               : 'Missing ingredients';

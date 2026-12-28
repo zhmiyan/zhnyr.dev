@@ -1,4 +1,6 @@
 import { distance, progress, crowned } from '../core/harvest.js';
+import { studio } from './studio.js';
+import { wreath } from '../core/threads.js';
 import { hearthUI } from './hearth.js';
 import { reachable, roomAt, approach } from '../world/village.js';
 const $ = (id) => document.getElementById(id);
@@ -22,7 +24,8 @@ function track(color) {
   return { bar, set: (f) => (fill.style.width = `${Math.max(0, Math.min(100, f * 100))}%`) };
 }
 
-export function interfaceFor(book, send, sites) {
+export function interfaceFor(book, send, sites, preview) {
+  const style = studio(book, send, preview);
   const skillRows = {},
     stats = {},
     markers = new Map(),
@@ -80,7 +83,13 @@ export function interfaceFor(book, send, sites) {
     if (command?.type === 'pick') $('pick').lastElementChild.textContent = 'Picking…';
     if (!command) lastTarget = undefined;
   }
-  function event(m) {
+  function event(m, request) {
+    style.receipt(m, request);
+    if (request?.type === 'accept' && m.type === 'notice') {
+      clearTimeout(toastTimer);
+      $('toast').hidden = true;
+      return;
+    }
     if (m.type === 'started' || m.type === 'cancelled') return;
     if (m.type === 'dialogue') {
       hearth.talk(m);
@@ -91,7 +100,7 @@ export function interfaceFor(book, send, sites) {
       return;
     }
     if (m.ate) announce(`Ate a ${book.items[m.ate].name}`);
-    else if (m.prize) announce(`Collection complete! ${book.collection.prize} equipped.`);
+    else if (m.prize) announce(`Collection complete! ${book.collection.prize} earned.`);
     else announce(`+1 ${book.items[m.item].name}  ·  +${m.xp} ${book.skills[m.skill].label} XP`);
   }
   function renderBag(me) {
@@ -132,7 +141,7 @@ export function interfaceFor(book, send, sites) {
     }
     $('contents').replaceChildren(...lines);
     $('reward').textContent = earned
-      ? `${book.collection.prize} equipped. The trail is yours to explore.`
+      ? `${book.collection.prize} ${wreath(book, me) ? 'equipped' : 'hidden'}. Change it in Wardrobe.`
       : `Find every fruit to wear the ${book.collection.prize.toLowerCase()}. Eating one still counts.`;
     document.body.dataset.crown = earned ? 'yes' : 'no';
   }
@@ -190,10 +199,11 @@ export function interfaceFor(book, send, sites) {
   };
   function refresh(state, pos) {
     hearth.sync(state);
+    style.sync(state);
     interaction(state, pos);
     snapshot = state;
     const { me, others } = state;
-    const sig = JSON.stringify([me.name, me.bag, me.found]);
+    const sig = JSON.stringify([me.name, me.bag, me.found, me.look?.wreath]);
     if (previous !== sig) {
       previous = sig;
       renderBag(me);
@@ -227,10 +237,12 @@ export function interfaceFor(book, send, sites) {
   }
   function open(page) {
     clear();
-    for (const id of ['items', 'guide', 'panel']) $(id).hidden = page !== id;
+    dialog.classList.toggle('studio', page === 'studio');
+    for (const id of ['items', 'guide', 'panel', 'studio', 'social']) $(id).hidden = page !== id;
     $('heading').textContent = page === 'items' ? 'Satchel' : 'Field guide';
     $('player').textContent = `${snapshot.me.name} / ${book.region.zone} zone`;
     $('bagmsg').textContent = '';
+    style.show(page);
     if (!dialog.open) dialog.showModal();
     dialog.scrollTop = 0;
   }
@@ -242,6 +254,8 @@ export function interfaceFor(book, send, sites) {
     if (page === 'places') hearth.directory();
     else open(page);
   }
+  $('wardrobe').onclick = () => toggle('studio');
+  $('gestures').onclick = $('dance').onclick = () => toggle('social');
   $('places').onclick = () => toggle('places');
   for (const id of ['quest', 'satchel']) $(id).onclick = () => toggle('items');
   $('help').onclick = () => toggle('guide');
@@ -255,7 +269,9 @@ export function interfaceFor(book, send, sites) {
   $('pick').onclick = (e) => {
     if (e.pointerType !== 'touch') pick();
   };
-  function draw({ project, first, sky }, yaw, { me, others, activity }) {
+  function draw({ project, first, sky }, yaw, { me, others, activity, gesture }) {
+    const dancing = gesture?.id === 'duet';
+    document.body.classList.toggle('dancing', dancing);
     hearth.draw(sky);
     const location = roomAt(me.pos)?.name || book.region.name;
     if ($('location').textContent !== location) $('location').textContent = location;
@@ -276,7 +292,7 @@ export function interfaceFor(book, send, sites) {
       ahead.add(id);
     }
     let hint = '';
-    if (goal && !activity) {
+    if (goal && !activity && !dancing) {
       const dest = goal.actions ? approach(me.pos, goal) : goal;
       const label = goal.actions ? goal.name : book.items[item(goal)].name;
       const pos = project(dest, goal.kind === 'keeper' ? 2.25 : goal.kind === 'well' ? 2.87 : 1.72);
@@ -294,7 +310,12 @@ export function interfaceFor(book, send, sites) {
     $('hint').textContent = hint;
     for (const peer of others)
       if (distance(peer.pos, me.pos) > 0.48)
-        marker(peer.number, peer.name, project(peer.pos, 2.22), 'peer');
+        marker(
+          peer.number,
+          peer.gesture ? `${peer.name} · ${book.gestures[peer.gesture.id].label}` : peer.name,
+          project(peer.pos, 2.36),
+          'peer',
+        );
     for (const [id, el] of markers)
       if (!ahead.has(id)) {
         el.remove();
@@ -310,7 +331,7 @@ export function interfaceFor(book, send, sites) {
     toggle,
     target(pos) {
       if (snapshot) interaction(snapshot, pos);
-      return snapshot?.activity ? null : selected;
+      return snapshot?.activity || snapshot?.gesture?.id === 'duet' ? null : selected;
     },
     waiting,
     reach(now) {

@@ -1,8 +1,8 @@
 import { restore, validateHearth } from './kitchen.js';
 export { level as progress } from './kitchen.js';
 export const distance = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
-export const crowned = (book, player) =>
-  book.collection.goal.every((id) => player.found.includes(id));
+import { collected, bonus, drainFactor, validateThreads } from './threads.js';
+export const crowned = collected;
 
 export function createPlayer(book, name) {
   const stats = Object.fromEntries(
@@ -46,14 +46,17 @@ export function validate(book) {
   }
   for (const id of book.collection.goal)
     require(Object.values(book.plants).some((p) => p.item === id), id);
-  return validateHearth(book);
+  return validateThreads(validateHearth(book));
 }
 
 export function drain(book, player, seconds) {
   const stats = { ...player.stats };
   for (const [id, s] of Object.entries(book.stats)) {
     const regen = s.regen && player.stats[s.needs] >= 20 && player.stats.sleep >= 20 ? s.regen : 0;
-    stats[id] = Math.min(s.max, Math.max(0, stats[id] + (regen - s.drain) * seconds));
+    stats[id] = Math.min(
+      s.max,
+      Math.max(0, stats[id] + (regen - s.drain * drainFactor(book, player, id)) * seconds),
+    );
   }
   return { ...player, stats };
 }
@@ -73,7 +76,8 @@ export function forage(book, player, site, readyAt, now) {
   if (!site || distance(player.pos, site) > book.region.reach)
     return { error: 'Move closer to the fruit.' };
   if (readyAt > now) return { error: 'Picked already. Try another bush.' };
-  const { item, skill, xp, regrow } = book.plants[site.kind];
+  const { item, skill, xp: base, regrow } = book.plants[site.kind];
+  const xp = base + bonus(book, player, skill);
   const count = player.bag[item] ?? 0;
   if (count >= book.items[item].limit) return { error: 'Stack full. Eat some first.' };
   const next = {

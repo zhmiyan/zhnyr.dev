@@ -1,6 +1,10 @@
 // IDs are durable save keys. New fruit can reuse every rule below.
 import { hearth, dishes } from './hearth.js';
+import { threads } from './threads.js';
+import { gestures } from './gestures.js';
 export const vale = {
+  gestures,
+  threads,
   ...hearth,
   region: { name: 'Windmill Vale', zone: 'Blue', spawn: { x: 0, z: 6 }, reach: 2.85, radius: 112 },
   stats: {

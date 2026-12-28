@@ -1,5 +1,11 @@
 # Farlands · release ledger
 
+## v0.4.0 · Threads & Gestures
+
+Change display name and features, dye and layer clothes, switch three outfits independently of utility gear, earn rewards, wave and dance with nearby players. Test schema-1 compatibility, the shared 3D mirror on keyboard and touch, peer privacy and invite expiry. Only an explicit acceptance starts the Maypole step. Bank orders and housing remain separate future projects.
+
+Local evidence: the v0.3.0 room granted fruit and XP, then the v0.4.0 room restored that traveler and the same bush cooldown from disk. A second restart kept the edited name, worn look and hanger without changing food or XP. `test:threads` used one rendered guest with another WebSocket player on desktop and in touch emulation. `test:commons` checked a paired start and disconnect in the inn; `test:extend` restored a new dye and fruit from a data-only change. The batch interruption, hearth route, mouse look, response and lag checks passed.
+
 ## v0.3.0 · Hearth & Home
 
 Release scope: an enterable inn and communal cookhouse near the mill; two fires, a well, beds and an innkeeper. Gather, choose a recipe and quantity, cook over time, eat, rest and sleep in one shared day/night cycle. Validate with a migrated traveler, keyboard and touch, competing sleepers, multiple cooks, a data-only recipe, a canceled batch and a full reconnect. Keep housing, trading and combat for later. No offline drain or global time skip.
@@ -22,7 +28,6 @@ Acceptance gates: native modules; two browsers can see each other and contend fo
 
 ## Next candidates · not promised in this build
 
-1. Character appearance and outfits: keep equipment separate from what a player chooses to wear.
-2. Local bank & orders: fill one budget-backed bakery order from one town without duplicating stock or money on retries.
-3. Construction experiment: place and rotate a supported workshop wall on a city plot. Check neighbors, permissions, chunk seams and restart.
-4. More regions: cross a zone boundary within one chunk and a chunk within one zone. Preview and enforce risk consistently before introducing PvP.
+1. Local bank & orders: fill one budget-backed bakery order from one town without duplicating stock or money on retries.
+2. Construction experiment: place and rotate a supported workshop wall on a city plot. Check neighbors, permissions, chunk seams and restart.
+3. More regions: cross a zone boundary within one chunk and a chunk within one zone. Preview and enforce risk consistently before introducing PvP.

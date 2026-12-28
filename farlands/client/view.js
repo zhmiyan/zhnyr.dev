@@ -1,5 +1,7 @@
 import * as T from '../vendor/three.module.js';
-import { distance, crowned } from '../core/harvest.js';
+import { distance } from '../core/harvest.js';
+import { current, wreath } from '../core/threads.js';
+import { fittingMirror } from './mirror.js';
 import { streamCache } from './stream.js';
 import { makeWorld, key, height, mill } from '../world/terrain.js';
 import { landscape, berries, windmill, backdrop } from './scenery.js';
@@ -18,6 +20,7 @@ export function createView(host, book) {
   if (!context) return null;
   const renderer = new T.WebGLRenderer({ canvas, context });
   host.append(renderer.domElement);
+  const mirror = fittingMirror(book, renderer);
   const scene = new T.Scene(),
     cam = new T.PerspectiveCamera(60, 1, 0.055, 420);
   const world = makeWorld(book),
@@ -155,9 +158,13 @@ export function createView(host, book) {
         figures.delete(id);
       }
     const first = controls.zoom === 0;
-    for (const p of [{ ...state, pos: me.pos, crown: crowned(book, me) }, ...others]) {
-      if (!figures.has(p.number)) {
-        const avatar = traveler(p.number);
+    for (const p of [
+      { ...state, pos: me.pos, crown: wreath(book, me), look: current(book, me) },
+      ...others,
+    ]) {
+      if (figures.get(p.number)?.key !== JSON.stringify(p.look)) {
+        figures.get(p.number)?.dispose();
+        const avatar = traveler(book, p.look);
         scene.add(avatar.model);
         figures.set(p.number, avatar);
       }
@@ -175,6 +182,8 @@ export function createView(host, book) {
         p.activity?.action,
         site,
         reduce,
+        p.gesture,
+        state.now,
       );
     }
     const pivot = figures.get(number).model.position;
@@ -214,6 +223,7 @@ export function createView(host, book) {
     if (!reduce) fan.rotation.z = now * 0.00019 + 0.38;
     sky(cam, day);
     town(me.pos, cam, first, day, now, reduce, [state, ...others]);
+    mirror.paint();
     renderer.render(scene, cam);
     if (!last) last = now;
     if (++frames >= 32) {
@@ -227,5 +237,5 @@ export function createView(host, book) {
     }
     return { near: near.sites, project, first, sky: day };
   }
-  return { draw, canvas: renderer.domElement, world };
+  return { draw, canvas: renderer.domElement, world, preview: mirror.preview };
 }

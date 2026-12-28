@@ -1,3 +1,6 @@
+import { level } from './mastery.js';
+import { bonus } from './threads.js';
+export { level };
 export function restore(book, player, effects) {
   const stats = { ...player.stats };
   for (const { stat, amount } of effects)
@@ -12,17 +15,6 @@ export function limit(book, p, id) {
     book.items[r.output].limit - (p.bag[r.output] || 0),
     ...Object.entries(r.needs).map(([key, n]) => Math.floor((p.bag[key] || 0) / n)),
   );
-}
-export function level(skill, total = 0) {
-  let level = 1,
-    need = skill.first,
-    points = total;
-  while (points >= need && level < skill.cap) {
-    points -= need;
-    level++;
-    need += skill.increment;
-  }
-  return { level, points: Math.min(points, need), need, max: level === skill.cap };
 }
 export function prepare(book, p, id, n, kind) {
   if (typeof id !== 'string' || !Object.hasOwn(book.recipes, id))
@@ -39,11 +31,12 @@ export function prepare(book, p, id, n, kind) {
     if (!bag[key]) delete bag[key];
   }
   bag[r.output] = (bag[r.output] || 0) + n;
-  const xp = { ...p.xp, [r.skill]: (p.xp[r.skill] || 0) + n * r.xp };
+  const gain = n * (r.xp + bonus(book, p, r.skill));
+  const xp = { ...p.xp, [r.skill]: (p.xp[r.skill] || 0) + gain };
   return {
     player: { ...p, bag, xp, found: p.found.includes(r.output) ? p.found : [...p.found, r.output] },
     ms: r.ms * n,
-    message: `${n} × ${book.items[r.output].name} · +${r.xp * n} ${book.skills[r.skill].label} XP`,
+    message: `${n} × ${book.items[r.output].name} · +${gain} ${book.skills[r.skill].label} XP`,
   };
 }
 export function validateHearth(book) {

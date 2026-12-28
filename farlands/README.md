@@ -1,6 +1,13 @@
-# Farlands · v0.3.0
+# Farlands · v0.4.0
 
 [Play Windmill Vale](https://zhnyr.dev/farlands/) — an original browser sandbox for shared walks and foraging. A small bounded meadow, not the entire planned world. Walk the path toward the moving sails. Pick a sunberry, dewplum and bellpear in any order for a flower wreath. The hat remembers discoveries even if you eat the fruit. A bush is shared and grows back; a bag and its Gathering XP are personal.
+
+## v0.4.0 · Threads & Gestures
+
+- **T / shirt** opens the fitting mirror. Use the arrows or drag to turn. Change your name and features under You. Pick an outfit, headwear, back piece and dyes. Wear applies a private preview; closing discards it. Saved holds three outfit hangers. Save & wear stores clothing and dyes, not your identity or bonuses. Wear saved keeps the features you currently have on, not unapplied edits.
+- Gear takes effect immediately, independently of outfits. Field gloves give +2 Gathering XP per pick; oven mitts give +3 Cooking XP per portion. Choose one charm to slow hunger, thirst or sleep drain. Visit Gear to remove either bonus. You cannot swap equipment mid-batch.
+- Gathering 2 unlocks Ranger, Cooking 2 unlocks the chef hat. Discover every fruit for the wreath, petal wings, Moonstone and petal dance. The wreath can be hidden independently.
+- **G / smile** opens emotes. Stand 1–4 m apart in the same room or outside to invite a traveler to the Maypole step. Tap the invitation or use G to accept or decline within 15 seconds. Walking away ends it for both players. Use third person to see yourself. Names are display labels, not unique accounts. Refresh old tabs for room protocol 4. Existing browser saves carry over.
 
 ## v0.3.0 · Hearth & Home
 
@@ -28,6 +35,8 @@ Node 24+, npm, WebGL 2. In `farlands/` run `npm ci` and `npm start`. Open **http
 
 ## Verification
 
+- `npm run test:threads` — wear, discard and recall an outfit, check equipment after reload, wave, then accept a private invitation from an independent WebSocket guest using a single 3D renderer. `TOUCH=1` exercises phone and tablet rotation. `BASE=https://zhnyr.dev/farlands/` follows the public shelf and omits guest invitations and harvesting.
+
 - `npm test` — headless logic, seeded world, scoped HTTP, SQLite and real WebSocket contention.
 - `npx playwright install chromium --only-shell` once. `npm run test:browser` launches an ephemeral loopback server by default. Use `QA_OUTPUT=/absolute/output` for captures; `QA_DPR=0.65` to reduce software GPU cost. `BASE` overrides the server and performs real gameplay, so use a quiet world and fresh profiles. `SHOT_ONLY=1` stops at the first frame.
 - `npm run test:hearth` — walk the fruit trail and through both doorways, brew and consume tea, rest, drink, talk, sleep, cook compote, unlock the tart and reload. `BATCH=1` exercises a canceled two-serving order. `TOUCH=1` uses a mobile viewport, touch menu actions and rotation. Walking is driven by key inputs on both routes. The isolated server injects noon, sunset and midnight for screenshots; `BASE` uses the real shared clock and resources. With `NO_SHOTS=1` skip disk captures.
@@ -36,7 +45,11 @@ Node 24+, npm, WebGL 2. In `farlands/` run `npm ci` and `npm start`. Open **http
 - `npm run test:look` — native browser capture while clicking with slight movement, unheld heading changes, first person, satchel, L, Esc, focus loss, denied-permission drag and touch. `BASE` exercises desktop controls on the unmodified public game with a fresh profile.
 - `npm run test:response` — locally instruments the rendered camera, withholds actual replies, checks keyboard and simultaneous touch look/movement, stops, blur and disconnect. Uses only an in-memory server.
 - `npm run test:lag` — ordered, varying delays in both directions on a real WebSocket. Triggers a pickup as predicted reach opens, cuts the connection after commit but before receipt, and checks reconnect without duplicating loot. This is not a WAN benchmark.
-- `npm run test:extend` — loads an old save against a private content-only revision with a River fig; picks, eats and reloads in a touch browser. Does not modify source or the live database.
+- `npm run test:extend` — loads an old save against a private content-only revision with a River fig and Moss dye; picks, eats, dresses and reloads in a touch browser. Does not modify source or the live database.
+
+## Add a clothing color
+
+In a private copy, add `moss: {label: 'Moss', color: '#537e48'}` to the coat options in `content/threads.js` or assign it to `vale.threads.fields.coat.options.moss` in `content/vale.js`. Do not change the IDs of existing colors. The palette, mirror, validation, server snapshots and saves all use this catalog. A genuinely new silhouette or animation also needs artwork in `client/tailor.js` or motion in `client/moves.js`.
 
 ## Add an ordinary consumable
 

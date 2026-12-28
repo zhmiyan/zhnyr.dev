@@ -132,6 +132,11 @@ export function bind(canvas, { drive, pick, toggle, announce }) {
   window.addEventListener('keydown', (e) => {
     if (e.ctrlKey || e.altKey || e.metaKey || e.repeat) return;
     if (document.body.dataset.ready !== 'yes') return;
+    if (e.isComposing || e.target.matches?.('input,textarea,select,[contenteditable]')) return;
+    if (e.code === 'KeyT' || e.code === 'KeyG') {
+      toggle(e.code === 'KeyT' ? 'studio' : 'social');
+      return;
+    }
     if (e.code === 'KeyB') {
       toggle('items');
       return;

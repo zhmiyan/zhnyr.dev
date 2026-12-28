@@ -4,6 +4,8 @@ import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { launch } from '../server/app.js';
 import { speed } from '../world/terrain.js';
+import { current } from '../core/threads.js';
+import { vale } from '../content/vale.js';
 import { setTimeout as sleep } from 'node:timers/promises';
 const app = process.env.ORIGIN ? null : await launch({ port: 0, file: ':memory:' });
 const origin = app ? `http://127.0.0.1:${app.port}` : 'https://zhnyr.dev';
@@ -65,7 +67,7 @@ async function connect(existing) {
     await p.wait((s) => s.ack === p.seq && !s.moving);
     assert.ok(Math.abs(p.state.me.pos[axis] - target) < 0.15, JSON.stringify(p.state.me.pos));
   };
-  await p.wait((s) => s.protocol === 3);
+  await p.wait((s) => s.protocol === 4);
   return p;
 }
 try {
@@ -119,6 +121,35 @@ try {
   assert.equal(c.state.me.xp.cooking, 20);
   assert.equal(c.state.activity, null);
   await b.wait((s) => !s.activity && s.me.stats.sleep > 99);
+  const look = { ...current(vale, c.state.me), coat: 'rose', hat: 'ears', cut: 'sailor' };
+  const who = (s) => s.others.find((p) => p.number === c.state.number);
+  await c.action({ type: 'dress', name: 'Lark', look, slot: 1 }, 'notice');
+  await b.wait((s) => who(s)?.look.hat === 'ears');
+  assert.equal(who(b.state).name, 'Lark');
+  assert.ok(!('styles' in who(b.state)));
+  await c.action({ type: 'emote', id: 'wave' }, 'notice');
+  await b.wait((s) => who(s)?.gesture?.id === 'wave');
+  await c.action({ type: 'stopGesture' }, 'notice');
+  if (Math.hypot(c.state.me.pos.x - b.state.me.pos.x, c.state.me.pos.z - b.state.me.pos.z) < 0.85)
+    await c.go('x', -6.95);
+  await c.action({ type: 'invite', number: b.state.number }, 'notice');
+  await b.wait((s) => s.invite?.incoming);
+  assert.equal(b.state.gesture, null);
+  await b.action({ type: 'accept', ticket: b.state.invite.ticket }, 'notice');
+  await c.wait((s) => s.gesture?.id === 'duet');
+  assert.equal(c.state.gesture.start, b.state.gesture.start);
+  const stopped = once(c.ws, 'close');
+  c.ws.close();
+  await stopped;
+  await b.wait((s) => !s.gesture && !who(s));
+  const d = await connect(c.cookie);
+  assert.equal(d.state.me.styles[1].hat, 'ears');
+  assert.deepEqual(d.state.me.look, look);
+  assert.equal(d.state.me.bag.roast, 2);
+  assert.equal(d.state.gesture, null);
+  console.log(
+    'public outfit + wave, private invitation, shared beat, disconnect, outfit and food restored',
+  );
   console.log(
     'exclusive bed → occupant disconnect → other guest sleeps; prior cook reconnects with exact inventory and XP',
   );

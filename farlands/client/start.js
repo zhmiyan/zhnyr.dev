@@ -36,7 +36,7 @@ async function start() {
     paused = true,
     request = null,
     frameID;
-  const ui = interfaceFor(book, act, view.world.sites);
+  const ui = interfaceFor(book, act, view.world.sites, view.preview);
   const controls = bind(view.canvas, {
     ...ui,
     drive: (axis) => {
@@ -100,9 +100,10 @@ async function start() {
       }
     },
     onEvent(packet) {
+      const previous = request;
       request = null;
       ui.waiting(null);
-      ui.event(packet);
+      ui.event(packet, previous);
       if (state) ui.target(local.position());
     },
   });
@@ -124,6 +125,7 @@ async function start() {
       const pose = local.sample(time);
       const visible = {
         ...state,
+        now: state.now + Math.max(0, time - receivedAt),
         skyTime: state.skyTime + Math.max(0, time - receivedAt),
         me: { ...state.me, pos: pose.pos },
         angle: pose.angle,

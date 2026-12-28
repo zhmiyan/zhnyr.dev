@@ -1,6 +1,6 @@
 {
   "name": "farlands",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "type": "module",
   "private": true,
   "engines": {
@@ -10,6 +10,7 @@
     "start": "node server/main.js",
     "test": "node --test tests/*.test.js",
     "test:browser": "node scripts/play.mjs",
+    "test:threads": "node scripts/threads.mjs",
     "test:extend": "node scripts/extend.mjs",
     "test:response": "node scripts/response.mjs",
     "test:lag": "node scripts/lag.mjs",

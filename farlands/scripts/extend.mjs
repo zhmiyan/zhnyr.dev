@@ -49,7 +49,7 @@ try {
   await writeFile(
     path,
     (await readFile(path, 'utf8')) +
-      `\nvale.items.riverfig=${JSON.stringify(extra)};\nvale.plants.briar.item='riverfig';\nvale.collection.goal[0]='riverfig';\n`,
+      `\nvale.items.riverfig=${JSON.stringify(extra)};\nvale.plants.briar.item='riverfig';\nvale.collection.goal[0]='riverfig';\nvale.threads.fields.coat.options.moss={label:'Moss',color:'#537e48'};\n`,
   );
   const { vale: book } = await import('node:url').then(
     ({ pathToFileURL }) => import(pathToFileURL(join(folder, path))),
@@ -67,13 +67,28 @@ try {
       (stat, i) => +document.querySelector(`[data-stat=${stat}] b`).textContent > [55, 66][i],
     ),
   );
+  await page.locator('#close').tap();
+  await page.locator('#wardrobe').tap();
+  await page.locator('[data-tab=dyes]').tap();
+  await page.locator('[data-field=coat][data-choice=moss]').tap();
+  await page.waitForFunction(() =>
+    document.querySelector('#mirror').dataset.painted?.includes('moss'),
+  );
+  await page.locator('#wear').tap();
+  await page.locator('#bag').waitFor({ state: 'hidden' });
   await page.reload();
   await page.locator('body[data-ready=yes] #field canvas').waitFor();
   assert.equal(await page.locator('#player').textContent(), before);
   assert.match(await page.locator('#contents').textContent(), /River fig × 0/);
+  await page.locator('#wardrobe').tap();
+  await page.locator('[data-tab=dyes]').tap();
+  assert.equal(
+    await page.locator('[data-field=coat][data-choice=moss]').getAttribute('aria-pressed'),
+    'true',
+  );
   assert.deepEqual(errors, []);
   console.log(
-    'PASS: only content/vale.js changed. Existing save → River fig → tap, eat, both meters rise → reload with discovery, no extra item.',
+    'PASS: only content/vale.js changed. Existing save → River fig → tap, eat, both meters rise → reload with discovery, no extra item and Moss dye worn.',
   );
 } finally {
   await browser?.close();

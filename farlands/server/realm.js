@@ -1,15 +1,18 @@
-import { distance, drain, eat, forage, crowned } from '../core/harvest.js';
+import { distance, drain, eat, forage } from '../core/harvest.js';
+import { current, dress, equip, recall, wreath } from '../core/threads.js';
 import { makeWorld } from '../world/terrain.js';
 import { activities } from './activities.js';
 import { roomAt } from '../world/village.js';
 import { stride, walk } from './stride.js';
 
+import { gestures } from './gestures.js';
 export const capacity = 32;
 export function realm(book, store, clock = () => performance.now(), skyClock) {
   const map = makeWorld(book),
     players = new Map(),
     delays = store.delays(Date.now());
   const jobs = activities(book, store, players, clock);
+  const social = gestures(book, players, clock);
   let serial = 0,
     lastSave = Date.now(),
     lastStats = Date.now();
@@ -26,7 +29,12 @@ export function realm(book, store, clock = () => performance.now(), skyClock) {
       angle: 0,
       moving: false,
       next: 0,
+      changeAt: 0,
       job: null,
+      link: null,
+      emoteAt: 0,
+      inviteAt: 0,
+      receiveAt: 0,
       report: null,
     };
     players.set(id, actor);
@@ -34,6 +42,7 @@ export function realm(book, store, clock = () => performance.now(), skyClock) {
   }
   function leave(actor) {
     if (players.get(actor.id) !== actor) return;
+    social.clear(actor);
     players.delete(actor.id);
     store.save(actor.id, actor.player);
   }
@@ -44,6 +53,7 @@ export function realm(book, store, clock = () => performance.now(), skyClock) {
     for (const actor of players.values()) {
       if (at >= actor.stride.until) actor.moving = false;
       if (advance) actor.player = drain(book, actor.player, 1);
+      social.settle(actor);
       jobs.settle(actor, at);
       if (save) store.save(actor.id, actor.player);
     }
@@ -55,16 +65,50 @@ export function realm(book, store, clock = () => performance.now(), skyClock) {
     const { type, id } = command;
     if (type === 'walk') {
       if (!walk(map, actor, command, clock())) return { type: 'resync' };
-      if (command.spans.some(([x, z]) => x || z)) jobs.cancel(actor);
+      if (command.spans.some(([x, z]) => x || z)) {
+        jobs.cancel(actor);
+        social.clear(actor);
+      }
       return;
     }
+    if (['emote', 'invite', 'accept', 'decline', 'stopGesture'].includes(type))
+      return social.act(actor, command, now);
     if (type === 'cancel') {
       jobs.cancel(actor);
       return { type: 'cancelled' };
     }
+    if (['dress', 'equip', 'recall'].includes(type)) {
+      if (actor.job)
+        return { type: 'error', message: 'Finish or stop your activity before changing.' };
+      if (clock() < actor.changeAt) return { type: 'error', message: 'One moment — try again.' };
+      const result =
+        type === 'equip'
+          ? equip(book, actor.player, command.slot, id)
+          : type === 'recall'
+            ? recall(book, actor.player, command.slot)
+            : dress(book, actor.player, command);
+      if (result.error) return { type: 'error', message: result.error };
+      store.save(actor.id, result.player);
+      actor.player = result.player;
+      social.clear(actor);
+      actor.changeAt = clock() + 200;
+      return {
+        type: 'notice',
+        message:
+          type === 'equip'
+            ? 'Gear changed'
+            : type === 'dress' && command.slot !== undefined
+              ? 'Outfit saved & worn'
+              : 'Outfit worn',
+      };
+    }
     if (typeof id !== 'string' || !['pick', 'eat', 'use'].includes(type)) return;
     if (actor.job) return { type: 'error', message: 'Finish or stop your current activity first.' };
-    if (type === 'use') return jobs.begin(actor, command);
+    if (type === 'use') {
+      const event = jobs.begin(actor, command);
+      if (event.type !== 'error') social.clear(actor);
+      return event;
+    }
     if (now < actor.next) return { type: 'error', message: 'One moment — try again.' };
     if (type === 'pick' && roomAt(actor.player.pos, book.buildings))
       return { type: 'error', message: 'Step outside to gather.' };
@@ -80,6 +124,7 @@ export function realm(book, store, clock = () => performance.now(), skyClock) {
       delays.set(id, result.until);
     } else store.save(actor.id, result.player);
     actor.player = result.player;
+    social.clear(actor);
     actor.next = now + 190;
     return { type: 'notice', ...result.notice };
   }
@@ -93,8 +138,10 @@ export function realm(book, store, clock = () => performance.now(), skyClock) {
         angle: p.angle,
         moving: p.moving,
         name: p.player.name,
-        crown: crowned(book, p.player),
+        crown: wreath(book, p.player),
+        look: current(book, p.player),
         activity: jobs.pose(p),
+        gesture: social.pose(p),
       });
     }
     const nearby = {};
@@ -106,8 +153,10 @@ export function realm(book, store, clock = () => performance.now(), skyClock) {
       type: 'state',
       ack: actor.stride.ack,
       skyTime: skyClock ? skyClock() : now,
-      protocol: 3,
+      protocol: 4,
       activity: jobs.pose(actor, true),
+      gesture: social.pose(actor),
+      invite: social.invite(actor),
       report: actor.report,
       now,
       me: actor.player,

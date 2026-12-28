@@ -2,6 +2,10 @@
 
 An original classless fantasy life sandbox. A trade, a journey or making a home should be as legitimate a career as fighting. Discover the people who live down the street.
 
+## v0.4.0 · Threads & Gestures
+
+A baker can work in a festival dress. The mitts decide the XP; the dress only changes appearance. Any traveler can rename themselves, change features, dye cloth, trim and boots, use three outfit hangers, and wave or invite a neighbor to dance. Ranger and the chef hat are mastery rewards. The first fruit collection now unlocks petal wings, the Moonstone and a petal dance alongside its optional wreath. The fitting mirror is private until Wear. A shared gesture is optional, brief, and never pulls either player across the room.
+
 ## v0.3.0 · Hearth & Home
 
 A trail of fruit leads to a fire, the Stone well and the two open doors under the windmill. Gatherers can turn ingredients into a more useful meal, earn independent Cooking mastery, and unlock a stove recipe. Mara offers directions and the two quilts at the Amber Finch are free. Rest is personal; the day/night clock belongs to everyone. HP and MP can recover but there are no attacks or spells in this release.
@@ -17,4 +21,4 @@ Walk into a blue-zone meadow in third person, zoom to your eyes, and forage a sm
 - Stream chunks independently of blue/yellow/red/black zone policy. Detailed risk and loss rules are undecided. Permanent repeatable encounters including non-combat challenges before seasonal events.
 - City banks and local markets, tabs, favorites, presets, warehouses, guild and property storage. Bulk receipts are local so transportation matters. Simple NPC orders: below threshold, post one funded order to reach target stock, clear on fulfillment. Later: player commissions.
 - Street-facing homes with useful rooms, permissions, shops, NPC staff, rentals, furniture and gardens. Very expensive private islands as optional luxury. Explore support checks when editing structures. Wilderness claims, excavation, hideout instances, taxes, destruction and property loss remain open questions.
-- Custom avatars, separate cosmetic gear, dyes, outfit saves, creator marks, animation choices, treasure emotes and consent for paired emotes. Keep combat equipment legible in risky areas.
+- More outfit patterns, creator marks, animation choices, treasure emotes and more opt-in partner gestures. Keep combat equipment legible in risky areas.

@@ -12,6 +12,13 @@ Farlands has one playable path through a shared world. Native JavaScript modules
 
 Use named messages with a `type`. A single server process serializes commands, then broadcasts nearby snapshots. A missing or duplicate session cannot take over a live character. Saves are versioned independently of the release. Never silently replace an incompatible save. Player identity is a same-site, path-scoped browser cookie; there are no accounts in this version. Do not put it in a URL, UI or log.
 
+## Threads protocol 4 · save format 1
+
+- `content/threads.js` declares visible features and clothing separately from gear. `current` fills missing fields when reading earlier journals. `dress` validates the full look and optional hanger index and normalizes the display name. `recall` copies clothing and dyes only; `equip` changes one utility slot immediately. All three recheck eligibility and commit before acknowledging. `bonus` and `drainFactor` depend on gear alone. Gear is fixed throughout an active batch. Missing gear grants no benefit.
+- `client/studio.js` keeps each draft local. The fitting mirror draws only when changed, with the same traveler mesh and WebGL renderer as the world. An appearance change replaces and disposes the old rig. Hangers, gear and draft state are not sent to peers; public snapshots contain the validated worn look, displayed name, visible wreath and timed gesture. A name is a label, not an account key or an invitation target.
+- `server/gestures.js` holds transient solo poses and two-person links. `invite` targets a connection number in the same room. Only the recipient can `accept` that active ticket; either can `decline`. Movement, disconnect, another activity, a wardrobe change, `stopGesture` or time expiry clears the link. Shared start time drives animation; server monotonic time controls expiry. No movement, items or XP are granted by a pose. Never persist links or replay requests automatically after a disconnect.
+- The room and public entry must be upgraded together; protocol 3 clients are asked to refresh. The previous activity and walking contracts still apply.
+
 ## Hearth protocol 3 · save format 1
 
 - `content/hearth.js` declares stations, room bounds, activities, dialogue, dishes and recipes. `world/village.js` and `world/terrain.js` apply those footprints to collision, the open doorway and interaction range. Clear only conflicting scenery **after** seeding. An old position now inside a solid is moved to the nearest sampled free spot. Missing bars get defaults on entry; no timestamp catch-up. Guest identity, mastery XP, items and discoveries stay intact.
