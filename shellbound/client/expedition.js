@@ -115,8 +115,6 @@ export function crew({ state: s, h, act, send, draft }) {
       ];
     const give = choose('Give', owned, draft.give),
       want = choose('Receive', keys, draft.want || keys.find((k) => k !== give.value));
-    give.onchange = () => (draft.give = give.value);
-    want.onchange = () => (draft.want = want.value);
     const offer = button(
       'Offer trade',
       () => send({ type: 'offer', give: give.value, want: want.value }),
@@ -124,6 +122,14 @@ export function crew({ state: s, h, act, send, draft }) {
       'swap',
     );
     offer.dataset.act = 'offer';
+    function compare() {
+      draft.give = give.value;
+      draft.want = want.value;
+      offer.disabled = give.value === want.value;
+      offer.lastChild.textContent = offer.disabled ? 'Choose different items' : 'Offer trade';
+    }
+    give.onchange = want.onchange = compare;
+    compare();
     contents.push(
       note('Swap one item for another. Both players must agree.'),
       row('Give', give),

@@ -4,6 +4,11 @@ import { check, lookup, spend } from './rules.js';
 export function layout(home) {
   return Object.fromEntries(home.shown.map((id) => [id, home.positions[id]]));
 }
+export function canToggle(h, id) {
+  return (
+    h.built.includes(id) && (h.shown.includes(id) || h.shown.length < Object.keys(spots).length)
+  );
+}
 function display(home, id) {
   const used = Object.values(layout(home));
   const slot = [home.positions[id], ...Object.keys(spots)].find((key) => !used.includes(key));

@@ -23,3 +23,10 @@ export function toggleSound() {
   chime();
   return enabled;
 }
+
+// Incoming room snapshots may have changed only a neighbor's garden or seat.
+export function boardChanged(key, previous, next) {
+  if (!next) return false;
+  const length = (b) => (key === 'oven' ? b.rows.length : b.path.length);
+  return length(next) !== (previous?.id === next.id ? length(previous) : 0);
+}

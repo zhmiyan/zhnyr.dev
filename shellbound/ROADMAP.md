@@ -32,8 +32,8 @@ Read this and [README](README.md) first. Keep this as the **one** progress file.
 
 ## Fireside Friends · 1.4.0
 - [x] S17 · `ea9a7a3` Journal v5, individual friendships and an untimed shared oven. Check recipe visibility, round and turn staleness, both rewards, undo, leavers and old home data. Reject stale co-op vault taps.
-- [x] S18 · 3D fireside camp, stories, keepsakes, pantry and new title artwork. Used visible recipe clues only. Tested both independent cooks, with both journals restored, then Pip through three stories, reload and mastery. Checked nine viewport sizes in low-graphics mode.
-- [ ] S19 · Resolve reviewed defects and rerun paired, solo and migration checks.
+- [x] S18 · `e7ae10d` 3D fireside camp, stories, keepsakes, pantry and new title artwork. Used visible recipe clues only. Tested both independent cooks, with both journals restored, then Pip through three stories, reload and mastery. Checked nine viewport sizes in low-graphics mode.
+- [x] S19 · Withdraw an offer when its last promised item is used, refuse equal swaps in the UI, route full-deck builds to Arrange, and only play puzzle cues for actual moves. Reproduced each regression, ran the low-graphics solo and paired suite, and verified all 75 rule and adapter tests.
 - [ ] S20 · Verify clean build, private backup, idle release, public gameplay and GitHub tree.
 
 ## Decisions

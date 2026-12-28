@@ -1,3 +1,4 @@
+import { canToggle } from '../core/workshop.js';
 import { hearts } from '../core/camp.js';
 import { diaries } from '../content/fireside.js';
 import { items, places, plans } from '../content/world.js';
@@ -98,7 +99,9 @@ export function shop({ h, act, draft, refresh, repaint }) {
         made ? icon(id) : pin,
         detail(p.name, `${made ? '' : cost} ${p.effect || ''}`),
         made
-          ? act(h.shown.includes(id) ? 'Pack' : 'Display', 'toggle', { id }, true, '')
+          ? canToggle(h, id)
+            ? act(h.shown.includes(id) ? 'Pack' : 'Display', 'toggle', { id }, true, '')
+            : link('Free a spot', 'arrange')
           : act('Build', 'make', { id }, can),
       );
     }),

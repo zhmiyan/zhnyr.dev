@@ -5,7 +5,7 @@ import { goal } from './guide.js';
 import { crew, ruin } from './expedition.js';
 import { garden, arrange, tickBeds } from './terrace.js';
 import { trail, map, shop, bag, fish } from './homestead.js';
-import { toggleSound, chime } from './sound.js';
+import { toggleSound, chime, boardChanged } from './sound.js';
 import { $, icon, detail, el, button, tool, link, command, note, row, line } from './ui.js';
 import { festival, kitchen, flight, dyes } from './festival.js';
 import { tide, post, wardrobe, mail } from './tide.js';
@@ -244,7 +244,9 @@ async function display() {
   }
 }
 function update(next) {
-  const start = !state,
+  const prior = state,
+    start = !state,
+    withdrawn = state?.offer && !next.offer && next.linked && !next.notice,
     travel = state && state.home.day !== next.home.day,
     cross = state && state.visiting[state.seat] !== next.visiting[next.seat];
   offset = next.now ? next.now - Date.now() : 0;
@@ -260,10 +262,12 @@ function update(next) {
   scene?.sync(next, now());
   paint();
   renderPage();
-  notify(next.notice);
-  if (next.walk && current === 'walk')
+  notify(withdrawn ? 'The trade was withdrawn.' : next.notice);
+  if (current === 'oven' && boardChanged('oven', prior?.oven, next.oven))
+    chime(next.oven.end === 'won' ? [784, 1047] : [523]);
+  else if (current === 'walk' && boardChanged('walk', prior?.walk, next.walk))
     chime(next.walk.end ? [523, 784, 1047] : [440 + next.walk.path.length * 14]);
-  else if (next.flight && current === 'flight' && next.flight.path.length)
+  else if (current === 'flight' && boardChanged('flight', prior?.flight, next.flight))
     chime(next.flight.end ? [523, 659, 784, 1047] : [392 + next.flight.score * 42]);
   else if (next.notice) chime(travel ? [392, 494, 587, 784] : [659, 880]);
 }

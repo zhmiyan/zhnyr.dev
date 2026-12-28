@@ -67,3 +67,22 @@ test('concurrent clicks made against the same hidden stones cannot consume a spa
   assert.throws(() => act(next, 0, 'flip', { ...first, slot: 1 }), /changed/);
   assert.throws(() => act(next, 0, 'flip', { slot: 1 }), /changed/);
 });
+
+test('using the last promised supply withdraws the offer without reviving it after a refill', () => {
+  let s = act({ homes: [fresh(0), fresh(0)] }, 0, 'bridge');
+  s = act(s, 0, 'harvest', { slot: 0 });
+  s = act(s, 0, 'harvest', { slot: 1 });
+  s = act(s, 1, 'harvest', { slot: 1 });
+  s = act(s, 0, 'offer', { give: 'potato', want: 'carrot' });
+  const id = s.offer.id;
+  s = act(s, 0, 'travel', { id: 'lake' });
+  assert.equal(s.offer.id, id);
+  s = act(s, 0, 'plant', { slot: 0, id: 'potato' });
+  s = act(s, 0, 'cook', { id: 'pie' });
+  assert.equal(s.offer, null);
+  assert.equal(s.homes[0].bag.pie, 1);
+  s = act(s, 0, 'travel', { id: 'meadow' });
+  s = act(s, 0, 'harvest', { slot: 0 });
+  assert.throws(() => act(s, 1, 'accept', { id }));
+  assert.equal(s.homes[1].bag.carrot, 2);
+});

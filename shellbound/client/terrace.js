@@ -1,6 +1,6 @@
 import { crops, items, plans } from '../content/world.js';
 import { spots } from '../content/lantern.js';
-import { layout } from '../core/workshop.js';
+import { layout, canToggle } from '../core/workshop.js';
 import { el, detail, link, button, line, icon, note } from './ui.js';
 const entries = Object.entries;
 const seconds = (bed, now) => Math.max(0, Math.ceil((bed.ready - now) / 1000));
@@ -104,13 +104,7 @@ export function arrange({ h, act, draft, refresh }) {
     draft.preview = null;
     refresh();
   };
-  const toggle = act(
-    current ? 'Pack' : 'Display',
-    'toggle',
-    { id },
-    !!current || filled.length < Object.keys(spots).length,
-    '',
-  );
+  const toggle = act(current ? 'Pack' : 'Display', 'toggle', { id }, canToggle(h, id), '');
   const pads = el('div', 'pads');
   for (const [slot, name] of entries(spots)) {
     const piece = occupied(slot);

@@ -67,5 +67,11 @@ export function play(state, seat, cmd, now, draw) {
   next.notice = Object.hasOwn(shared, cmd.type)
     ? shared[cmd.type](next, seat, cmd, now, draw)
     : lookup(personal, cmd.type)(next.homes[seat], cmd, now, draw);
+  // Offers do not reserve inventory. A later refill must not re-enable an old deal.
+  const offer = next.offer;
+  if (offer && !next.homes[offer.from].bag[offer.give]) {
+    next.offer = null;
+    next.notice = [next.notice, 'Trade withdrawn: last item used.'].filter(Boolean).join(' ');
+  }
   return next;
 }

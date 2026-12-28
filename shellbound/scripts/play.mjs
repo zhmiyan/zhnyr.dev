@@ -242,6 +242,8 @@ async function crew() {
   await shot(a, 'bridge');
   await click(a, '#crew');
   await a.selectOption('[aria-label=Give]', 'potato');
+  await a.selectOption('[aria-label=Receive]', 'potato');
+  assert.ok(await a.isDisabled('[data-act=offer]'), 'cannot offer an equal swap');
   await a.selectOption('[aria-label=Receive]', 'carrot');
   await act(a, 'offer');
   await click(b, '#crew');
