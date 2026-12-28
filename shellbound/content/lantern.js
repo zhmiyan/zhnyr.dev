@@ -40,6 +40,14 @@ export const spots = {
   ridge: 'Ridge',
 };
 export const dyes = {
+  aurora: {
+    name: 'Aurora ribbon',
+    unlock: 'Guide all six families home',
+    shell: 0x633da9,
+    stripe: 0x89ffe2,
+    skin: 0xf0acbd,
+    cost: {},
+  },
   classic: { name: 'Original', cost: {} },
   lagoon: {
     name: 'Sea glass',

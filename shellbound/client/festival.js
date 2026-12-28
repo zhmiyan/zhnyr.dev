@@ -123,12 +123,12 @@ export function dyes({ h, act }) {
       const swatch = el('span', 'swatch ' + id, icon('shell'));
       return row(
         swatch,
-        detail(d.name, owned ? 'Yours' : price(h, d.cost)),
+        detail(d.name, owned ? 'Yours' : d.unlock || price(h, d.cost)),
         act(
           wearing ? 'Wearing' : owned ? 'Wear' : 'Dye',
           'dye',
           { id },
-          !wearing && (owned || affordable(h, d.cost)),
+          !wearing && (owned || (!d.unlock && affordable(h, d.cost))),
         ),
       );
     }),

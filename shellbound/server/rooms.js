@@ -1,3 +1,4 @@
+import { departScouts, scoutView } from '../core/scouts.js';
 import { departOven } from '../core/oven.js';
 import { departWalk } from '../core/walk.js';
 import { randomBytes } from 'node:crypto';
@@ -44,6 +45,14 @@ export function directory(store, draw) {
       act(cmd) {
         const seat = r.members.indexOf(member);
         const next = play(r.state, seat, cmd, Date.now(), draw);
+        // Motion carries no durable changes and must never cause a journal write or modal repaint.
+        if (cmd.type === 'pace') {
+          r.state = next;
+          r.members.forEach((m, i) => {
+            if (next.roam.players[i]) m.send({ kind: 'motion', roam: scoutView(next.roam, i) });
+          });
+          return;
+        }
         const dirty = next.homes.flatMap((h, i) =>
           JSON.stringify(h) !== JSON.stringify(r.state.homes[i]) ? [i] : [],
         );
@@ -77,6 +86,7 @@ export function directory(store, draw) {
           rooms.delete(r.id);
           return;
         }
+        departScouts(r.state, seat);
         departOven(r.state, seat);
         departWalk(r.state, seat);
         departFlight(r.state, seat);

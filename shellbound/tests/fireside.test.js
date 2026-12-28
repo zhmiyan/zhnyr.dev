@@ -62,7 +62,13 @@ const old = {
 };
 test('a Wildflower journal opens in Fireside with Pip, press, and balances intact', () => {
   const h = restore(old);
-  assert.deepEqual(h, { ...old, version: 5, camp: { biscuits: 0, bakes: 0, bonds: {} } });
+  assert.deepEqual(h, {
+    ...old,
+    version: 6,
+    rescues: [],
+    rider: null,
+    camp: { biscuits: 0, bakes: 0, bonds: {} },
+  });
   assert.deepEqual(restore(h), h);
   for (const change of [
     { biscuits: -1 },

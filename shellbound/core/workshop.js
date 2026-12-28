@@ -22,6 +22,7 @@ export const workshop = {
     const finish = lookup(dyes, id);
     check(home.dye !== id, 'Already wearing it.');
     if (!home.dyes.includes(id)) {
+      check(!finish.unlock, finish.unlock);
       spend(home, finish.cost);
       home.dyes.push(id);
     }

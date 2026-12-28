@@ -36,6 +36,12 @@ Read this and [README](README.md) first. Keep this as the **one** progress file.
 - [x] S19 · `fcef590` Withdraw an offer when its last promised item is used, refuse equal swaps in the UI, route full-deck builds to Arrange, and only play puzzle cues for actual moves. Reproduced each regression, ran the low-graphics solo and paired suite, and verified all 75 rule and adapter tests.
 - [x] S20 · Clean archive at `1d79225` passed all 75 tests and reproduced the build. The private SQLite backup passed integrity checks and all twelve journals upgraded and round-tripped. Nobody connected at cutover. All twelve live files matched. Verified the service and title version, the shelf link at desktop and phone sizes, a live 3D three-heart journey with solo reload, and separate low-graphics HTTPS players baking and trading with independent restores. Two-player 3D was tested locally. Emulation is not a physical device check. See push history for the final ledger commit.
 
+## Little Wanderers · 1.5.0
+- [x] S21 · Journal v6, six free-roam fields, server-checked motion and rescues. Tested all 18 targets, a contested pickup, simultaneous guides, an escort disconnect, one-time rewards, passenger selection, boundaries and migration from a real Fireside journey.
+- [ ] S22 · Independent controls, map and scout book. Verify prediction with delayed acknowledgments, losing focus, touch and keyboard input and leaving safely.
+- [ ] S23 · Six outdoor scenes, toddler procession, passenger, release art and paired rescue checks.
+- [ ] S24 · Check archive, snapshot journals, release while empty, verify live play and push history.
+
 ## Decisions
 - Shared simulation, separate solo and online journals. Online clients send intent, never inventory. No account required. Never discard an unreadable save to start fresh.
 - Keep identifiers stable. Add examples and checks before abstracting a new system. No new TODO files; operational instructions belong in the README.

@@ -80,7 +80,7 @@ test('one real v2 journal upgrades with lantern progress, stored positions and o
     beds: [{ id: 'potato', ready: 46 }, null, null],
   };
   const h = restore(old);
-  assert.equal(h.version, 5);
+  assert.equal(h.version, 6);
   assert.deepEqual(h.bag, { ...fresh(0).bag, ...old.bag });
   for (const k of Object.keys(old))
     if (!['version', 'bag'].includes(k)) assert.deepEqual(h[k], old[k]);

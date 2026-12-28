@@ -1,3 +1,4 @@
+import { scoutView } from '../core/scouts.js';
 import { room, view, play } from '../core/play.js';
 import { fresh, restore, journalVersion } from '../core/save.js';
 const saveKey = 'shellbound:solo';
@@ -18,13 +19,14 @@ export function solo(update, fail) {
     send(cmd) {
       try {
         const next = play(state, 0, cmd, Date.now(), Math.random);
-        save(next.homes[0]);
+        if (cmd.type !== 'pace') save(next.homes[0]);
         state = next;
       } catch (e) {
         fail(e.message);
         return;
       }
-      update({ ...view(state, 0), notice: state.notice });
+      if (cmd.type === 'pace') update({ kind: 'motion', roam: scoutView(state.roam, 0) });
+      else update({ ...view(state, 0), notice: state.notice });
     },
   };
 }
