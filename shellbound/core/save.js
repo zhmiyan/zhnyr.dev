@@ -6,7 +6,8 @@ import { walks, size } from '../content/walks.js';
 import { emptyCamp, validCamp } from './camp.js';
 import { fields, babies, regions } from '../content/scouts.js';
 import { validHaven } from './haven.js';
-export const journalVersion = 7;
+import { emptyDerby, validDerby } from './derby.js';
+export const journalVersion = 8;
 function validPress(press) {
   return (
     !!press &&
@@ -71,6 +72,7 @@ function upgrade(old) {
 export function fresh(now) {
   return {
     version: journalVersion,
+    derby: emptyDerby(),
     haven: {},
     rescues: [],
     rider: null,
@@ -104,6 +106,7 @@ export function restore(record) {
   if (record?.version === 4) record = { ...record, version: 5, camp: emptyCamp() };
   if (record?.version === 5) record = { ...record, version: 6, rescues: [], rider: null };
   if (record?.version === 6) record = { ...record, version: 7, haven: {} };
+  if (record?.version === 7) record = { ...record, version: 8, derby: emptyDerby() };
   const count = (n) => Number.isSafeInteger(n) && n >= 0;
   const list = (arr, table) =>
     Array.isArray(arr) && arr.every((x) => typeof x === 'string' && Object.hasOwn(table, x));
@@ -112,6 +115,7 @@ export function restore(record) {
       record?.version === journalVersion &&
       list(record.rescues, fields) &&
       validHaven(record) &&
+      validDerby(record) &&
       new Set(record.rescues).size === record.rescues.length &&
       (record.rider === null ||
         (typeof record.rider === 'string' &&

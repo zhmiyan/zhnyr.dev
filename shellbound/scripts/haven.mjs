@@ -53,7 +53,7 @@ export async function havenCheck({ open, ready, shot, close, panel, fieldFit, pa
     p = await open(pair ? 900 : 390, pair ? 620 : 844, true);
   let sockets = 0;
   p.on('websocket', () => sockets++);
-  assert.match(await p.innerText('#title'), /Snailhaven · v1\.6\.0/);
+  assert.match(await p.innerText('#title'), /Pocket Derby · v1\.7\.0/);
   if (!pair) await shot(p, 'snailhaven-title');
   if (pair) await make(p);
   else await p.tap('#solo');

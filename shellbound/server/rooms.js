@@ -1,3 +1,4 @@
+import { departDerby } from '../core/derby.js';
 import { departScouts, scoutView } from '../core/scouts.js';
 import { departOven } from '../core/oven.js';
 import { departWalk } from '../core/walk.js';
@@ -76,6 +77,7 @@ export function directory(store, draw) {
             'launch',
             'steer',
           ].includes(cmd.type) ||
+          (cmd.type === 'lineUp' && cmd.mode === 'duel') ||
           (cmd.type === 'wish' && r.state.visiting[seat]);
         publish(r, shared ? null : seat, next.notice);
       },
@@ -88,6 +90,7 @@ export function directory(store, draw) {
           rooms.delete(r.id);
           return;
         }
+        departDerby(r.state, seat);
         departScouts(r.state, seat);
         departOven(r.state, seat);
         departWalk(r.state, seat);

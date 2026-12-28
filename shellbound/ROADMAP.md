@@ -52,6 +52,12 @@ Read this and [README](README.md) first. Keep this as the **one** progress file.
 
 **Later:** Try physical phone input and paired 3D rendering off the shared host. Finished irrigation, gifts and cottages persist. Unfinished tile turns are session-only; the daylight and close-up buttons affect the local view only.
 
+## Pocket Derby · 1.7.0
+- [x] S29 · Journal v8 adds personal Derby records and a selected flag. Verified v7 Rosewater migration, six beatable pace plans, stamina, drafting, sealed turns, atomic dual rewards and replacement behavior.
+- [ ] S30 · Choose racers and courses, see the terrain, race, claim a pennant, challenge a best plan and invite a neighbor.
+- [ ] S31 · 3D racetrack, rolling scenery, trophy flags and responsive race controls.
+- [ ] S32 · Clean build, save integrity, quiet release, public solo, pair, trade and shelf checks.
+
 ## Decisions
 - Shared simulation, separate solo and online journals. Online clients send intent, never inventory. No account required. Never discard an unreadable save to start fresh.
 - Keep identifiers stable. Add examples and checks before abstracting a new system. No new TODO files; operational instructions belong in the README.

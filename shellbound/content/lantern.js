@@ -40,6 +40,14 @@ export const spots = {
   ridge: 'Ridge',
 };
 export const dyes = {
+  victory: {
+    name: 'Victory lap',
+    unlock: 'Earn gold on all six Derby courses',
+    shell: 0x164e63,
+    stripe: 0xff6556,
+    skin: 0xffdc79,
+    cost: {},
+  },
   rosewater: {
     name: 'Rosewater',
     unlock: 'Light one Snailhaven cottage',

@@ -1,6 +1,6 @@
 # Shellbound
 
-A small traveling village on a giant snail. **v1.6.0 · Snailhaven.** [Milestones and resume point](ROADMAP.md) · route `/shellbound/`.
+A small traveling village on a giant snail. **v1.7.0 · Pocket Derby.** [Milestones and resume point](ROADMAP.md) · route `/shellbound/`.
 
 ## Module boundaries
 

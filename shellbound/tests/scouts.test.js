@@ -63,7 +63,14 @@ const previous = {
 };
 test('Fireside villages keep their heart, biscuits, inventory and timers in a new scout book', () => {
   const h = restore(previous);
-  assert.deepEqual(h, { ...previous, version: 7, haven: {}, rescues: [], rider: null });
+  assert.deepEqual(h, {
+    ...previous,
+    version: 8,
+    derby: { records: {}, flag: null },
+    haven: {},
+    rescues: [],
+    rider: null,
+  });
   assert.deepEqual(restore(h), h);
   for (const change of [
     { rider: 'pea' },
