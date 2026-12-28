@@ -2,7 +2,7 @@
 
 Read this and [README](README.md) first. Keep this as the **one** progress file. From the repo root, check `git fetch origin main`, `git log --oneline origin/main -- shellbound`, `git status -sb` and `git log origin/main..HEAD`. Use milestone tags in commit subjects. Update this page alongside the work, verify the remote tree after each push, and drop obsolete notes.
 
-**Resume: Snailhaven v1.6.0 live at `7c294ae`.** [Play](https://zhnyr.dev/shellbound/) · [Push history](https://github.com/zhmiyan/zhnyr.dev/commits/main/shellbound/). Start new work from current `origin/main`. Saves use schema v7. Prior Little Wanderers release: `b2b1060`. Prior Fireside release: `1d79225`. Prior Wildflower Walks release: `cea9044`. Never downgrade to a reader that cannot open the live journals. Earlier Tidepost release: `272de57`.
+**Resume: Pocket Derby v1.7.0 live at `091b8c3`.** [Play](https://zhnyr.dev/shellbound/) · [Push history](https://github.com/zhmiyan/zhnyr.dev/commits/main/shellbound/). Start new work from current `origin/main`. Saves use schema v8. Prior Snailhaven release: `7c294ae`. Prior Little Wanderers release: `b2b1060`. Prior Fireside release: `1d79225`. Prior Wildflower Walks release: `cea9044`. Never downgrade to a reader that cannot open the live journals. Earlier Tidepost release: `272de57`.
 
 ## First journey
 - [x] S1 · `da86204` Rules. Tested a first harvest → meal → new biome → picnic bench. One command engine, no server or renderer imports.
@@ -55,8 +55,10 @@ Read this and [README](README.md) first. Keep this as the **one** progress file.
 ## Pocket Derby · 1.7.0
 - [x] S29 · `1827fde` Journal v8 adds personal Derby records and a selected flag. Verified v7 Rosewater migration, six beatable pace plans, stamina, drafting, sealed turns, atomic dual rewards and replacement behavior.
 - [x] S30 · `55e2efa` In illustrated mode rescued Purl and earned six golds, restored a Cove flag and Victory lap, reviewed splits and challenged a best plan. Two profiles saw the same 34–33 result and both restored their records after a second challenge was interrupted.
-- [x] S31 · Rendered a complete 3D solo run in reduced motion, checked a separate normal-motion sprint and tested camera bounds, review, disposal, six pennant styles and both owner and guest decks. Checked touch targets at nine viewport sizes.
-- [ ] S32 · Clean build, save integrity, quiet release, public solo, pair, trade and shelf checks.
+- [x] S31 · `ab0ef5e` Rendered a complete 3D solo run in reduced motion, checked a separate normal-motion sprint and tested camera bounds, review, disposal, six pennant styles and both owner and guest decks. Checked touch targets at nine viewport sizes.
+- [x] S32 · Published build `091b8c3`. The clean export reproduced the client and passed 106 tests. Verified all 24 saved journals in the private pre-switch backup, switched with zero players, and matched 14 public files. Followed the shelf link at 1180px and 390px. The public 3D solo race finished with 36 m and a gold flag, review and echo worked, and the flag was restored. Two illustrated clients finished a 34–33 duel, dropped a rival mid-rematch and recovered both records. A separate trade and departure test passed.
+
+**Later:** Check paired WebGL views and physical touch devices off the shared VPS. Active races are session-only; best plans, selected pennants and prizes persist. Race echo replays inputs, not a fixed result.
 
 ## Decisions
 - Shared simulation, separate solo and online journals. Online clients send intent, never inventory. No account required. Never discard an unreadable save to start fresh.
