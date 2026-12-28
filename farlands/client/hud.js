@@ -1,4 +1,6 @@
 import { distance, progress, crowned } from '../core/harvest.js';
+import { hearthUI } from './hearth.js';
+import { reachable, roomAt, approach } from '../world/village.js';
 const $ = (id) => document.getElementById(id);
 function node(tag, text, css) {
   const el = document.createElement(tag);
@@ -25,6 +27,9 @@ export function interfaceFor(book, send, sites) {
     stats = {},
     markers = new Map(),
     dialog = $('bag');
+  const hearth = hearthUI(book, send, open, announce);
+  let nearby = [],
+    preferred;
   let selected = null,
     previous = '',
     toastTimer = 0,
@@ -44,6 +49,7 @@ export function interfaceFor(book, send, sites) {
     const line = node('div', undefined, 'vital'),
       number = node('b'),
       meter = track(s.color);
+    line.dataset.stat = id;
     line.append(s.label, meter.bar, number);
     $('bars').append(line);
     stats[id] = { number, meter };
@@ -75,8 +81,16 @@ export function interfaceFor(book, send, sites) {
     if (!command) lastTarget = undefined;
   }
   function event(m) {
-    if (m.type === 'error') announce(m.message);
-    else if (m.ate) announce(`Ate a ${book.items[m.ate].name}`);
+    if (m.type === 'started' || m.type === 'cancelled') return;
+    if (m.type === 'dialogue') {
+      hearth.talk(m);
+      return;
+    }
+    if (m.message) {
+      announce(m.message);
+      return;
+    }
+    if (m.ate) announce(`Ate a ${book.items[m.ate].name}`);
     else if (m.prize) announce(`Collection complete! ${book.collection.prize} equipped.`);
     else announce(`+1 ${book.items[m.item].name}  ·  +${m.xp} ${book.skills[m.skill].label} XP`);
   }
@@ -126,23 +140,56 @@ export function interfaceFor(book, send, sites) {
   const item = (s) => book.plants[s.kind].item;
   // Predict reach, never ownership. Check on input and snapshots even when renders are throttled.
   let lastTarget;
-  function interaction({ me, delays }, pos) {
-    const d = (s) => distance(pos, s);
-    const ripe = sites.filter((s) => !delays[s.id] && d(s) < 46).sort((a, b) => d(a) - d(b));
+  function interaction({ me, delays, activity }, pos) {
+    const d = (s) => distance(pos, s),
+      room = roomAt(pos);
+    const ripe = room
+      ? []
+      : sites.filter((s) => !delays[s.id] && d(s) < 46).sort((a, b) => d(a) - d(b));
     const next = book.collection.goal
       .filter((id) => !me.found.includes(id))
       .map((id) => ripe.find((s) => item(s) === id))
       .find(Boolean);
-    selected = ripe.find((s) => d(s) <= book.region.reach);
-    goal = selected || next || ripe[0];
-    if (pending?.type === 'pick') return;
-    if (lastTarget === selected?.id && selected) return;
-    lastTarget = selected?.id;
-    $('pick').hidden = !selected;
-    if (selected)
-      $('pick').lastElementChild.textContent = `Pick ${book.items[item(selected)].name}`;
+    nearby = [
+      ...ripe.filter((s) => d(s) <= book.region.reach),
+      ...book.stations.filter((s) => reachable(pos, s)),
+    ].sort((a, b) => d(a) - d(b));
+    const pin = hearth.pinned();
+    if (!nearby.includes(preferred)) preferred = null;
+    selected = preferred || nearby[0];
+    const natural = room
+      ? book.stations.filter((s) => roomAt(s) === room).sort((a, b) => d(a) - d(b))[0]
+      : next || book.stations.find((s) => s.kind === 'fire') || ripe[0];
+    goal = pin || selected || natural;
+    $('switch').hidden = !!activity || nearby.length < 2;
+    if (pending) return;
+    const id = activity ? 'cancel' : selected?.id;
+    if (lastTarget === id && id) return;
+    lastTarget = id;
+    $('pick').dataset.target = id || '';
+    $('pick').hidden = !id;
+    if (activity) $('pick').lastElementChild.textContent = 'Stop';
+    else if (selected) {
+      const action = selected.actions?.[0];
+      $('pick').lastElementChild.textContent = action
+        ? {
+            cook: selected.name,
+            talk: `Talk to ${selected.name}`,
+            drink: 'Drink water',
+            sleep: `Sleep · ${selected.name}`,
+          }[action] || selected.name
+        : `Pick ${book.items[item(selected)].name}`;
+    }
   }
+  $('switch').onclick = () => {
+    if (nearby.length > 1) {
+      preferred = nearby[(nearby.indexOf(selected) + 1) % nearby.length];
+      lastTarget = null;
+      interaction(snapshot, snapshot.me.pos);
+    }
+  };
   function refresh(state, pos) {
+    hearth.sync(state);
     interaction(state, pos);
     snapshot = state;
     const { me, others } = state;
@@ -166,20 +213,36 @@ export function interfaceFor(book, send, sites) {
     }
   }
   function pick() {
+    if (pending || !snapshot) return;
+    if (snapshot.activity) {
+      send({ type: 'cancel' });
+      return;
+    }
+    if (selected?.actions) {
+      clear();
+      hearth.interact(selected);
+      return;
+    }
     if (selected && snapshot) send({ type: 'pick', id: selected.id });
+  }
+  function open(page) {
+    clear();
+    for (const id of ['items', 'guide', 'panel']) $(id).hidden = page !== id;
+    $('heading').textContent = page === 'items' ? 'Satchel' : 'Field guide';
+    $('player').textContent = `${snapshot.me.name} / ${book.region.zone} zone`;
+    $('bagmsg').textContent = '';
+    if (!dialog.open) dialog.showModal();
+    dialog.scrollTop = 0;
   }
   function toggle(page) {
     if (dialog.open) {
       dialog.close();
       return;
     }
-    clear();
-    $('items').hidden = page !== 'items';
-    $('guide').hidden = page !== 'guide';
-    $('heading').textContent = page === 'items' ? 'Satchel' : 'Field guide';
-    $('bagmsg').textContent = '';
-    dialog.showModal();
+    if (page === 'places') hearth.directory();
+    else open(page);
   }
+  $('places').onclick = () => toggle('places');
   for (const id of ['quest', 'satchel']) $(id).onclick = () => toggle('items');
   $('help').onclick = () => toggle('guide');
   $('close').onclick = () => dialog.close();
@@ -192,7 +255,10 @@ export function interfaceFor(book, send, sites) {
   $('pick').onclick = (e) => {
     if (e.pointerType !== 'touch') pick();
   };
-  function draw({ project, first }, yaw, { me, others }) {
+  function draw({ project, first, sky }, yaw, { me, others, activity }) {
+    hearth.draw(sky);
+    const location = roomAt(me.pos)?.name || book.region.name;
+    if ($('location').textContent !== location) $('location').textContent = location;
     $('aim').hidden = !first;
     const d = (s) => distance(me.pos, s);
     const ahead = new Set();
@@ -210,16 +276,18 @@ export function interfaceFor(book, send, sites) {
       ahead.add(id);
     }
     let hint = '';
-    if (goal) {
-      const label = book.items[item(goal)].name;
-      const pos = project(goal, 1.72);
-      if (!selected) {
-        const bearing = Math.atan2(me.pos.x - goal.x, me.pos.z - goal.z) - yaw;
+    if (goal && !activity) {
+      const dest = goal.actions ? approach(me.pos, goal) : goal;
+      const label = goal.actions ? goal.name : book.items[item(goal)].name;
+      const pos = project(dest, goal.kind === 'keeper' ? 2.25 : goal.kind === 'well' ? 2.87 : 1.72);
+      if (!selected || (hearth.pinned() && goal !== selected)) {
+        const bearing = Math.atan2(me.pos.x - dest.x, me.pos.z - dest.z) - yaw;
         const dir = Math.atan2(Math.sin(bearing), Math.cos(bearing));
         const arrow = Math.abs(dir) > 2.55 ? '↓' : Math.abs(dir) < 0.37 ? '↑' : dir > 0 ? '←' : '→';
-        hint = `${arrow}  ${label} · ${Math.ceil(d(goal))} m`;
+        hint = `${arrow} ${label} · ${Math.ceil(d(goal))} m`;
       }
-      if (d(goal) < 22 && pos && pos.top < 76) marker('plant', label, pos);
+      if (d(dest) < 26 && pos && pos.top < 76)
+        marker('plant', dest === goal ? label : `Door · ${label}`, pos);
     }
     if (Math.hypot(me.pos.x, me.pos.z) > book.region.radius - 1)
       hint = 'Edge of the vale · Turn back';
@@ -242,7 +310,7 @@ export function interfaceFor(book, send, sites) {
     toggle,
     target(pos) {
       if (snapshot) interaction(snapshot, pos);
-      return selected;
+      return snapshot?.activity ? null : selected;
     },
     waiting,
     reach(now) {

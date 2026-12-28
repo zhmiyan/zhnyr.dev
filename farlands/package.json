@@ -1,6 +1,6 @@
 {
   "name": "farlands",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "type": "module",
   "private": true,
   "engines": {
@@ -13,7 +13,9 @@
     "test:extend": "node scripts/extend.mjs",
     "test:response": "node scripts/response.mjs",
     "test:lag": "node scripts/lag.mjs",
-    "test:look": "node scripts/look.mjs"
+    "test:look": "node scripts/look.mjs",
+    "test:hearth": "node scripts/hearth.mjs",
+    "test:commons": "node scripts/commons.mjs"
   },
   "dependencies": {
     "@fontsource-variable/fraunces": "6.0.0",

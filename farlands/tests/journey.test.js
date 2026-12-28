@@ -79,7 +79,10 @@ test('release and reconnect preserve a schema-1 save and do not persist any netw
   t.after(() => reopened.close());
   const loaded = reopened.load('profile');
   assert.ok(Math.abs(loaded.pos.z - (6 - speed * 0.08)) < 1e-8);
-  assert.deepEqual({ ...loaded, pos: legacy.pos }, legacy);
+  assert.deepEqual(
+    { ...loaded, pos: legacy.pos },
+    { ...legacy, stats: { ...createPlayer(vale, 'Sage').stats, ...legacy.stats } },
+  );
 });
 
 test('a silent or failed transport never stores phantom movement or spends a future sequence number', () => {

@@ -1,5 +1,6 @@
 import * as T from '../vendor/three.module.js';
 import { size, height, lane, random, mill } from '../world/terrain.js';
+import { roomAt } from '../world/village.js';
 import { Shapes } from './shapes.js';
 
 const { sin, cos, abs } = Math;
@@ -92,6 +93,7 @@ function ground(b, chunk, rnd) {
       z = z0 + rnd() * size,
       y = height(x, z),
       d = abs(x - lane(z));
+    if (roomAt({ x, z })) continue;
     if (d < 1.3) {
       if (rnd() < 0.22) b.add('bud', '#d3ac73', x, y + 0.018, z, 0.1, 0.04, 0.07);
       continue;
@@ -221,37 +223,6 @@ export function windmill(scene) {
     }
   }
   sails.add('stone', oak, 0, 0, 0, 0.46);
-  // Mill yard: two runs of painted fencing follow the contour of the path.
-  for (const side of [-1, 1])
-    for (let i = 0; i < 5; i++) {
-      const x = side > 0 ? 4.4 + i * 1.75 : -4.5 - 0.95 * i,
-        z = 6.3 + (side < 0 ? i * 1.47 : 0);
-      const y = height(x + mill.x, z + mill.z) - height(mill.x, mill.z);
-      b.add('box', '#996041', x, y + 0.46, z, 0.155, 1.16, 0.155).add(
-        'box',
-        linen,
-        x,
-        y + 1.02,
-        z,
-        0.18,
-        0.12,
-        0.18,
-      );
-      if (i < 4)
-        for (const h of [0.32, 0.76])
-          b.add(
-            'box',
-            '#bb8152',
-            x + (side > 0 ? 0.88 : -0.48),
-            y + h,
-            z + (side > 0 ? 0 : 0.73),
-            1.81,
-            0.138,
-            0.1,
-            0,
-            side > 0 ? 0 : 0.994,
-          );
-    }
   const house = b.mesh(),
     fan = sails.mesh();
   house.position.set(mill.x, height(mill.x, mill.z), mill.z);
@@ -300,20 +271,46 @@ export function backdrop(scene) {
   const far = b.mesh(new T.MeshBasicMaterial({ vertexColors: true, fog: false }));
   scene.add(far);
   // Sunlit haze wraps the far hills but leaves the peaks visible.
+  const uniforms = { light: { value: 1 }, dusk: { value: 0 }, phase: { value: Math.PI } };
   const sky = new T.Mesh(
     new T.SphereGeometry(330, 32, 26),
     new T.ShaderMaterial({
       side: T.BackSide,
       depthWrite: false,
+      uniforms,
       vertexShader: `varying vec3 dir;void main(){dir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-      fragmentShader: `varying vec3 dir;void main(){vec3 d=normalize(dir);float sun=max(0.,dot(d,normalize(vec3(-.45,.34,-1.))));
-      vec3 c=mix(vec3(.99,.89,.66),vec3(.23,.64,.88),smoothstep(-.08,.35,d.y));
-      c+=vec3(.5,.34,.16)*pow(sun,18.)+vec3(1.,.86,.56)*smoothstep(.998,.9984,sun);
-      gl_FragColor=vec4(c,1.);}`,
+      fragmentShader: `varying vec3 dir;uniform float light,dusk,phase;
+      float seed(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+      void main(){
+        vec3 d=normalize(dir);
+        vec3 sunAxis=normalize(vec3(.58*sin(phase),-.49*cos(phase)+.12,-1.));
+        vec3 moonAxis=normalize(vec3(-.48*sin(phase)+.26,.42*cos(phase)-.04,-1.));
+        float s=max(0.,dot(d,sunAxis)),m=max(0.,dot(d,moonAxis));
+        float gradient=smoothstep(-.08,.46,d.y);
+        vec3 noon=mix(vec3(.99,.89,.66),vec3(.23,.64,.88),gradient);
+        vec3 evening=mix(vec3(1.,.54,.28),vec3(.27,.21,.52),gradient);
+        vec3 night=mix(vec3(.32,.34,.54),vec3(.043,.087,.206),gradient);
+        vec3 c=mix(mix(night,noon,light),evening,dusk*.94);
+        vec2 uv=vec2(atan(d.z,d.x),asin(d.y))*95.;
+        float star=seed(floor(uv));
+        c+=vec3(.86,.95,1.)*(1.-light)*step(.979,star)*(1.-smoothstep(.022,.19,length(fract(uv)-.5)));
+        c+=light*(vec3(.55,.34,.16)*pow(s,18.)+vec3(1.,.86,.56)*smoothstep(.998,.9984,s));
+        c+=(1.-light)*vec3(.75,.86,1.)*(.22*pow(m,60.)+smoothstep(.9984,.9987,m));
+        gl_FragColor=vec4(c,1.);}`,
     }),
   );
   scene.add(sky);
-  return (camera) => {
+  const night = new T.Color('#42527f'),
+    day = new T.Color('#ffffff'),
+    sundown = new T.Color('#ffb080');
+  return (camera, clock) => {
+    uniforms.light.value = clock.light;
+    uniforms.dusk.value = clock.dusk;
+    uniforms.phase.value = clock.phase;
+    far.material.color
+      .copy(night)
+      .lerp(day, clock.light)
+      .lerp(sundown, clock.dusk * 0.5);
     sky.position.copy(camera.position);
     far.position.x = camera.position.x;
     far.position.z = camera.position.z;

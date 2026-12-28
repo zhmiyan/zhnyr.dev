@@ -1,12 +1,37 @@
 // IDs are durable save keys. New fruit can reuse every rule below.
+import { hearth, dishes } from './hearth.js';
 export const vale = {
+  ...hearth,
   region: { name: 'Windmill Vale', zone: 'Blue', spawn: { x: 0, z: 6 }, reach: 2.85, radius: 112 },
   stats: {
+    hp: {
+      label: 'HP',
+      start: 82,
+      max: 100,
+      drain: 0,
+      color: '#fd8272',
+      regen: 0.08,
+      needs: 'hunger',
+    },
+    mp: {
+      label: 'MP',
+      start: 60,
+      max: 100,
+      drain: 0,
+      color: '#839eff',
+      regen: 0.12,
+      needs: 'thirst',
+    },
     hunger: { label: 'Hunger', start: 48, max: 100, drain: 0.045, color: '#ffad69' },
+    sleep: { label: 'Sleep', start: 50, max: 100, drain: 0.025, color: '#cbabea' },
     thirst: { label: 'Thirst', start: 54, max: 100, drain: 0.06, color: '#77dcec' },
   },
-  skills: { gathering: { label: 'Gathering', cap: 100, first: 30, increment: 10 } },
+  skills: {
+    cooking: { label: 'Cooking', cap: 100, first: 30, increment: 10 },
+    gathering: { label: 'Gathering', cap: 100, first: 30, increment: 10 },
+  },
   items: {
+    ...dishes,
     sunberry: {
       name: 'Sunberry',
       color: '#ff4557',

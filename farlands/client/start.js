@@ -27,6 +27,7 @@ async function start() {
     );
   const response = await fetch('./session', { method: 'POST', signal: AbortSignal.timeout(12000) });
   if (!response.ok) return fail('The valley is unavailable. Please try again in a moment.');
+  let receivedAt = 0;
   let state,
     local,
     remote,
@@ -90,6 +91,7 @@ async function start() {
       paused = false;
       $('connection').hidden = true;
       state = packet;
+      receivedAt = now;
       remote.push(packet, now);
       ui.refresh(packet, local.position());
       if (!running) {
@@ -109,6 +111,11 @@ async function start() {
   );
   function frame() {
     if (!running) return;
+    // Keep the network running behind the journal but avoid drawing an obscured world at full rate.
+    if ($('bag').open && performance.now() - last < 180) {
+      frameID = requestAnimationFrame(frame);
+      return;
+    }
     const time = performance.now(),
       dt = Math.min(0.15, (time - last) * 0.001);
     last = time;
@@ -117,6 +124,7 @@ async function start() {
       const pose = local.sample(time);
       const visible = {
         ...state,
+        skyTime: state.skyTime + Math.max(0, time - receivedAt),
         me: { ...state.me, pos: pose.pos },
         angle: pose.angle,
         moving: pose.moving,

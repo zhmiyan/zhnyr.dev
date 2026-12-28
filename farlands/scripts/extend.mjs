@@ -63,7 +63,9 @@ try {
   await page.locator('#satchel').tap();
   await page.getByRole('button', { name: 'Eat River fig' }).tap();
   await page.waitForFunction(() =>
-    [...document.querySelectorAll('.vital b')].every((b, i) => +b.textContent > [55, 66][i]),
+    ['hunger', 'thirst'].every(
+      (stat, i) => +document.querySelector(`[data-stat=${stat}] b`).textContent > [55, 66][i],
+    ),
   );
   await page.reload();
   await page.locator('body[data-ready=yes] #field canvas').waitFor();

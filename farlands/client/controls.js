@@ -136,6 +136,10 @@ export function bind(canvas, { drive, pick, toggle, announce }) {
       toggle('items');
       return;
     }
+    if (e.code === 'KeyM') {
+      toggle('places');
+      return;
+    }
     if ($('bag').open) return;
     if (e.code === 'Escape') {
       clear();
@@ -146,6 +150,7 @@ export function bind(canvas, { drive, pick, toggle, announce }) {
       return;
     }
     if (e.code === 'KeyE') pick();
+    if (e.code === 'KeyQ') $('switch').click();
     if (e.code === 'KeyC') change();
     if (e.code.startsWith('Arrow')) e.preventDefault();
     keys.add(e.code);

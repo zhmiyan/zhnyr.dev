@@ -3,11 +3,11 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-    <title>Farlands · Windmill Vale</title>
+    <title>Farlands · Hearth &amp; Home</title>
     <meta name="theme-color" content="#183d38" />
     <meta
       name="description"
-      content="Walk the wildflower trail, forage with friends and earn a meadow wreath in a shared 3D valley."
+      content="Gather wild fruit, cook by the fire and find a bed in the glowing village of Windmill Vale."
     />
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="./ui/dev/client/style.css" />
@@ -49,6 +49,7 @@
           <div>
             <div class="wordmark">Farlands</div>
             <div id="location"></div>
+            <span id="clock" aria-label="Valley time"></span>
           </div>
         </header>
         <div id="people"></div>
@@ -62,6 +63,9 @@
           <button id="help" title="Controls" aria-label="Controls">?</button>
         </div>
         <button id="quest" type="button"><span id="task"></span><span id="targets"></span></button>
+        <button id="places" title="Village guide (M)">
+          <svg><use href="#rose" /></svg><span>Village</span><kbd>M</kbd>
+        </button>
         <div id="aim" hidden></div>
         <output id="connection" role="status" hidden></output>
         <output id="toast" role="status" hidden></output>
@@ -71,6 +75,13 @@
         </div>
         <div id="stick"><div></div></div>
         <div id="prompt">
+          <div id="work" hidden>
+            <div id="working"></div>
+            <progress id="elapsed" max="1" value="0"></progress>
+          </div>
+          <button id="switch" aria-label="Next nearby action" title="Next nearby action (Q)" hidden>
+            ⇄
+          </button>
           <button id="pick" hidden><kbd>E</kbd><span></span></button>
           <div id="hint"></div>
         </div>
@@ -78,14 +89,15 @@
           <svg><use href="#pack" /></svg><span>Satchel</span><kbd>B</kbd><b id="count" hidden></b>
         </button>
         <div id="keys">
-          <kbd>WASD</kbd> Walk <i>·</i> <span id="mouse-tip">Click world or press L to lock mouse</span> <i>·</i> Scroll to zoom
+          <kbd>WASD</kbd> Walk <i>·</i>
+          <span id="mouse-tip">Click world or press L to lock mouse</span> <i>·</i> Scroll to zoom
         </div>
       </div>
       <div id="loading">
         <svg class="rose"><use href="#rose" /></svg>
         <div class="wordmark">Farlands</div>
         <p id="message">Opening Windmill Vale…</p>
-        <button id="retry" hidden>Try again</button><small>v0.2.1</small>
+        <button id="retry" hidden>Try again</button><small>v0.3.0</small>
       </div>
       <dialog id="bag" aria-labelledby="heading">
         <button id="close" aria-label="Close">×</button>
@@ -96,30 +108,44 @@
           <p id="bagmsg" aria-live="polite"></p>
           <div id="reward"></div>
         </section>
+        <section id="panel" hidden></section>
         <section id="guide" hidden>
           <p>
-            Find one of each fruit. Pick the bright bushes along the path to the mill. The wreath
-            goes straight onto your hat.
+            Follow the mill path. Pick each fruit for a wreath, then cook a meal at a fire. Open
+            Village to pin a destination. Visit Mara in the red-roofed inn.
           </p>
           <dl>
             <dt>Walk</dt>
             <dd>WASD or the thumbstick</dd>
             <dt>Look</dt>
-            <dd>Click the world or press L to hide the cursor and turn freely. Esc releases it. On touch or if blocked, drag to look. Arrow keys also turn.</dd>
+            <dd>
+              Click the world or press L to hide the cursor and turn freely. Esc releases it. On
+              touch or if blocked, drag to look. Arrow keys also turn.
+            </dd>
             <dt>View</dt>
             <dd>Scroll, pinch, press C or tap the eye to switch views.</dd>
-            <dt>Gather</dt>
-            <dd>E or tap the nearby fruit prompt</dd>
+            <dt>Use</dt>
+            <dd>
+              E or tap the gold prompt. Q or ⇄ switches nearby actions. Walk to stop a batch without
+              spending ingredients.
+            </dd>
+            <dt>Places</dt>
+            <dd>M or Village for directions. Walk straight through open doors.</dd>
             <dt>Eat</dt>
             <dd>B or open your satchel</dd>
           </dl>
+          <p>
+            Rest by a fire for a quick boost. A bed fully restores sleep, HP and MP. Hunger and
+            thirst slow recovery when low. No needs drain offline. A valley day lasts 12 minutes for
+            everyone.
+          </p>
           <p id="network">Measuring round trip…</p>
           <p>
             Blue zone · No combat. The valley stays live while you read. Your progress is tied to
             this browser's cookie.
           </p>
         </section>
-        <footer>Farlands &nbsp; / &nbsp; v0.2.1</footer>
+        <footer>Farlands &nbsp; / &nbsp; v0.3.0</footer>
       </dialog>
     </main>
     <noscript>Farlands requires JavaScript and WebGL 2.</noscript>

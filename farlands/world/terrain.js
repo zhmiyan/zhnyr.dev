@@ -1,3 +1,5 @@
+import { blocked } from './village.js';
+import { buildings } from '../content/hearth.js';
 import { distance } from '../core/harvest.js';
 
 export const size = 24,
@@ -5,13 +7,24 @@ export const size = 24,
 export const mill = { x: 5, z: -23, r: 2.55 };
 export const key = (x, z) => `${Math.floor(x / size)}:${Math.floor(z / size)}`;
 export const lane = (z) => 0.85 * Math.sin(z * 0.24) + Math.max(0, -z - 10) * 0.19;
-export const height = (x, z) =>
+const hill = (x, z) =>
   0.54 * Math.sin(x * 0.14 + z * 0.054) +
   0.52 * Math.cos(z * 0.175) -
   0.038 * z +
   (1 - Math.exp(-(x * x + z * z) / 1200)) *
     (1.6 * Math.sin(x * 0.081 - z * 0.039) + 1.08 * Math.cos(z * 0.13 + x * 0.11));
 
+// Feather the mill square into the meadow. Floors and their approaches share an elevation.
+export function height(x, z) {
+  const natural = hill(x, z);
+  for (const b of buildings) {
+    const d = Math.max(Math.abs(x - b.x) - b.w / 2, Math.abs(z - b.z) - b.d / 2);
+    if (d >= 3.5) continue;
+    const t = Math.max(0, (d - 0.45) / 3.05);
+    return hill(b.x, b.z) + (natural - hill(b.x, b.z)) * t * t * (3 - 2 * t);
+  }
+  return natural;
+}
 // Separate streams for the authored trail, resource slots and decoration. Never seed by frame time.
 export function random(i, j, salt = 0) {
   let state = (Math.imul(i + 21, 73856093) ^ Math.imul(j + 11, 19349663) ^ salt) >>> 0;
@@ -90,6 +103,14 @@ export function makeWorld(book) {
       tree(x, z, 0.68 + rand() * 0.86, rand());
     }
   }
+  // Clear only dressing, after seeding, so resources and every unrelated tree stay put.
+  for (const chunk of chunks.values())
+    chunk.trees = chunk.trees.filter(
+      (t) =>
+        !book.buildings.some(
+          (b) => Math.abs(t.x - b.x) < b.w / 2 + 2.3 && Math.abs(t.z - b.z) < b.d / 2 + 2.6,
+        ) && !book.stations.some((s) => distance(t, s) < 2.4),
+    );
   function around(pos, n = 1) {
     const area = neighbors(pos, n)
       .map((id) => chunks.get(id))
@@ -97,6 +118,7 @@ export function makeWorld(book) {
     return { sites: area.flatMap((c) => c.sites), trees: area.flatMap((c) => c.trees) };
   }
   function canStand(x, z) {
+    if (blocked(x, z, book)) return false;
     if (!(Math.hypot(x, z) <= radius) || distance({ x, z }, mill) < mill.r + 0.27) return false;
     for (const id of neighbors({ x, z }, 1)) {
       for (const t of chunks.get(id).trees)
@@ -111,5 +133,23 @@ export function makeWorld(book) {
     const nextX = canStand(x, pos.z) ? x : pos.x;
     return { x: nextX, z: canStand(nextX, z) ? z : pos.z };
   }
-  return { chunks, sites, around, step, canStand, lookup: new Map(sites.map((s) => [s.id, s])) };
+  function recover(pos) {
+    if (canStand(pos.x, pos.z)) return pos;
+    for (let r = 0.25; r <= 6; r += 0.25)
+      for (let i = 0; i < 24; i++) {
+        const x = pos.x + r * Math.sin((i * Math.PI) / 12),
+          z = pos.z + r * Math.cos((i * Math.PI) / 12);
+        if (canStand(x, z)) return { x, z };
+      }
+    return { ...book.region.spawn };
+  }
+  return {
+    chunks,
+    sites,
+    around,
+    step,
+    canStand,
+    recover,
+    lookup: new Map(sites.map((s) => [s.id, s])),
+  };
 }

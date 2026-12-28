@@ -748,6 +748,372 @@ dd {
     margin-top: 7px;
   }
 }
+/* Hearth & Home: leave the middle of the world open and the stick clear. */
+#clock {
+  font: 800 13px Trail;
+  letter-spacing: 0.055em;
+  color: #fff0c8;
+  text-shadow:
+    0 1px 3px #162f35,
+    0 1px 7px #0e302b;
+}
+#places {
+  right: var(--gap);
+  top: calc(var(--gap) + 146px);
+  padding: 5px 13px;
+  border-radius: 24px;
+  color: #ffdfa1;
+}
+#places svg {
+  width: 21px;
+}
+#places kbd {
+  font-size: 11px;
+}
+#switch {
+  margin-right: 5px;
+  font-size: 19px;
+}
+#work {
+  background: var(--shell);
+  padding: 10px 18px;
+  margin-bottom: 12px;
+  border-radius: 14px;
+  border: 1px solid var(--edge);
+  text-align: center;
+}
+#elapsed {
+  display: block;
+  margin-top: 5px;
+  width: 100%;
+  height: 8px;
+  accent-color: #f7b24a;
+}
+#skill {
+  grid-template-columns: 1fr;
+  min-width: 185px;
+}
+#skill b {
+  font-size: 15px;
+}
+#panel button {
+  font-size: 14px;
+  border-radius: 13px;
+  padding: 7px 12px;
+  color: var(--cream);
+}
+#panel .answer {
+  width: 100%;
+  margin-top: 6px;
+  text-align: left;
+  justify-content: flex-start;
+}
+#panel .rest {
+  background: #86472d;
+  justify-content: center;
+}
+#panel blockquote {
+  font:
+    520 20px/1.4 Field,
+    serif;
+  margin: 12px 0 19px;
+  color: #64422c;
+}
+#panel .primary {
+  border-radius: 24px;
+  flex: 1;
+  background: #1d604d;
+}
+#panel button:disabled {
+  color: #697265;
+  background: #e2d7bc;
+  box-shadow: none;
+  cursor: default;
+}
+#panel .recipes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-block: 10px;
+}
+#panel .recipes button {
+  background: none;
+  color: var(--ink);
+  border: 1px solid #af9461;
+  box-shadow: none;
+  padding: 6px 9px;
+}
+#panel .recipes [data-locked='true'] {
+  border-style: dashed;
+}
+#panel .recipes [aria-pressed='true'] {
+  background: #f6cf86;
+  color: #533413;
+  border-color: #986126;
+}
+#panel .directory button {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  border-top: 1px solid #bfad85;
+  box-shadow: none;
+  color: var(--ink);
+  text-align: left;
+  font-size: 16px;
+  padding-inline: 2px;
+}
+#panel .directory button:hover,
+#panel .recipes button:hover {
+  background: #f7dfb1;
+}
+#panel button:focus-visible {
+  outline-color: #974524;
+}
+.directory span {
+  display: grid;
+}
+.directory small,
+.perks {
+  color: #546a4f;
+  font-size: 13px;
+}
+.servings h2 {
+  font:
+    580 24px Field,
+    serif;
+  margin: 18px 0 4px;
+}
+.needs div {
+  display: flex;
+  justify-content: space-between;
+  border-top: 1px solid #bbad8d;
+  padding: 5px 0;
+}
+.lack {
+  color: #a33d26;
+}
+.quantity {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin-top: 14px;
+}
+.quantity b {
+  min-width: 16px;
+  text-align: center;
+}
+#heading {
+  padding-right: 28px;
+  font-size: 30px;
+}
+#player {
+  padding-right: 40px;
+}
+.fruit.cup,
+.fruit.skewer,
+.fruit.pie,
+.fruit.bowl {
+  border-radius: 4px 4px 55% 55%;
+  transform: none;
+  box-shadow:
+    inset 0 5px #ffdea0,
+    inset 0 -4px #4a291f44;
+}
+.fruit.cup:before,
+.fruit.skewer:before,
+.fruit.pie:before,
+.fruit.bowl:before {
+  background: none;
+  border-left: 2px solid #ba7047;
+  border-right: 2px solid #ba7047;
+  width: 27%;
+  left: 31%;
+  height: 20%;
+  top: -27%;
+  border-radius: 30%;
+}
+@media (pointer: coarse), (max-width: 720px), (max-height: 500px) {
+  #status {
+    top: 88px;
+    bottom: auto;
+    min-width: 135px;
+    padding: 8px;
+    gap: 6px;
+  }
+  #skill {
+    min-width: 120px;
+    gap: 3px;
+  }
+  #skill b {
+    font: 800 12px Trail;
+  }
+  #skill svg,
+  #places kbd {
+    display: none;
+  }
+  #bars {
+    gap: 0;
+  }
+  .vital {
+    font-size: 11px;
+    grid-template-columns: 42px 1fr 21px;
+    gap: 4px;
+  }
+  #places {
+    top: 142px;
+    padding: 5px 11px;
+    font-size: 14px;
+  }
+  #work {
+    padding: 6px 10px;
+    font-size: 13px;
+  }
+  #toast {
+    top: 35%;
+    font-size: 13px;
+  }
+  #prompt {
+    max-width: calc(100% - 150px);
+  }
+  #pick {
+    padding: 9px 12px;
+    font-size: 14px;
+  }
+  #hint {
+    font-size: 12px;
+  }
+}
+@media (max-height: 480px) {
+  #toast {
+    top: 3%;
+  }
+  #places {
+    top: 134px;
+  }
+  #status {
+    top: 76px;
+  }
+  #prompt {
+    right: 50%;
+    left: auto;
+    translate: 50%;
+    max-width: 45%;
+    bottom: 12px;
+  }
+  #status {
+    max-width: 158px;
+  }
+}
+@media (max-width: 620px) {
+  .fruit-line small,
+  .perks {
+    font-size: 14px;
+  }
+  #panel .recipes button {
+    font-size: 15px;
+  }
+  #status .vital {
+    font-size: 12px;
+  }
+  #status .track {
+    height: 5px;
+  }
+  #toast:not([hidden]) ~ #prompt #hint {
+    visibility: hidden;
+  }
+}
+@media (max-height: 480px) {
+  #status .vital {
+    font-size: 11px;
+  }
+  #bag[open] {
+    padding: 14px 18px;
+  }
+  #panel .directory button {
+    min-height: 48px;
+  }
+}
+@media (max-width: 360px) {
+  #pick {
+    padding: 8px;
+  }
+  #switch {
+    margin-right: 1px;
+  }
+  #clock {
+    font-size: 11px;
+  }
+  #places {
+    top: 140px;
+  }
+  .quantity {
+    gap: 3px;
+  }
+  #panel button {
+    padding: 6px 7px;
+  }
+}
+.busy #keys,
+.busy #hint {
+  display: none;
+}
+.busy #prompt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: center;
+}
+.busy #work {
+  margin: 0;
+  min-width: 132px;
+  max-width: 240px;
+}
+#panel .quantity button:not(.primary) {
+  font-size: 20px;
+  font-weight: 900;
+}
+#panel .quantity button:not(.primary):disabled {
+  color: #67533c;
+  border: 1px solid #cdb58f;
+}
+@media (min-width: 721px) and (pointer: fine) {
+  .busy #prompt {
+    bottom: var(--gap);
+  }
+}
+@media (pointer: coarse) and (orientation: portrait) {
+  .busy #prompt {
+    flex-direction: column;
+    align-items: flex-end;
+    bottom: 104px;
+  }
+}
+@media (max-width: 640px) {
+  .vital {
+    grid-template-columns: 39px minmax(40px, 1fr) 22px;
+  }
+  #location {
+    max-width: 141px;
+  }
+  #switch {
+    vertical-align: middle;
+  }
+}
+@media (max-height: 480px) {
+  .busy #prompt {
+    max-width: calc(100vw - 310px);
+    bottom: 10px;
+  }
+  #status {
+    gap: 3px;
+  }
+  #bars .vital {
+    line-height: 1.25;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   button {
     transition: none;

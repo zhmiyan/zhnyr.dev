@@ -1,5 +1,11 @@
 # Farlands · release ledger
 
+## v0.3.0 · Hearth & Home
+
+Release scope: an enterable inn and communal cookhouse near the mill; two fires, a well, beds and an innkeeper. Gather, choose a recipe and quantity, cook over time, eat, rest and sleep in one shared day/night cycle. Validate with a migrated traveler, keyboard and touch, competing sleepers, multiple cooks, a data-only recipe, a canceled batch and a full reconnect. Keep housing, trading and combat for later. No offline drain or global time skip.
+
+Local evidence: the orchard route (`npm run test:hearth`) reached Cooking 2 with tea and compote on desktop and a touch layout. `BATCH=1` canceled a real two-portion order with both sunberries intact. `test:commons` finished two portions, shared a fire and released an occupied bed on disconnect. A legacy fixture keeps its inventory after a reconnect; an extra recipe works by changing only data.
+
 ## v0.2.1 · Mouse-look hotfix
 
 Capture on a primary mouse press in the world or L, not on a perfectly stationary click. Preserve the browser cursor for UI and touch; verify `document.pointerLockElement` and rendered heading rather than relying on CSS. Browser-only release, no save or wire changes. Run `npm run test:look` for the regression.
@@ -16,7 +22,7 @@ Acceptance gates: native modules; two browsers can see each other and contend fo
 
 ## Next candidates · not promised in this build
 
-1. Camp & vitals: sleep in a bed, a cooking recipe and an inn; verify offline time has no cost.
+1. Character appearance and outfits: keep equipment separate from what a player chooses to wear.
 2. Local bank & orders: fill one budget-backed bakery order from one town without duplicating stock or money on retries.
 3. Construction experiment: place and rotate a supported workshop wall on a city plot. Check neighbors, permissions, chunk seams and restart.
 4. More regions: cross a zone boundary within one chunk and a chunk within one zone. Preview and enforce risk consistently before introducing PvP.

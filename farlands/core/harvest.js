@@ -1,3 +1,5 @@
+import { restore, validateHearth } from './kitchen.js';
+export { level as progress } from './kitchen.js';
 export const distance = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 export const crowned = (book, player) =>
   book.collection.goal.every((id) => player.found.includes(id));
@@ -44,35 +46,23 @@ export function validate(book) {
   }
   for (const id of book.collection.goal)
     require(Object.values(book.plants).some((p) => p.item === id), id);
-  return book;
-}
-
-export function progress(skill, total = 0) {
-  let level = 1,
-    need = skill.first,
-    points = total;
-  while (points >= need && level < skill.cap) {
-    points -= need;
-    level++;
-    need += skill.increment;
-  }
-  return { level, points: Math.min(points, need), need, max: level === skill.cap };
+  return validateHearth(book);
 }
 
 export function drain(book, player, seconds) {
   const stats = { ...player.stats };
-  for (const [id, s] of Object.entries(book.stats))
-    stats[id] = Math.max(0, stats[id] - s.drain * seconds);
+  for (const [id, s] of Object.entries(book.stats)) {
+    const regen = s.regen && player.stats[s.needs] >= 20 && player.stats.sleep >= 20 ? s.regen : 0;
+    stats[id] = Math.min(s.max, Math.max(0, stats[id] + (regen - s.drain) * seconds));
+  }
   return { ...player, stats };
 }
 
 export function eat(book, player, id) {
   if (typeof id !== 'string' || !Object.hasOwn(book.items, id) || !player.bag[id])
     return { error: 'Not in your satchel.' };
-  const bag = { ...player.bag },
-    stats = { ...player.stats };
-  for (const { stat, amount } of book.items[id].effects)
-    stats[stat] = Math.min(book.stats[stat].max, stats[stat] + amount);
+  const bag = { ...player.bag };
+  const { stats } = restore(book, player, book.items[id].effects);
   if (!Object.keys(stats).some((k) => stats[k] > player.stats[k]))
     return { error: 'Already full. Save it for later.' };
   if (!--bag[id]) delete bag[id];

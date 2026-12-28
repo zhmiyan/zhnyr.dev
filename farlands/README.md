@@ -1,6 +1,14 @@
-# Farlands · v0.2.1
+# Farlands · v0.3.0
 
 [Play Windmill Vale](https://zhnyr.dev/farlands/) — an original browser sandbox for shared walks and foraging. A small bounded meadow, not the entire planned world. Walk the path toward the moving sails. Pick a sunberry, dewplum and bellpear in any order for a flower wreath. The hat remembers discoveries even if you eat the fruit. A bush is shared and grows back; a bag and its Gathering XP are personal.
+
+## v0.3.0 · Hearth & Home
+
+Walk toward the mill, gathering fruit. Press **M / Village** to pin directions to a public fire, the well, Mara at the Amber Finch, a bed or the Copper stove. You can enter both the inn and the mill kitchen on foot. Stand near the object, use **E / the gold prompt**, and use **Q / ⇄** if more than one action is in reach. There is no fee. Any number of travelers can use a fire; each quilt sleeps one guest.
+
+- Cooking: take a sunberry for roasted berries, combine one with a dewplum for orchard tea, or use a dewplum and bellpear for dusk compote. Pick a recipe and a quantity. Finish a batch for Cooking XP and food in the satchel; move or stop to cancel before completion. At Cooking level 2 the indoor stove can bake a bellpear tart with one bellpear and one sunberry.
+- Sit at a fire for a short rest. Talk to Mara for directions or walk to a free bed. Sleep restores HP, MP and sleep without skipping anyone else’s day. The well refills thirst. Food also has its own effects. Low hunger stops passive HP recovery, low thirst stops MP recovery, and low sleep stops both. There is no penalty while offline, no combat and no death from unmet needs.
+- A full valley day takes 12 real minutes. Everyone shares the same sun, dusk, moon and lantern light. Refresh older tabs for the new world geometry; guest cookies, previous gathering progress and inventory carry over.
 
 ## v0.2.1 · Mouse-look hotfix
 
@@ -16,12 +24,15 @@ Node 24+, npm, WebGL 2. In `farlands/` run `npm ci` and `npm start`. Open **http
 
 - WASD to walk. Left-click the 3D world or press L to lock the mouse and turn without holding a button. Esc, L, B or focus loss releases it. No automatic recapture. Drag if the browser refuses; arrow keys also turn. Scroll into first person, or press C. Touch: left stick, drag right, eye button. Optional fullscreen.
 - E or the gold prompt picks a nearby ripe fruit. The arrow points toward another. B / Satchel to see effects and eat. Use `?` for controls. Menus release the pointer and stop walking, not the live world.
-- Guest identity uses a path-scoped HttpOnly cookie. Keep it to resume; clearing site data, a different browser or a private window means a new traveler. No account linking yet. A brief outage pauses input and retries the same profile. When disconnected for longer, use Try again. The field guide (`?`) displays a round-trip sample, including browser scheduling delay. Progress saves on each accepted action; position and hunger/thirst checkpoint periodically and on disconnect. These meters only decrease while online and have no death penalty.
+- Guest identity uses a path-scoped HttpOnly cookie. Keep it to resume; clearing site data, a different browser or a private window means a new traveler. No account linking yet. A brief outage pauses input and retries the same profile. When disconnected for longer, use Try again. The field guide (`?`) displays a round-trip sample, including browser scheduling delay. Progress saves on each accepted action; position and vitals checkpoint periodically and on disconnect. These meters only decrease while online and have no death penalty.
 
 ## Verification
 
 - `npm test` — headless logic, seeded world, scoped HTTP, SQLite and real WebSocket contention.
 - `npx playwright install chromium --only-shell` once. `npm run test:browser` launches an ephemeral loopback server by default. Use `QA_OUTPUT=/absolute/output` for captures; `QA_DPR=0.65` to reduce software GPU cost. `BASE` overrides the server and performs real gameplay, so use a quiet world and fresh profiles. `SHOT_ONLY=1` stops at the first frame.
+- `npm run test:hearth` — walk the fruit trail and through both doorways, brew and consume tea, rest, drink, talk, sleep, cook compote, unlock the tart and reload. `BATCH=1` exercises a canceled two-serving order. `TOUCH=1` uses a mobile viewport, touch menu actions and rotation. Walking is driven by key inputs on both routes. The isolated server injects noon, sunset and midnight for screenshots; `BASE` uses the real shared clock and resources. With `NO_SHOTS=1` skip disk captures.
+- `npm run test:commons` — two independent WebSocket sessions use one fire, interrupt an order, cook two portions, compete for a bed and reconnect. This defaults to ephemeral storage; `ORIGIN=1` targets the **real deployed** loopback origin, for quiet windows only.
+- On shared hosts run one browser check at a time inside a memory-limited scope. For example `QA_DPR=.55 systemd-run --user --scope -q -p MemoryMax=570M -p MemorySwapMax=32M -p CPUQuota=145% node scripts/hearth.mjs`. Check actual RAM headroom first, and run the heavier two-browser sweep off-host when constrained. Do not run an uncapped browser group alongside a busy game server.
 - `npm run test:look` — native browser capture while clicking with slight movement, unheld heading changes, first person, satchel, L, Esc, focus loss, denied-permission drag and touch. `BASE` exercises desktop controls on the unmodified public game with a fresh profile.
 - `npm run test:response` — locally instruments the rendered camera, withholds actual replies, checks keyboard and simultaneous touch look/movement, stops, blur and disconnect. Uses only an in-memory server.
 - `npm run test:lag` — ordered, varying delays in both directions on a real WebSocket. Triggers a pickup as predicted reach opens, cuts the connection after commit but before receipt, and checks reconnect without duplicating loot. This is not a WAN benchmark.
@@ -41,6 +52,19 @@ vale.trail.push(['fig-lane', 'figwood', 3, 8]);
 ```
 
 New IDs must be unique. Choose an accessible unoccupied location in the region. Keep the existing `wild` order and seeded slot IDs stable. Add `riverfig` to `collection.goal` only if a new collection is intended: changing existing completion rules can unequip a wreath. A new interaction type or 3D form belongs in its own behavior or renderer. See [architecture](ARCHITECTURE.md), [design notebook](GAME_DESIGN.md), [contribution rules](CONTRIBUTING.md) and [roadmap](ROADMAP.md).
+
+## Add a recipe
+
+Define a food with an `effects` list in `content/hearth.js` (or use an existing output), then a recipe in `hearth.recipes`. For example, this additional method uses existing items and needs no UI, protocol or SQL changes:
+
+```js
+hearth.recipes.sunset = {
+  needs: { bellpear: 2 }, output: 'tea', stations: ['fire', 'stove'],
+  ms: 3000, skill: 'cooking', xp: 14, level: 1
+};
+```
+
+`validateHearth` checks the references and `prepare` calculates the entire batch as one pure transition. `tests/kitchen.test.js` exercises an extra definition, stack space and invalid input. Dialogue nodes link to other nodes or `@station-id` to pin an existing destination.
 
 ## Operations
 

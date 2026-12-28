@@ -3,13 +3,15 @@ import { distance, crowned } from '../core/harvest.js';
 import { streamCache } from './stream.js';
 import { makeWorld, key, height, mill } from '../world/terrain.js';
 import { landscape, berries, windmill, backdrop } from './scenery.js';
+import { hamlet } from './hamlet.js';
+import { timeOfDay, roomAt } from '../world/village.js';
 import { traveler } from './traveler.js';
 import { dispose } from './shapes.js';
 
 export function createView(host, book) {
   const canvas = document.createElement('canvas');
   const context = canvas.getContext('webgl2', {
-    antialias: true,
+    antialias: devicePixelRatio >= 0.8,
     alpha: false,
     powerPreference: 'high-performance',
   });
@@ -24,9 +26,19 @@ export function createView(host, book) {
     point = new T.Vector3();
   const sky = backdrop(scene),
     fan = windmill(scene);
+  const town = hamlet(scene, book),
+    ambient = new T.HemisphereLight(0xfff8ed, 0xb3bdc7, 1.78);
+  const sunlight = new T.Color(0xffe3af),
+    twilight = new T.Color(0xff9152),
+    moonlight = new T.Color(0x96bcff);
+  const mist = new T.Color(0xfbeac7),
+    dark = new T.Color(0x303e6b),
+    rose = new T.Color(0xf29877);
+  const ice = new T.Color(0x97b3ff),
+    cream = new T.Color(0xfff8ed);
   const sun = new T.DirectionalLight(0xffe3af, 2.04);
   sun.position.set(-40, 80, 30);
-  scene.add(new T.HemisphereLight(0xfff8ed, 0xb3bdc7, 1.78), sun);
+  scene.add(ambient, sun);
   scene.fog = new T.Fog(0xfbeac7, 17, 49);
   const ring = new T.Mesh(
     new T.RingGeometry(0.94, 1.004, 36),
@@ -41,6 +53,16 @@ export function createView(host, book) {
   function focus(spot, time) {
     ring.visible = spark.visible = !!spot;
     if (!spot) return;
+    if (spot.actions) {
+      ring.visible = false;
+      spark.position.set(
+        spot.x,
+        height(spot.x, spot.z) +
+          (spot.kind === 'well' ? 2.95 : spot.kind === 'keeper' ? 2.28 : 1.61),
+        spot.z,
+      );
+      return;
+    }
     const { x, z } = spot,
       y = height(x, z);
     const normal = new T.Vector3(
@@ -107,6 +129,20 @@ export function createView(host, book) {
   function draw(state, controls, dt, now, spot, reach) {
     focus(spot, now);
     const { me, number, others, delays } = state;
+    const day = timeOfDay(state.skyTime, book.cycleMs);
+    const lit = day.light;
+    sun.color
+      .copy(moonlight)
+      .lerp(sunlight, lit)
+      .lerp(twilight, day.dusk * 0.9);
+    sun.intensity = 0.98 + 1.06 * lit;
+    sun.position.set(-40 + Math.sin(day.phase) * 52, 60 + lit * 20, 30);
+    ambient.color.copy(ice).lerp(cream, lit);
+    ambient.intensity = 1.15 + 0.63 * lit;
+    scene.fog.color
+      .copy(dark)
+      .lerp(mist, lit)
+      .lerp(rose, day.dusk * 0.73);
     if (!oldKey) {
       // First paint is behind the loading screen. Start with the whole foreground, including spawn seams.
       for (let i = 0; i < 8; i++) terrain.visit(me.pos);
@@ -127,12 +163,27 @@ export function createView(host, book) {
       }
       const avatar = figures.get(p.number);
       avatar.model.visible = p.number === number ? !first : distance(me.pos, p.pos) > 0.48;
-      avatar.update(p.pos, p.angle, p.moving, p.crown, dt, now, p.number === number ? reach : 0);
+      const site = p.activity && book.stations.find((s) => s.id === p.activity.id);
+      avatar.update(
+        p.pos,
+        p.angle,
+        p.moving,
+        p.crown,
+        dt,
+        now,
+        p.number === number ? reach : 0,
+        p.activity?.action,
+        site,
+        reduce,
+      );
     }
     const pivot = figures.get(number).model.position;
-    const { yaw, pitch, zoom } = controls;
+    const { yaw, zoom } = controls;
+    const sleeping = state.activity?.action === 'sleep';
+    const pitch = sleeping && !first ? Math.max(0.41, controls.pitch) : controls.pitch;
     // Pull in before the boom enters a trunk or the windmill. The collision check does not change zoom mode.
-    let back = zoom;
+    const indoors = roomAt(me.pos);
+    let back = indoors ? Math.min(zoom, 3.65) : zoom;
     const dx = Math.sin(yaw) * Math.cos(pitch),
       dz = Math.cos(yaw) * Math.cos(pitch);
     for (const obj of [mill, ...near.trees]) {
@@ -143,16 +194,26 @@ export function createView(host, book) {
       if (along > 0.25 && along < back + r && Math.hypot(vx - along * dx, vz - along * dz) < r)
         back = Math.min(back, Math.max(0.45, along - r));
     }
+    // Keep a wall from covering the walker when looking away from a building.
+    if (!indoors)
+      for (let step = 0.22; step < back; step += 0.14) {
+        if (roomAt({ x: pivot.x + dx * step, z: pivot.z + dz * step })) {
+          back = Math.max(0.35, step - 0.18);
+          break;
+        }
+      }
     if (back < 1.02) figures.get(number).model.visible = false;
     cam.position.set(
       pivot.x + dx * back,
-      pivot.y + (first ? 1.43 : 1.31) + back * Math.sin(pitch),
+      pivot.y + (sleeping && !first ? 0.15 : first ? 1.43 : 1.31) + back * Math.sin(pitch),
       pivot.z + dz * back,
     );
     cam.position.y = Math.max(cam.position.y, height(cam.position.x, cam.position.z) + 0.35);
+    if (indoors && first) cam.position.y = Math.min(cam.position.y, pivot.y + 1.43);
     cam.rotation.set(-pitch, yaw, 0, 'YXZ');
     if (!reduce) fan.rotation.z = now * 0.00019 + 0.38;
-    sky(cam);
+    sky(cam, day);
+    town(me.pos, cam, first, day, now, reduce, [state, ...others]);
     renderer.render(scene, cam);
     if (!last) last = now;
     if (++frames >= 32) {
@@ -164,7 +225,7 @@ export function createView(host, book) {
       frames = 0;
       last = now;
     }
-    return { near: near.sites, project, first };
+    return { near: near.sites, project, first, sky: day };
   }
   return { draw, canvas: renderer.domElement, world };
 }

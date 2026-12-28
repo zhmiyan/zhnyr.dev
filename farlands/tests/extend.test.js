@@ -19,7 +19,7 @@ test('new food combines effects on a pre-extension save; cap, count and discover
   const { player } = rules.forage(book, JSON.parse(old), spot, 0, 0);
   assert.ok(rules.eat, 'missing consumption');
   const next = rules.eat(book, player, 'melon').player;
-  assert.deepEqual(next.stats, { hunger: 53, thirst: 100 });
+  assert.deepEqual(next.stats, { ...player.stats, hunger: 53, thirst: 100 });
   assert.deepEqual(next.bag, {});
   assert.deepEqual(next.found, ['melon']);
   assert.equal(player.bag.melon, 1);
@@ -40,5 +40,11 @@ test('XP thresholds, collecting all fruits and gentle depletion', () => {
     p = rules.forage(vale, p, { x: 1, z: 6, kind }, 0, 0).player;
   assert.ok(rules.crowned(vale, p));
   assert.ok(rules.crowned(vale, rules.eat(vale, p, 'sunberry').player));
-  assert.deepEqual(rules.drain(vale, p, 1e6).stats, { hunger: 0, thirst: 0 });
+  assert.deepEqual(rules.drain(vale, p, 1e6).stats, {
+    hunger: 0,
+    thirst: 0,
+    sleep: 0,
+    hp: 100,
+    mp: 100,
+  });
 });

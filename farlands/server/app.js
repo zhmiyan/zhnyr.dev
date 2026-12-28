@@ -23,10 +23,11 @@ export async function launch({
   origin,
   revision = 'dev',
   book = vale,
+  skyClock,
 } = {}) {
   validate(book);
   const store = openStore(file),
-    world = realm(book, store),
+    world = realm(book, store, undefined, skyClock),
     view = frontend(revision);
   const wss = new WebSocketServer({ noServer: true, maxPayload: 1024, perMessageDeflate: false });
   let allowed;

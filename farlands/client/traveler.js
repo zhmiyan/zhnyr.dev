@@ -1,5 +1,6 @@
 import * as T from '../vendor/three.module.js';
 import { height } from '../world/terrain.js';
+import { roomAt } from '../world/village.js';
 import { Shapes } from './shapes.js';
 
 // Our little courier faces local -Z. Limbs pivot at shoulder / hip, never at the origin.
@@ -83,25 +84,48 @@ export function traveler(number) {
   model.add(body, shade);
   let phase = 0,
     placed = false;
-  function update(pos, angle, moving, earned, dt, now, reach = 0) {
+  function update(pos, angle, moving, earned, dt, now, reach = 0, action, site, reduce) {
     const factor = placed ? 1 - Math.exp(-dt * 18) : 1;
     const p = model.position;
     // Already predicted (local) or interpolated (remote); never ease the camera behind inputs.
     p.x = pos.x;
     p.z = pos.z;
     p.y = height(p.x, p.z);
+    const asleep = action === 'sleep' && site;
+    const seated = action === 'rest',
+      stir = action === 'cook';
+    shade.visible = !asleep;
+    if (asleep) {
+      p.set(site.x, height(site.x, site.z) + 1.17, site.z);
+      angle = 0;
+    } else if (site) angle = Math.atan2(pos.x - site.x, pos.z - site.z);
+    if (roomAt(p) && !asleep) p.y += 0.14;
+    body.rotation.order = 'YXZ';
     body.rotation.y +=
       Math.atan2(Math.sin(angle - body.rotation.y), Math.cos(angle - body.rotation.y)) * factor;
     placed = true;
     crown.visible = earned;
     phase += moving ? dt * 12 : 0;
+    const wave = reduce ? 0 : Math.sin(now * 0.009);
     const stride = moving ? Math.sin(phase) * 0.68 : 0;
     for (const { arm, leg, side } of limbs) {
-      leg.rotation.x = side * stride;
-      arm.rotation.x = -side * stride * 0.72 + reach * 1.2;
+      leg.rotation.x = seated ? 1.44 : side * stride;
+      arm.rotation.x = stir
+        ? 1.12 + side * 0.27 * wave
+        : seated
+          ? 0.85
+          : -side * stride * 0.72 + reach * 1.2;
+      arm.rotation.y = stir ? 0.36 * wave : 0;
     }
-    body.rotation.x = -reach * 0.28;
-    body.position.y = moving ? 0.072 * Math.abs(Math.sin(phase)) : 0.012 * Math.sin(now * 0.003);
+    body.rotation.x = asleep ? -Math.PI / 2 : seated ? -0.12 : stir ? -0.17 : -reach * 0.28;
+    body.position.z = asleep ? 0.89 : 0;
+    body.position.y = seated
+      ? -0.33
+      : moving
+        ? 0.072 * Math.abs(Math.sin(phase))
+        : reduce
+          ? 0
+          : 0.012 * Math.sin(now * 0.003);
   }
   return {
     model,
