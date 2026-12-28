@@ -15,8 +15,13 @@ if (local) {
 const url = target || `http://127.0.0.1:${local.address().port}/shellbound/`;
 const browser = await chromium.launch({
   executablePath: process.env.CHROME,
-  args: ['--enable-unsafe-swiftshader', '--disable-dev-shm-usage'],
+  args: [
+    '--enable-unsafe-swiftshader',
+    '--disable-dev-shm-usage',
+    ...(process.env.FLAT ? ['--disable-webgl', '--disable-gpu'] : []),
+  ],
 });
+const bend = [15, 16, 11, 12, 7, 8, 3, 4];
 const errors = [];
 async function open(width, height, touch = false) {
   const p = await browser.newPage({
@@ -104,10 +109,24 @@ try {
   if (mode === 'all' || mode === 'festival') await festival();
   if (mode === 'all' || mode === 'relay') await relay();
   if (mode === 'motion') await motion();
+  if (mode === 'bloom' || mode === 'all') await bloom();
+  if (mode === 'duet' || mode === 'all') await duet();
   if (mode === 'tide' || mode === 'all') await tide();
   if (mode === 'post' || mode === 'all') await post();
   assert.ok(
-    ['all', 'solo', 'touch', 'crew', 'festival', 'relay', 'motion', 'tide', 'post'].includes(mode),
+    [
+      'all',
+      'solo',
+      'touch',
+      'crew',
+      'festival',
+      'relay',
+      'motion',
+      'tide',
+      'post',
+      'bloom',
+      'duet',
+    ].includes(mode),
   );
   assert.deepEqual(errors, []);
 } finally {
@@ -477,12 +496,19 @@ async function tide() {
   await shot(p, 'postmarks');
   await close(p);
   await digByClues(p);
-  await p.tap('#tide');await page(p,'shoals');
-  assert.equal(await p.locator('figure[data-species]').count(),12);
-  await p.tap('[data-act=bait]');await p.getByText('Bait set',{exact:true}).waitFor();
-  await page(p,'fish');await p.tap('[data-act=cast]');await p.getByText('Reel in!',{exact:true}).tap();
+  await p.tap('#tide');
+  await page(p, 'shoals');
+  assert.equal(await p.locator('figure[data-species]').count(), 12);
+  await p.tap('[data-act=bait]');
+  await p.getByText('Bait set', { exact: true }).waitFor();
+  await page(p, 'fish');
+  await p.tap('[data-act=cast]');
+  await p.getByText('Reel in!', { exact: true }).tap();
   await p.getByText('1 in your bag · 1 caught so far').waitFor();
-  await page(p,'shoals');await p.waitForSelector('figure.recorded[data-species=crown]');await shot(p,'fish-book');await close(p);
+  await page(p, 'shoals');
+  await p.waitForSelector('figure.recorded[data-species=crown]');
+  await shot(p, 'fish-book');
+  await close(p);
   await p.setViewportSize({ width: 1000, height: 670 });
   await fit(p);
   await p.waitForSelector('canvas[data-scene=cove]');
@@ -494,7 +520,10 @@ async function tide() {
   await page(p, 'hats');
   await p.locator('[data-id=sailor]:disabled').waitFor();
   await close(p);
-  await p.tap('#tide');await page(p,'shoals');await p.waitForSelector('figure.recorded[data-species=crown]');await close(p);
+  await p.tap('#tide');
+  await page(p, 'shoals');
+  await p.waitForSelector('figure.recorded[data-species=crown]');
+  await close(p);
   assert.equal(sockets, 0);
   await p.close();
 }
@@ -529,7 +558,7 @@ async function post() {
   await shot(b, 'postcard-inbox');
   await close(b);
   await close(a);
-  await digByClues(a,b);
+  await digByClues(a, b);
   await a.close();
   await b.reload();
   await create(b);
@@ -541,27 +570,154 @@ async function post() {
 }
 
 // Use only public numbers on the sand. A first-hole win awards only that player.
-async function digByClues(a,b){
- await a.tap('#tide');await page(a,'sandbar');await act(a,'chart');
- await a.waitForSelector('.sandbar-grid[data-step="0"]');
- if(b){await b.tap('#crew');await page(b,'sandbar');await b.waitForSelector('.sandbar-grid[data-step="0"]')}
- const dig=async(p,i,n)=>{
-  await p.tap(`.sandbar-grid[data-step="${n}"] [data-act=dig][data-slot="${i}"]`);
-  const seen=`.sandbar-grid [data-slot="${i}"][data-distance]`;
-  await a.waitForSelector(seen);if(b)await b.waitForSelector(seen);
-  return Number(await a.getAttribute(seen,'data-distance'));
- };
- let left=await dig(a,0,0);
- if(b&&!left){await act(a,'chart');await b.waitForSelector('.sandbar-grid[data-step="0"]');left=await dig(a,0,0)}
- if(left){
-  await a.tap('.sandbar-grid [data-slot="0"]');await a.waitForSelector('.sandbar-cell.ring');
-  await shot(a,b?'shared-dig':'dig');
-  const right=await dig(b||a,4,1);
-  if(right){const col=(left-right+4)/2;const row=left-col;assert.equal(await dig(a,5*row+col,2),0)}
- }
- for(const p of b?[a,b]:[a]){
-  await p.waitForSelector('.sandbar-grid[data-end="won"]');
-  await p.waitForSelector(`.sandbar-meter[data-pearls="${p===b&&!left?0:2}"]`);await close(p);
- }
- console.log('Treasure found with visible clues; pilots:',b&&left?2:1);
+async function digByClues(a, b) {
+  await a.tap('#tide');
+  await page(a, 'sandbar');
+  await act(a, 'chart');
+  await a.waitForSelector('.sandbar-grid[data-step="0"]');
+  if (b) {
+    await b.tap('#crew');
+    await page(b, 'sandbar');
+    await b.waitForSelector('.sandbar-grid[data-step="0"]');
+  }
+  const dig = async (p, i, n) => {
+    await p.tap(`.sandbar-grid[data-step="${n}"] [data-act=dig][data-slot="${i}"]`);
+    const seen = `.sandbar-grid [data-slot="${i}"][data-distance]`;
+    await a.waitForSelector(seen);
+    if (b) await b.waitForSelector(seen);
+    return Number(await a.getAttribute(seen, 'data-distance'));
+  };
+  let left = await dig(a, 0, 0);
+  if (b && !left) {
+    await act(a, 'chart');
+    await b.waitForSelector('.sandbar-grid[data-step="0"]');
+    left = await dig(a, 0, 0);
+  }
+  if (left) {
+    await a.tap('.sandbar-grid [data-slot="0"]');
+    await a.waitForSelector('.sandbar-cell.ring');
+    await shot(a, b ? 'shared-dig' : 'dig');
+    const right = await dig(b || a, 4, 1);
+    if (right) {
+      const col = (left - right + 4) / 2;
+      const row = left - col;
+      assert.equal(await dig(a, 5 * row + col, 2), 0);
+    }
+  }
+  for (const p of b ? [a, b] : [a]) {
+    await p.waitForSelector('.sandbar-grid[data-end="won"]');
+    await p.waitForSelector(`.sandbar-meter[data-pearls="${p === b && !left ? 0 : 2}"]`);
+    await close(p);
+  }
+  console.log('Treasure found with visible clues; pilots:', b && left ? 2 : 1);
+}
+
+async function fieldFit(p) {
+  const bad = await p.evaluate(() =>
+    [...document.querySelectorAll('dialog[open] button,dialog[open] select')]
+      .filter((n) => {
+        const r = n.getBoundingClientRect();
+        return (
+          n.offsetWidth &&
+          (r.x < -1 ||
+            r.y < -1 ||
+            r.right > innerWidth + 1 ||
+            r.bottom > innerHeight + 1 ||
+            r.width < 43.99 ||
+            r.height < 43.99)
+        );
+      })
+      .map((n) => [n.className, n.textContent.slice(0, 12), n.offsetWidth, n.offsetHeight]),
+  );
+  assert.deepEqual(bad, []);
+}
+async function bloom() {
+  const p = await open(390, 844, true);
+  let sockets = 0;
+  p.on('websocket', () => sockets++);
+  assert.match(await p.locator('#title').innerText(), /1\.3\.0/);
+  await p.tap('#solo');
+  await p.tap('#walk');
+  if (!process.env.FLAT) await p.waitForSelector('canvas[data-clearing=meadow]');
+  await p.waitForSelector('[data-act=stride][data-slot="15"]:enabled');
+  await fieldFit(p);
+  await shot(p, 'buttercup');
+  await p.tap('[data-hint]');
+  await p.waitForSelector('.step.lit:enabled');
+  await p.keyboard.press('ArrowUp');
+  await p.waitForSelector('[data-turn="1"]');
+  await p.tap('[data-act=retrace]');
+  await p.waitForSelector('[data-turn="2"]');
+  await p.setViewportSize({ width: 844, height: 390 });
+  await fieldFit(p);
+  for (const [i, k] of bend.entries()) {
+    if (i === 4) {
+      await p.setViewportSize({ width: 1000, height: 680 });
+      await fieldFit(p);
+      await shot(p, 'crossing');
+    }
+    await p.tap(`[data-act=stride][data-slot="${k}"]:enabled`);
+  }
+  await p.waitForSelector('[data-finish=gold]');
+  await shot(p, 'flower');
+  await page(p, 'album');
+  await p.waitForSelector('[data-pressed=meadow]');
+  await close(p);
+  await p.reload();
+  await p.tap('#solo');
+  await p.tap('[aria-label="Field journal"]');
+  await page(p, 'album');
+  await p.waitForSelector('[data-pressed=meadow]');
+  assert.equal(sockets, 0);
+  await p.close();
+  console.log('Touch, rotation, hints, undo, gold, press and solo restore passed');
+}
+async function duet() {
+  const a = await open(880, 560, true),
+    b = await open(390, 805, true);
+  const make = async (p) => {
+    await p.tap('#online');
+    await p.getByText('Create caravan').tap();
+    await p.waitForSelector('#crew');
+  };
+  await make(a);
+  await a.tap('#crew');
+  const id = (await a.locator('#pages .note').first().textContent()).split(' ')[1];
+  assert.match(id, /^[a-f0-9]{8}$/);
+  await close(a);
+  await b.bringToFront();
+  await b.tap('#online');
+  await b.locator('.rooms .row').filter({ hasText: id }).getByText('Join').tap();
+  await b.tap('#crew');
+  await act(b, 'bridge');
+  await b.waitForSelector('[data-act=cross]');
+  await close(b);
+  await a.tap('#walk');
+  await b.waitForSelector('#walk.ping');
+  await b.tap('#walk');
+  for (const [i, k] of bend.entries())
+    await (i % 2 ? a : b).tap(`[data-turn="${i}"] [data-act=stride][data-slot="${k}"]:enabled`);
+  for (const p of [a, b]) {
+    await p.waitForSelector('[data-finish=gold]');
+    assert.match(await p.locator('.walk-result').innerText(), /\+1 pearl/i);
+  }
+  await shot(b, 'duet');
+  await a.reload();
+  await b.reload();
+  for (const p of [a, b]) {
+    await make(p);
+    await p.tap('[aria-label="Field journal"]');
+    for (const [item, n] of [
+      ['Driftwood', '2'],
+      ['Pearl', '1'],
+    ])
+      assert.equal(
+        await p.locator('.bag .line').filter({ hasText: item }).locator('b').textContent(),
+        n,
+      );
+    await page(p, 'album');
+    await p.waitForSelector('[data-pressed=meadow]');
+    await p.close();
+  }
+  console.log('Two independent profiles shared a route; both restored bloom, wood and pearl.');
 }

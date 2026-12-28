@@ -1,3 +1,4 @@
+import { garland } from './blossoms.js';
 import { Group } from 'three';
 import { random } from './shapes.js';
 import { puddle, critter } from './puddle.js';
@@ -80,8 +81,12 @@ export function village(parent, part, h, other, x, now) {
             0.09,
           );
     }
+  });
+  part(deck, 'walk', ({ rod, box }) => {
     for (const xx of [-1.96, -1.48]) rod(brown, [xx, -0.04, 1.83], [xx - 0.06, -2.24, 1.84], 0.036);
     for (let j = 0; j < 8; j++) box(wood, -1.735, -0.26 - j * 0.263, 1.858, 0.625, 0.065, 0.103);
+  });
+  part(deck, 'trail', ({ rod, orb }) => {
     for (const s of [-1, 1]) rod(brown, [s * 2.81, 0, -0.69], [s * 2.81, 2.04, -0.69], 0.053);
     let prev;
     for (let j = 0; j <= 20; j++) {
@@ -92,6 +97,7 @@ export function village(parent, part, h, other, x, now) {
       if (j % 2) orb(0xffe27c, p[0], p[1] - 0.084, p[2], 0.077, 0.099, 0.077);
     }
   });
+  const butterfly = garland(deck, part, h);
   cottage(deck, part);
   garden(deck, part, h, now);
   let wheel;
@@ -115,6 +121,7 @@ export function village(parent, part, h, other, x, now) {
       pet.position.y = 0.53 + 0.15 * Math.cos(time * 3);
       pet.rotation.z = 0.12 * Math.sin(time * 3);
     }
+    butterfly?.(time);
     if (wheel) wheel.rotation.z = time * 0.72;
   };
 }

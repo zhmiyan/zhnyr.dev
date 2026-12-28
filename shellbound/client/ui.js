@@ -1,5 +1,8 @@
 import {
   createElement,
+  Cat,
+  Undo2,
+  Pin,
   Mail,
   Sailboat,
   Wheat,
@@ -71,6 +74,9 @@ import {
 } from 'lucide';
 export const $ = (sel) => document.querySelector(sel);
 const icons = {
+  cat: Cat,
+  undo: Undo2,
+  pin: Pin,
   tide: Mail,
   postbox: Mail,
   cove: Sailboat,

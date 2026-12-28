@@ -24,7 +24,7 @@ Read this and [README](README.md) first. Keep this as the **one** progress file.
 
 ## Wildflower Walks · 1.3.0
 - [x] S13 · Path rules, journal v4 and supply-aware goals. Verified an existing v3 journey, one-time prizes, rewind, late join and mid-walk host departure. All six routes have a reachable gold path.
-- [ ] S14 · Playable clearings. Follow the scarf cat from the ladder, play on touch or keyboard, press flowers and grow the garland. Check two browsers.
+- [x] S14 · Playable clearings. Verified touch, keyboard, rotation, hints, undo and a gold delivery. Two independent browser profiles kept their flower, supplies and pearl after changing rooms.
 - [ ] S15 · Tend the real beds, preview a piece before placing it and pin a project. Check reload and the guest view.
 - [ ] S16 · Snapshot journals, release while empty and verify the public build, co-op and remote tree.
 

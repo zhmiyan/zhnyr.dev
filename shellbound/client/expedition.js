@@ -89,7 +89,7 @@ export function crew({ state: s, h, act, send, draft }) {
       link('Shared ruins', 'ruin', 'ruin'),
     ),
     line(link('Mail', 'mail', 'tide'), link('Sandbar', 'sandbar', 'sandbar')),
-    link('Lantern flight', 'flight', 'flight'),
+    line(link('Walk together', 'walk', 'pet'), link('Lantern flight', 'flight', 'flight')),
     ...s.peer.shown.map((id) => note(`${plans[id].name} · ${spots[s.peer.positions[id]]}`)),
   );
   const o = s.offer;

@@ -9,6 +9,7 @@ import {
   Vector2,
   MathUtils,
 } from 'three';
+import { clearing } from './clearing.js';
 import { workshop, discard } from './shapes.js';
 import { landscape } from './valley.js';
 import { village, bridge } from './deck.js';
@@ -65,6 +66,26 @@ export function mount(world, open) {
     renderer.setPixelRatio(Math.min(devicePixelRatio, ratio, Math.sqrt(1600000 / (w * h))));
     renderer.setSize(w, h, false);
   }
+  let lens, field, walkId;
+  const lensObserver = new ResizeObserver(() => {
+    dirty = true;
+  });
+  function setLens(node) {
+    if (!node && !lens) return;
+    lensObserver.disconnect();
+    lens = node;
+    dirty = true;
+    const walk = lens?.dataset.lens === 'walk' ? current.walk : null;
+    if (walk?.id !== walkId) {
+      field?.dispose();
+      field = null;
+      walkId = walk?.id;
+      if (walk) field = clearing(kit.part, walk);
+    }
+    if (!field) delete canvas.dataset.clearing;
+    if (field) field.sync(walk);
+    if (node) lensObserver.observe(node);
+  }
   const observer = new ResizeObserver(resize);
   observer.observe(world);
   resize();
@@ -87,6 +108,7 @@ export function mount(world, open) {
       h.positions,
       h.dye,
       h.hat,
+      h.flowers ?? Object.keys(h.press),
       h.pet,
       h.beds.map((b) => b && [b.id, b.ready <= now]),
     ];
@@ -125,7 +147,8 @@ export function mount(world, open) {
     if (document.hidden || !current || (!drag && elapsed < (still ? 100 : 30))) return;
     // Idle behind a page, but never suppress a new world state or a ripening bed.
     const reading = !!world.dataset.reading;
-    if (!dirty && reading && elapsed < 240 && Date.now() + offset < at) return;
+    if (!dirty && reading && !lens && Date.now() + offset < at) return;
+    if (!dirty && lens && !drag && elapsed < 46) return;
     if (!reading && !still && elapsed > 57 && !document.hidden && ratio > 0.62 && ++slow > 12) {
       ratio *= 0.82;
       slow = 0;
@@ -138,6 +161,19 @@ export function mount(world, open) {
     if (now >= at) sync(current, now);
     if (still && !dirty) return;
     dirty = false;
+    if (field && lens) {
+      const rect = lens.getBoundingClientRect();
+      if (!rect.width) {
+        dirty = true;
+        return;
+      }
+      field.frame(world.clientWidth, world.clientHeight, rect, time, still ? 1 : dt);
+      renderer.render(field.scene, field.camera);
+      canvas.dataset.clearing = current.walk.place;
+      canvas.dataset.paint = 'ready';
+      if (still) canvas.dataset.frames = ++paints;
+      return;
+    }
     const together = current.peer && aspect > 1.26,
       visit = current.visiting[current.seat];
     goal = current.peer ? (together ? 0.1 : visit ? 4.55 : -4.45) : 0.1;
@@ -222,7 +258,10 @@ export function mount(world, open) {
   frame = requestAnimationFrame(render);
   return {
     sync,
+    focus: setLens,
     dispose() {
+      field?.dispose();
+      lensObserver.disconnect();
       cancelAnimationFrame(frame);
       observer.disconnect();
       discard(scene);

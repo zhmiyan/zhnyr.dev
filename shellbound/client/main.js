@@ -8,9 +8,14 @@ import { toggleSound, chime } from './sound.js';
 import { $, icon, detail, el, button, tool, link, command, note, row, line } from './ui.js';
 import { festival, kitchen, flight, arrange, dyes } from './festival.js';
 import { tide, post, wardrobe, mail } from './tide.js';
-import {sandbar} from './sandbar.js';
-import {shoals} from './shoals.js';
-const pages = { sandbar,shoals,
+import { sandbar } from './sandbar.js';
+import { shoals } from './shoals.js';
+import { walk, walkKey, album } from './walk.js';
+const pages = {
+  walk,
+  album,
+  sandbar,
+  shoals,
   tide,
   post,
   hats: wardrobe,
@@ -30,7 +35,11 @@ const pages = { sandbar,shoals,
   ruin,
   menu,
 };
-const titles = {sandbar:'Sandbar hunt',shoals:'Fish guide',
+const titles = {
+  walk: 'Wildflower walks',
+  album: 'Flower press',
+  sandbar: 'Sandbar hunt',
+  shoals: 'Fish guide',
   tide: 'Tidepost',
   post: 'Postmark trail',
   hats: 'Puddle’s hats',
@@ -78,6 +87,9 @@ function notify(text) {
 }
 function dismiss() {
   dialog.close();
+  scene?.focus(null);
+  delete dialog.dataset.focus;
+  delete document.body.dataset.focus;
   delete world.dataset.reading;
   current = null;
   message.textContent = '';
@@ -94,6 +106,18 @@ function show(id) {
   else renderPage();
   if (!dialog.open) dialog.showModal();
   body.scrollTop = 0;
+  if (id === 'walk' && (!state.walk || state.walk.end))
+    send({ type: 'walk', place: state.home.place });
+}
+function focusScene() {
+  const lens = body.querySelector('[data-lens]');
+  if (lens) {
+    document.body.dataset.focus = dialog.dataset.focus = lens.dataset.lens;
+  } else {
+    delete document.body.dataset.focus;
+    delete dialog.dataset.focus;
+  }
+  scene?.focus(lens);
 }
 function renderPage() {
   if (!current || !state || !pages[current]) return;
@@ -102,6 +126,7 @@ function renderPage() {
   body.replaceChildren(
     ...pages[current]({ h: state.home, state, act, send, now: now(), draft, refresh: renderPage }),
   );
+  focusScene();
   body.scrollTop = scroll;
   if (focus >= 0) body.querySelectorAll('button,select')[focus]?.focus({ preventScroll: true });
 }
@@ -168,7 +193,15 @@ function paint() {
     tool('Menu', () => show('menu'), 'menu'),
   );
   $('#tools').replaceChildren(...tools);
-  $('#tide').classList.toggle('ping',!!state.sandbar&&!state.sandbar.end);
+  const ongoing = state.walk && !state.walk.end;
+  $('#walk').classList.toggle('ping', !!ongoing);
+  $('#walk').replaceChildren(
+    icon('pet'),
+    ongoing ? 'Resume walk' : 'Walk',
+    icon('meadow'),
+    `${Object.keys(h.press).length}/${Object.keys(places).length}`,
+  );
+  $('#tide').classList.toggle('ping', !!state.sandbar && !state.sandbar.end);
   $('#festival').classList.toggle('ping', !!state.flight && !state.flight.end);
   $('#dock [data-panel=ruin]').classList.toggle('ping', !!state.ruin && !state.ruin.end);
 }
@@ -182,6 +215,7 @@ async function display() {
     if (state && !scene) {
       scene = mount(world, show);
       scene.sync(state, now());
+      if (current) focusScene();
     }
   } catch (e) {
     world.classList.add('paper');
@@ -206,7 +240,9 @@ function update(next) {
   paint();
   renderPage();
   notify(next.notice);
-  if (next.flight && current === 'flight' && next.flight.path.length)
+  if (next.walk && current === 'walk')
+    chime(next.walk.end ? [523, 784, 1047] : [440 + next.walk.path.length * 14]);
+  else if (next.flight && current === 'flight' && next.flight.path.length)
     chime(next.flight.end ? [523, 659, 784, 1047] : [392 + next.flight.score * 42]);
   else if (next.notice) chime(travel ? [392, 494, 587, 784] : [659, 880]);
 }
@@ -333,6 +369,7 @@ document.addEventListener('click', (e) => {
   if (id && state) show(id);
 });
 document.addEventListener('keydown', (e) => {
+  if (current === 'walk') walkKey(e, state.walk, body);
   if (state && !dialog.open && e.key === 'Escape') {
     e.preventDefault();
     show('menu');

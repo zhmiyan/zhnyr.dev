@@ -30,3 +30,51 @@ test('a moved piece has the same anchor from either side of a bridge and every b
     kit.dispose();
   }
 });
+
+import { walks } from '../content/walks.js';
+import { play, room } from '../core/play.js';
+test('each pressed flower appears on both decks, with wings for the complete set', () => {
+  const kit = workshop(),
+    root = new Group();
+  try {
+    for (const other of [false, true]) {
+      const h = fresh(0);
+      const ids = Object.keys(walks);
+      if (other) h.flowers = ids;
+      else h.press = Object.fromEntries(ids.map((id) => [id, walks[id].par]));
+      village(root, kit.part, h, other, 0, 1)(3);
+      for (const id of ids)
+        assert.ok(root.getObjectByName('bloom:' + id), 'missing deck flower ' + id);
+      assert.ok(root.getObjectByName('butterflies'));
+      discard(root.children[0]);
+    }
+  } finally {
+    kit.dispose();
+  }
+});
+
+test('clearing geometry follows the five-by-five touch grid at each biome, moving without a second context', async () => {
+  const kit = workshop();
+  try {
+    for (const place of Object.keys(walks)) {
+      const h = fresh(0);
+      h.place = place;
+      const s = play(room([h]), 0, { type: 'walk', place }, 1, () => 0);
+      const { clearing } = await import('../client/scene/clearing.js');
+      const set = clearing(kit.part, s.walk);
+      const box = { left: 25, top: 50, width: 350, height: 350 };
+      set.frame(400, 700, box, 1, 1);
+      set.camera.updateMatrixWorld();
+      for (let i = 0; i < 25; i++) {
+        const v = set.anchor(i).project(set.camera);
+        assert.ok(Math.abs((v.x + 1) * 200 - (25 + 70 * ((i % 5) + 0.5))) < 0.1);
+        assert.ok(Math.abs((1 - v.y) * 350 - (50 + 70 * (Math.floor(i / 5) + 0.5))) < 0.1);
+      }
+      assert.equal(set.scene.getObjectByName('walker').visible, true);
+      assert.equal(set.scene.getObjectByName('guide').visible, true);
+      set.dispose();
+    }
+  } finally {
+    kit.dispose();
+  }
+});

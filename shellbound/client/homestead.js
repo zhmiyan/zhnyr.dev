@@ -38,7 +38,7 @@ export function trail({ h, act, now }) {
       detail(items[place.find], `In bag: ${h.bag[place.find]}`),
       act(wait ? `${wait}s` : 'Gather', 'gather', {}, !wait),
     ),
-    link('Local delivery', 'post', 'stamp'),
+    line(link('Flower walk', 'walk', 'pet'), link('Local delivery', 'post', 'stamp')),
     el('h3', '', 'Trail friends'),
     ...entries(places).map(([id, p]) => {
       const owned = h.friends.includes(id),
@@ -117,6 +117,7 @@ export function bag({ h }) {
     panel !== 'bag'
       ? link(task, panel, 'next')
       : note('The beacon is lit. Your village has a story in every valley.'),
+    link('Flower press', 'album', 'meadow'),
     el(
       'div',
       'bag',
@@ -152,6 +153,6 @@ export function fish({ h, act, now }) {
       ? act(bite ? 'Reel in!' : 'Reel early', 'reel', {}, true, bite ? 'gold' : '')
       : act('Cast line', 'cast'),
     note(`${h.bag.fish} in your bag · ${h.stats.fish} caught so far`),
-    line(link('Fish guide','shoals','shoals'),link('Tidepost','tide','tide')),
+    line(link('Fish guide', 'shoals', 'shoals'), link('Tidepost', 'tide', 'tide')),
   ];
 }
