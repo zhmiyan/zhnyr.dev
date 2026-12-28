@@ -671,3 +671,14 @@ dialog[data-focus='haven'] #message:not(:empty) {
   padding: 7px 13px;
   font-size: 13px;
 }
+
+.hv-row:last-child button.hv-reward {
+  background: var(--gold);
+  color: #693517;
+  border-color: #c67b39;
+}
+@media (min-height: 561px) {
+  .hv-shell {
+    row-gap: 12px;
+  }
+}

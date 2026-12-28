@@ -45,9 +45,9 @@ Read this and [README](README.md) first. Keep this as the **one** progress file.
 **Later:** Try the thumb controls on physical devices and test twin WebGL views off the shared host. The compass aims directly; steer around obstacles. Finished families and passenger selections persist. Active searches are not saved across sessions.
 
 ## Snailhaven · 1.6.0
-- [x] S25 · Journal v7 adds `haven`. Verified a v6 journey with Purl, all six irrigation layouts, unique gifts, grants, a failed two-journal save and bridge replacement.
-- [x] S26 · `8b19593` rules integrated into the garden. Played all six Dewpaths by rotating tiles, settled Daisy Lane, restyled a roof, equipped Rosewater and tested two separate illustrated sessions before and after a visit. Checked gift notices clear the navigation.
-- [ ] S27 · 3D planter and residents, close-up, dusk and touch layouts. Check scene projection and cleanup.
+- [x] S25 · `8b19593` Journal v7 adds `haven`. Verified a v6 journey with Purl, all six irrigation layouts, unique gifts, grants, a failed two-journal save and bridge replacement.
+- [x] S26 · `0531933` Garden controls and guest view. Played all six Dewpaths by rotating tiles, settled Daisy Lane, restyled a roof, equipped Rosewater and tested two separate illustrated sessions before and after a visit. Checked gift notices clear the navigation.
+- [x] S27 · 3D planters, 18 residents, three roof models, close-up and dusk. Verified grid centers, scene cleanup, a 3D family rescue through lighting and reload, the illustrated regression suite and nine emulated touch layouts. Highlighted Wear dye after the first light.
 - [ ] S28 · Clean export, private save check, quiet release, live journeys and published verification.
 
 ## Decisions

@@ -86,6 +86,17 @@ Use `CHECK=camp` for a fresh solo friendship and `CHECK=bake` for the shared bow
 
 Use `CHECK=scout` for a solo chase, rotation and passenger reload, `CHECK=scout-touch` for stick cancellation and two fingers, `CHECK=scout-pair` for simultaneous players and delayed local updates, `CHECK=families` for all six trips and an earned dye. `FLAT=1` runs the illustrated path. Set `QA_DPR` to lower buffer resolution without changing hit sizes; use bounded browser scopes on shared machines. Run the local paired check without `BASE` to withhold motion replies. No fault injection is used on the public URL.
 
+## Snailhaven · v1.6.0
+
+Open **Haven** next to **Roam**. Each of the six plots is a home for one family. Tap a planter or use the arrows to choose it. The magnifying glass switches between the neighborhood and one household. The moon switches to dusk without changing travel days. Both buttons are local view settings.
+
+- **Water first or rescue first.** Tap **Dewpath** to turn channels clockwise. Water leaves the blue spring and passes only between matching ends. Connect every square, then select **Let it flow**. **Hint** marks a square to turn once; **Reset** restores the starting layout. First success in each plot grows flowers and pays one pearl. Practice replays pay nothing. Unfinished boards survive closing the panel, not a reload.
+- **Build.** Bring the matching trio home in Roam or use a family already in your Scout book. Your choice of Toadstool, Acorn or Bluebell is free. Change it later with **Roof**. It never takes a building slot or removes your passenger.
+- **Light the cottages.** Pick a baby and bring the item in its wish. A missing item links to its source. Each gift costs one item, adds a flower and unlocks that snail’s reply. A watered home with all three wishes fulfilled earns the keeper a star biscuit. The first light unlocks Rosewater, the sixth Firefly dusk. Choose **Dyes** to wear one.
+- **Visit.** In Play together, build a bridge and choose **Haven → Visit**. A guest sees the neighbor’s planters, not their bag, and can fulfill an open wish from their own bag. Guest flowers are blue. **Go home** crosses back. No partner is required for any reward.
+
+Journal v7 adds `haven`, keyed by place. Only changed plots are stored. `core/dew.js` validates the orientation of every piece, the spring and full connectivity. The server derives the resident, required item, bag and garden from the command and current bridge. It commits both journals before broadcasting a gift. The 3D render and illustrated fallback use the same six target buttons. `CHECK=dew` turns all six puzzles using visible hints. `CHECK=haven` starts with an empty solo journal, earns a household and tests rotation, roof, dye and reload. `FLAT=1 CHECK=haven-pair` checks a gift and persistence from two separate profiles. Also run `CHECK=fit` and the original illustrated regression suite. See the play commands above for browser setup.
+
 ## Operations
 
 [Play on zhnyr.dev](https://zhnyr.dev/shellbound/) · `deploy/nginx.conf` is scoped to this route; `deploy/shellbound.service` binds a room worker to loopback port 17981. `health` returns the installed server version and player count; do not restart occupied rooms for static changes.

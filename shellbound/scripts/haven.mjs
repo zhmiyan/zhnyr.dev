@@ -157,6 +157,7 @@ export async function havenCheck({ open, ready, shot, close, panel, fieldFit, pa
   }
   for (const id of ['pea', 'purl', 'rosie']) await give(p, id);
   await wait(p, '[data-plot=meadow][data-lit=true]');
+  assert.match(await p.innerText('#pages [data-panel=dyes]'), /Wear dye/);
   await p.tap('#haven-zoom');
   await wait(p, '[data-zoom=true]');
   await p.waitForTimeout(550);

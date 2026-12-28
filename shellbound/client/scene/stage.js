@@ -9,6 +9,7 @@ import {
   Vector2,
   MathUtils,
 } from 'three';
+import { planter } from './planter.js';
 import { habitat } from './habitat.js';
 import { campfire } from './campfire.js';
 import { wearsCharm } from './charm.js';
@@ -97,7 +98,8 @@ export function mount(world, open) {
     const walk = lens?.dataset.lens === 'walk' ? current.walk : null;
     const camp = lens?.dataset.lens === 'camp';
     const roam = lens?.dataset.lens === 'roam';
-    const next = roam ? 'roam' : camp ? 'camp' : walk?.id;
+    const garden = lens?.dataset.lens === 'haven';
+    const next = garden ? 'haven' : roam ? 'roam' : camp ? 'camp' : walk?.id;
     if (next !== fieldId) {
       field?.dispose();
       field = null;
@@ -105,11 +107,13 @@ export function mount(world, open) {
       delete canvas.dataset.clearing;
       delete canvas.dataset.camp;
       delete canvas.dataset.roam;
-      if (roam) field = habitat(kit.part, current.roam.place);
+      delete canvas.dataset.haven;
+      if (garden) field = planter(kit.part);
+      else if (roam) field = habitat(kit.part, current.roam.place);
       else if (camp) field = campfire(kit.part);
       else if (walk) field = clearing(kit.part, walk);
     }
-    field?.sync?.(camp ? current : walk);
+    field?.sync?.(garden ? lens.garden : camp ? current : walk);
     if (node) lensObserver.observe(node);
   }
   const observer = new ResizeObserver(resize);
@@ -185,7 +189,7 @@ export function mount(world, open) {
     if (!dirty && reading && !lens && Date.now() + offset < at) return;
     if (!dirty && lens && !drag && elapsed < 46) return;
     if (
-      (!reading || roaming) &&
+      (!reading || roaming || fieldId === 'haven') &&
       !still &&
       elapsed > 57 &&
       !document.hidden &&
@@ -219,6 +223,9 @@ export function mount(world, open) {
       renderer.render(field.scene, field.camera);
       if (roaming) {
         canvas.dataset.roam = lens.survey.w.place;
+      } else if (fieldId === 'haven') {
+        const key = field.scene.userData.summary;
+        if (canvas.dataset.haven !== key) canvas.dataset.haven = key;
       } else if (fieldId === 'camp') canvas.dataset.camp = current.home.pet || 'guest';
       else canvas.dataset.clearing = current.walk.place;
       canvas.dataset.paint = 'ready';

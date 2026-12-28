@@ -229,8 +229,11 @@ export function haven(ctx) {
       style.id = 'remodel';
       foot.append(style);
     }
-    if (lights(model)) foot.append(link('Dyes', 'dyes', 'dyes'));
-    else if (ready || p?.roof) foot.append(link('Scouts', 'scoutbook', 'book'));
+    if (lights(model)) {
+      const dye = link('Wear dye', 'dyes', 'dyes');
+      if (lit(p)) dye.classList.add('hv-reward');
+      foot.append(dye);
+    } else if (ready || p?.roof) foot.append(link('Scouts', 'scoutbook', 'book'));
   } else
     foot.append(
       el('p', 'hv-visitor', 'Gifts come from your bag. Only the keeper can build or water.'),
