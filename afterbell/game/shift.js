@@ -1,4 +1,5 @@
 import { stationFor, edge, gate, dist, limit } from "./station.js";
+import { unmask, guardian, exposed, curtainDown } from "./duel.js";
 import { meetStray, settleStray } from "./rescue.js";
 import { stepSkill } from "./skills.js";
 import { catchBand } from "./pulse.js";
@@ -74,6 +75,7 @@ export function choose(s, id) {
   return true;
 }
 function delivery(s, a) {
+  if (s.duel && !guardian(s)?.masked) return;
   const { route } = stationFor(s.line);
   const bell = route[s.lit];
   if (!bell || !a.note || dist(a.p, bell) > 1.15) return;
@@ -83,12 +85,13 @@ function delivery(s, a) {
   settleStray(s);
   award(s, 250);
   a.p.hp = Math.min(a.p.stats.maxHp, a.p.hp + 1);
-  s.enemies.length = 0;
+  if (s.duel) unmask(s);
+  else s.enemies.length = 0;
   s.rings.length = 0;
   s.effects.length = 0;
   s.nextRing = 0.65;
   s.spawn =
-    s.lit === route.length - 1 && stationFor(s.line).guardian
+    !s.duel && s.lit === route.length - 1 && stationFor(s.line).guardian
       ? 0
       : 1.7 * ruleFor(s.rule).spawn;
   s.legCatches = 0;
@@ -178,6 +181,7 @@ function advance(s, actors, inputs, dt) {
       s.events.push("revive");
     }
   }
+  if (curtainDown(s, actors)) return;
   if (s.phase === "boarding") {
     s.train = Math.min(1, s.train + dt / 0.95);
     if (s.train === 1 && live.every((a) => dist(a.p, gate) < 1.15)) {
@@ -187,7 +191,7 @@ function advance(s, actors, inputs, dt) {
     }
     return;
   }
-  s.nextRing -= dt;
+  if (!exposed(s)) s.nextRing -= dt;
   if (s.nextRing <= 0) {
     const sources = level.duet
       ? level.sources
@@ -213,6 +217,7 @@ function advance(s, actors, inputs, dt) {
         catchBand(dist(m.was, source), dist(a.p, source), prev, r.r, m.fast)
       ) {
         a.note = true;
+        if (a.p.stats.fox) a.p.haste = Math.max(a.p.haste, a.p.stats.fox);
         if (a.p.stats.milk) a.p.guard = Math.max(a.p.guard, a.p.stats.milk);
         r.spent = true;
         s.caught++;
@@ -231,7 +236,9 @@ function advance(s, actors, inputs, dt) {
   }
   if (s.phase !== "play") return;
   for (const a of live) swat(s, !!inputs[a.slot]?.swing, dt, a.p);
+  if (curtainDown(s, actors)) return;
   moths(s, dt, bodies);
+  if (curtainDown(s, actors)) return;
   if (night.fragile)
     for (const a of live)
       if (a.note && a.p.hitAt === s.clock) {

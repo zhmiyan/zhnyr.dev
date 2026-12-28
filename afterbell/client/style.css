@@ -1077,7 +1077,7 @@ h2 {
 }
 #car-windows {
   display: grid;
-  grid-template-columns: repeat(8, minmax(0, 1fr));
+  grid-template-columns: repeat(9, minmax(0, 1fr));
   gap: 5px;
   margin: 0.6rem 0;
   background: #b2543c;
@@ -1140,9 +1140,9 @@ h2 {
   color: var(--mint);
   font-size: 0.8rem;
 }
-@media (max-width: 630px) {
+@media (max-width: 670px) {
   #car-windows {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   #car-windows img {
     max-width: 44px;
@@ -1161,7 +1161,7 @@ h2 {
 /* Physical shelves: four cards fit at once, with availability on every tab. */
 #shelves:not([hidden]) {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 4px;
   margin-top: 12px;
   border-bottom: 2px solid var(--mint);
@@ -1256,16 +1256,101 @@ h2 {
   }
 }
 /* The Night Line's two-tone, punch-out tickets. */
-#service {
-  padding-inline: 4px;
-  border: 1px dashed var(--gold);
-  color: var(--gold);
-  font-size: 0.8rem;
-  min-height: 44px;
+.mast {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
 }
-#service[aria-pressed="true"] {
-  background: var(--gold);
+#release {
+  color: var(--mint);
+  font:
+    bold 0.77rem "Courier New",
+    monospace;
+  white-space: nowrap;
+}
+#sheet:not([data-mode="menu"]) #release {
+  display: none;
+}
+#services {
+  display: grid;
+  grid-column: 1/-1;
+  grid-template-columns: 0.76fr 1fr 1.16fr;
+  gap: 2px;
+  background: #081d25;
+  border: 1px solid #55786f;
+  padding: 3px;
+  margin-block: 2px;
+}
+#services button {
+  background: transparent;
+  border: none;
+  border-radius: 2px;
+  color: var(--ivory);
+  min-height: 44px;
+  padding: 3px 0;
+  font-size: 0.88rem;
+}
+#services button:hover {
+  background: #2e5256;
+}
+#services button[aria-pressed="true"] {
+  background: var(--mint);
   color: var(--ink);
+}
+#services #service[aria-pressed="true"] {
+  background: var(--gold);
+}
+#services #rush {
+  color: #ffb6be;
+}
+#services #rush[aria-pressed="true"] {
+  background: #ffacb8;
+  color: #41142c;
+}
+#sheet[data-mode="menu"] #subtitle {
+  margin-block: 0.25rem 0.5rem;
+}
+#sheet[data-mode="menu"] #eyebrow {
+  margin-top: 0.65rem;
+}
+#boss-bar:not([hidden]) {
+  display: block;
+  background: #43283a;
+  height: 5px;
+  position: relative;
+}
+#boss-bar i {
+  display: block;
+  transform-origin: left;
+  height: 100%;
+  background: #ffb2bb;
+}
+#boss-bar.open i {
+  background: var(--mint);
+}
+#boss-bar:after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0;
+  height: 100%;
+  width: 2px;
+  background: var(--ink);
+}
+#beacon.attack {
+  background: #b4ffcf;
+  color: #143038;
+  border-color: #16372f;
+}
+@media (max-height: 810px) {
+  #setup #itinerary {
+    display: none;
+  }
+}
+@media (max-width: 390px) {
+  #services button {
+    font-size: 0.8rem;
+  }
 }
 #setup #tour {
   color: var(--gold);
@@ -1376,5 +1461,48 @@ h2 {
 @media (max-height: 700px) and (max-width: 620px) {
   #sheet[data-mode="menu"] #guide-copy {
     display: none;
+  }
+}
+
+#shelves button {
+  min-height: 44px;
+  line-height: 1.12;
+}
+@media (max-width: 520px) {
+  #shelves:not([hidden]) {
+    gap: 2px;
+  }
+  #shelves button {
+    font-size: 0.75rem;
+    overflow-wrap: normal;
+    padding-inline: 0;
+  }
+  #shelves #shelf-kit {
+    font-size: 0.7rem;
+  }
+}
+#skill.parry {
+  background: #ffadc9;
+  color: #3d1727;
+  border-color: #fff0bc;
+  opacity: 1;
+}
+#skill.parry #skill-state {
+  color: inherit;
+}
+
+/* Keep the ticket controls and Night pass in view on shallow screens. */
+@media (max-height: 680px) {
+  #sheet[data-mode="menu"] :is(.line, #eyebrow) {
+    display: none;
+  }
+  #sheet[data-mode="menu"] #setup {
+    margin-top: 6px;
+    row-gap: 4px;
+  }
+}
+@media (min-width: 640px) and (max-height: 480px) {
+  #sheet[data-mode="menu"] #setup {
+    grid-row: 1/5;
   }
 }

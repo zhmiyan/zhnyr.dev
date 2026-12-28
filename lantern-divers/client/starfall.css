@@ -1,0 +1,434 @@
+/* Pier timetable: keep the chapter and joining friends within one screen. */
+#side-trips {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 10px;
+}
+#lobby #side-trips button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  margin: 0;
+  text-align: left;
+  justify-content: flex-start;
+  min-height: 70px;
+  width: 100%;
+  border-radius: 7px;
+}
+#side-trips #starfall {
+  background: #302847eb;
+  color: #ffdc8b;
+  border-color: #ffc975ae;
+}
+#side-trips #starfall:hover {
+  background: #473757;
+}
+#lobby #side-trips svg {
+  width: clamp(27px, 2.55vw, 40px);
+  height: auto;
+  flex: none;
+}
+#lobby #side-trips button span:first-of-type {
+  font:
+    italic bold clamp(1rem, 1.48vw, 1.23rem) / 1.1 Georgia,
+    serif;
+  color: #fff3dd;
+}
+#side-trips button span + span {
+  display: none;
+}
+#lobby #side-trips button small {
+  display: block;
+  margin-top: 4px;
+  color: #d5f2eb;
+  font:
+    400 0.86rem/1.24 "Trebuchet MS",
+    Arial,
+    sans-serif;
+  text-wrap: balance;
+}
+@media (min-width: 760px) {
+  #revision {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #d6f7f1;
+  }
+  .lobby aside {
+    width: clamp(383px, 36vw, 471px);
+  }
+}
+@media (max-width: 390px) {
+  #lobby #side-trips button {
+    padding: 7px;
+    gap: 5px;
+  }
+  #lobby #side-trips svg {
+    width: 24px;
+  }
+  #lobby #side-trips button small {
+    font-size: 0.76rem;
+  }
+}
+@media (max-width: 349px) {
+  #lobby #side-trips svg {
+    display: none;
+  }
+}
+#star-workshop {
+  border-top: 1px solid var(--edge);
+  margin-top: 14px;
+  padding-bottom: 8px;
+}
+#lamp-colors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 9px;
+}
+#logbook #lamp-colors button {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 9px;
+  font-size: 0.85rem;
+}
+#logbook #lamp-colors button::before {
+  content: "";
+  width: 13px;
+  height: 13px;
+  background: var(--lamp);
+  border-radius: 50%;
+  border: 1px solid #17404738;
+}
+#logbook #lamp-colors [aria-pressed="true"] {
+  background: var(--ink);
+  color: #fff0cf;
+}
+.dive:has(#skiff[open])
+  :is(#play-ui, #touch, #relic-tag, .instruments, #notice) {
+  display: none !important;
+}
+#skiff {
+  --pad: max(13px, env(safe-area-inset-top));
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  max-width: none;
+  max-height: none;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  overflow: hidden;
+  overscroll-behavior: none;
+  user-select: none;
+  color: #fff4d9;
+  padding: 0;
+  outline: none;
+}
+#skiff::backdrop {
+  background: transparent;
+}
+#sky-drag {
+  position: absolute;
+  inset: 0;
+  cursor: crosshair;
+  touch-action: none;
+}
+#sky-head {
+  position: absolute;
+  top: var(--pad);
+  left: max(14px, env(safe-area-inset-left));
+  right: max(14px, env(safe-area-inset-right));
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+  text-shadow: 0 1px 6px #03182a;
+}
+#sky-head > div {
+  margin-right: auto;
+}
+#sky-head button {
+  pointer-events: auto;
+  min-height: 44px;
+  padding-inline: 13px;
+}
+#tide-name {
+  font-size: 0.72rem;
+}
+#sky-title {
+  margin: 0;
+  font-size: clamp(1.36rem, 4.4vh, 2.2rem);
+  font-style: italic;
+}
+#sky-panel {
+  position: absolute;
+  top: 44%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(480px, 94vw);
+  max-height: calc(100dvh - 102px);
+  overflow: auto;
+  padding: 19px 25px 22px;
+  text-align: center;
+  background: #061d32f7;
+  border: 1px solid #efc88c88;
+  box-shadow:
+    0 12px 42px #00192e73,
+    inset 0 0 0 4px #103247;
+  border-radius: 13px;
+}
+#sky-panel h3 {
+  font:
+    italic 500 clamp(1.65rem, 4.2vw, 2.3rem) / 1 Georgia,
+    serif;
+  letter-spacing: -0.025em;
+  margin: 8px 0 16px;
+}
+#sky-chapters,
+.sky-choices {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+#sky-chapters button {
+  flex: 1;
+  font-size: 0.87rem;
+  white-space: nowrap;
+  min-height: 44px;
+  padding: 6px 8px;
+}
+#sky-chapters button[aria-pressed="true"] {
+  background: #ffdfa4;
+  color: #08263b;
+}
+#sky-chapters button:disabled {
+  opacity: 0.75;
+  border-style: dashed;
+}
+#sky-note {
+  margin-top: 12px;
+  font-weight: bold;
+  color: #b8f6ed;
+  line-height: 1.3;
+}
+#sky-help {
+  font-size: 0.92rem;
+  line-height: 1.4;
+  color: #dce8f2;
+  max-width: 37ch;
+  margin: 7px auto 0;
+  text-wrap: balance;
+}
+.sky-choices {
+  margin-top: 16px;
+}
+#slow-label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: bold;
+  font-size: 0.86rem;
+  cursor: pointer;
+  min-height: 44px;
+  margin-right: 8px;
+}
+#sky-calm {
+  accent-color: #f4ca82;
+  height: 19px;
+  width: 19px;
+  margin: 0;
+}
+#star-launch {
+  min-width: 128px;
+}
+#star-tally {
+  position: absolute;
+  top: var(--pad);
+  left: 50%;
+  transform: translateX(-50%);
+  border: 1px solid #a4ded24d;
+  background: #071e36dc;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 14px;
+  white-space: nowrap;
+  pointer-events: none;
+  color: #fff6d7;
+  font: 700 0.96rem var(--mono);
+}
+#sky-hit {
+  color: #ffdd87;
+}
+#sky-chain {
+  color: #aaffde;
+}
+#star-landing,
+#sky-points {
+  position: absolute;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  top: 83%;
+  background: #0a1b2cda;
+  border-radius: 12px;
+}
+#star-landing:before {
+  content: "▲";
+  display: block;
+  color: #ffe394;
+  font-size: 1.2rem;
+  line-height: 1.1;
+  padding: 0 6px 3px;
+}
+#star-landing[data-aligned="true"]:before {
+  content: "◆";
+  font-size: 1rem;
+  color: #a0ffee;
+}
+#sky-points {
+  top: 52%;
+  color: #fff5bf;
+  font: bold 1.14rem var(--mono);
+  padding: 4px 7px;
+}
+#sky-controls {
+  display: flex;
+  position: absolute;
+  left: 50%;
+  bottom: max(14px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  gap: 12px;
+  pointer-events: none;
+}
+#sky-controls button {
+  pointer-events: auto;
+  min-width: 62px;
+  height: 50px;
+  touch-action: none;
+  border: 1px solid #fff1bb91;
+  background: #062337ed;
+  border-radius: 25px;
+  color: #fff4d8;
+}
+#sky-controls #star-pulse {
+  min-width: 114px;
+  color: #132f39;
+  background: #a4f2e0;
+  font: bold 1.01rem var(--mono);
+}
+#sky-controls #star-pulse[aria-disabled="true"] {
+  color: #b9dcdf;
+  background: #0b3646;
+}
+@media (max-width: 720px) {
+  #star-tally {
+    top: calc(var(--pad) + 56px);
+    font-size: 0.83rem;
+    gap: 9px;
+    padding: 7px 11px;
+  }
+  #sky-panel {
+    padding: 17px 14px 14px;
+    top: 46%;
+  }
+  #sky-head button {
+    font-size: 0.84rem;
+    padding: 7px 9px;
+  }
+  #sky-chapters button {
+    font-size: 0.84rem;
+    padding: 6px;
+  }
+  #sky-help {
+    font-size: 0.98rem;
+  }
+  #sky-points {
+    font-size: 0.98rem;
+  }
+  #sky-head {
+    gap: 5px;
+  }
+}
+@media (max-height: 640px) {
+  #sky-panel {
+    top: 54%;
+    max-height: calc(100dvh - 92px);
+  }
+  #sky-panel h3 {
+    font-size: 1.58rem;
+    margin: 6px auto 9px;
+  }
+  #sky-help {
+    font-size: 0.87rem;
+  }
+  #sky-note,
+  .sky-choices {
+    margin-top: 8px;
+  }
+}
+@media (max-height: 490px) {
+  #skiff {
+    --pad: max(6px, env(safe-area-inset-top));
+  }
+  #sky-panel {
+    width: min(94vw, 575px);
+    top: calc(50% + 24px);
+    padding: 10px 15px;
+    max-height: calc(100dvh - 65px);
+  }
+  #sky-title {
+    font-size: 1.36rem;
+  }
+  #sky-help {
+    max-width: 62ch;
+  }
+  #sky-head button {
+    font-size: 0.8rem;
+  }
+  #sky-kicker {
+    font-size: 0.68rem;
+  }
+  #sky-panel h3 {
+    font-size: 1.42rem;
+  }
+  #star-landing {
+    top: 77%;
+  }
+  #sky-controls {
+    bottom: 6px;
+    gap: 8px;
+  }
+  #sky-controls button {
+    height: 44px;
+  }
+  #star-tally {
+    top: var(--pad);
+    font-size: 0.8rem;
+    padding: 7px;
+    gap: 8px;
+    left: 45%;
+  }
+}
+@media (max-height: 490px) and (max-width: 660px) {
+  #sky-chain {
+    display: none;
+  }
+  #star-tally {
+    left: 42%;
+  }
+  #sky-head .over {
+    display: none;
+  }
+}
+@media (max-height: 490px) and (max-width: 510px) {
+  #star-tally {
+    top: 55px;
+    left: 50%;
+  }
+}

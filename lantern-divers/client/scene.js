@@ -3,6 +3,8 @@ import { deck, cameraTip } from "./shared/navigation.js";
 import { quality } from "./quality.js";
 import { district as d, clear, swim, lineOpen, dist } from "./shared/world.js";
 import { diver, piece } from "./models.js";
+import { kites } from "./kites.js";
+import { skiff } from "./skiff.js";
 import { harbor } from "./harbor.js";
 import { flashfin } from "./flashfin.js";
 import { nightReef } from "./nightreef.js";
@@ -10,7 +12,8 @@ import { subjects, illuminated, precisionStroke } from "./shared/afterglow.js";
 import { reef } from "./reef.js";
 import { sanctuary } from "./sanctuary.js";
 import { buildDistrict } from "./scenery.js";
-export function ocean(stage, { input, move, failure, guide, finder }) {
+export function ocean(stage, { input, move, failure, guide, finder, skiffUI }) {
+  let skyPaint;
   const canvas = document.createElement("canvas");
   canvas.setAttribute("aria-hidden", "true");
   const smooth =
@@ -60,6 +63,8 @@ export function ocean(stage, { input, move, failure, guide, finder }) {
     animals = flashfin(scene, subjects),
     gardens = nightReef(scene, subjects),
     home = harbor(scene, d),
+    rays = kites(scene, d, guide.nets),
+    desk = document.getElementById("net-desk"),
     arrival = document.getElementById("arrival"),
     models = new Map(),
     local = new T.Vector3(...d.dock),
@@ -205,7 +210,10 @@ export function ocean(stage, { input, move, failure, guide, finder }) {
     if (lost || document.hidden || s?.phase !== "dive") return;
     // Keep air, chart positions and the stroke sender live. Reuse the last
     // 3D frame behind paper dialogs until resize or return to the water.
-    if (!needsPaint && (chart.open || journal.open || finder.showing)) {
+    if (
+      !needsPaint &&
+      (chart.open || journal.open || finder.showing || desk.open)
+    ) {
       last = now;
       cameraReset = true;
       raf = requestAnimationFrame(frame);
@@ -222,6 +230,22 @@ export function ocean(stage, { input, move, failure, guide, finder }) {
     const dt = Math.min(0.065, Math.max(0, (now - last) / 1000));
     last = now;
     time += dt;
+    if (guide.sky.openNow) {
+      skyPaint ??= skiff();
+      skiffUI.frame(now);
+      skyPaint(
+        renderer,
+        camera.aspect,
+        guide.sky,
+        reduced,
+        stage.clientHeight <= 490,
+      );
+      cameraReset = true;
+      marker.hidden = true;
+      needsPaint = false;
+      raf = requestAnimationFrame(frame);
+      return;
+    }
     if (arrival.open) {
       // Same WebGL context and boat. Only one scene renders at a time.
       home.arrival(renderer, camera.aspect, now / 1000, reduced);
@@ -274,17 +298,22 @@ export function ocean(stage, { input, move, failure, guide, finder }) {
           s.carrier === null && d.requests.find((q) => q.id === s.quest);
         const subject =
           relic ||
-          (!s.quest && (guide.ferry.current || guide.lead || guide.song.pin));
+          (!s.quest &&
+            (guide.ferry.current ||
+              guide.nets.pin ||
+              guide.lead ||
+              guide.song.pin));
         const marvel =
           !s.quest && guide.song.pin && guide.song.pin !== guide.song.well
             ? Math.max(0, 1 - dist(pred, guide.song.pin.at) / 6)
             : 0;
-        const shoulder = guide.ferry.current
-          ? Math.min(camera.aspect * 1.55, 1.32)
-          : subject
-            ? Math.min(camera.aspect * 0.93, 1) *
-              (1.06 - Math.min(1, dist(pred, subject.at) / 8) * 0.6)
-            : 0.34;
+        const shoulder =
+          guide.ferry.current || (!s.quest && guide.nets.pin)
+            ? Math.min(camera.aspect * 1.55, 1.32)
+            : subject
+              ? Math.min(camera.aspect * 0.93, 1) *
+                (1.06 - Math.min(1, dist(pred, subject.at) / 8) * 0.6)
+              : 0.34;
         target
           .copy(local)
           .addScaledVector(dir, 2.3)
@@ -343,6 +372,12 @@ export function ocean(stage, { input, move, failure, guide, finder }) {
               (motion ? Math.sin(time * 7 + i * Math.PI) * 0.34 : 0)),
         );
       }
+      // Only the local skiff pilot earns this tint. Do not mutate a shared
+      // crew material or alter reach, costs, or the brightest lender.
+      const glow = guide.sky.tint;
+      lamp.color.set(glow || "#ffc47c");
+      beamLamp.color.set(glow || "#ffdda0");
+      models.get(s.you)?.paint(glow);
       lamp.position.copy(local);
       lamp.position.addScaledVector(right, 0.52);
       lamp.position.y -= 0.35;
@@ -394,6 +429,7 @@ export function ocean(stage, { input, move, failure, guide, finder }) {
     living.tick(reduced ? 0 : time, s, local, camera, guide, reduced);
     music(reduced ? 0 : time, local, right, camera, guide.song, dt, concert);
     home.tick(s, guide, local, camera, reduced ? 0 : time, night || concert);
+    rays(reduced ? 0 : time, s, local, right, camera, night || concert, dt);
     renderer.render(scene, camera);
     if (night) finder.frame(canvas, camera, projected, litId);
     needsPaint = false;
@@ -494,6 +530,7 @@ export function ocean(stage, { input, move, failure, guide, finder }) {
     lost = true;
     finder.cancel();
     stop();
+    skiffUI.pause();
     failure(
       "Restoring graphics… Your dive is still live. Refresh if the picture doesn’t return.",
     );

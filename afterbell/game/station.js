@@ -331,6 +331,46 @@ export const lines = {
     ],
     guardian: { kind: "eclipse", x: 0, z: 0.75 },
   },
+  theatre: {
+    id: "theatre",
+    name: "Roseglass Theatre",
+    sign: "ROSEGLASS",
+    scenery: "theatre",
+    par: 26,
+    brief:
+      "Twin clocks. Wait for the pink spotlight to turn coral, then dodge.",
+    floor: 0x523952,
+    sky: 0x40233c,
+    stray: {
+      name: "Purl",
+      x: 0,
+      z: -1.45,
+      coat: 0x493650,
+      bib: 0xffbb52,
+      story:
+        "Purl knitted herself a leading role. By the time the curtain went up, the whole cast had scarves.",
+    },
+    route: stops([
+      ["Velvet Box", "Box", -6.55, -2.65, 392],
+      ["Dress Circle", "Circle", 6.55, 2.6, 494],
+      ["Footlights", "Lights", -6.55, 2.6, 587],
+      ["Stage Door", "Stage", 6.55, -2.65, 740],
+    ]),
+    sources: [
+      { x: -3.15, z: 0 },
+      { x: 3.15, z: 0 },
+    ],
+    duet: true,
+    beats: [1.65, 2.75],
+    speed: 3.28,
+    waves: [
+      ["spot", "ink"],
+      ["needle", "spot", "ink"],
+      ["halo", "spot", "velvet"],
+      ["ink", "spot", "halo"],
+    ],
+    guardian: { kind: "prima", x: 0, z: 0.3 },
+  },
 };
 export const stationFor = (id) =>
   Object.hasOwn(lines, id) ? lines[id] : lines.mothline;

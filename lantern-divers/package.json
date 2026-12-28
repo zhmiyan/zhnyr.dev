@@ -1,6 +1,6 @@
 {
   "name": "lantern-divers",
-  "version": "1.1.0",
+  "version": "1.3.0",
   "type": "module",
   "private": true,
   "engines": {
@@ -13,6 +13,10 @@
     "test:mouse": "node scripts/mouse-check.mjs",
     "test:survey": "node scripts/survey-check.mjs",
     "test:reentry": "node scripts/reentry-check.mjs",
+    "test:helm": "node scripts/helm-check.mjs",
+    "test:stars": "node scripts/starfall-check.mjs",
+    "test:nets": "node scripts/nets-check.mjs",
+    "test:nets-crew": "NET_CREW=1 node scripts/nets-check.mjs",
     "test:photo": "node scripts/afterglow-check.mjs",
     "test:photo-crew": "PHOTO_CREW=1 node scripts/afterglow-check.mjs",
     "test:song": "node scripts/whalesong-check.mjs",

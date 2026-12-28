@@ -16,11 +16,11 @@ def embed(m):
 
 
 def build():
-    scripts = [ROOT / 'core/town.js', ROOT / 'core/bakery.js', CLIENT / 'book.js', CLIENT / 'effects.js', CLIENT / 'game.js']
+    scripts = [ROOT / 'core/town.js', ROOT / 'core/crossing.js', ROOT / 'core/commons.js', ROOT / 'core/bakery.js', CLIENT / 'book.js', CLIENT / 'effects.js', CLIENT / 'slots.js', CLIENT / 'game.js']
     for path in scripts:
         subprocess.run(['node', '--check', path], check=True)
     source = (CLIENT / 'index.src.html').read_text()
-    css = '\n'.join((CLIENT / name).read_text() for name in ['game.css', 'shift.css', 'responsive.css'])
+    css = '\n'.join((CLIENT / name).read_text() for name in ['game.css', 'shift.css', 'responsive.css', 'crossing.css', 'village.css'])
     source = source.replace('@@CSS@@', css)
     source = source.replace('@@JS@@', '\n'.join(p.read_text() for p in scripts))
     source = source.replace('@@OFL@@', '\n'.join(p.read_text() for p in sorted(ASSETS.glob('*-OFL.txt'))))

@@ -1,3 +1,4 @@
+import { rescueLayer } from "./net-ui.js";
 import { district as d } from "./shared/world.js";
 import { instruments, well, coats } from "./content/soundings.js";
 const $ = (id) => document.getElementById(id);
@@ -7,7 +8,7 @@ const ink = "#0a3142",
   mint = "#9affdd";
 // One world-space projection for obstacles, the course line, divers and selectable pins.
 const point = ([x, , z]) => [160 + x * 9, 34 + (z - d.bounds[0][2]) * 8.4];
-function draw(s, guide) {
+function draw(s, guide, showNets) {
   const c = $("bathymetry").getContext("2d");
   c.setTransform(2, 0, 0, 2, 0, 0);
   c.fillStyle = ink;
@@ -95,15 +96,24 @@ function draw(s, guide) {
   c.fillStyle = gold;
   c.fillRect(-5, -5, 10, 10);
   c.restore();
-  for (const [i, a] of places.entries()) {
-    const [x, y] = point(a.at),
-      lit =
-        guide.song.records.has(a.id) ||
-        (a === well && guide.song.next() === well);
-    if (a === guide.song.pin) circle(x, y, 17, null, gold);
-    circle(x, y, 12, lit ? a.color : ink, a.color);
-    label(i === 3 ? "✦" : i + 1, x, y, lit ? ink : a.color);
-  }
+  if (showNets) {
+    for (const [i, a] of guide.nets.sites.entries()) {
+      const [x, y] = point(a.at),
+        ok = guide.nets.freed.has(a.id);
+      if (a === guide.nets.pin) circle(x, y, 17, null, gold);
+      circle(x, y, 12, ok ? a.color : ink, a.color);
+      label(String.fromCharCode(65 + i), x, y, ok ? ink : a.color);
+    }
+  } else
+    for (const [i, a] of places.entries()) {
+      const [x, y] = point(a.at),
+        lit =
+          guide.song.records.has(a.id) ||
+          (a === well && guide.song.next() === well);
+      if (a === guide.song.pin) circle(x, y, 17, null, gold);
+      circle(x, y, 12, lit ? a.color : ink, a.color);
+      label(i === 3 ? "✦" : i + 1, x, y, lit ? ink : a.color);
+    }
   if (guide.ferry.active) {
     for (const [i, stop] of guide.ferry.stops.entries()) {
       const pos = point(stop.at);
@@ -134,7 +144,23 @@ function draw(s, guide) {
   c.stroke();
   c.restore();
 }
-export function chart(guide, route) {
+export function chart(guide, route, rescue) {
+  const layer = rescueLayer(guide.nets, rescue);
+  let showNets = false,
+    latest = null;
+  function switchSheet(n) {
+    showNets = n;
+    $("net-sheet").hidden = !n;
+    $("call-sheet").hidden = n;
+    $("net-tab").setAttribute("aria-pressed", String(n));
+    $("song-tab").setAttribute("aria-pressed", String(!n));
+    $("map-key").textContent = n
+      ? "▲ You · A–C Rescue sites · ◆ Bearing"
+      : "▲ You   ○ Air   ◆ Bearing";
+    if (latest) redraw(latest);
+  }
+  $("net-tab").onclick = () => switchSheet(true);
+  $("song-tab").onclick = () => switchSheet(false);
   const song = guide.song,
     canvas = $("bathymetry");
   const pins = places.map((site, i) => {
@@ -157,6 +183,14 @@ export function chart(guide, route) {
     const r = canvas.getBoundingClientRect(),
       x = ((e.clientX - r.left) * 320) / r.width,
       y = ((e.clientY - r.top) * 372) / r.height;
+    if (showNets) {
+      const hit = layer.pins.find(({ a }) => {
+        const [u, v] = point(a.at);
+        return Math.hypot(x - u, y - v) < 24;
+      });
+      if (hit && !hit.b.disabled) rescue(hit.a.id);
+      return;
+    }
     const hit = pins.find(({ site }) => {
       const [a, b] = point(site.at);
       return Math.hypot(x - a, y - b) < 24;
@@ -186,7 +220,8 @@ export function chart(guide, route) {
         ? `Play an encore for ${coats[song.wins].name}.`
         : "All three colors unlocked.";
   }
-  return (s) => {
+  function redraw(s) {
+    latest = s;
     const num = song.records.size,
       blocked = !!(s.quest || guide.run || guide.ferry.active);
     $("song-count").textContent = `${num}/${instruments.length} CALLS RECORDED`;
@@ -220,6 +255,17 @@ export function chart(guide, route) {
       )
       .join("  /  ");
     refreshCoats();
-    draw(s, guide);
+    if (showNets) layer.update(blocked);
+    draw(s, guide, showNets);
+  }
+  return {
+    redraw,
+    open() {
+      latest = null;
+      switchSheet(
+        !!guide.nets.pin ||
+          (!guide.song.pin && !!guide.nets.freed.size && !guide.ferry.active),
+      );
+    },
   };
 }

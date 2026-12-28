@@ -191,6 +191,19 @@
   border: 2px solid #062032;
   transform: rotate(45deg);
 }
+/* A favorite can also carry the compass pin in the opposite corner. */
+.ag-strip .ag-protected::before {
+  content: "\2665";
+  position: absolute;
+  z-index: 1;
+  bottom: 2px;
+  left: 2px;
+  width: 18px;
+  border-radius: 50%;
+  font: 15px/18px Georgia, serif;
+  color: var(--amber);
+  background: #062032;
+}
 .ag-notes {
   padding: var(--gap);
   min-width: 0;
@@ -254,6 +267,20 @@
 .ag-actions {
   gap: 6px;
 }
+.ag-downloads {
+  margin-bottom: 8px;
+}
+.ag-downloads button {
+  flex: 1 auto;
+}
+#album .ag-actions button:focus-visible {
+  outline-offset: 1px;
+}
+.ag-retakes {
+  margin-top: 8px;
+  color: var(--dim);
+  font-size: 0.86rem;
+}
 #album .ag-actions button:not(.primary) {
   color: var(--ink);
   border-color: #68847b;
@@ -266,6 +293,14 @@
 }
 #album .ag-actions button:not(.primary):hover:enabled {
   background: #dee5ce;
+}
+#album .ag-actions .ag-protect {
+  min-width: 6.4em;
+}
+#album .ag-actions button.ag-protect[aria-pressed="true"]:enabled {
+  color: var(--paper);
+  background: var(--ink);
+  border-color: var(--ink);
 }
 .ag-limit {
   margin-top: 8px;
@@ -318,7 +353,7 @@
   color: var(--ink);
   border-color: var(--ink);
 }
-@media (max-width: 860px), (max-height: 590px) {
+@media (max-width: 860px), (max-height: 670px) {
   #album {
     --gap: 15px;
   }
@@ -412,6 +447,11 @@
   }
   .ag-strip:has(button:nth-child(5):not([hidden])) {
     gap: 6px;
+  }
+}
+@media (max-width: 370px), (max-height: 500px) and (max-width: 780px) {
+  #album .ag-actions button:not(.primary) {
+    padding-inline: 6px;
   }
 }
 @media (max-width: 370px) {

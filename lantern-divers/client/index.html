@@ -18,6 +18,8 @@
     <link rel="stylesheet" href="./song.css" />
     <link rel="stylesheet" href="./finder.css" />
     <link rel="stylesheet" href="./album.css" />
+    <link rel="stylesheet" href="./nets.css" />
+    <link rel="stylesheet" href="./starfall.css" />
     <script type="module" src="./main.js"></script>
   </head>
   <body>
@@ -38,12 +40,19 @@
       </header>
       <div class="shell">
         <section class="viewport" aria-label="Tideglass Harbor">
-          <div class="instruments">
+          <button
+            class="instruments"
+            id="air-route"
+            type="button"
+            aria-keyshortcuts="H"
+            title="Find air · H"
+            aria-pressed="false"
+          >
             <b id="water-name">Tideglass Harbor</b
             ><span id="air">AIR · 100%</span><span id="depth">SURFACE</span>
             <span id="air-gauge" aria-hidden="true"><i></i></span
             ><small id="refill"></small>
-          </div>
+          </button>
           <div
             id="stage"
             role="region"
@@ -189,7 +198,7 @@
           <div class="notes">
             <section id="lobby">
               <p class="over">
-                TIDEGLASS HARBOR <span id="revision">v1.1.0</span>
+                TIDEGLASS HARBOR <span id="revision">v1.3.0</span>
               </p>
               <h1>Lantern<br /><em>Divers</em></h1>
               <p class="lede" id="story-line">
@@ -206,51 +215,90 @@
               <p class="routes-label">
                 Side voyages <span>solo or from a crew dive</span>
               </p>
-              <button id="whalesong" type="button">
-                <svg
-                  width="54"
-                  height="33"
-                  viewBox="0 0 72 44"
-                  aria-hidden="true"
-                  fill="currentColor"
-                >
-                  <path
-                    d="M4 23Q4 10 23 10C42 10 43 27 56 23C59 21 57 17 52 12Q58 11 61 16Q65 10 71 11Q70 18 64 20C61 41 32 38 16 35Q4 32 4 23ZM17 23a2 2 0 1 0 4 0 2 2 0 1 0-4 0"
-                    fill-rule="evenodd"
-                  />
-                  <path
-                    d="M23 31Q28 43 41 42L33 30M38 1L40 5 44 7 40 9 38 13 36 9 32 7 36 5Z"
-                  />
-                </svg>
-                <span
-                  >Whalesong
-                  <small id="song-tease"
-                    >Follow the calls of a lost calf</small
-                  ></span
-                ><span aria-hidden="true">›</span>
-              </button>
-              <button id="afterglow" type="button">
-                <svg
-                  width="54"
-                  height="35"
-                  viewBox="0 0 72 46"
-                  aria-hidden="true"
-                  fill="currentColor"
-                >
-                  <path
-                    d="M7 14h8v-3h7l3-6h17l5 6h8q4 0 4 5v20q0 5-5 5H9q-4 0-4-5V18q0-4 2-4Zm14 11a13 13 0 1 0 26 0 13 13 0 1 0-26 0Zm29-7h5v-3h-5Z"
-                    fill-rule="evenodd"
-                  />
-                  <path
-                    d="M24 25a10 10 0 0 1 16-8 9 9 0 0 0-8 16q-8-1-8-8M61 0l2 6 6 2-6 2-2 6-2-6-6-2 6-2Zm-23 19 1.4 4.6L44 25l-4.6 1.4L38 31l-1.4-4.6L32 25l4.6-1.4Z"
-                  />
-                </svg>
-                <span
-                  >Afterglow<small id="film-tease"
-                    >Photograph the reef by lantern light</small
-                  ></span
-                ><span aria-hidden="true">›</span>
-              </button>
+              <div id="side-trips">
+                <button id="starfall" type="button">
+                  <svg
+                    width="49"
+                    height="36"
+                    viewBox="0 0 56 40"
+                    fill="currentColor"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M3 21Q29 31 53 21L44 33H13ZM30 0l3 8 8 2-7 4 1 9-7-6-8 5 3-8-7-6h9ZM6 5l2 5 5 2-5 1-2 6-1-6-5-1 5-2Zm42 7 2 3 4 1-4 1-2 4-1-4-4-1 4-1Z"
+                    />
+                  </svg>
+                  <span
+                    >Starfall<small id="star-tease"
+                      >Catch stars by skiff</small
+                    ></span
+                  >
+                </button>
+                <button id="ghost-nets" type="button">
+                  <svg
+                    width="54"
+                    height="36"
+                    viewBox="0 0 72 48"
+                    aria-hidden="true"
+                    fill="currentColor"
+                  >
+                    <path
+                      fill-rule="evenodd"
+                      d="M35 6Q29 3 24 11Q14 12 3 5C4 18 10 27 25 28Q30 35 35 34Q46 48 62 39Q45 43 39 31Q47 27 49 23Q64 22 69 4Q58 10 47 9Q40 3 35 6M27 14a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0M39 14a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0"
+                    />
+                  </svg>
+                  <span
+                    >Ghost Nets<small id="net-tease"
+                      >Untangle lines and rescue kite rays</small
+                    ></span
+                  ><span aria-hidden="true">›</span>
+                </button>
+                <button id="whalesong" type="button">
+                  <svg
+                    width="54"
+                    height="33"
+                    viewBox="0 0 72 44"
+                    aria-hidden="true"
+                    fill="currentColor"
+                  >
+                    <path
+                      d="M4 23Q4 10 23 10C42 10 43 27 56 23C59 21 57 17 52 12Q58 11 61 16Q65 10 71 11Q70 18 64 20C61 41 32 38 16 35Q4 32 4 23ZM17 23a2 2 0 1 0 4 0 2 2 0 1 0-4 0"
+                      fill-rule="evenodd"
+                    />
+                    <path
+                      d="M23 31Q28 43 41 42L33 30M38 1L40 5 44 7 40 9 38 13 36 9 32 7 36 5Z"
+                    />
+                  </svg>
+                  <span
+                    >Whalesong
+                    <small id="song-tease"
+                      >Follow the calls of a lost calf</small
+                    ></span
+                  ><span aria-hidden="true">›</span>
+                </button>
+                <button id="afterglow" type="button">
+                  <svg
+                    width="54"
+                    height="35"
+                    viewBox="0 0 72 46"
+                    aria-hidden="true"
+                    fill="currentColor"
+                  >
+                    <path
+                      d="M7 14h8v-3h7l3-6h17l5 6h8q4 0 4 5v20q0 5-5 5H9q-4 0-4-5V18q0-4 2-4Zm14 11a13 13 0 1 0 26 0 13 13 0 1 0-26 0Zm29-7h5v-3h-5Z"
+                      fill-rule="evenodd"
+                    />
+                    <path
+                      d="M24 25a10 10 0 0 1 16-8 9 9 0 0 0-8 16q-8-1-8-8M61 0l2 6 6 2-6 2-2 6-2-6-6-2 6-2Zm-23 19 1.4 4.6L44 25l-4.6 1.4L38 31l-1.4-4.6L32 25l4.6-1.4Z"
+                    />
+                  </svg>
+                  <span
+                    >Afterglow<small id="film-tease"
+                      >Photograph the reef by lantern light</small
+                    ></span
+                  ><span aria-hidden="true">›</span>
+                </button>
+              </div>
               <h3>Open crews <small>2–4 divers</small></h3>
               <p class="fine" id="directory-note" role="status">
                 Checking the pier…
@@ -279,10 +327,11 @@
                 A/D to strafe, S to reverse, Shift to swim fast, Space to rise
                 and C to dive. Esc frees the cursor. On touch, drag to look,
                 swim with the left stick and use Up or Dive for depth. Tap the
-                compass or press R to face the next marker. Open Map (M) on any
-                dive to play Whalesong with your crew. Take out the camera (V)
-                for Afterglow. Aim at a creature, pulse from within 6 m, then
-                snap (E). View your photos with B.
+                compass or press R to face the next marker. Tap the air meter
+                (H) to detour for air. Open Map (M) on any dive to pick
+                Whalesong or Ghost Nets. Take out the camera (V) for Afterglow.
+                Aim at a creature, pulse from within 6 m, then snap (E). View
+                your photos with B.
               </p>
             </details>
           </div>
@@ -290,6 +339,57 @@
       </div>
       <p id="notice" role="status" aria-live="polite"></p>
     </main>
+    <dialog id="skiff" aria-labelledby="sky-title" aria-describedby="sky-help">
+      <div id="sky-drag" aria-hidden="true"></div>
+      <div id="sky-head">
+        <div>
+          <p class="over" id="tide-name"></p>
+          <h2 id="sky-title">Starfall</h2>
+        </div>
+        <button id="sky-pause" hidden>Pause</button>
+        <button id="sky-back">Back to dive</button>
+      </div>
+      <div id="star-tally" hidden>
+        <span id="sky-hit"></span><span id="sky-score"></span
+        ><span id="sky-chain"></span>
+      </div>
+      <div id="sky-panel">
+        <p class="over" id="sky-kicker"></p>
+        <h3 id="sky-round"></h3>
+        <div id="sky-chapters" role="group" aria-label="Choose tide"></div>
+        <p id="sky-note" role="status"></p>
+        <p id="sky-help">
+          Tap or drag toward the gold ripple, or use A/D and ←/→. Pulse (F) just
+          before impact to widen your catch.
+        </p>
+        <div class="sky-choices">
+          <label id="slow-label"
+            ><input type="checkbox" id="sky-calm" /> Calm pace</label
+          >
+          <button class="primary" id="star-launch" autofocus>Cast off</button
+          ><button id="star-again" hidden>Replay</button>
+        </div>
+      </div>
+      <span id="star-landing" role="img" hidden></span
+      ><span id="sky-points" hidden></span>
+      <div id="sky-controls" hidden>
+        <button
+          id="skiff-left"
+          aria-label="Steer left"
+          aria-keyshortcuts="ArrowLeft A"
+        >
+          ◀
+        </button>
+        <button id="star-pulse" aria-keyshortcuts="Space F">Pulse</button>
+        <button
+          id="skiff-right"
+          aria-label="Steer right"
+          aria-keyshortcuts="ArrowRight D"
+        >
+          ▶
+        </button>
+      </div>
+    </dialog>
     <dialog
       id="arrival"
       aria-labelledby="arrival-title"
@@ -304,6 +404,47 @@
         <button id="end-arrival" autofocus>Back to dive</button>
       </div>
     </dialog>
+    <dialog
+      id="net-desk"
+      aria-labelledby="net-title"
+      aria-describedby="net-rule"
+    >
+      <div class="net-head">
+        <div>
+          <p class="over" id="net-place"></p>
+          <h2 id="net-title"></h2>
+        </div>
+        <span id="net-air"></span>
+        <button id="net-exit" autofocus>Back</button>
+      </div>
+      <div class="net-body">
+        <div class="loom">
+          <div id="net-anchors" aria-hidden="true"></div>
+          <svg
+            id="net-lines"
+            viewBox="0 0 600 200"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          ></svg>
+          <div id="net-floats" role="group" aria-label="Movable floats"></div>
+        </div>
+        <section class="net-guide">
+          <p id="net-counts"></p>
+          <p id="net-rule">
+            Swap two bottom floats to straighten the lines. Match each number to
+            the one above it.
+          </p>
+          <p id="net-tell" role="status"></p>
+          <div class="net-actions">
+            <button id="net-hint">Hint</button
+            ><button id="net-undo">Undo</button
+            ><button id="net-reset">Reset</button>
+          </div>
+          <button id="crew-pull" hidden>Use crew pull</button>
+          <button id="free-ray" hidden>Let go</button>
+        </section>
+      </div>
+    </dialog>
     <dialog id="album" aria-label="Afterglow photo album"></dialog>
     <dialog id="logbook" aria-labelledby="log-title">
       <div class="log-heading">
@@ -315,7 +456,7 @@
       </div>
       <div class="log-pages">
         <button id="log-map" aria-haspopup="dialog" aria-controls="chart">
-          Dive map · Whalesong
+          Dive map · Voyages
         </button>
         <button id="log-album" aria-haspopup="dialog" aria-controls="album">
           Photo album · Afterglow
@@ -339,6 +480,18 @@
           <h3>Lantern workshop</h3>
           <p id="equipment"></p>
           <button id="upgrade">Fit lens</button>
+          <section id="star-workshop">
+            <h3>Starfall · Skiff</h3>
+            <p id="star-access" class="fine"></p>
+            <button
+              id="skiff-launch"
+              aria-haspopup="dialog"
+              aria-controls="skiff"
+            >
+              Play Starfall
+            </button>
+            <div id="lamp-colors" role="group" aria-label="Lantern glow"></div>
+          </section>
           <h3>Crew &amp; navigation</h3>
           <p id="crew-status" class="fine"></p>
           <div class="actions">
@@ -391,8 +544,9 @@
           <p>
             Tap the compass label to face the objective. The gold action appears
             when you can take a request, recover a keepsake, or hand it in. Air
-            refills at the surface and in bubbling pockets. The carrier
-            delivers; the crew shares the reward.
+            refills at the surface and in bubbling pockets. Tap the air meter or
+            press H to find a refill without losing your route. Tap again to
+            cancel. The carrier delivers; the crew shares the reward.
           </p>
           <p>
             Click the water once to steer. W/S follow your view, A/D strafe.
@@ -432,16 +586,46 @@
           <p id="map-party"></p>
         </section>
         <section class="itinerary">
-          <p class="over" id="song-count"></p>
-          <h3>Whalesong</h3>
-          <p id="song-info"></p>
-          <div id="site-list"></div>
-          <button id="clear-route">Clear pin</button>
-          <section id="closet" hidden>
-            <h3>Pip’s colors</h3>
-            <div id="coats"></div>
-            <p id="next-coat"></p>
-          </section>
+          <div id="chart-switch" role="group" aria-label="Chart layer">
+            <button
+              id="song-tab"
+              aria-pressed="true"
+              aria-controls="call-sheet"
+            >
+              Whalesong
+            </button>
+            <button id="net-tab" aria-pressed="false" aria-controls="net-sheet">
+              Ghost Nets
+            </button>
+          </div>
+          <div id="net-sheet" hidden>
+            <p class="over" id="net-count"></p>
+            <h3>Kite ray nursery</h3>
+            <p id="net-info"></p>
+            <div id="net-routes"></div>
+            <button id="cancel-net" hidden>Clear rescue route</button>
+            <section id="ray-friends" hidden>
+              <h3>Swim together</h3>
+              <div
+                id="ray-buddies"
+                role="group"
+                aria-label="Kite ray companion"
+              ></div>
+              <p id="net-bonus"></p>
+            </section>
+          </div>
+          <div id="call-sheet">
+            <p class="over" id="song-count"></p>
+            <h3>Whalesong</h3>
+            <p id="song-info"></p>
+            <div id="site-list"></div>
+            <button id="clear-route">Clear pin</button>
+            <section id="closet" hidden>
+              <h3>Pip’s colors</h3>
+              <div id="coats"></div>
+              <p id="next-coat"></p>
+            </section>
+          </div>
           <p class="chart-foot">
             The dive continues on the map. Calls and companions stay in this
             browser.

@@ -1,3 +1,4 @@
+import { exposed } from "../game/duel.js";
 import * as T from "three";
 import { passengerPose } from "./passenger.js";
 import { trustRadius } from "../game/rescue.js";
@@ -186,9 +187,14 @@ export function makeStage(host) {
       ring.material = mat(b.hp > 0 ? classes[b.role].color : C.coral, true);
     }
     foot.position.set(p.x, 0.03, p.z);
-    mark.material = mat(p.guard > 0 ? C.cream : classes[p.role].color, true);
+    mark.material = mat(
+      p.riposte > 0 ? 0xff91c9 : p.guard > 0 ? C.cream : classes[p.role].color,
+      true,
+    );
     mark.position.set(p.x, 0.054, p.z);
-    mark.scale.setScalar(p.dash || p.guard || p.haste ? 1.3 : 1);
+    mark.scale.setScalar(
+      p.riposte > 0 ? 1.65 : p.dash || p.guard || p.haste ? 1.3 : 1,
+    );
     slash.visible = p.swing > 0.025 && p.swing < 0.252;
     slash.position.set(p.x, 0.43, p.z);
     slash.rotation.set(
@@ -201,8 +207,10 @@ export function makeStage(host) {
       clock.rotation.y = reduced ? 0 : t * 0.9;
       halo.scale.setScalar(reduced ? 1 : 0.95 + 0.09 * Math.sin(t * 3));
     }
+    const fighting = exposed(s);
     place.lamps.forEach(({ lamp, circle }, i) => {
-      const wanted = i === s.lit && s.note;
+      const wanted =
+        !fighting && !(s.duel && s.guardianDefeated) && i === s.lit && s.note;
       lamp.material = mat(
         i < s.lit ? C.mint : wanted ? C.gold : C.tile,
         i < s.lit || wanted,
@@ -252,7 +260,10 @@ export function makeStage(host) {
         o.material = mat(d.kind === "repair" ? C.mint : C.gold, true);
       }
     }
-    tram.visible = s.lit === stationFor(s.line).route.length;
+    tram.visible =
+      s.phase === "boarding" ||
+      s.phase === "won" ||
+      s.lit === stationFor(s.line).route.length;
     tram.position.set((1 - s.train) ** 2 * 20, 0.06, -6.37);
     const pose = passengerPose(s);
     passenger.g.visible = !!pose;

@@ -8,46 +8,35 @@
   const bar=(id,value)=>{$(id).style.transform=`scaleX(${Math.max(0,Math.min(1,value))})`;};
   const cap=str=>str[0].toUpperCase()+str.slice(1);
   function tile(el,index,cols=3,rows=2){
+    if(el.classList.contains('monster')){
+      el.classList.toggle('overseas',index>=6);index%=6;
+    }
     if(el.dataset.pose===String(index))return;
     el.dataset.pose=index;
     el.style.setProperty('--x',`${(index%cols)*100/(cols-1)}%`);
     el.style.setProperty('--y',`${Math.floor(index/cols)*100/(rows-1)}%`);
   }
-  function icon(el,id,role){el.classList.toggle('dresser',role==='dresser');tile(el,id,4,4);}
+  function icon(el,id,role){el.classList.toggle('dresser',role==='dresser');el.classList.toggle('crafts',role==='wood');tile(el,id,4,4);}
   document.querySelectorAll('[data-i]').forEach(el=>icon(el,+el.dataset.i));
   for(let i=0;i<22;i++){
     const spark=document.createElement('i');
     spark.style.cssText=`left:${i*53%98}%;top:${17+i*13%67}%;animation-delay:-${i*7%41/10}s;animation-duration:${4+i%5}s`;
     $('motes').append(spark);
   }
-  const key='whisk-and-wyrm:v2:', old='whisk-and-wyrm:v1';
-  let store=true, home=true, sound=false, speed=1, clock=0, hitUntil=0, last=Date.now(), saved=last;
+  const slots=shopSlots(g,()=>localStorage);
+  let home=true, sound=false, speed=1, clock=0, hitUntil=0, last=Date.now(), saved=last;
   let lastView='', lastPhase='', lastStats='', hiddenAt=null;
-  const cache=new Map();
-  function read(k){try{return localStorage.getItem(k);}catch{store=false;return null;}}
-  function write(k,v){try{localStorage.setItem(k,v);}catch{store=false;}}
-  function load(role){
-    const encoded=read(key+role), cached=cache.get(role);
-    if(cached&&(!store||cached.encoded===encoded))return cached.state;
-    const state=g.restore(encoded??(role==='baker'?read(old):null),role);
-    const slot={encoded,state:state.role===role?state:g.fresh(role)};
-    cache.set(role,slot);return slot.state;
-  }
-  let s=load(read(key+'selected')==='dresser'?'dresser':'baker');
-  speed=(read(key+'speed')??read(old+':speed'))==='2'?2:1;
-  sound=(read(key+'sound')??read(old+':sound'))==='true';fx.setSound(sound);
+  const roles=g.roles;
+  const selected=slots.preference('selected');
+  let s=slots.load(roles.includes(selected)?selected:'baker');
+  speed=slots.preference('speed')==='2'?2:1;
+  sound=slots.preference('sound')==='true';fx.setSound(sound);
   function save(){
     saved=Date.now();
-    const slot=cache.get(s.role);
-    // A suspended tab must not roll back a newer tab's shift on return or unload.
-    if(store&&read(key+s.role)!==slot.encoded){
-      home=true;fx.reset();s=load(s.role);lastView='';
-      if(panel.open)panel.close();stage.classList.remove('paused');
-      render();text('tip','A newer shift was loaded from another tab.');return false;
-    }
-    const raw=JSON.stringify(s);
-    if(slot.encoded!==raw){write(key+s.role,raw);slot.encoded=raw;slot.state=s;}
-    return true;
+    if(slots.save(s))return true;
+    home=true;fx.reset();s=slots.load(s.role);lastView='';hiddenAt=null;
+    if(panel.open)panel.close();stage.classList.remove('paused');
+    render();text('tip',slots.warning(s)||'A newer shift was loaded from another tab.');return false;
   }
   function homeView(){
     const role=g.craft(s),started=s.baked||s.progress;
@@ -55,26 +44,29 @@
       button.setAttribute('aria-pressed',String(button.dataset.arg===s.role));
     }
     $('play').querySelector('span').textContent=started?'Resume':'Play';
+    tile($('commons').firstElementChild,Math.max(0,g.target(s)));
     const tip=started?`${role.name} · Lv ${g.rank(s.xp).level} · Stage ${s.level}`:'Choose a shop · Your shift runs itself';
-    text('tip',store?tip:'Storage unavailable · session only');
+    text('tip',slots.warning(s)||tip);
   }
   function milestone(scene,b){
     const c=g.craft(s),won=scene==='won',lost=scene==='lost';
     const title=won?`${b.name} defeated!`:lost?'Regrouping…':`${b.name} arrives!`;
-    const copy=won?(s.wins<=g.allies.length?`${g.allies[b.id][0]} joined! ${g.allies[b.id][1]}`:`${g.total(s.bag)} goods delivered to the village.`):
+    const copy=won?(s.stamps[b.id]===1?`${g.allies[b.id][0]} unlocked · ${g.allies[s.ally][0]} equipped`:`${g.total(s.bag)} goods delivered to ${g.port(s).name}.`):
       lost?'Stock restored. Rally strengthens your next try.':`${c.goods[b.weak].name} deals double damage.`;
+    const onward=g.port({route:g.next(s)});
+    const ship=won&&onward!==g.port(s)?`<b class="crossing">${ledger.sprite('souvenir',0)} Next stop: ${onward.name}</b>`:'';
     const symbol=won?ledger.sprite('monster',b.id):lost?ledger.sprite('prop',2):ledger.icon(b.weak+8,s.role);
-    $('milestone').innerHTML=`${symbol}<div><small>${won?'Victory · +50 XP · +40 gear XP':lost?'Rally · retry':'Night raid · stage '+s.level}</small><h2>${title}</h2><p>${copy}</p></div>
+    $('milestone').innerHTML=`${symbol}<div><small>${won?'Victory · +50 XP · +40 gear XP':lost?'Rally · retry':'Night raid · stage '+s.level}</small><h2>${title}</h2><p>${copy}</p>${ship}</div>
       <div class="count"><small>${won?'Next day':lost?'Retry':'Auto start'}</small><b id="wait"></b></div>`;
   }
   function ticket(w,b){
     const {job}=w,v=job.visit,c=g.craft(s), clerk=g.residents[v.guest];
     text('order-label',`Order ${job.slot+1}/9 · ${v.title}`);
     text('recipe',`${job.name} ×${g.countFor(s,job)}`);
-    text('pay',`+${v.xp} XP`);text('training',`+${v.tools} tool XP`);
+    text('pay',`+${v.xp+(g.built(s,1)?2:0)} XP`);text('training',`+${v.tools+(s.ally===8?3:0)} tool XP`);
     text('guest-name',clerk.name);
     text('dialogue',job.slot===8?`${b.name} is at the gate!`:s.friends[v.guest]===3?clerk.greeting:v.line);
-    tile($('visitor'),v.guest);tile($('desk'),s.role==='baker'?0:1);
+    tile($('visitor'),v.guest);tile($('desk'),s.role==='dresser'?1:0);
     icon($('product'),job.id+8,s.role);
     $('needs').innerHTML=Object.keys(job.needs).map(k=>`<div class="need" id="need-${k}">
       ${ledger.icon(c.supplies.indexOf(k),s.role)}<span>${cap(k)}</span><b id="qty-${k}"></b></div>`).join('');
@@ -86,21 +78,25 @@
     }
   }
   function drawScene(scene){
-    fx.reset();lastPhase='';lastStats='';
+    fx.reset(!home);lastPhase='';lastStats='';
     const arena=!['home','work'].includes(scene), raid=scene==='fight', win=scene==='won';
     stage.dataset.scene=scene;stage.dataset.role=s.role;stage.classList.toggle('arena',arena);
     show('lobby',home);show('shift',!home);
+    stage.dataset.port=home?'title':g.port(s).key;
     if(home){stage.dataset.time='Morning';homeView();return;}
-    const level=win?s.level-1:s.level,day=g.chapter(level)+1,b=g.boss(level),w=arena?null:g.work(s);
+    const level=win?s.level-1:s.level,day=g.chapter(level)+1,b=g.boss(s),w=arena?null:g.work(s);
     const time=arena?'Night':w.job.visit.time;
     stage.dataset.time=time;stage.dataset.road=day%2?'street':'hill';
     stage.dataset.event='';stage.dataset.phase='';
-    $('maker').className='actor '+(s.role==='baker'?'pippa':'mina');
+    $('maker').className='actor '+g.craft(s).name.toLowerCase();
     $('face').className=$('maker').className;tile($('face'),0);
     tile($('forecast'),b.id);tile($('monster'),b.id);tile($('echo').firstElementChild,b.id);
     show('ally',s.ally>=0);if(s.ally>=0)tile($('ally').firstElementChild,s.ally);
     text('day',`Day ${day} · ${time}`);
     $('steps').innerHTML=Array.from({length:9},(_,i)=>`<i class="${i<(level-1)%10?'lit':''}"></i>`).join('');
+    show('mail',!arena);
+    text('location',g.port(s).name);
+    text('seals',`${g.mail[s.mail][0]} · ${g.seals(s)}/3`);
     show('task',!arena);show('speech',!arena);show('health',raid);show('combat',raid);
     show('milestone',arena&&!raid);show('warning',false);show('shield',false);show('echo',false);
     if(!arena)ticket(w,b);
@@ -138,7 +134,7 @@
     if(step===3)text('dialogue',w.job.slot===8?'Run!':w.job.slot===3?'Fair and square!':'Thank you, '+c.name+'!');
   }
   function drawFight(){
-    const f=s.fight, b=g.boss(s.level), hp=g.bonuses(s).health, c=g.craft(s);
+    const f=s.fight, b=g.boss(s), hp=g.bonuses(s).health, c=g.craft(s);
     const phase=f.echo?'echo':String(f.phase);
     if(lastPhase!==phase){
       lastPhase=stage.dataset.phase=phase;
@@ -153,7 +149,7 @@
     text('charge',f.shield?'Shield up':f.charge===3?'Burst ready':`${f.charge}/3 throws`);
     bar('charge-fill',f.charge/3);
     show('warning',f.attack<=1400||f.echo>0);
-    text('warning',f.attack<=1400?`${f.phase===3?b.ultimate:b.move} · ${Math.ceil(f.attack/100)/10}s`:'Echo intercepting!');
+    text('warning',f.attack<=1400?`${f.phase===3?b.ultimate:b.move} · ${Math.ceil(f.attack/(100*speed))/10}s`:'Echo intercepting!');
     show('shield',!!f.shield);
   }
   function render(){
@@ -161,7 +157,7 @@
     if(lastView!==view){lastView=view;drawScene(scene);}
     const cycle=Math.floor(clock/265);
     if(home){
-      for(const role of ['baker','dresser'])tile($(role+'-art'),!reduced.matches&&s.role===role?[0,1,2,1,0,0,3,3,3,3,0,0][cycle%12]:0);
+      for(const role of roles)tile($(role+'-art'),!reduced.matches&&s.role===role?[0,1,2,1,0,0,3,3,3,3,0,0][cycle%12]:0);
       return;
     }
     stats();
@@ -171,39 +167,53 @@
   }
   function openPanel(title,html,back=true){
     const active=document.activeElement, same=panel.open&&$('panel-title').textContent===title;
-    const top=same?panel.scrollTop:0;
+    const top=same?pages.scrollTop:0;
     const id=active?.dataset.cmd, arg=active?.dataset.arg;
     stage.classList.add('paused');text('panel-title',title);
     pages.innerHTML=html+(back?ledger.button('close',home?'Back':'Resume','chunk primary'):'');
     if(!panel.open)panel.showModal();
     const focus=same&&[...pages.querySelectorAll('button')].find(b=>b.dataset.cmd===id&&b.dataset.arg===arg&&!b.disabled);
-    (focus||$('close')).focus({preventScroll:true});panel.scrollTop=top;
+    (focus||$('close')).focus({preventScroll:true});pages.scrollTop=top;
   }
   function closePanel(){
     panel.close();stage.classList.remove('paused');last=Date.now();
   }
-  function menu(){openPanel('Menu',ledger.menu(s,home,speed,sound,store));}
-  function journal(tab){openPanel('Journal',ledger.journal(s,tab));}
+  function commonsBoard(index){openPanel('Village',ledger.commonsBoard(s,index));}
+  function menu(){openPanel('Menu',ledger.menu(s,home,speed,sound,slots.warning(s)));}
+  function journal(tab,idx){openPanel('Journal',ledger.journal(s,tab,idx));}
   function inventory(tab){openPanel('Inventory',ledger.inventory(s,tab));}
   function command(cmd,arg){
-    if(!save())return;
+    if(!home&&!panel.open&&!document.hidden&&!settle(Date.now()))return;
+    if(cmd!=='choose'&&!save())return;
     fx.tone(395);
     switch(cmd){
       case 'choose':
-        if(home&&['baker','dresser'].includes(arg)){s=load(arg);write(key+'selected',arg);lastView='';}
+        if(home&&roles.includes(arg)){s=slots.load(arg);slots.setting('selected',arg);lastView='';}
         break;
       case 'play':home=false;last=Date.now();break;
       case 'home':home=true;closePanel();break;
       case 'menu':menu();break;
       case 'close':closePanel();break;
       case 'guide':openPanel('Field guide',ledger.guide(s),false);break;
-      case 'speed':speed=3-speed;write(key+'speed',String(speed));if(panel.open)menu();break;
-      case 'sound':sound=!sound;fx.setSound(sound);fx.tone(660);write(key+'sound',String(sound));menu();break;
+      case 'speed':speed=3-speed;slots.setting('speed',String(speed));if(panel.open)menu();break;
+      case 'sound':sound=!sound;fx.setSound(sound);fx.tone(660);slots.setting('sound',String(sound));menu();break;
       case 'fullscreen':{
         const promise=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
         promise.catch(()=>openPanel('Display','<p>Fullscreen unavailable here.</p>'));break;
       }
       case 'journal':journal(arg||'gear');break;
+      case 'commons':commonsBoard();break;
+      case 'history':openPanel('Shift log',ledger.history(s));break;
+      case 'regulars':openPanel('Neighbors',ledger.village(s)+ledger.button('commons','Back to village'));break;
+      case 'lot':commonsBoard(Number(arg));break;
+      case 'focus':if(g.focus(s,Number(arg)))commonsBoard();break;
+      case 'pin':journal('atlas',Number(arg));break;
+      case 'book':if(g.book(s,Number(arg)))journal('atlas',s.booking<0?undefined:s.booking);break;
+      case 'mailbox':openPanel('Courier',ledger.mailbox(s));break;
+      case 'mail':if(g.chooseMail(s,arg)){
+        text('seals',`${g.mail[s.mail][0]} · ${g.seals(s)}/3`);
+        openPanel('Courier',ledger.mailbox(s));
+      }break;
       case 'inventory':inventory(arg||'stock');break;
       case 'equip':{
         const n=Number(arg);
@@ -214,7 +224,7 @@
         s.perk=arg;lastView='';journal('gear');
       }break;
       case 'ally':if(g.befriend(s,Number(arg))){lastView='';journal('allies');}break;
-      case 'reset':openPanel('Start over?',`<p>Erase ${g.craft(s).name}’s orders, XP, equipment progress and allies? Your other shop stays safe.</p>`+
+      case 'reset':openPanel('Start over?',`<p>Erase ${g.craft(s).name}’s orders, XP, buildings and allies? Your other shop stays safe.</p>`+
         ledger.button('menu','Keep my save','chunk primary')+ledger.button('erase','Erase this shop','danger'),false);break;
       case 'erase':s=g.fresh(s.role);home=true;lastView='';closePanel();break;
     }
@@ -227,7 +237,7 @@
   panel.addEventListener('cancel',e=>{e.preventDefault();command('close');});
   document.addEventListener('keydown',e=>{
     if(e.repeat||e.altKey||e.ctrlKey||e.metaKey||panel.open)return;
-    if(e.key==='Escape')command('menu');
+    if(e.key==='Escape'){e.preventDefault();command('menu');}
     if(e.key.toLowerCase()==='i')command('inventory');
     if(e.key.toLowerCase()==='j')command('journal');
     if(e.key===' '&&e.target===document.body){e.preventDefault();command(home?'play':'menu');}
@@ -237,24 +247,33 @@
     const before=g.rank(s.xp).level,oldMode=s.mode;
     const e=g.advance(s,dt,speed);
     if(e?.type==='throw'||e?.type==='burst')hitUntil=clock+310;
-    if(s.mode!==oldMode||e?.type==='bake'||Date.now()-saved>=1500){if(!save())return;}
+    if(s.mode!==oldMode||e?.type==='bake'||Date.now()-saved>=1500){if(!save())return false;}
     render();
     if(e&&!quiet)fx.effect(s,e,before);
+    return true;
+  }
+  // Flush the visible tail using the OLD speed before a command, pause or hide.
+  function settle(now){
+    const dt=Math.max(0,now-last);last=now;
+    if(home||panel.open||!dt)return true;
+    clock+=dt;
+    return advance(dt,true);
   }
   // Only this running page owns time. Never write an offline timestamp to a save.
   document.addEventListener('visibilitychange',()=>{
     const now=Date.now();
     if(document.hidden){
-      hiddenAt=!home&&!panel.open?now:null;save();fx.reset();
+      if(hiddenAt===null){settle(now);hiddenAt=!home&&!panel.open?now:null;}
+      save();fx.reset();
     }else if(hiddenAt!==null&&!home&&!panel.open){
       const baked=s.baked,wins=s.wins,dt=now-hiddenAt;hiddenAt=null;
       if(!save()){last=now;return;}
       advance(dt,true);save();
-      if(dt>4000)fx.note(`${dt>g.MAX_GAP?'8h limit':'While away'} · ${s.baked-baked} orders · ${s.wins-wins} raids`,3200);
+      if(dt>4000)fx.note(`${dt>g.MAX_GAP?'8h limit':'While away'} · ${s.baked-baked} orders · ${s.wins-wins} raids`,3200,true);
     }
     last=now;
   });
-  window.addEventListener('pagehide',()=>{hiddenAt=null;save();});
+  window.addEventListener('pagehide',()=>{if(hiddenAt===null&&!document.hidden)settle(Date.now());hiddenAt=null;save();});
   window.addEventListener('pageshow',()=>{last=Date.now();});
   function tick(){
     const now=Date.now(),dt=now-last;

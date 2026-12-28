@@ -1,5 +1,6 @@
 import { newShift, newCrew } from "./shift.js";
 import { nextLine, stationFor } from "./station.js";
+import { openDuel } from "./duel.js";
 import { equip } from "./loadout.js";
 
 // Ticket IDs are the only input. Itineraries, connections and luggage come from here.
@@ -17,6 +18,14 @@ export const tours = {
     paint: "Jade Ribbon",
     body: 0x259e86,
     roof: 0x114d59,
+  },
+  curtain: {
+    name: "Curtain Call",
+    duel: true,
+    stops: ["pier", "crown", "theatre"],
+    paint: "Velvet Rose",
+    body: 0xc62651,
+    roof: 0x532243,
   },
   star: {
     name: "Starfall Express",
@@ -41,7 +50,10 @@ export function depart({ line, role, rule, tour, seats }) {
 }
 function board(line, rule, role, seats, trip) {
   const s = seats ? newCrew(line, seats, rule) : newShift({ line, role, rule });
-  if (trip) s.trip = trip;
+  if (trip) {
+    s.trip = trip;
+    if (tours[trip.id].duel) openDuel(s);
+  }
   return s;
 }
 export function destination(s) {

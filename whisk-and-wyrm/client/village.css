@@ -1,0 +1,45 @@
+/* Clockwork Village: a third shop and its working miniature town. */
+.actor.rowan{background-image:url('@@rowan.png@@')}
+.icon.crafts{background-image:url('@@crafts.png@@')}
+#stage[data-role=wood][data-port=home] #shop,#stage[data-role=wood][data-port=title] #shop{background-image:url('@@loft.webp@@')}
+.building{display:inline-block;flex:none;width:2.35em;aspect-ratio:1;image-rendering:pixelated;background:url('@@buildings.png@@') var(--x,0%) var(--y,0%)/300% 200% no-repeat}
+#commons{position:absolute;right:var(--inset);top:var(--top);z-index:3;display:flex;align-items:center;gap:.42em;padding:.34em .72em .46em;font-size:clamp(16px,2.35vmin,30px);line-height:1.07}
+.choose{gap:min(1.6vw,3vmin)}.choose button{width:min(29vw,36dvh)}.choose .wood{min-width:min(24vw,25dvh)}
+#effects .owl{width:clamp(42px,11vmin,114px);animation:glide .56s ease-in-out both;filter:drop-shadow(-4px 4px 1px #ffad3eab)}
+@keyframes glide{0%{translate:0 3vh;rotate:-17deg}55%{translate:23vw -13vh;rotate:-5deg}90%{translate:43vw -1vh;rotate:22deg}100%{translate:46vw 0;opacity:0}}
+#pages .district-title,#pages .plan{display:flex;justify-content:space-between;align-items:center;gap:9px}
+#pages .district-title b{font:700 1.45em/1 Pixel,monospace}
+#pages .district-title small{text-align:right;letter-spacing:.04em}
+#pages .plan p{color:#34614a;font-size:.92em}
+#pages .plan button{flex:none}
+#pages .lots{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);height:clamp(170px,min(45vw,33dvh),320px);width:100%;padding:2% 5%;row-gap:6px;background:url('@@commons.webp@@') center/cover;border:3px solid var(--ink);image-rendering:pixelated}
+.lot{display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;align-items:end;min-width:0;position:relative;filter:drop-shadow(0 3px #29152954)}
+.lot .building{height:100%;width:auto;max-width:98%;min-height:0;transition:scale .15s steps(3);transform-origin:bottom;filter:drop-shadow(0 2px #52293a55)}
+.lot.planned .building{filter:saturate(.14) brightness(.6);opacity:.72}
+.lot.in-progress .building{filter:sepia(.8) drop-shadow(0 0 5px #ffe68f)}
+.lot span{background:#341d30ef;color:#ffefc1;max-width:100%;font:900 clamp(11px,1.55vmin,17px)/1.25 Nunito,sans-serif;padding:.16em .44em;letter-spacing:0;border:1px solid #381e2a;white-space:nowrap;border-radius:3px}
+.lot[aria-pressed=true] span{background:#ffda77;color:var(--ink);outline:2px solid #fff8ca}
+.lot[aria-pressed=true] .building{scale:1.02;filter:drop-shadow(2px 0 #ffe282) drop-shadow(-2px 0 #ffe282) drop-shadow(0 -2px #ffe282)}
+.complete,.receipt strong{color:var(--moss)}
+#pages .receipt{display:flex;gap:1em;align-items:center;padding:.46em 0;border-bottom:2px dashed #cf965d;font-size:.96em}
+.receipt .monster{width:3.45em}.receipt b{font:700 1.23em Pixel,monospace}.receipt p{color:#613146;font-size:.88em}
+#pages>[data-cmd=book],#pages .tabs{scroll-margin-bottom:.7em}
+@media(orientation:portrait){
+ #commons{font-size:clamp(14px,3.7vw,21px);padding:.2em .48em;top:max(1.1dvh,env(safe-area-inset-top))}#commons .building{width:1.8em}
+ .choose{bottom:27%;gap:.4vw}.choose button{width:32vw}.choose .wood{min-width:0;width:97%;font-size:clamp(17px,4.65vw,36px);padding:.43em .12em .51em}
+ .choose small{font-size:clamp(10px,2.62vw,19px);letter-spacing:0}
+ .choose [aria-pressed=true] .wood::before{left:50%;top:-.18em;transform:translate(-50%,-100%) rotate(90deg);color:#ffdb58;text-shadow:0 2px var(--ink);font-size:.74em}
+ .choose [aria-pressed=true] .actor{translate:0 -.8em;scale:1}
+ .mast{top:max(10%,calc(env(safe-area-inset-top) + 60px))}
+ #pages .lots{height:clamp(174px,min(54vw,32dvh),320px);padding:2%}
+ .lot span{font-size:clamp(10px,2.9vw,16px);padding:.12em .23em}
+ #pages .district-title b{font-size:1.26em}
+ #pages .district-title small{font-size:.74em}
+}
+@media(orientation:landscape) and (max-height:600px){
+ #commons{font-size:clamp(13px,3.3dvh,17px);padding:.2em .48em;gap:.28em}
+ .choose .wood{min-width:32dvh}#pages .lots{height:clamp(155px,53dvh,260px)}
+ .lot span{font-size:11px}.lot .building{max-height:19dvh}
+}
+@media(orientation:landscape) and (max-aspect-ratio:13/10){#chart,#commons{font-size:1.68vw}h1{font-size:9vw}}
+@media(max-height:535px) and (orientation:portrait){.mast{top:14%}h1{font-size:9dvh}.choose{bottom:27%}.choose .actor{width:24dvh}}

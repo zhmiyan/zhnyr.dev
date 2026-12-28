@@ -1,6 +1,6 @@
 // Real controls and room positions. Never seed an album or write to a socket.
 import assert from "node:assert/strict";
-import { mkdir, stat, writeFile } from "node:fs/promises";
+import { mkdir, stat, writeFile, readFile } from "node:fs/promises";
 import { chromium } from "playwright";
 import { subjects } from "../shared/afterglow.js";
 import { dist } from "../shared/world.js";
@@ -138,6 +138,24 @@ async function pulse(p) {
     throw e;
   }
 }
+async function original(p, id) {
+  const raw = await p.evaluate(
+    (key) =>
+      JSON.parse(
+        localStorage.getItem("lantern-divers/afterglow-v1/" + key),
+      ).image.split(",")[1],
+    id,
+  );
+  const waitForFile = p.waitForEvent("download");
+  await p.locator("#album .ag-original").click();
+  const file = await waitForFile;
+  assert.equal(file.suggestedFilename(), `afterglow-${id}-original.jpg`);
+  assert.ok(
+    (await readFile(await file.path())).equals(Buffer.from(raw, "base64")),
+    "unedited JPEG bytes",
+  );
+  return raw;
+}
 async function solo() {
   const p = await player(
     out ? { width: 1060, height: 690 } : { width: 740, height: 490 },
@@ -163,6 +181,39 @@ async function solo() {
       assert.equal((await plate(p, a.id)).stars, 2);
       await p.locator("#open-album").click();
       await p.locator("#album[open]").waitFor();
+      const raw = await original(p, a.id);
+      const protect = p.locator("#album .ag-protect");
+      await protect.click();
+      assert.equal(await protect.getAttribute("aria-pressed"), "true");
+      // A tie at wide angle must become a postcard, without replacing
+      // the original close-up. A later three-star shot can still improve it.
+      await p.locator(`[data-track-photo="${a.id}"]`).click();
+      await shutter(p, 2).waitFor();
+      await wait(520);
+      await p.keyboard.press("e");
+      await p.locator("#next-print").filter({ hasText: "Best kept" }).waitFor();
+      const preserved = await p.evaluate(
+        ([id, raw]) => {
+          const saved = (key) =>
+            JSON.parse(
+              localStorage.getItem("lantern-divers/afterglow-v1/" + key),
+            );
+          return (
+            saved(id).protected &&
+            saved(id).image.endsWith(raw) &&
+            saved("postcard").image === document.getElementById("proof").src &&
+            !saved("postcard").image.endsWith(raw)
+          );
+        },
+        [a.id, raw],
+      );
+      assert.ok(
+        preserved,
+        "protected original survives, tied retake rolls to the postcard",
+      );
+      await p.keyboard.press("b");
+      await p.locator(`[data-photo="${a.id}"]`).click();
+      assert.equal(await protect.getAttribute("aria-pressed"), "true");
       await p.locator(`[data-track-photo="${a.id}"]`).click();
       await p.locator("#waypoint").filter({ hasText: a.name }).waitFor();
       await p.keyboard.press("z");
@@ -213,6 +264,7 @@ async function solo() {
     .first()
     .click();
   const download = await dl;
+  assert.equal(download.suggestedFilename(), "afterglow-dragon.jpg");
   assert.ok((await stat(await download.path())).size > 5000);
   if (out) await download.saveAs(`${out}/${download.suggestedFilename()}`);
   await p.keyboard.press("Escape");
@@ -255,7 +307,7 @@ async function solo() {
   assert.equal(rooms.get(p).quest, "tideglass/bell");
   assert.equal(rooms.get(p).profile.pearls, 0);
   console.log(
-    "Afterglow: postcard, zoom, retake, four three-star frames, rare reveal, export, wake and saved album; original requests intact.",
+    "Afterglow: exact JPEG, protected tie, postcard, zoom, retake, four three-star frames, rare reveal, export, wake and saved album; original requests intact.",
   );
 }
 async function crew() {
@@ -332,6 +384,9 @@ async function crew() {
   await controls(phone, true);
   await phone.locator("#open-album").tap();
   await phone.locator("#album[open]").waitFor();
+  await phone.locator("#album .ag-protect").tap();
+  assert.equal((await plate(phone, "puffer")).protected, true);
+  await original(phone, "puffer");
   await capture(phone, "phone-photo");
   await buddy.close();
   await phone.keyboard.press("Escape");

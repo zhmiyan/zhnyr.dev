@@ -149,7 +149,7 @@ function valid(plate, a) {
 }
 export function darkroom(store) {
   const shots = new Map(),
-    unsaved = new Set();
+    unsaved = new Map();
   const rareUnlocked = () =>
     subjects.every((a) => a === rare || shots.has(a.id));
   const complete = () => rareUnlocked() && shots.has(rare.id);
@@ -159,16 +159,68 @@ export function darkroom(store) {
       store.setItem(prefix + id, text);
       unsaved.delete(id);
     } catch {
-      unsaved.add(id);
+      // Remember which print was on disk before the first failed edit.
+      if (!unsaved.has(id)) unsaved.set(id, shots.get(id)?.image);
     }
   }
+  function print(a, plate) {
+    return {
+      id: a.id,
+      name: a.name,
+      depth: plate.depth,
+      lit: !!plate.lit,
+      crew: !!plate.crew,
+      stars: a.id === "postcard" ? 0 : plate.stars,
+      image: plate.image,
+    };
+  }
+  function put(shot) {
+    save(shot.id, JSON.stringify(shot));
+    shots.set(shot.id, shot);
+  }
+  // The album receives the live Map, not the whole darkroom. Keep its edit
+  // alongside the photos so it uses the same storage and quota fallback.
+  Object.defineProperty(shots, "protect", {
+    value(id, enabled) {
+      const a = subjects.find((item) => item.id === id),
+        seen = shots.get(id);
+      if (!a || !seen || typeof enabled !== "boolean") return null;
+      // An open album may predate a retake in another tab.
+      restore(a);
+      const shot = shots.get(id);
+      if (!shot || shot.image !== seen.image || shot.stars !== seen.stars)
+        return null;
+      const next = { ...shot };
+      if (enabled) next.protected = true;
+      else delete next.protected;
+      put(next);
+      return { temporary: unsaved.size > 0 };
+    },
+  });
   function restore(a) {
-    if (unsaved.has(a.id)) return;
+    const pending = unsaved.has(a.id) && shots.get(a.id);
+    let shot;
     try {
-      const shot = JSON.parse(store.getItem(prefix + a.id) || "null");
-      if (valid(shot, a)) shots.set(a.id, { ...shot, name: a.name });
-      else shots.delete(a.id);
-    } catch {} // Storage may be disabled or contain an incomplete record.
+      shot = JSON.parse(store.getItem(prefix + a.id) || "null");
+    } catch (e) {
+      // Discard broken JSON, but keep our copy if access was denied.
+      if (!(e instanceof SyntaxError)) return;
+    }
+    if (!valid(shot, a)) {
+      if (!pending) shots.delete(a.id);
+      return;
+    }
+    // Don't undo a local edit on refresh, or overwrite another tab's retake.
+    if (
+      pending &&
+      (pending.stars > shot.stars ||
+        (pending.stars === shot.stars && unsaved.get(a.id) === shot.image))
+    )
+      return;
+    unsaved.delete(a.id);
+    const photo = print(a, shot);
+    if (photo.stars && shot.protected === true) photo.protected = true;
+    shots.set(a.id, photo);
   }
   function refresh() {
     for (const a of slots) restore(a);
@@ -208,18 +260,13 @@ export function darkroom(store) {
       if (!a || !valid(plate, a) || (a === rare && !rareUnlocked()))
         return null;
       restore(a);
-      if (shots.get(a.id)?.stars > plate.stars) a = slots.at(-1);
-      const shot = {
-        id: a.id,
-        name: a.name,
-        depth: plate.depth,
-        lit: !!plate.lit,
-        crew: !!plate.crew,
-        stars: a.id === "postcard" ? 0 : plate.stars,
-        image: plate.image,
-      };
-      shots.set(a.id, shot);
-      save(a.id, JSON.stringify(shot));
+      const best = shots.get(a.id);
+      if (
+        best?.stars > plate.stars ||
+        (best?.protected === true && best.stars === plate.stars)
+      )
+        a = slots.at(-1);
+      put(print(a, plate));
       return a.id;
     },
   };

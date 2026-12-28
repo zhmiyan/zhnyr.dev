@@ -50,6 +50,11 @@ export function validate({
       id,
     );
     assert.ok(["target", "self", undefined].includes(move.at), id);
+    if (move.lock !== undefined)
+      assert.ok(
+        move.shape === "disc" && positive(move.lock) && move.lock < move.windup,
+        `${id}: the spotlight needs time to follow and lock`,
+      );
     if (move.inner !== undefined)
       assert.ok(
         move.shape === "disc" &&
@@ -77,7 +82,7 @@ export function validate({
   for (const [id, skill] of Object.entries(skills)) {
     link(effects, skill.effect, id);
     assert.ok(positive(skill.cooldown) && positive(skill.radius), id);
-    if (["stun", "shield", "sprint"].includes(skill.effect))
+    if (["stun", "shield", "sprint", "parry"].includes(skill.effect))
       assert.ok(positive(skill.duration), id);
     if (skill.effect === "heal")
       assert.ok(positive(skill.amount) && Number.isInteger(skill.amount), id);
@@ -176,6 +181,13 @@ export function validate({
     );
     for (const stop of tour.stops) {
       link(lines, stop, id);
+      if (tour.duel) {
+        const l = lines[stop];
+        assert.ok(
+          l.guardian && species[l.guardian.kind].hp >= 2 && l.route.length > 2,
+          `${id}: ${stop} needs a guardian and at least three bells`,
+        );
+      }
       assert.ok(lines[stop].stray, `${id}: ${stop} needs a passenger`);
     }
   }

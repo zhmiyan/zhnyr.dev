@@ -1,3 +1,4 @@
+import { masks, guardian } from "../game/duel.js";
 import { depart, onward, destination, tours, parFor } from "../game/express.js";
 import { pathFor, receipt, paintPreview } from "./board.js";
 import { mountShelves } from "./kiosk.js";
@@ -69,13 +70,22 @@ const selectedTour = () => ($("tour").hidden ? "" : $("tour").value);
 function service(id) {
   show("line", !id);
   show("tour", !!id);
-  $("service").setAttribute("aria-pressed", String(!!id));
+  const rush = !!tours[id]?.duel;
+  for (const key of ["local", "service", "rush"])
+    $(key).setAttribute(
+      "aria-pressed",
+      String(key === (!id ? "local" : rush ? "rush" : "service")),
+    );
   if (id) $("tour").value = id;
-  set("service", id ? "← Local" : "★ Express");
+  set("trip-label", !id ? "Station" : rush ? "Boss ticket" : "Ticket");
+  $("trip-label").htmlFor = id ? "tour" : "line";
   lineLabel();
 }
-$("service").onclick = () => service(selectedTour() ? "" : $("tour").value);
-$("tour").onchange = lineLabel;
+$("local").onclick = () => service("");
+$("service").onclick = () =>
+  service(tours[$("tour").value].duel ? "milk" : $("tour").value);
+$("rush").onclick = () => service("curtain");
+$("tour").onchange = () => service($("tour").value);
 for (const rule of Object.values(rules))
   $("rule").add(new Option(`${rule.name} · ×${rule.score}`, rule.id));
 function ruleLabel() {
@@ -114,6 +124,13 @@ function lineLabel() {
 function serviceStory() {
   const tour = tours[selectedTour()];
   set("subtitle", tour ? tour.name : "The last tram");
+  if (tour?.duel) {
+    set(
+      "story",
+      `Ring a bell to break each mask. Hold Swing to strike the guardian. Win three duels for ${tour.paint} paint.`,
+    );
+    return;
+  }
   set(
     "story",
     tour
@@ -156,7 +173,7 @@ const active = () => mode === "play";
 function instructions() {
   return touch
     ? "Move with the stick. Tap Dash, hold Swing or tap your skill."
-    : "WASD / arrows move · Space / Shift dash · Hold J or click to swing · E skill";
+    : "WASD / arrows move · Space dash · Hold J to swing · E skill";
 }
 function enableTouch() {
   touch = true;
@@ -230,10 +247,10 @@ const titleCopy = {
     "Shelf numbers show how many tools you can afford.",
   ],
   menu: [
-    "STARFALL EXPRESS · NIGHT LINE",
+    "CURTAIN CALL · NIGHT LINE",
     "Afterbell",
     "The last tram",
-    "Dash through gold rings, then take notes to bells. Try ★ Express to carry gear across three stops.",
+    "Dash through gold rings. Take each note to the marked bell to call the last tram.",
   ],
   paused: [
     "OFF DUTY FOR A MOMENT",
@@ -370,6 +387,23 @@ function sheet(m) {
         : "Stars: finish · all three cats · beat the combined time.",
     );
   }
+  if (s?.duel && ["choice", "shop"].includes(m)) {
+    set(
+      "eyebrow",
+      `MASK ${s.lit} BROKEN · ${species[guardian(s).kind].name.toUpperCase()}`,
+    );
+    set(
+      "subtitle",
+      m === "choice"
+        ? "One free item · then strike"
+        : "Last mask off · finish the fight",
+    );
+    set(
+      "story",
+      (crew ? "Host chooses. " : "") +
+        "The guardian is exposed. Close in and hold Swing.",
+    );
+  }
   if (m === "lost" && s.expired) {
     set("subtitle", "The tram left without you");
     set(
@@ -381,12 +415,19 @@ function sheet(m) {
     m === "choice"
       ? "The platform waits while you choose."
       : m === "won" || m === "lost"
-        ? `${s.lit}/${stationFor(s.line).route.length} bells · ${s.swats} moths shooed · ${s.clock.toFixed(1)}s`
+        ? (s.duel
+            ? `${s.lit} masks broken · ${s.guardianDefeated ? "Guardian down" : "Duel lost"}`
+            : `${s.lit}/${stationFor(s.line).route.length} bells · ${s.swats} moths shooed`) +
+          ` · ${s.clock.toFixed(1)}s`
         : instructions();
   if (m === "paused") {
     const skill = skillFor(s.p.role);
     set("subtitle", `${classes[s.p.role].name} · ${skill.name}`);
-    set("guide-copy", `${skill.detail} ${extra}`);
+    set(
+      "guide-copy",
+      `${skill.detail} ${extra}` +
+        (s.duel ? " Ring a bell for each mask. Strike when open." : ""),
+    );
     if (s.gear.length)
       set(
         "story",
@@ -396,7 +437,9 @@ function sheet(m) {
             .map(
               (id) =>
                 upgrades[id].title +
-                (id === "nine" && !s.p.spare ? " (spent)" : ""),
+                ((id === "nine" && !s.p.spare) || (id === "hare" && !s.p.hare)
+                  ? " (spent)"
+                  : ""),
             )
             .join(" · "),
       );
@@ -649,10 +692,19 @@ function paint() {
   show("skill", s.phase === "play");
   $("skill").disabled = !s.p.hp || left > 0;
   $("skill").title = skill.detail;
+  $("skill").classList.toggle("parry", s.p.riposte > 0);
   set("skill-name", skill.name);
   set(
     "skill-state",
-    !s.p.hp ? "Down" : left ? `${left}s` : touch ? "Ready" : "E · Ready",
+    !s.p.hp
+      ? "Down"
+      : s.p.riposte > 0
+        ? "Parrying"
+        : left
+          ? `${left}s`
+          : touch
+            ? "Ready"
+            : "E · Ready",
   );
   set(
     "line-label",
@@ -673,10 +725,28 @@ function paint() {
   $("night").classList.toggle("urgent", !!s.deadline && leftOnClock <= 5);
   show("crew-state", !!crew);
   if (crew) set("crew-state", crew.seats.length + " keepers · You: " + s.you);
-  const boss = s.enemies.find((e) => e.boss);
+  const boss = guardian(s);
   show("guardian", !!boss);
-  if (boss) set("guardian", `${species[boss.kind].name} · ${boss.hp} HP`);
-  set("count", `${s.lit} / ${stationFor(s.line).route.length} bells`);
+  const fight = !!(s.duel && boss);
+  show("boss-bar", fight);
+  if (boss) {
+    const state = fight ? (boss.masked ? "Masked" : "Open") : "";
+    set(
+      "guardian",
+      `${species[boss.kind].name} · ${state ? state + " · " : ""}${boss.hp} HP`,
+    );
+    if (fight) {
+      $("boss-bar").classList.toggle("open", !boss.masked);
+      $("boss-bar").firstElementChild.style.transform =
+        `scaleX(${boss.hp / boss.maxHp})`;
+    }
+  }
+  set(
+    "count",
+    s.duel
+      ? `${s.lit} / ${masks} masks`
+      : `${s.lit} / ${stationFor(s.line).route.length} bells`,
+  );
   set("score", s.score.toLocaleString("en-US") + " pts");
   const running = s.chain > 0 && s.phase === "play";
   show("chain", running);
@@ -740,6 +810,18 @@ function paint() {
         ? "Nine lives! Note dropped"
         : "Nine lives! Last heart saved",
     );
+  if (g.attack)
+    set(
+      "detail",
+      touch ? "Move close and hold Swing" : "Move close · hold J or left click",
+    );
+  else if (fight && boss.masked && s.note && !(r && r.lead !== null))
+    set("detail", "The marked bell breaks the mask");
+  $("beacon").classList.toggle("attack", !!g.attack);
+  if (s.clock - s.p.savedChainAt < 1 && !g.timing)
+    set("detail", "Hare mask · chain saved!");
+  if (s.clock - s.p.counterAt < 0.9 && !g.timing)
+    set("detail", "Riposte · parried!");
   const helping = s.p.hp === 0 || s.peers?.some((a) => a.p.hp === 0);
   if (helping)
     set(
@@ -756,9 +838,11 @@ function paint() {
         ? "♥ REVIVE"
         : s.phase === "boarding"
           ? "▼ BOARD"
-          : s.note
-            ? "▼ " + b.short.toUpperCase()
-            : "♪ WAVE SOURCE"),
+          : g.attack
+            ? "▼ STRIKE"
+            : s.note
+              ? "▼ " + b.short.toUpperCase()
+              : "♪ WAVE SOURCE"),
   );
   pin("keeper", view.project(s.p.x, s.p.z, 1.8));
 }

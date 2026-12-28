@@ -56,7 +56,7 @@ async function open() {
   return p;
 }
 const delay = (ms) => new Promise((ok) => setTimeout(ok, ms));
-async function driver(p) {
+async function driver(p, rescue = true) {
   const held = new Set();
   const key = async (k, want) => {
     if (want && !held.has(k)) {
@@ -74,7 +74,7 @@ async function driver(p) {
       for (const k of [...held]) await key(k, false);
     },
     async see() {
-      return p.evaluate(() => {
+      return p.evaluate((rescue) => {
         const id = (s) => document.getElementById(s);
         const point = (s) => {
           const r = id(s).getBoundingClientRect();
@@ -85,19 +85,21 @@ async function driver(p) {
           task: id("goal").textContent,
           me: point("keeper"),
           goal:
-            !id("cat-marker").hidden && /Carry/.test(id("goal").textContent)
+            rescue &&
+            !id("cat-marker").hidden &&
+            /Carry/.test(id("goal").textContent)
               ? point("cat-marker")
               : point("beacon"),
           lit: id("count").textContent,
         };
-      });
+      }, rescue);
     },
     async steer(v, allowSwat) {
       if (v.mode !== "play") {
         await this.stop();
         return;
       }
-      const move = /Carry|Board|Dash now|Stand by/.test(v.task),
+      const move = /Carry|Board|Dash now|Stand by|Swing/.test(v.task),
         dx = v.goal[0] - v.me[0],
         dz = v.goal[1] - v.me[1];
       await key("j", allowSwat);
@@ -112,7 +114,7 @@ async function driver(p) {
     },
   };
 }
-try {
+async function trip() {
   const host = await open();
   const express = process.env.TOUR === "milk";
   if (express) {
@@ -301,6 +303,136 @@ try {
       pageErrors: errors,
     }),
   );
+}
+async function rush() {
+  const host = await open();
+  await host.locator("#rush").click();
+  await host.selectOption("#role", "vesper");
+  await host.locator("#co-op").click();
+  await host.locator("#create").click();
+  await host.locator("#launch").waitFor();
+  const id = await host.locator("#depot").getAttribute("data-room");
+  assert.ok(id);
+  const guest = await open();
+  await guest.selectOption("#role", "bellguard");
+  await guest.locator("#co-op").click();
+  const listing = guest.locator(`button[data-join="${id}"]`);
+  assert.match(await listing.innerText(), /Curtain Call/);
+  await listing.click();
+  await guest.locator("#leave-crew").waitFor();
+  assert.match(await guest.locator("#depot-note").innerText(), /Vesper/);
+  await host.locator("#launch:enabled").click();
+  const group = [host, guest];
+  for (const page of group) {
+    await page.locator("#hud").waitFor();
+    assert.match(
+      await page.locator("#guardian").innerText(),
+      /Regent.*Masked.*7 HP/i,
+    );
+  }
+  const actors = await Promise.all(group.map((p) => driver(p, false)));
+  await host.keyboard.press("e");
+  await host.waitForFunction(() => document.querySelector("#skill").disabled);
+  assert.ok(await guest.locator("#skill").isEnabled());
+  let free = false,
+    paid = false,
+    sawOpening = false,
+    won = false,
+    last;
+  const end = Date.now() + 65000;
+  while (Date.now() < end) {
+    assert.deepEqual(errors, []);
+    last = await Promise.all(actors.map((d) => d.see()));
+    const all = (m) => last.every((v) => v.mode === m);
+    if (all("All aboard!")) {
+      won = true;
+      break;
+    }
+    assert.ok(!last.some((v) => v.mode === "Shift over"), JSON.stringify(last));
+    sawOpening ||= last.every((v) => /Swing/.test(v.task));
+    await Promise.all(actors.map((a, i) => a.steer(last[i], true)));
+    if (!free && all("Keeper’s kit")) {
+      for (const page of group) await page.locator("#shelf-masks").click();
+      assert.ok(await guest.locator("#tiger").isDisabled());
+      await host.locator("#tiger").click();
+      free = true;
+    }
+    if (!paid && all("Fare shop")) {
+      for (const page of group) await page.locator("#shelf-masks").click();
+      assert.ok(await guest.locator("#owl").isDisabled());
+      assert.ok(await host.locator("#tiger").isDisabled());
+      await host.locator("#owl").click();
+      await host.waitForFunction(
+        () =>
+          document.querySelector("#sheet").hidden ||
+          document.querySelector("#owl").textContent.includes("Owned"),
+      );
+      if (await host.locator("#leave-shop").isVisible())
+        await host.locator("#leave-shop").click();
+      paid = true;
+    }
+    await delay(55);
+  }
+  await Promise.all(actors.map((d) => d.stop()));
+  assert.ok(
+    free && paid && sawOpening && won,
+    JSON.stringify({ last, free, paid, sawOpening, won }),
+  );
+  const totals = await Promise.all(
+    group.map((page) => page.locator("#stub-total").innerText()),
+  );
+  assert.equal(totals[0], totals[1]);
+  assert.match(totals[0], /pts/);
+  for (const page of group) {
+    assert.match(
+      await page.locator("#guide-copy").innerText(),
+      /2 masks broken.*Guardian down/,
+    );
+    assert.ok(
+      await page.evaluate(
+        () =>
+          !localStorage.getItem("afterbell:crew:score:pier") &&
+          !localStorage.getItem("afterbell:crew:tour:curtain"),
+      ),
+    );
+  }
+  await host.locator("#next").click();
+  for (const page of group) {
+    await page.waitForFunction(() =>
+      document
+        .querySelector("#line-label")
+        .textContent.includes("CROWN OBSERVATORY"),
+    );
+    await page.locator("#pause").click();
+    assert.match(
+      await page.locator("#story").innerText(),
+      /Tiger mask · Owl mask/,
+    );
+  }
+  await guest.locator("#resume").click();
+  await host.locator("#menu").click();
+  await guest.waitForFunction(() =>
+    document.querySelector("#crew-state").textContent.startsWith("1 keeper"),
+  );
+  await guest.locator("#pause").click();
+  await guest.locator("#menu").click();
+  assert.deepEqual(errors, []);
+  console.log(
+    JSON.stringify({
+      base,
+      ticket: "Curtain Call",
+      totals,
+      sawOpening,
+      won,
+      carriedMasks: paid,
+      hostLeft: true,
+      errors,
+    }),
+  );
+}
+try {
+  if (process.env.TOUR === "curtain") await rush();
+  else await trip();
 } finally {
   await b.close();
   if (d) await d.stop();

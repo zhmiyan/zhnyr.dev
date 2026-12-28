@@ -10,6 +10,17 @@
    - [x] **1.7 Online crews.** Public waiting crews, no codes/accounts. Host launches, selects shared gear and leads travel; hand over when the host leaves. Bound clients, rooms, input rate, idle lifetime and frame sizes.
    - [x] **1.8 Play through.** Cover keyboard, touch, non-WebGL, purchases, two independent browser clients and host departure; ship from a verified revision without interrupting existing solo shifts. Document how to add content and what capacity was actually tested.
 
+## v1.1.0 · Curtain Call
+
+- [x] **Theatre.** Reach Roseglass Theatre as a normal ninth stop, rescue Purl, dodge a tracking spotlight and bypass or defeat Prima. Check the illustrated and WebGL stages.
+- [x] **Boss rush.** Three stops. A guardian wears a mask at the opening and again at half health. Deliver one note to break each mask, fight in between, board only after the knockout. Share progress in co-op; keep the other tickets unchanged. Unlock an exclusive tram paint.
+- [x] **Dressing room.** Vesper counters an incoming blow. Add four masks to the kiosk and test ownership, perks and resets.
+- [x] **Release.** Play the ticket from scratch, replay a normal shift, test touch and two independent clients. Verify the visible version, public service and GitHub tree.
+
+**Local checks:** 104 tests passed. Bellguard finished all three illustrated duels in 32.6s with two stars and 9,467 points. Velvet Rose survived reload. Two independent illustrated clients earned 2,414 shared points at the Pier and carried Tiger and Owl into the Observatory. In WebGL, Vesper got Purl aboard at Roseglass in 16.0s without a kill. Ordinary Mothline, Last Call, the Night pass and emulated multi-touch were checked separately. No physical-device or load benchmark.
+
+**Live checks:** [v1.1.0 release](https://github.com/zhmiyan/zhnyr.dev/commit/2acad71d1dbeab395dd5cd9191ce095cc6005c29), bundle `v-2fccf086400e2564`, depot protocol 6. No lobbies or active gameplay connections at the switch. GitHub matched the tested subtree, and all 36 public assets and the entry matched over HTTPS. Opened via the shelf on desktop and emulated touch, used Riposte, paused and resumed. Two illustrated clients beat the Regent with one rescue, got identical 2,756-point receipts, took Tiger and Owl to Crown Observatory and left in host-first order.
+
 ## Starfall Express · acceptance checks
 
 - [x] **Express tickets.** Three optional three-stop runs for solo or crew. Carry gear and up to four fares, restore keepers between stops, collect one total. No skipping a stop or smuggling gear into a regular trip. A restart begins a new ticket.

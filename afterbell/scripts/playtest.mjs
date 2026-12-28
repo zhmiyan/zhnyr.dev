@@ -73,7 +73,13 @@ async function newPage(w, h, touch = false, flat = false) {
     if (r.status() >= 400 && r.url().startsWith(base))
       errors.push("HTTP " + r.status() + " " + r.url());
   });
-  await p.goto(base, { waitUntil: "networkidle" });
+  await p.goto(base, { waitUntil: "domcontentloaded" });
+  await p.waitForFunction(
+    () =>
+      document.querySelector("#role-hint")?.textContent &&
+      document.querySelector("#role")?.options.length,
+  );
+  assert.equal(await p.locator("#release").innerText(), "v1.1.0");
   return [p, c];
 }
 const vis = (p, id) => p.locator("#" + id).isVisible(),
@@ -131,7 +137,10 @@ async function checkKitSelection(p) {
       const box = range.getClientRects()[0];
       return { x: box.left + 3, y: box.top + box.height / 2 };
     });
-  assert.equal(await p.locator("#shelves button").count(), 4);
+  assert.equal(await p.locator("#shelves button").count(), 5);
+  await p.locator("#shelf-masks").click();
+  assert.ok(await p.locator("#fox").isVisible());
+  assert.ok(await p.locator("#tiger").isVisible());
   await p.locator("#shelf-relics").click();
   assert.ok(await p.locator("#pennant").isVisible());
   assert.ok(await p.locator("#brake").isVisible());
@@ -163,7 +172,7 @@ async function checkKitSelection(p) {
     "keyboard players can still see which upgrade has focus",
   );
 }
-async function win(p, rescue = false, stop = -1) {
+async function win(p, rescue = false, stop = -1, duel = false) {
   const buttons = new Set();
   const key = async (k, on) => {
     if (on && !buttons.has(k)) {
@@ -190,6 +199,12 @@ async function win(p, rescue = false, stop = -1) {
           await p.locator("#guide-copy").innerText(),
           10,
         );
+        if (duel) {
+          assert.ok(balance >= 4);
+          await p.locator("#leave-shop").click();
+          paid = true;
+          continue;
+        }
         if (stop > 0) {
           assert.ok(balance >= 6);
           await p.locator("#leave-shop").click();
@@ -255,6 +270,13 @@ async function win(p, rescue = false, stop = -1) {
       }
       if (v.mode === "Keeper’s kit") {
         await release();
+        if (duel) {
+          await p.locator(stop === 2 ? "#shelf-kit" : "#shelf-tools").click();
+          if (stop === 1) assert.ok(await p.locator("#sweep").isDisabled());
+          await p.locator(["#sweep", "#tempo", "#lining"][stop]).click();
+          chose = true;
+          continue;
+        }
         if (stop > 0) {
           await p.locator("#shelf-tools").click();
           assert.ok(await p.locator("#stride").isDisabled());
@@ -281,9 +303,9 @@ async function win(p, rescue = false, stop = -1) {
         rescue && !chose && v.cat && /Carry/.test(v.task) ? v.cat : v.go;
       const dx = dest[0] - v.me[0],
         dz = dest[1] - v.me[1],
-        carry = /Carry|Board/.test(v.task),
+        carry = /Carry|Board|Swing/.test(v.task),
         timing = /Dash now/.test(v.task);
-      await key("j", paid);
+      await key("j", duel || paid);
       for (const [k, val] of [
         ["a", dx < -8],
         ["d", dx > 8],
@@ -305,8 +327,15 @@ async function win(p, rescue = false, stop = -1) {
 async function rideExpress(id) {
   const [p, c] = await newPage(940, 620),
     tour = tours[id];
-  await p.locator("#service").click();
-  await p.locator("#tour").selectOption(id);
+  if (tour.duel) {
+    assert.ok(await vis(p, "rush"), "the boss rush must be discoverable");
+    await p.locator("#rush").click();
+    assert.equal(await p.locator("#tour").inputValue(), id);
+    assert.match(await p.locator("#story").innerText(), /mask/i);
+  } else {
+    await p.locator("#service").click();
+    await p.locator("#tour").selectOption(id);
+  }
   await p.locator("#role").selectOption(process.env.ROLE ?? "keeper");
   await launch(p);
   const summary = [];
@@ -318,7 +347,13 @@ async function rideExpress(id) {
     const label = await p.locator("#line-label").innerText();
     assert.ok(label.includes(lines[stop].name.toUpperCase()));
     assert.ok(label.includes(`${i + 1}/3`));
-    await win(p, id === "milk" && i === 0, i);
+    if (tour.duel) {
+      assert.ok(await vis(p, "boss-bar"));
+      assert.match(await p.locator("#guardian").innerText(), /Masked/i);
+    }
+    await win(p, id === "milk" && i === 0, i, !!tour.duel);
+    if (tour.duel)
+      assert.match(await p.locator("#guide-copy").textContent(), /2 masks/);
     const stub = await p.locator("#stub").innerText();
     assert.ok(stub.includes(tour.name));
     summary.push([label, stub]);

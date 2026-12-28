@@ -8,7 +8,7 @@ export function station(scene, level = stationFor()) {
     a = B.add,
     box = (...q) => a("box", ...q);
   const night = level.scenery === "observatory",
-    skyStop = night || level.scenery === "kites";
+    skyStop = night || ["kites", "theatre"].includes(level.scenery);
   box(night ? 0x10112f : 0x233f4d, 0, -2.0, -1, 120, 0.16, 95);
   for (let n = 0; !night && n < 93; n++) {
     const x = ((n * 37) % 105) - 52,
@@ -297,6 +297,7 @@ export function station(scene, level = stationFor()) {
   }
   if (skyStop) {
     if (night) observatory(scene, a);
+    else if (level.scenery === "theatre") theatre(a);
     else kiteMarket(a);
     // Print the illustrated inlay once, above the grout but below feet and rings.
     const canvas = document.createElement("canvas");
@@ -478,4 +479,57 @@ function observatory(scene, add) {
   barrel(glass, 1.45, 0.04, 0.75);
   for (const t of [-1.1, -0.3, 0.19]) barrel(C.ink, t, 0.09, 0.69);
   add("orb", brass, 5.2, -0.12, 7.36, 0.47, 0.47, 0.47);
+}
+
+// Pleated velvet and gold tiebacks flank the tracks. Footlights face out, away from the playfield.
+function theatre(add) {
+  const cherry = 0xb22153,
+    plum = 0x6f2049;
+  for (const side of [-1, 1]) {
+    for (let i = 0; i < 6; i++) {
+      const x = side * (8.8 + i * 0.35);
+      add(
+        "drum",
+        i % 2 ? cherry : plum,
+        x,
+        1.45,
+        -7.96,
+        0.56,
+        5.2,
+        0.65,
+        side * (0.16 - i * 0.04),
+      );
+      add("drum", C.gold, x, 0.78, -7.96, 0.58, 0.18, 0.74, 0, true);
+    }
+    for (let i = 0; i < 5; i++) {
+      const x = side * (1 + i * 2);
+      add("orb", C.amber, x, 4.77, -8.9, 2.68, 2.75, 0.78);
+      add("orb", cherry, x, 4.94, -8.84, 2.68, 2.75, 0.8);
+      add("gem", C.gold, x, 3.34, -8.72, 0.12, 0.45, 0.16, 0, true);
+    }
+    for (let i = 0; i < 11; i++) {
+      const x = side * (0.4 + i * 0.82);
+      add("box", plum, x, -0.64, 5.44, 0.83, 1.14, 0.3);
+      add("orb", cherry, x, -0.26, 5.5, 0.87, 0.84, 0.35);
+      add("drum", C.coal, x, 0.12, 5.32, 0.38, 0.25, 0.38);
+      add(
+        "orb",
+        i % 2 ? C.gold : C.cream,
+        x,
+        0.27,
+        5.32,
+        0.24,
+        0.22,
+        0.24,
+        0,
+        true,
+      );
+    }
+    for (let i = 0; i < 3; i++) {
+      const x = side * (9.45 + i * 0.4);
+      add("drum", i % 2 ? plum : cherry, x, 0.25, 2.35, 0.57, 3.75, 0.61);
+      add("drum", C.gold, x, 0.53, 2.35, 0.58, 0.13, 0.63, 0, true);
+      add("gem", C.gold, x, 2.15, 2.35, 0.27, 0.46, 0.3, 0, true);
+    }
+  }
 }

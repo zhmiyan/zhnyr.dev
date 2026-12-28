@@ -1,3 +1,5 @@
+import { exposed, guardian } from "./duel.js";
+import { species } from "./bestiary.js";
 import { stationFor, gate, dist } from "./station.js";
 export function guide(s) {
   const level = stationFor(s.line);
@@ -16,6 +18,15 @@ export function guide(s) {
     };
   if (s.phase === "boarding" || s.lit >= level.route.length)
     return { text: "Board the last tram", target: gate, timing: false };
+  if (exposed(s)) {
+    const target = guardian(s);
+    return {
+      text: "Swing at " + species[target.kind].name,
+      target,
+      timing: false,
+      attack: true,
+    };
+  }
   const b = level.route[s.lit];
   if (s.note)
     return { text: "Carry the note to " + b.name, target: b, timing: false };

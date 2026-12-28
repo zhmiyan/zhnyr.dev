@@ -62,12 +62,13 @@ export function paperStage(host) {
         g.fillStyle = "#698282";
         g.fillRect(p.x, p.y, 2, 2);
       }
-    if (level.scenery === "kites" || level.scenery === "observatory") {
+    if (["kites", "observatory", "theatre"].includes(level.scenery)) {
       g.save();
       g.translate(w / 2, cy);
       g.scale(k, 0.74 * k);
       drawSkyTiles(g, level.scenery);
       if (level.scenery === "kites") drawMarket(g);
+      else if (level.scenery === "theatre") drawCurtains(g);
       else drawObservatory(g);
       g.restore();
     }
@@ -146,7 +147,14 @@ export function paperStage(host) {
         spec = species[e.kind];
       if (warn) {
         const { x, z, dx = 0, dz = 0, radius, progress } = warn;
-        oval(x + dx, z + dz, radius, "#ff745d", true);
+        oval(
+          x + dx,
+          z + dz,
+          radius,
+          warn.tracking ? "#ff86cf" : "#ff745d",
+          true,
+        );
+        if (warn.tracking) oval(x, z, radius, "#ff86cf35");
         if (warn.inner) {
           const a = project(x, z);
           g.beginPath();
@@ -190,7 +198,28 @@ export function paperStage(host) {
       for (const side of [-1, 1])
         oval(e.x + side * 0.31 * scale, e.z, 0.31 * scale, hex(spec.color));
       oval(e.x, e.z, 0.23 * scale, "#261c31");
-      text(e.x, e.z + 0.13 * scale, String(e.hp), "#fff4ce", 0.35 * scale);
+      if (e.masked) {
+        const a = project(e.x, e.z);
+        g.save();
+        g.translate(a.x, a.y);
+        g.scale(k * scale, k * scale);
+        for (const side of [-1, 1]) {
+          g.save();
+          g.scale(side, 1);
+          patch(g, "#fff0c8", [
+            [0, -0.12],
+            [0.45, -0.28],
+            [0.32, 0.09],
+            [0.14, 0.15],
+            [0, 0.07],
+          ]);
+          dot(g, "#372039", 0.19, -0.015, 0.092, 0.048);
+          g.restore();
+        }
+        star(g, "#dd2554", 0, 0, 0.14);
+        g.restore();
+      } else
+        text(e.x, e.z + 0.13 * scale, String(e.hp), "#fff4ce", 0.35 * scale);
     }
     for (const effect of s.effects) {
       oval(
@@ -211,13 +240,20 @@ export function paperStage(host) {
       );
       text(a.p.x, a.p.z + 0.14, a.note ? "♫" : String(a.slot), "#183740", 0.44);
     }
+    if (s.p.riposte > 0) oval(s.p.x, s.p.z, 0.95, "#ff91c9", true);
     if (s.p.guard > 0 || s.p.haste > 0)
       oval(s.p.x, s.p.z, 0.7, "#fff1ba", true);
     oval(s.p.x, s.p.z, 0.48, hex(classes[s.p.role].color));
     text(
       s.p.x,
       s.p.z + 0.19,
-      s.p.role === "lumi" ? "✦" : s.p.role === "rook" ? "⚙" : "▲",
+      s.p.role === "lumi"
+        ? "✦"
+        : s.p.role === "rook"
+          ? "⚙"
+          : s.p.role === "vesper"
+            ? "◆"
+            : "▲",
       "#173e49",
       0.6,
     );
@@ -225,7 +261,7 @@ export function paperStage(host) {
       oval(s.p.x, s.p.z, s.p.stats.comet, "#ffc6e6", true);
     if (s.p.swing) oval(s.p.x, s.p.z, s.p.stats.reach * 0.75, "#a7edcc", true);
     if (s.note) text(s.p.x + 0.53, s.p.z, "♫", "#ffd074", 0.75, 0.65);
-    if (s.lit === route.length) {
+    if (s.phase === "boarding" || s.phase === "won" || s.lit === route.length) {
       const x = (1 - s.train) ** 2 * 20;
       const a = project(x - 4, -7.4);
       g.fillStyle = tramPaint ? hex(tramPaint.body) : "#bf693a";
@@ -287,7 +323,8 @@ function star(g, color, x, z, r) {
 // Shared with the 3D floor decal: no bright coins, closed rings or warning colors.
 export function drawSkyTiles(g, scenery) {
   g.save();
-  if (scenery === "kites") {
+  if (scenery === "theatre") drawRoseglass(g);
+  else if (scenery === "kites") {
     for (const [x, z, scale, tilt] of [
       [-0.35, -1.55, 1, 0.36],
       [6.9, 1.96, 0.7, 1.38],
@@ -464,4 +501,96 @@ function drawObservatory(g) {
   dot(g, brass, -1.34, 0, 0.27, 0.59);
   dot(g, glass, -1.4, 0, 0.16, 0.45);
   dot(g, "#825440", 0, 0.27, 0.21);
+}
+
+// A pair of mirrored cat eyes in the parquetry. Keep the inlaid rays below the tells.
+function drawRoseglass(g) {
+  const trim = "#a56172";
+  for (const side of [-1, 1]) {
+    g.save();
+    g.scale(side, 1);
+    for (let n = 0; n < 6; n++) {
+      const h = n * 1.65 - 5;
+      patch(g, "#644059", [
+        [0, 0.5],
+        [9, h],
+        [9, h + 0.65],
+      ]);
+    }
+    for (const z of [-4.2, 4.2]) {
+      g.fillStyle = "#906071";
+      g.fillRect(0, z, 8.8, 0.035);
+      for (let i = 0.65; i < 9; i += 1.35) star(g, "#c4867e", i, z, 0.17);
+    }
+    patch(g, "#734157", [
+      [0, -0.75],
+      [1.8, -0.65],
+      [3.75, -1.86],
+      [3.21, 0.78],
+      [1.8, 1.72],
+      [0.74, 1.55],
+      [0, 0.93],
+    ]);
+    patch(g, trim, [
+      [0, -0.25],
+      [1.45, -0.42],
+      [3.75, -1.86],
+      [2.6, 0.17],
+      [1, 0.94],
+      [0, 0.61],
+    ]);
+    patch(g, "#492e4b", [
+      [0.5, 0.33],
+      [1.05, 0.03],
+      [2.22, -0.34],
+      [1.68, 0.45],
+      [1.03, 0.62],
+    ]);
+    star(g, "#bf8779", 1.27, 0.25, 0.21);
+    for (const [x, z] of [
+      [3.65, 2.85],
+      [4.77, -3.09],
+      [7.73, -0.18],
+    ]) {
+      for (let i = 0; i < 6; i++)
+        dot(
+          g,
+          "#8d4e62",
+          x + 0.3 * Math.sin((i * Math.PI) / 3),
+          z + 0.3 * Math.cos((i * Math.PI) / 3),
+          0.24,
+        );
+      dot(g, "#b67272", x, z, 0.22);
+      star(g, "#63324d", x, z, 0.17);
+    }
+    g.restore();
+  }
+  star(g, "#bf8779", 0, 0.18, 0.48);
+}
+function drawCurtains(g) {
+  for (const side of [-1, 1]) {
+    g.save();
+    g.scale(side, 1);
+    for (let i = 0; i < 5; i++) {
+      const x = i * 0.41 + 8;
+      patch(g, i % 2 ? "#781f4c" : "#bb3851", [
+        [x - 0.38, -9],
+        [x + 0.4, -9],
+        [9.96, 0],
+        [x + 0.9, 6],
+        [x, 6],
+        [9.34, 0],
+      ]);
+    }
+    for (let i = 0; i < 4; i++)
+      dot(g, "#ffd598", 9.51 + i * 0.13, -0.12, 0.085);
+    for (let i = 0; i < 10; i++)
+      dot(g, i % 2 ? "#efad69" : "#ffe4a2", 0.44 + i * 0.89, 5.33, 0.112);
+    for (let i = 0; i < 5; i++) {
+      dot(g, "#eda757", 1 + 2 * i, -8.22, 1.24, 1.2);
+      dot(g, "#a52f54", 1 + 2 * i, -8.32, 1.24, 1.22);
+      star(g, "#f1a268", 1 + 2 * i, -7.55, 0.17);
+    }
+    g.restore();
+  }
 }

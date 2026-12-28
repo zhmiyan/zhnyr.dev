@@ -1,0 +1,80 @@
+/* Starfall Crossing. Reference each painting once in the portable build. */
+#stage{--quay:url('@@quayday.webp@@');--winter:url('@@spireday.webp@@')}
+.monster.overseas{background-image:url('@@visitors.png@@')}
+.souvenir{display:inline-block;width:2.1em;aspect-ratio:1;flex:none;vertical-align:middle;image-rendering:pixelated;background:url('@@voyage.png@@') var(--x,0%) var(--y,0%)/300% 200% no-repeat}
+#stage[data-port=title] #shop{background-image:var(--quay)}
+#stage[data-port=title][data-role=dresser] #shop{background-image:var(--winter)}
+#stage[data-port=quay] #shop{background-image:var(--quay)}
+#stage[data-port=quay] #road{background-image:url('@@quaynight.webp@@')}
+#stage[data-port=hollow] #shop{background-image:url('@@hollowday.webp@@')}
+#stage[data-port=hollow] #road{background-image:url('@@hollownight.webp@@')}
+#stage[data-port=spire] #shop{background-image:var(--winter)}
+#stage[data-port=spire] #road{background-image:url('@@spirenight.webp@@')}
+[data-port=spire] #motes i{animation-name:snow;opacity:.8;background:#edffff;box-shadow:none}
+@keyframes snow{from{translate:-4vw -50vh}to{translate:6vw 85vh}}
+#chart,#mail{position:absolute;left:var(--inset);z-index:3;display:flex;align-items:center;gap:.42em;padding:.34em .72em .46em;font-size:clamp(16px,2.35vmin,30px);line-height:1.07}
+#chart{top:var(--top)}#chart .souvenir{width:2.35em}
+#mail{top:calc(var(--top) + max(72px,12dvh));font-size:clamp(15px,2.2vmin,27px);padding-inline:.6em .8em;text-align:left}
+#mail small{color:#ffe496;letter-spacing:.04em;font-size:.73em;margin-top:.24em}
+#milestone .crossing{display:flex;align-items:center;gap:.5em;color:#336257;font-size:.9em}
+#milestone .crossing i{width:2em}
+#panel .sea{width:100%;aspect-ratio:540/304;position:relative;background:url('@@atlas.webp@@') center/100% 100%;image-rendering:pixelated;border:3px solid var(--ink);isolation:isolate}
+#panel .pin{position:absolute;translate:none;transform:translate(-50%,-50%);font:700 1.12em Pixel,monospace;color:var(--cream);display:grid;place-items:center;width:max(44px,2.95em);aspect-ratio:1;outline-offset:0}
+#panel .pin::before{content:'';position:absolute;inset:13%;border-radius:50%;background:#50273c;border:2px solid #fff0b0;box-shadow:0 3px 0 #2d1128bf;z-index:-1}
+#panel .pin[aria-pressed=true]{color:var(--ink)}
+#panel .pin[aria-pressed=true]::before{inset:6%;background:#ffd560;box-shadow:0 0 0 3px var(--ink),0 4px 0 2px #2d112876}
+#panel .pin .souvenir{width:83%;filter:drop-shadow(1px 1px 0 #49203c)}
+#panel .port-name{display:flex;align-items:center;gap:.7em}
+.port-name h3{font-size:1.6em!important}
+.port-name .souvenir{width:3.35em;filter:drop-shadow(0 2px #6b31524a)}
+.stamps{display:grid;grid-template-columns:1fr 1fr;gap:.4em}
+.stamp{border:2px dashed #99613f;padding:.25em;display:flex;gap:.35em;align-items:center;background:#ffeaac;font-size:.92em;line-height:1.15;overflow-wrap:anywhere}
+.stamp small{font-size:.85em;letter-spacing:0;text-transform:none;margin-top:.18em}
+.stamp .monster{width:3em;filter:saturate(.35)}.inked .monster{filter:none}
+.stamp.inked{background:#e4edaa;border:2px solid #64935d}
+#pages [data-cmd=book]{white-space:normal}#pages [data-cmd=book]:disabled{background:#694446;color:#fff2b8;--shade:#47283e;--shine:#a96e54;text-shadow:none}
+#pages [data-cmd=mail]{font-size:1.02em;padding:.48em .84em}
+#pages [data-cmd=mail] .souvenir{width:2.55em}
+#pages [data-cmd=mail][aria-pressed=true]{background:#d3eaa9}
+@media(orientation:portrait){
+  #chart{font-size:clamp(14px,3.7vw,21px);padding:.2em .48em;top:max(1.1dvh,env(safe-area-inset-top))}#chart .souvenir{width:1.8em}
+  [data-scene=work] #calendar{left:auto;right:0;transform:none}
+  #mail{font-size:clamp(13px,3.5vw,21px);top:calc(var(--top) + max(76px,18.4vw));left:var(--inset);padding:.39em .53em;gap:.27em}
+  #mail .souvenir{width:1.85em}#mail small{font-size:.79em;letter-spacing:0}
+  #panel .stamp{font-size:.82em}#panel .stamp .monster{width:2.67em}
+  #panel .tabs button{font-size:.93em}
+  #milestone .crossing i{display:none}
+}
+@media(orientation:portrait) and (max-height:755px){
+  .mast{top:10.3%}#mail{top:calc(var(--top) + 68px);font-size:13px}#speech{top:30%}
+}
+@media(orientation:portrait) and (min-width:600px){
+  #mail{top:calc(var(--top) + 114px)}
+}
+@media(orientation:landscape) and (max-height:600px){
+  #mail,#chart{font-size:clamp(13px,3.3dvh,17px);padding:.2em .48em;gap:.28em}
+  #mail{top:calc(var(--top) + 16.7dvh)}#mail .souvenir{width:1.7em}#mail small{font-size:.8em}
+  #milestone .crossing i{display:none}
+  #panel .sea{max-width:74dvh;justify-self:center}
+}
+
+/* Keep the day and mail on distinct halves even on late, three-digit days. */
+@media (orientation:portrait){
+  #mail{max-width:calc(48vw - var(--inset))}
+  [data-scene=work] #calendar{max-width:49%;white-space:normal}
+  #panel .stamp{font-size:.9em}
+  #panel .sea{max-width:54dvh;justify-self:center}
+}
+@media (orientation:portrait) and (max-width:375px){
+  #mail .souvenir{display:none}#mail{min-width:112px;justify-content:center;text-align:center}
+  [data-scene=work] #calendar{font-size:12px;gap:.3em;padding:.3em .48em}
+}
+#panel[open]{display:flex;flex-direction:column;overflow:hidden}
+#panel .panel-heading{flex:none;align-items:center;margin-bottom:.25em}
+#panel #pages{grid-auto-rows:max-content;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin;padding:7px 6px 10px;align-content:start}
+#panel #pages button:focus-visible{outline:2px solid var(--ink);outline-offset:1px;box-shadow:0 0 0 2px #fff2bd}
+#panel #pages .card small{font-size:.91em}
+#panel #pages>[data-cmd=close]{position:static;box-shadow:inset 0 3px #b4e78b,inset 0 -3px #276a50,0 3px var(--ink),0 13px var(--cream)}
+#panel #pages{scroll-padding-bottom:8px}
+#stage[data-port=spire] #light{background-color:#20184724}
+#milestone p{font-size:1.04em}

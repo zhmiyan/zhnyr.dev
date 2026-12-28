@@ -1,3 +1,5 @@
+import { starUI } from "./star-ui.js";
+import { netUI } from "./net-ui.js";
 import { viewfinder } from "./viewfinder.js";
 import { songUI } from "./song-ui.js";
 import { bindDiveAction, controls } from "./input.js";
@@ -19,8 +21,10 @@ let s = null,
   render = null,
   sceneTask = null,
   intent = 0,
-  guideOnEntry = null,
-  lastAction = 0;
+  guideOnEntry = null;
+// Only debounce the same intention in the same room. A lantern pulse must
+// never swallow a different click such as claiming a recovered keepsake.
+const sentAt = new Map();
 const send = (m) => {
   if (ws?.readyState === WebSocket.OPEN) ws.send(JSON.stringify(m));
 };
@@ -28,6 +32,25 @@ function act(type) {
   if (!s) return;
   if (s.phase === "dive" && finder.act(type)) return;
   if (type === "shutter") return;
+  if (type === "air" && s.phase === "dive") {
+    const me = s.crew.find((m) => m.slot === s.you);
+    if (airSource(d, me.pos)) {
+      announce("You can breathe here. Air refills automatically.");
+      $("stage").focus({ preventScroll: true });
+      return;
+    }
+    const on = guide.seekAir(s);
+    hud.update(s);
+    act("face");
+    announce(
+      me.air < 25
+        ? "Low air · follow the compass to breathe."
+        : on
+          ? "Air detour · your original course will resume when you reach air."
+          : "Back on course.",
+    );
+    return;
+  }
   if (type === "map") {
     voyage.openChart();
     return;
@@ -39,6 +62,10 @@ function act(type) {
   if (type === "interact") {
     const button = $("interact");
     if (button.hidden || button.disabled) return;
+    if (button.dataset.action === "net") {
+      rescue.open();
+      return;
+    }
     if (button.dataset.action === "crossing") {
       crossing();
       return;
@@ -69,8 +96,9 @@ function act(type) {
   if (type === "ping" && $("pulse").disabled) return;
   if (!book.showing && ["interact", "ping"].includes(type))
     $("stage").focus({ preventScroll: true });
-  if (performance.now() - lastAction < 120) return;
-  lastAction = performance.now();
+  const now = performance.now();
+  if (now - (sentAt.get(type) ?? -Infinity) < 120) return;
+  sentAt.set(type, now);
   send({ type });
 }
 const input = controls($("stage"), $("stick"), $("rise"), $("sink"), {
@@ -79,6 +107,8 @@ const input = controls($("stage"), $("stick"), $("rise"), $("sink"), {
     !book.showing &&
     !voyage.showing &&
     !finder.showing &&
+    !rescue.showing &&
+    !guide.sky.openNow &&
     !$("arrival").open,
   act,
 });
@@ -102,6 +132,16 @@ const finder = viewfinder({
   state: () => s,
   face: () => act("face"),
 });
+const rescue = netUI({
+  guide,
+  input,
+  hud,
+  state: () => s,
+  face: () => act("face"),
+  sound,
+  announce,
+});
+const skiffUI = starUI({ guide, input, sound, book, finder, state: () => s });
 $("log-map").addEventListener("click", () => finder.stow(), { capture: true });
 function loadScene() {
   if (!render) {
@@ -114,6 +154,7 @@ function loadScene() {
         render = ocean($("stage"), {
           input,
           move: send,
+          skiffUI,
           guide,
           finder,
           failure: (msg) => {
@@ -140,12 +181,21 @@ function loadScene() {
 }
 function working(value) {
   busy = value;
-  for (const id of ["solo", "create", "whalesong", "afterglow", "shore-album"])
+  for (const id of [
+    "solo",
+    "create",
+    "whalesong",
+    "afterglow",
+    "ghost-nets",
+    "starfall",
+    "shore-album",
+  ])
     $(id).disabled = value;
   for (const b of $("crews").querySelectorAll("button")) b.disabled = value;
 }
 function update(next) {
   const old = s;
+  if (old?.id !== next?.id || old?.phase !== next?.phase) sentAt.clear();
   s = next;
   const event = guide.observe(s);
   sound.play(s?.phase === "dive");
@@ -162,6 +212,8 @@ function update(next) {
   render?.ingest(s);
   voyage.refresh(s);
   finder.refresh(s);
+  rescue.refresh(s);
+  skiffUI.refresh(s);
   if (!old && s) stopList();
   if (!s) list();
   if (next?.phase === "dive" && old?.phase !== "dive")
@@ -220,6 +272,8 @@ async function enter(m, guided = null) {
         update(next);
         if (first && guideOnEntry === "song") voyage.follow();
         if (first && guideOnEntry === "photo") finder.follow();
+        if (first && guideOnEntry === "nets") rescue.follow();
+        if (first && guideOnEntry === "stars") skiffUI.open();
       }
     };
     w.onerror = () => {
@@ -406,11 +460,14 @@ function feedback(s, old, event) {
   } else if (event.gate) sound.cue("gate");
   if (event.cancelled) announce("Back at the dock. Starwake stopped.");
 }
+$("starfall").onclick = () => enter({ type: "solo" }, "stars");
+$("ghost-nets").onclick = () => enter({ type: "solo" }, "nets");
 $("whalesong").onclick = () => enter({ type: "solo" }, "song");
 $("afterglow").onclick = () => enter({ type: "solo" }, "photo");
 $("solo").onclick = () => enter({ type: "solo" });
 $("create").onclick = () => enter({ type: "create" });
 for (const [id, event] of [
+  ["air-route", "air"],
   ["open-map", "map"],
   ["camera", "camera"],
   ["open-album", "album"],
@@ -506,6 +563,8 @@ window.addEventListener("storage", (event) => {
   guide.refresh();
   voyage.refresh(null);
   finder.refresh(null);
+  rescue.refresh(null);
+  skiffUI.refresh(null);
 });
 document.addEventListener("visibilitychange", list);
 update(null);

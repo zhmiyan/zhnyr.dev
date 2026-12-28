@@ -37,6 +37,7 @@ export function drawMoth(m, e, t, reduced) {
   m.body.rotation.y = Math.atan2(e.aimX, e.aimZ);
   m.body.scale.setScalar(kind.scale);
   m.crown.visible = !!e.boss;
+  m.mask.visible = !!e.masked;
   m.wings.forEach((wing, j) => {
     wing.children[0].material = mat(kind.color);
     wing.scale.set(...(kind.wing ?? [1, 1, 1]));
@@ -56,6 +57,7 @@ export function drawMoth(m, e, t, reduced) {
     rail.scale.z = length;
   });
   for (const ring of [m.target, m.timer]) ring.position.z = length;
+  m.target.material = mat(w.tracking ? 0xff86cf : 0xff7155, true);
   m.target.scale.setScalar(w.radius);
   if (w.inner) drawBand(m, w);
   if (m.band) m.band.visible = m.refuge.visible = !!w.inner;

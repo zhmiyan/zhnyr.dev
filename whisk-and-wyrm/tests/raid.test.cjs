@@ -20,16 +20,16 @@ test('ten levels per boss; attacks spend the actual chosen pastry and cannot sta
   assert.ok(e.damage>=2*g.recipes[id].power);
 });
 
-test('six bosses and a second cycle can be beaten in auto, with a working order after each fight',()=>{
+test('six village bosses and the first two ferry bosses can be beaten in auto, with a working order after each fight',()=>{
   const s=g.fresh();const seen=new Set();
   for(let tier=1;tier<=8;tier++){
     bakeToGate(s);assert.equal(s.level,tier*10);
-    seen.add(g.boss(s.level).name);assert.ok(g.begin(s));
+    seen.add(g.boss(s).name);assert.ok(g.begin(s));
     for(let i=0;i<800&&s.mode==='fight';i++)g.step(s,100);
     assert.equal(s.mode,'won');assert.equal(s.level,tier*10+1);assert.equal(s.wins,tier);
     assert.equal(g.continueShift(s,'speed'),true);assert.equal(s.mode,'work');
   }
-  assert.equal(seen.size,6);
+  assert.equal(seen.size,8);
 });
 
 test('manual loss restores the starting tray for a fair retry; charged burst uses a real pastry',()=>{

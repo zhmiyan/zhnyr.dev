@@ -11,11 +11,28 @@ const arrivals = [
   [-6.6, 3.8],
 ];
 
+export function hatch(s, kind, x, z, boss = false) {
+  const e = {
+    id: ++s.serial,
+    kind,
+    boss,
+    hp: species[kind].hp,
+    x,
+    z,
+    mode: "drift",
+    t: 0,
+    turn: 0,
+    aimX: 0,
+    aimZ: 1,
+  };
+  s.enemies.push(e);
+  return e;
+}
 function spawn(s, count) {
   const { waves, guardian } = stationFor(s.line);
   const wave = waves[s.lit];
   if (s.enemies.length < Math.min(9, 2 + count + s.lit)) {
-    const finale = guardian && s.lit === waves.length - 1;
+    const finale = !s.duel && guardian && s.lit === waves.length - 1;
     const boss = finale && s.waveIndex === 0;
     const index = s.waveIndex - (finale ? 1 : 0);
     const kind = boss ? guardian.kind : wave[index % wave.length];
@@ -23,19 +40,7 @@ function spawn(s, count) {
       ? [guardian.x, guardian.z]
       : arrivals[s.number++ % arrivals.length];
     s.waveIndex++;
-    s.enemies.push({
-      id: ++s.serial,
-      kind,
-      boss: !!boss,
-      hp: species[kind].hp,
-      x,
-      z,
-      mode: "drift",
-      t: 0,
-      turn: 0,
-      aimX: 0,
-      aimZ: 1,
-    });
+    hatch(s, kind, x, z, !!boss);
   }
   s.spawn = Math.max(1.6, 3.35 - 0.43 * s.lit) * ruleFor(s.rule).spawn;
 }
@@ -49,6 +54,7 @@ function approach(s, e, target, move, dt) {
   if (d <= move.range) {
     e.mode = "warn";
     e.t = move.windup;
+    if (move.lock) e.track = s.crew?.find((a) => a.p === target)?.slot ?? 0;
     const mark = move.at === "self" ? e : target;
     e.markX = mark.x;
     e.markZ = mark.z;
@@ -77,12 +83,24 @@ export function moths(s, dt, players = [s.p]) {
         null,
       );
       if (target) approach(s, e, target, move, dt);
+    } else if (
+      e.mode === "warn" &&
+      move.lock &&
+      e.t > move.lock &&
+      e.track != null
+    ) {
+      // Seat ids survive host handoff. Freeze the last honest mark if the target leaves.
+      const p = s.crew ? s.crew.find((a) => a.slot === e.track)?.p : s.p;
+      if (p?.hp > 0) {
+        e.markX = p.x;
+        e.markZ = p.z;
+      } else e.track = null;
     } else if (e.mode === "warn" && e.t <= 0) {
       if (move.shape === "disc") {
         const spot = { x: e.markX, z: e.markZ };
         for (const p of players) {
           const d = dist(p, spot);
-          if (d >= (move.inner ?? 0) && d < move.radius) hurt(s, p);
+          if (d >= (move.inner ?? 0) && d < move.radius) hurt(s, p, e);
         }
         s.effects.push({
           id: ++s.serial,
@@ -101,10 +119,12 @@ export function moths(s, dt, players = [s.p]) {
       const step = (Math.min(dt, e.t + dt) * move.distance) / move.duration;
       e.x += e.aimX * step;
       e.z += e.aimZ * step;
-      for (const p of players) if (dist(p, e) < move.radius) hurt(s, p);
+      for (const p of players) if (dist(p, e) < move.radius) hurt(s, p, e);
       if (e.t <= 0) rest(e, move);
     } else if (e.mode === "rest" && e.t <= 0) e.mode = "drift";
     e.x = limit(e.x, -edge.x, edge.x);
     e.z = limit(e.z, -edge.z, edge.z);
   }
+  if (s.enemies.some((e) => e.hp <= 0))
+    s.enemies = s.enemies.filter((e) => e.hp > 0);
 }

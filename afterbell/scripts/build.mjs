@@ -11,6 +11,7 @@ const groups = {
   game: [
     "fares.js",
     "express.js",
+    "duel.js",
     "loadout.js",
     "station.js",
     "pulse.js",
