@@ -1,3 +1,5 @@
+import { mouseLook } from './mouselook.js';
+
 const $ = (id) => document.getElementById(id);
 const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
 
@@ -8,9 +10,8 @@ export function bind(canvas, { drive, pick, toggle, announce }) {
   let pad = null,
     sx = 0,
     sz = 0,
-    pinch = 0,
-    dragged = false,
-    warp = null;
+    pinch = 0;
+  const mouse = mouseLook(canvas, { look, clearInput, announce });
   function zoom(value) {
     state.zoom = value < 1 ? 0 : clamp(value, 1.2, 8);
     if (!state.zoom) state.pitch = clamp(state.pitch, -0.5, 0.28);
@@ -50,8 +51,10 @@ export function bind(canvas, { drive, pick, toggle, announce }) {
   );
   canvas.addEventListener('pointerdown', (e) => {
     if (document.pointerLockElement) return;
-    dragged = false;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
     canvas.setPointerCapture(e.pointerId);
+    // Ask during the trusted press, before the first few pixels of motion could turn it into a drag.
+    if (e.pointerType === 'mouse' && e.isPrimary) mouse.request(e);
     pointers.set(e.pointerId, [e.clientX, e.clientY]);
     if (pointers.size === 2) pinch = spacing();
   });
@@ -65,7 +68,6 @@ export function bind(canvas, { drive, pick, toggle, announce }) {
     const x = e.clientX - prev[0],
       y = e.clientY - prev[1];
     pointers.set(e.pointerId, [e.clientX, e.clientY]);
-    if (x || y) dragged = true;
     if (pointers.size === 2) {
       const space = spacing();
       zoom(state.zoom + (pinch - space) * 0.027);
@@ -74,27 +76,6 @@ export function bind(canvas, { drive, pick, toggle, announce }) {
   });
   for (const type of ['pointerup', 'pointercancel', 'lostpointercapture'])
     canvas.addEventListener(type, (e) => pointers.delete(e.pointerId));
-  canvas.onclick = (e) => {
-    if (
-      e.pointerType === 'touch' ||
-      dragged ||
-      document.pointerLockElement ||
-      !canvas.requestPointerLock
-    )
-      return;
-    warp = [e.clientX, e.clientY];
-    try {
-      canvas.requestPointerLock()?.catch(() => announce('Drag the view to look around.'));
-    } catch {
-      announce('Drag to look.');
-    }
-  };
-  document.addEventListener('mousemove', (e) => {
-    if (document.pointerLockElement !== canvas) return;
-    const skip = warp && e.movementX === -warp[0] && e.movementY === -warp[1];
-    warp = null;
-    if (!skip) look(e.movementX, e.movementY);
-  });
   function steer(x, z) {
     sx = x;
     sz = z;
@@ -137,13 +118,16 @@ export function bind(canvas, { drive, pick, toggle, announce }) {
       dz = clamp((c * z - s * x) / scale, -1, 1);
     drive({ x: dx, z: dz });
   }
-  function clear() {
+  function clearInput() {
     keys.clear();
     pointers.clear();
     pad = null;
     steer(0, 0);
     motion();
-    if (document.pointerLockElement) document.exitPointerLock();
+  }
+  function clear() {
+    clearInput();
+    mouse.release();
   }
   window.addEventListener('keydown', (e) => {
     if (e.ctrlKey || e.altKey || e.metaKey || e.repeat) return;
@@ -153,6 +137,14 @@ export function bind(canvas, { drive, pick, toggle, announce }) {
       return;
     }
     if ($('bag').open) return;
+    if (e.code === 'Escape') {
+      clear();
+      return;
+    }
+    if (e.code === 'KeyL') {
+      mouse.toggle();
+      return;
+    }
     if (e.code === 'KeyE') pick();
     if (e.code === 'KeyC') change();
     if (e.code.startsWith('Arrow')) e.preventDefault();
@@ -165,10 +157,6 @@ export function bind(canvas, { drive, pick, toggle, announce }) {
   });
   addEventListener('blur', clear);
   document.addEventListener('visibilitychange', clear);
-  // Pointer lock can be lost via Esc without the tab losing focus.
-  document.addEventListener('pointerlockchange', () => {
-    if (!document.pointerLockElement) clear();
-  });
   return {
     state,
     clear,

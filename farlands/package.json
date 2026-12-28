@@ -12,7 +12,8 @@
     "test:browser": "node scripts/play.mjs",
     "test:extend": "node scripts/extend.mjs",
     "test:response": "node scripts/response.mjs",
-    "test:lag": "node scripts/lag.mjs"
+    "test:lag": "node scripts/lag.mjs",
+    "test:look": "node scripts/look.mjs"
   },
   "dependencies": {
     "@fontsource-variable/fraunces": "6.0.0",

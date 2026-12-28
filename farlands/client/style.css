@@ -56,6 +56,9 @@ main {
   cursor: grab;
   outline: 0;
 }
+#field canvas.looking {
+  cursor: none;
+}
 #shade,
 #labels,
 #hud {

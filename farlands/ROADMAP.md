@@ -1,5 +1,9 @@
 # Farlands · release ledger
 
+## v0.2.0 · Mouse-look hotfix
+
+Capture on a primary mouse press in the world or L, not on a perfectly stationary click. Preserve the browser cursor for UI and touch; verify `document.pointerLockElement` and rendered heading rather than relying on CSS. Browser-only release, no save or wire changes. Run `npm run test:look` for the regression.
+
 ## v0.2.0 · Footfall
 
 Local gates: hold inbound frames and observe the actual rendered pivot and camera walking before replies; change direction, stop, cancel and blur. Check identical paths, collision, short taps, capped movement, stale acknowledgements, bounded queues, lag, lost receipt and same-cookie recovery. Check the old collection, multiplayer visibility and extension fixture. See README for reproducible commands. A passing synthetic test does not guarantee a particular device's frame rate.
