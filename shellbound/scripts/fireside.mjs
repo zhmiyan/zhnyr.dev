@@ -45,7 +45,7 @@ export async function fireside(
   const a = await open(pair ? 900 : 390, pair ? 566 : 844, true);
   let sockets = 0;
   a.on('websocket', () => sockets++);
-  assert.match(await a.innerText('#title'), /Little Wanderers · v1\.5\.0/);
+  assert.match(await a.innerText('#title'), /Snailhaven · v1\.6\.0/);
   const make = async (p) => {
     await p.tap('#online');
     await p.getByText('Create caravan').tap();

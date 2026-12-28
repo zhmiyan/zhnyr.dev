@@ -62,19 +62,21 @@ export function directory(store, draw) {
             dirty.map((i) => next.homes[i]),
           );
         r.state = next;
-        const shared = [
-          'bridge',
-          'offer',
-          'accept',
-          'postcard',
-          'chart',
-          'dig',
-          'cancel',
-          'enter',
-          'flip',
-          'launch',
-          'steer',
-        ].includes(cmd.type);
+        const shared =
+          [
+            'bridge',
+            'offer',
+            'accept',
+            'postcard',
+            'chart',
+            'dig',
+            'cancel',
+            'enter',
+            'flip',
+            'launch',
+            'steer',
+          ].includes(cmd.type) ||
+          (cmd.type === 'wish' && r.state.visiting[seat]);
         publish(r, shared ? null : seat, next.notice);
       },
       leave() {

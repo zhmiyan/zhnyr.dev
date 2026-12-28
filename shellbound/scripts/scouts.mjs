@@ -24,7 +24,7 @@ export async function scouts({ open, ready, panel, close, page, fit, shot }, pai
   const a = await open(pair ? 944 : 390, pair ? 614 : 844, true);
   let sockets = 0;
   a.on('websocket', () => sockets++);
-  assert.match(await a.innerText('#title'), /Little Wanderers · v1\.5\.0/);
+  assert.match(await a.innerText('#title'), /Snailhaven · v1\.6\.0/);
   if (!pair) {
     await shot(a, 'wanderers');
     await a.tap('#solo');

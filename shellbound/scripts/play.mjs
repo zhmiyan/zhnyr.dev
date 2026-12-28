@@ -666,7 +666,7 @@ async function bloom() {
   const p = await open(390, 844, true);
   let sockets = 0;
   p.on('websocket', () => sockets++);
-  assert.match(await p.locator('#title').innerText(), /1\.5\.0/);
+  assert.match(await p.locator('#title').innerText(), /1\.6\.0/);
   await p.tap('#solo');
   await p.tap('#walk');
   if (!process.env.FLAT) await p.waitForSelector('canvas[data-clearing=meadow]');

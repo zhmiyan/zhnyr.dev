@@ -40,6 +40,22 @@ export const spots = {
   ridge: 'Ridge',
 };
 export const dyes = {
+  rosewater: {
+    name: 'Rosewater',
+    unlock: 'Light one Snailhaven cottage',
+    shell: 0xe54d70,
+    stripe: 0xffde9c,
+    skin: 0x89e1ca,
+    cost: {},
+  },
+  firefly: {
+    name: 'Firefly dusk',
+    unlock: 'Light all six Snailhaven cottages',
+    shell: 0x123e56,
+    stripe: 0xffce43,
+    skin: 0x84ced9,
+    cost: {},
+  },
   aurora: {
     name: 'Aurora ribbon',
     unlock: 'Guide all six families home',

@@ -44,6 +44,12 @@ Read this and [README](README.md) first. Keep this as the **one** progress file.
 
 **Later:** Try the thumb controls on physical devices and test twin WebGL views off the shared host. The compass aims directly; steer around obstacles. Finished families and passenger selections persist. Active searches are not saved across sessions.
 
+## Snailhaven · 1.6.0
+- [x] S25 · Journal v7 adds `haven`. Verified a v6 journey with Purl, all six irrigation layouts, unique gifts, grants, a failed two-journal save and bridge replacement.
+- [ ] S26 · Six playable Dewpaths, an interactive garden, household wishes, guest gifts and reload checks.
+- [ ] S27 · 3D planter and residents, close-up, dusk and touch layouts. Check scene projection and cleanup.
+- [ ] S28 · Clean export, private save check, quiet release, live journeys and published verification.
+
 ## Decisions
 - Shared simulation, separate solo and online journals. Online clients send intent, never inventory. No account required. Never discard an unreadable save to start fresh.
 - Keep identifiers stable. Add examples and checks before abstracting a new system. No new TODO files; operational instructions belong in the README.

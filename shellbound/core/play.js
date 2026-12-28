@@ -12,7 +12,9 @@ import { flights } from './flight.js';
 import { post, letters } from './post.js';
 import { shoals } from './shoals.js';
 import { sandbar, visibleSandbar } from './sandbar.js';
+import { gardening, helping } from './haven.js';
 const personal = {
+  ...gardening,
   ...passengers,
   ...campActions,
   ...actions,
@@ -22,6 +24,7 @@ const personal = {
   ...shoals,
 };
 const shared = {
+  ...helping,
   ...scouting,
   ...baking,
   ...walking,
@@ -51,6 +54,7 @@ export function view(state, seat) {
   return {
     home: state.homes[seat],
     seat,
+    guestGarden: state.linked && state.visiting[seat] && peer ? peer.haven : null,
     peer: peer
       ? {
           flowers: Object.keys(peer.press),

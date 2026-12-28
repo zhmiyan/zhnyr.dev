@@ -23,7 +23,7 @@ const act = (s, seat, type, data = {}, now = 1000) =>
 test('v1 upgrades idempotently: preserve a running garden, companion, bag and packed pieces', () => {
   const old = legacy(),
     h = restore(old);
-  assert.equal(h.version, 6);
+  assert.equal(h.version, 7);
   assert.deepEqual(old, legacy());
   for (const key of Object.keys(old).filter((k) => k !== 'version' && k !== 'bag'))
     assert.deepEqual(h[key], old[key]);
