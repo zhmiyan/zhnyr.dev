@@ -2,7 +2,7 @@
 
 Read this and [README](README.md) first. Keep this as the **one** progress file. From the repo root, check `git fetch origin main`, `git log --oneline origin/main -- shellbound`, `git status -sb` and `git log origin/main..HEAD`. Use milestone tags in commit subjects. Update this page alongside the work, verify the remote tree after each push, and drop obsolete notes.
 
-**Resume: Wildflower Walks v1.3.0 live at `cea9044`.** [Play](https://zhnyr.dev/shellbound/) · [Push history](https://github.com/zhmiyan/zhnyr.dev/commits/main/shellbound/). Start new work from current `origin/main`. Saves use schema v4. Never downgrade to a reader that cannot open the live journals. Earlier Tidepost release: `272de57`.
+**Resume: Fireside Friends v1.4.0 live at `1d79225`.** [Play](https://zhnyr.dev/shellbound/) · [Push history](https://github.com/zhmiyan/zhnyr.dev/commits/main/shellbound/). Start new work from current `origin/main`. Saves use schema v5. Prior Wildflower Walks release: `cea9044`. Never downgrade to a reader that cannot open the live journals. Earlier Tidepost release: `272de57`.
 
 ## First journey
 - [x] S1 · `da86204` Rules. Tested a first harvest → meal → new biome → picnic bench. One command engine, no server or renderer imports.
@@ -33,8 +33,8 @@ Read this and [README](README.md) first. Keep this as the **one** progress file.
 ## Fireside Friends · 1.4.0
 - [x] S17 · `ea9a7a3` Journal v5, individual friendships and an untimed shared oven. Check recipe visibility, round and turn staleness, both rewards, undo, leavers and old home data. Reject stale co-op vault taps.
 - [x] S18 · `e7ae10d` 3D fireside camp, stories, keepsakes, pantry and new title artwork. Used visible recipe clues only. Tested both independent cooks, with both journals restored, then Pip through three stories, reload and mastery. Checked nine viewport sizes in low-graphics mode.
-- [x] S19 · Withdraw an offer when its last promised item is used, refuse equal swaps in the UI, route full-deck builds to Arrange, and only play puzzle cues for actual moves. Reproduced each regression, ran the low-graphics solo and paired suite, and verified all 75 rule and adapter tests.
-- [ ] S20 · Verify clean build, private backup, idle release, public gameplay and GitHub tree.
+- [x] S19 · `fcef590` Withdraw an offer when its last promised item is used, refuse equal swaps in the UI, route full-deck builds to Arrange, and only play puzzle cues for actual moves. Reproduced each regression, ran the low-graphics solo and paired suite, and verified all 75 rule and adapter tests.
+- [x] S20 · Clean archive at `1d79225` passed all 75 tests and reproduced the build. The private SQLite backup passed integrity checks and all twelve journals upgraded and round-tripped. Nobody connected at cutover. All twelve live files matched. Verified the service and title version, the shelf link at desktop and phone sizes, a live 3D three-heart journey with solo reload, and separate low-graphics HTTPS players baking and trading with independent restores. Two-player 3D was tested locally. Emulation is not a physical device check. See push history for the final ledger commit.
 
 ## Decisions
 - Shared simulation, separate solo and online journals. Online clients send intent, never inventory. No account required. Never discard an unreadable save to start fresh.
