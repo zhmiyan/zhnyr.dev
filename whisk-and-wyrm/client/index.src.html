@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#321d33">
   <title>Whisk &amp; Wyrm</title>
-  <meta name="description" content="Run a bakery, an atelier or a woodworking shop. Meet your neighbors, train your craft and fend off a hungry wyrm every night in this pixel idle RPG.">
+  <meta name="description" content="Run a bakery, a sewing or woodworking shop, or a magical coding lab. Meet your neighbors, train your craft and fend off a hungry wyrm every night in this pixel idle RPG.">
   <meta property="og:title" content="Whisk &amp; Wyrm">
-  <meta property="og:description" content="The Clockwork Village · Three crafts, twelve tiny allies, a village to rebuild and a ferry to catch.">
-  <meta property="og:image" content="https://zhnyr.dev/whisk-and-wyrm/preview.jpg?v=0.4.0">
+  <meta property="og:description" content="Wishlight Festival · Four shops. One village. One last wish for the dragon above the clock tower.">
+  <meta property="og:image" content="https://zhnyr.dev/whisk-and-wyrm/preview.jpg?v=1.0.0">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext x='0' y='26' font-size='28'%3E%F0%9F%A5%90%3C/text%3E%3C/svg%3E">
   <style>@@CSS@@</style>
 </head>
@@ -18,9 +18,10 @@
   <div class="world" id="road" aria-hidden="true"></div>
   <div id="light" aria-hidden="true"></div><div id="motes" aria-hidden="true"></div>
   <div id="lobby">
-    <div class="mast"><h1>Whisk <em>&amp;</em> <span>Wyrm</span></h1><strong>The Clockwork Village</strong></div>
+    <div class="mast"><h1>Whisk <em>&amp;</em> <span>Wyrm</span></h1><button id="festival" data-cmd="festival" aria-label="Wishlight Festival and rewards"><strong>Wishlight Festival</strong></button></div>
     <button class="wood" id="chart" data-cmd="journal" data-arg="atlas"><i class="souvenir" aria-hidden="true"></i>Atlas</button>
     <button class="wood" id="commons" data-cmd="commons"><i class="building" aria-hidden="true"></i><span>Village</span></button>
+    <div id="sky" aria-hidden="true"></div>
     <div class="choose" role="group" aria-label="Choose a shop. Each has its own save.">
       <button data-cmd="choose" data-arg="baker" aria-pressed="true">
         <i class="actor pippa" id="baker-art"></i>
@@ -34,13 +35,17 @@
         <i class="actor rowan" id="wood-art"></i>
         <span class="wood">Rowan<small>Woodmaker</small></span>
       </button>
+      <button data-cmd="choose" data-arg="coder" aria-pressed="false">
+        <i class="actor lumi" id="coder-art"></i>
+        <span class="wood">Lumi<small>Coder</small></span>
+      </button>
     </div>
     <nav aria-label="Start a shift" id="home-nav">
       <button class="chunk" data-cmd="menu"><i class="icon" data-i="7"></i>Menu</button>
       <button class="chunk primary" data-cmd="play" id="play"><i class="triangle"></i><span>Play</span></button>
       <button class="chunk" data-cmd="journal"><i class="icon" data-i="9"></i>Journal</button>
     </nav>
-    <div id="tip"></div><b class="version">v0.4.0</b>
+    <div id="tip"></div><b class="version">v1.0.0</b>
   </div>
   <div id="shift" hidden>
     <header>
@@ -52,6 +57,7 @@
         <span><b id="day"></b><span id="steps"></span></span><i class="monster" id="forecast"></i>
       </button>
       <nav id="controls" aria-label="Shop controls">
+        <button class="wood" id="team" data-cmd="crew" aria-label="Crew and festival"><i class="wish star"></i><span>Crew</span></button>
         <button class="wood" data-cmd="inventory" aria-label="Inventory"><i class="icon" data-i="6"></i><span id="bag-count"></span></button>
         <button class="wood" data-cmd="menu" aria-label="Menu"><i class="icon" data-i="7"></i><span>Menu</span></button>
       </nav>
@@ -63,11 +69,14 @@
       <div id="omen"><i class="monster"></i></div>
       <div id="line"></div>
       <div id="guest"><div class="shadow"></div><i class="neighbor" id="visitor"></i></div>
+      <div id="helper" hidden><i class="actor"></i></div>
       <div id="hero"><div class="shadow"></div><i class="actor" id="maker"></i><div id="shield" hidden></div></div>
       <div id="ally"><i class="monster"></i></div>
       <div id="table"><i class="prop" id="desk"></i><i id="sample" class="icon"></i></div>
       <div id="foe"><div class="shadow"></div><i class="monster" id="monster"></i></div>
       <div id="echo"><i class="monster"></i><b></b></div>
+      <i class="icon coder" id="drone" hidden></i>
+      <i class="wish hatchling" id="pet" hidden></i>
       <div id="effects"></div>
     </div>
     <div id="speech" class="paper"><b id="guest-name"></b><span id="dialogue"></span></div>
@@ -91,6 +100,14 @@
     <div id="milestone" class="paper" hidden></div>
     <div id="notice" role="status" hidden></div>
   </div>
+  <div id="charms" aria-hidden="true"></div>
+  <button id="wake" class="wood" data-cmd="quiet" hidden>Show HUD</button>
+  <section id="story" hidden aria-label="Wishlight story">
+    <div id="starscape" aria-hidden="true"></div><div id="parade" aria-hidden="true"></div>
+    <i id="little" class="wish hatchling" aria-hidden="true"></i>
+    <div id="ending" class="paper" aria-live="polite"><small id="chapter"></small><h2 id="line-title"></h2><p id="line-text"></p></div>
+    <button id="return" class="wood" data-cmd="return" hidden>Back to festival</button>
+  </section>
   <div class="sr" aria-live="polite" id="live"></div>
 </main>
 <dialog id="panel" class="paper" aria-labelledby="panel-title">

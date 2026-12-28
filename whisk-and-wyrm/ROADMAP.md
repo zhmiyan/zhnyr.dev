@@ -1,5 +1,13 @@
 # Whisk & Wyrm · roadmap
 
+## v1.0.0 · Wishlight Festival — browser
+
+- [x] Complete the original roster. Lumi’s studio includes six materials, eight different gadgets, a class burst and two follow-up drone pulses. Check the two-charge state through a reload and verify that only real throws spend stock.
+- [x] Add rotating or player-selected partners. The guest appears during the market rush and fights from day two. Check one intervention per raid, three-win trust and isolated shop data.
+- [x] Give a complete atlas and village a payoff: a festival day, nine special commissions, a three-form raid, lantern combo, four-beat ending, replay and three cosmetic unlocks. Verify reservation precedence, automatic resumption of the normal itinerary and a save during the ending. No mandatory claim or player input.
+- [x] Keep the original AFK contract in Quiet view. Test hiding and restoring the HUD, continuing through fights, rotating a touch display during the replay, exiting with no extra payment, and reloading the chosen charm.
+- [x] Check the change from the v0.4.0 browser on the same origin. Preserve prior shop records, completed projects, stock, XP, battle HP, stamps, ally and receipt history. Leave unknown data protected.
+
 ## v0.4.0 · The Clockwork Village — browser
 
 Includes Starfall Crossing. The previous public version was v0.2.0.
@@ -40,4 +48,4 @@ Includes Starfall Crossing. The previous public version was v0.2.0.
 
 ## Later — not started
 
-Coder remains a design idea. A desktop taskbar companion is a separate project; this browser release does not install or run one.
+A desktop taskbar companion is a separate project; this browser release does not install or run one.

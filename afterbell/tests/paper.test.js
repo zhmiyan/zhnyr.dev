@@ -69,3 +69,20 @@ test("paper platform cuts out the safe center and repaints an arriving tram", (t
   for (const color of [tours.star.body, tours.star.roof])
     assert.ok(fills.includes("#" + color.toString(16)));
 });
+
+test("portrait zoom keeps the keeper in view and returns to centered landscape after rotation", async () => {
+  const { frameFor } = await import("../client/paper.js");
+  for (const [w, h] of [
+    [390, 844],
+    [320, 568],
+  ]) {
+    const home = frameFor(w, h, 0);
+    assert.ok(home.k >= w / 15);
+    assert.equal(home.cx, w / 2);
+    for (const x of [-8.65, 8.65]) {
+      const { cx, k } = frameFor(w, h, x);
+      assert.ok(cx + x * k >= 40 && cx + x * k <= w - 40);
+    }
+  }
+  assert.deepEqual(frameFor(844, 390, 8), frameFor(844, 390, 0));
+});

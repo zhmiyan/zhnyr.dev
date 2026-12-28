@@ -10,6 +10,17 @@
    - [x] **1.7 Online crews.** Public waiting crews, no codes/accounts. Host launches, selects shared gear and leads travel; hand over when the host leaves. Bound clients, rooms, input rate, idle lifetime and frame sizes.
    - [x] **1.8 Play through.** Cover keyboard, touch, non-WebGL, purchases, two independent browser clients and host departure; ship from a verified revision without interrupting existing solo shifts. Document how to add content and what capacity was actually tested.
 
+## v1.2.0 · Signal Lights
+
+- [x] **Read the fight.** Show the next warning that reaches this keeper, distinguish a moving spotlight from a locked one, respect the safe center of a Halo and keep dash recovery separate from skill cooldowns.
+- [x] **Pack a kit.** Pin up to four items. Keep the quick shelf local, preview actual stat changes and preserve host-only gear selection. Reach pass sections without scrolling past all the previous ones.
+- [x] **Know the result.** Separate stop and ticket totals, show rescue and par results for each stop, compare personal bests and put earned paint on the tram from the final ticket.
+- [x] **Publish the client only.** Preserve old records and a connected crew through cutover. Verify the game on the public shelf, phone-sized screens and GitHub.
+
+**Local evidence:** A complete illustrated Boss rush produced a three-stop receipt with 7,755 points, two stars and Velvet Rose. The selected paint and splits survived reload; switching to crew hid the solo breakdown. Two independent clients checked the host’s pinned masks, equal scores and travel to the Observatory. A v1.1.0 rescue, 2,536 points and four solo stamps survived a real client change on one origin. Checked the ordinary shift, Last Call and touch controls separately. No physical phone or load benchmark.
+
+**Live evidence:** [Signal Lights v1.2.0](https://github.com/zhmiyan/zhnyr.dev/commit/3362f119aaca2f9485409e98189f82b3a8dbc5a4) · `v-9e81d297ece892f6`. Clean export: 115 tests. The release entry and 39 assets matched over HTTPS. The original protocol 6 guest cast Hush in the same room after publication, without restarting the v1.1.0 service. Opened from the public shelf on desktop and emulated touch, pinned Owl, reloaded, saw the Regent’s flare prompt and used Riposte. Two illustrated clients beat the Regent for 2,513 points each on the same shared receipt, carried Tiger and Owl onward and left host first. The co-op check now waits for automatic continuation after the last affordable purchase. WebGL warnings and independent timers were verified locally.
+
 ## v1.1.0 · Curtain Call
 
 - [x] **Theatre.** Reach Roseglass Theatre as a normal ninth stop, rescue Purl, dodge a tracking spotlight and bypass or defeat Prima. Check the illustrated and WebGL stages.

@@ -49,6 +49,22 @@ const town = (() => {
       ['Carousel',{timber:2,cord:2,crystal:2},14,'pierce']
     ])
   };
+  const coder = {
+    name:'Lumi',job:'Coder',shop:'Starbyte Studio',tool:'Rune terminal',coat:'Midnight cloak',
+    burst:'Star loop',specialty:'Star loop sends a drone to repeat the next two throws for 9 direct damage each.',
+    phases:['Gather','Code','Compile','Deploy'],
+    supplies:['wire','chip','cell','quartz','lens','scroll'],
+    goods:compile([
+      ['Spark bit',{wire:2,cell:1},7,'spark'],
+      ['Bit bot',{chip:1,wire:1,cell:1},8,'guard'],
+      ['Sky rocket',{cell:2,chip:1,scroll:1},9,'pierce'],
+      ['Heart patch',{quartz:1,wire:2,chip:1},10,'heart'],
+      ['Star drone',{lens:2,wire:1,chip:2},11,'spark'],
+      ['Flux magnet',{wire:2,quartz:1,cell:1},12,'slow'],
+      ['Bytewing',{scroll:2,chip:2,lens:1},13,'pierce'],
+      ['Pocket orbit',{quartz:2,lens:2,cell:2},14,'guard']
+    ])
+  };
   const residents = [
     ['Pip','Postcat','I saved the sunny route for you.'],
     ['Clover','Florist','The bluebells finally opened!'],
@@ -85,6 +101,6 @@ const town = (() => {
     ['Queen Brûlée',3,'Honey sting','Royal lance',33,3150,'The hive has come for its tithe.'],
     ['The Layer King',2,'Candied fire','Crown inferno',36,3300,'The king demands the entire tray.']
   ];
-  return {baker,dresser,wood,residents,visit,raids};
+  return {baker,dresser,wood,coder,residents,visit,raids};
 })();
 if(typeof module!=='undefined') module.exports=town;

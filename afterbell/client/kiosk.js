@@ -2,15 +2,16 @@ import { upgrades } from "../game/loadout.js";
 import { canBuy } from "../game/fares.js";
 
 // Shelf selection is local. Only an actual pick or purchase goes to the depot.
-export function mountShelves(holder, offers) {
-  const labels = {
-    charms: "Charms",
-    tools: "Tools",
-    kit: "Field kit",
-    relics: "Relics",
-    masks: "Masks",
-  };
-  const groups = new Map();
+export const labels = {
+  charms: "Charms",
+  tools: "Tools",
+  kit: "Field kit",
+  relics: "Relics",
+  masks: "Masks",
+  picks: "★ Picks",
+};
+export function mountShelves(holder, offers, pins) {
+  const groups = new Map([["picks", []]]);
   for (const [key, item] of Object.entries(upgrades)) {
     const shelf = item.shelf ?? "tools";
     if (!groups.has(shelf)) groups.set(shelf, []);
@@ -22,8 +23,11 @@ export function mountShelves(holder, offers) {
     active = shelf;
     for (const [id, button] of buttons)
       button.setAttribute("aria-pressed", String(id === active));
-    for (const button of offers.children)
-      button.hidden = !groups.get(active).includes(button.id);
+    const ids = groups.get(active);
+    // DOM order matters: the first tab stop should be the first visible offer.
+    const cards = Array.from(offers.children);
+    for (const card of cards) card.hidden = !ids.includes(card.id);
+    for (const id of ids) offers.append(cards.find((b) => b.id === id));
   }
   for (const id of groups.keys()) {
     const b = document.createElement("button");
@@ -36,6 +40,10 @@ export function mountShelves(holder, offers) {
   return function update(s, { reset = false, advance = false } = {}) {
     const shopping = s.phase === "shop";
     let first;
+    const list = pins.read();
+    groups.set("picks", list);
+    buttons.get("picks").hidden = !list.length;
+    holder.classList.toggle("with-picks", !!list.length);
     for (const [id, keys] of groups) {
       const count = keys.filter((key) =>
         shopping ? canBuy(s, key) : !s.gear.includes(key),
@@ -54,6 +62,6 @@ export function mountShelves(holder, offers) {
       !active ||
       (advance && shopping && !groups.get(active).some((k) => canBuy(s, k)))
     )
-      select(first ?? groups.keys().next().value);
+      select(first ?? "charms");
   };
 }

@@ -69,6 +69,9 @@ function feedback(stage,reduced){
         }
       },reduced.matches?0:280);
     }
+    if(e.support)note(`${bakery.craft({role:e.support}).name} · ${bakery.help[e.support][0]}!`,1800);
+    if(e.chorus)note('Wishlight chorus! −105 · Full heal',1900,true);
+    if(e.pulse){flight(12,'coder','bolt pulse');pop('−9',71);}
     if(e.type==='hit'){
       flash('foe','strike');flash('hero');
       if(e.trait&&s.mode==='fight')note(e.trait,850);

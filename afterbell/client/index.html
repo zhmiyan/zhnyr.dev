@@ -13,7 +13,7 @@
     />
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="./style.css" />
-    <title>Afterbell · Curtain Call · v1.1.0</title>
+    <title>Afterbell · Signal Lights · v1.2.0</title>
   </head>
   <body>
     <main
@@ -52,18 +52,33 @@
           ><strong id="goal" aria-live="polite">Dash through a gold ring</strong
           ><small id="detail"></small>
         </div>
+        <div id="switchboard">
+          <div id="dash-meter">
+            <b>Dash</b
+            ><i class="fuel" aria-hidden="true"><i id="dash-fill"></i></i
+            ><span id="dash-time"></span>
+          </div>
+          <div id="signal" hidden>
+            <strong id="risk" role="status"></strong
+            ><span id="impact" aria-hidden="true"></span>
+          </div>
+        </div>
         <div id="keys">
           WASD / ↑↓←→ move &nbsp;·&nbsp; Space dash &nbsp;·&nbsp; J or click
           swing &nbsp;·&nbsp; E skill
         </div>
         <button id="skill" aria-keyshortcuts="E">
-          <strong id="skill-name"></strong><small id="skill-state"></small>
+          <strong id="skill-name"></strong><small id="skill-state"></small
+          ><i class="fuel" aria-hidden="true"><i id="skill-fill"></i></i>
         </button>
         <div id="touch">
           <div id="stick" aria-label="Move joystick"><i></i></div>
           <div class="verbs">
             <button id="swat" aria-label="Swing tuning fork">Swing</button
-            ><button id="dash" aria-label="Dash through ring">Dash</button>
+            ><button id="dash" aria-label="Dash through ring">
+              Dash<small id="dash-thumb"></small
+              ><i class="fuel" aria-hidden="true"><i id="thumb-fill"></i></i>
+            </button>
           </div>
         </div>
       </section>
@@ -75,7 +90,7 @@
           <p id="eyebrow">PLATFORM KEEPER · SOLO</p>
           <div class="mast">
             <h1 id="title">Afterbell</h1>
-            <span id="release">v1.1.0</span>
+            <span id="release">v1.2.0</span>
           </div>
           <h2 id="subtitle">The last tram</h2>
           <p id="story">
@@ -152,7 +167,15 @@
           </div>
           <section id="stub" hidden aria-label="Express ticket">
             <strong id="stub-name"></strong><span id="stub-stops"></span>
-            <span id="stub-total"></span><span id="stub-bonus"></span>
+            <span id="stub-total"></span>
+            <ol id="splits" class="splits" aria-label="Completed stops"></ol>
+            <span id="star-goals" hidden></span><span id="stub-bonus"></span>
+            <button
+              id="apply-paint"
+              hidden
+              type="button"
+              aria-pressed="false"
+            ></button>
           </section>
           <p id="results" hidden></p>
           <p id="earned" hidden></p>
@@ -174,6 +197,9 @@
           </div>
           <div class="prefs">
             <button id="pass-open" aria-haspopup="dialog">Night pass</button>
+            <button id="plan-open" aria-haspopup="dialog" hidden>
+              Plan kit
+            </button>
             <button id="sound" aria-pressed="true">Sound: on</button
             ><button id="full" hidden>Fullscreen</button
             ><small id="record"></small>
@@ -189,26 +215,23 @@
       <dialog id="pass" aria-labelledby="pass-title">
         <header>
           <h2 id="pass-title">Night pass</h2>
+          <button id="pass-mode">Show crew</button>
           <button id="pass-close" autofocus>Close</button>
+          <nav id="chapters" aria-label="Night pass sections"></nav>
+          <div class="pass-row">
+            <span id="pass-count"></span
+            ><strong id="pin-count" role="status" hidden></strong
+            ><button id="unpin" hidden>Clear pins</button>
+          </div>
         </header>
-        <div class="pass-row">
-          <span id="pass-count"></span><button id="pass-mode">Show crew</button>
-        </div>
-        <p>
-          Board to save your stamps, best time and top score on this browser.
-        </p>
-        <details>
-          <summary>How to build a chain</summary>
+        <section id="planner" hidden aria-labelledby="plan-title">
+          <h3 id="plan-title">Plan your kit</h3>
           <p>
-            Catch a note, defeat a moth or ring a bell to add a link. Four links
-            raise the next payout by one step, up to ×4. A hit to anyone or 9
-            seconds without a link ends the chain.
+            Pin up to four favorites. ★ Picks opens first when you can take one.
+            You still choose or buy gear on the platform.
           </p>
-          <p>
-            Each leg pays for up to four catches and six moths. The tram also
-            pays for boarding and speed. Try a night rule for extra points.
-          </p>
-        </details>
+          <div id="pin-list"></div>
+        </section>
         <section id="cat-car" aria-labelledby="car-label">
           <h3 id="car-label">Cat Car</h3>
           <div id="car-windows" aria-label="Passengers"></div>
@@ -231,10 +254,30 @@
           </p>
           <div id="fleet"></div>
         </section>
-        <h3>Station stamps</h3>
-        <div id="pass-stations"></div>
-        <h3>Moth guide</h3>
-        <dl id="moth-guide"></dl>
+        <section id="ledger" hidden>
+          <h3>Station stamps</h3>
+          <p>
+            Board to save your stamps, best time and top score on this browser.
+          </p>
+          <details>
+            <summary>How to build a chain</summary>
+            <p>
+              Catch a note, defeat a moth or ring a bell to add a link. Four
+              links raise the next payout by one step, up to ×4. A hit to anyone
+              or 9 seconds without a link ends the chain.
+            </p>
+            <p>
+              Each leg pays for up to four catches and six moths. The tram also
+              pays for boarding and speed. Try a night rule for extra points.
+            </p>
+          </details>
+
+          <div id="pass-stations"></div>
+        </section>
+        <section id="bestiary" hidden>
+          <h3>Moth guide</h3>
+          <dl id="moth-guide"></dl>
+        </section>
       </dialog>
       <div id="announce" role="status" class="sr-only"></div>
       <noscript>This game needs JavaScript.</noscript>

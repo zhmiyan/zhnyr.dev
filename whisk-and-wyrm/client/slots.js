@@ -1,12 +1,12 @@
 // Never turn an unreadable, future-version or mismatched save into a writable
 // empty slot. Preference errors are independent of every shop's disk guard.
 function shopSlots(game,storage){
-  const prefix='whisk-and-wyrm:', key=prefix+'v4:', cache=new Map();
+  const prefix='whisk-and-wyrm:', key=prefix+'v5:', cache=new Map();
   const protectedMessage='Unrecognized save protected. Session only.';
   const transient='Storage unavailable. Session only.';
   function preference(name){
     try{
-      for(const v of [4,3,2,1]){
+      for(const v of [5,4,3,2,1]){
         const value=storage().getItem(`${prefix}v${v}:${name}`);
         if(value!==null)return value;
       }
@@ -22,7 +22,7 @@ function shopSlots(game,storage){
     try{
       const disk=storage();encoded=disk.getItem(key+role);
       if(prev&&prev.encoded===encoded)return prev.state;
-      raw=encoded??disk.getItem(prefix+'v3:'+role)??disk.getItem(prefix+'v2:'+role)??
+      raw=encoded??disk.getItem(prefix+'v4:'+role)??disk.getItem(prefix+'v3:'+role)??disk.getItem(prefix+'v2:'+role)??
         (role==='baker'?disk.getItem(prefix+'v1'):null);
       if(raw!==null){
         state=game.decode(raw);

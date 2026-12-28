@@ -1,6 +1,9 @@
+import { mountSignals, charge } from "./signals.js";
 import { masks, guardian } from "../game/duel.js";
 import { depart, onward, destination, tours, parFor } from "../game/express.js";
+import { comparison } from "./recap.js";
 import { pathFor, receipt, paintPreview } from "./board.js";
+import { favorites, preview } from "./pins.js";
 import { mountShelves } from "./kiosk.js";
 import { portrait } from "./passenger.js";
 import { tip } from "../game/rescue.js";
@@ -25,6 +28,7 @@ const $ = (id) => document.getElementById(id),
   };
 const show = (id, v) => ($(id).hidden = !v);
 const snd = stationAudio();
+const signals = mountSignals($, set);
 const book = records();
 let colors;
 function updatePaint() {
@@ -34,7 +38,8 @@ function updatePaint() {
   view?.paint?.(colors);
 }
 
-const shelves = mountShelves($("shelves"), $("tools"));
+const pins = favorites();
+const shelves = mountShelves($("shelves"), $("tools"), pins);
 let s = null,
   view = null,
   mode = "menu",
@@ -140,6 +145,7 @@ function serviceStory() {
 }
 mountPass(
   book,
+  pins,
   (id) => {
     $("line").value = id;
     service("");
@@ -177,6 +183,7 @@ function instructions() {
 }
 function enableTouch() {
   touch = true;
+  signals.touch();
   $("field").classList.add("touch");
   if (mode === "menu") set("guide-copy", instructions());
 }
@@ -247,7 +254,7 @@ const titleCopy = {
     "Shelf numbers show how many tools you can afford.",
   ],
   menu: [
-    "CURTAIN CALL · NIGHT LINE",
+    "SIGNAL LIGHTS · NIGHT LINE",
     "Afterbell",
     "The last tram",
     "Dash through gold rings. Take each note to the marked bell to call the last tram.",
@@ -287,6 +294,7 @@ function sheet(m) {
   $("sheet").dataset.mode = m;
   $("sheet").scrollTop = 0;
   show("pass-open", menu);
+  show("plan-open", menu);
   show("pet-ticket", false);
   if (s?.rescue?.safe && ["won", "choice", "shop"].includes(m)) {
     const pet = stationFor(s.line).stray;
@@ -305,18 +313,26 @@ function sheet(m) {
       );
     }
   }
-  receipt(s, m);
+  const priorTrip =
+    m === "won" && s.trip ? book.ticket(s.trip.id, !!crew) : null;
   show("earned", m === "won");
   show("results", m === "won" || m === "lost");
   if (m === "won" || m === "lost") {
-    const prior = book.read(s.line, !!crew).score,
+    const prior = book.read(s.line, !!crew),
       bonus = s.result
         ? ` · +${s.result.board} board, +${s.result.time} time`
         : "";
+    const delta =
+      m === "won" && !s.trip
+        ? comparison(
+            { score: s.score, ms: Math.round(s.clock * 1000) },
+            { score: prior.score, ms: Math.round(prior.best * 1000) },
+          )
+        : "";
+    const label = s.trip ? "This stop" : ruleFor(s.rule).name;
     set(
       "results",
-      `${ruleFor(s.rule).name} · ${s.score.toLocaleString("en-US")} pts · best chain ${s.bestChain}${bonus}` +
-        (m === "won" && !s.trip && s.score > prior ? " · new best!" : ""),
+      `${label} · ${s.score.toLocaleString("en-US")} pts · best chain ${s.bestChain}${s.trip ? "" : bonus}${delta ? " · " + delta : ""}`,
     );
   }
   if (m === "won") {
@@ -331,6 +347,7 @@ function sheet(m) {
           .join(" · "),
     );
   }
+  receipt(s, m, book, priorTrip, updatePaint);
   show("setup", menu || m === "lobby");
   show("depot", m === "lobby" || m === "waiting");
   show("create", m === "lobby");
@@ -378,13 +395,13 @@ function sheet(m) {
       "subtitle",
       destination(s)
         ? `Next: ${stationFor(destination(s)).name}`
-        : "All three stops!",
+        : tours[s.trip.id].name + " · ticket complete",
     );
     set(
       "story",
       destination(s)
         ? "Your gear travels with you. Everyone starts the next stop at full health."
-        : "Stars: finish · all three cats · beat the combined time.",
+        : `All three stops aboard · ${ruleFor(s.rule).name}`,
     );
   }
   if (s?.duel && ["choice", "shop"].includes(m)) {
@@ -478,7 +495,7 @@ function sheet(m) {
       m === "paused"
         ? "resume"
         : m === "choice"
-          ? "shelf-charms"
+          ? $("shelves").querySelector("[aria-pressed=true]").id
           : m === "shop"
             ? "leave-shop"
             : "restart",
@@ -633,11 +650,17 @@ function displayTools(m, receipt = null, reset = false) {
   for (const [id, t] of Object.entries(upgrades)) {
     const b = $(id),
       owned = s.gear.includes(id);
-    b.disabled =
+    const locked =
       (!!crew && !isHost()) || (m === "shop" ? !canBuy(s, id) : owned);
-    b.querySelector("small").textContent =
-      (m === "shop" ? (owned ? "Owned · " : t.price + " fares · ") : "") +
-      t.detail;
+    if (locked && document.activeElement === b)
+      $("shelves")
+        .querySelector("[aria-pressed=true]")
+        .focus({ preventScroll: true });
+    b.disabled = locked;
+    const cost = owned ? "Owned · " : m === "shop" ? t.price + " fares · " : "";
+    const info = cost + (owned ? t.detail : preview(s.p, id));
+    const note = b.querySelector("small");
+    if (note.textContent !== info) note.textContent = info;
   }
 }
 for (const [id, t] of Object.entries(upgrades)) {
@@ -688,7 +711,8 @@ function paint() {
   const g = guide(s),
     b = stationFor(s.line).route[s.lit];
   const skill = skillFor(s.p.role),
-    left = Math.ceil(s.p.skillCool);
+    left = s.p.skillCool;
+  signals.draw(s, skill);
   show("skill", s.phase === "play");
   $("skill").disabled = !s.p.hp || left > 0;
   $("skill").title = skill.detail;
@@ -701,7 +725,7 @@ function paint() {
       : s.p.riposte > 0
         ? "Parrying"
         : left
-          ? `${left}s`
+          ? charge(left, skill.cooldown).text
           : touch
             ? "Ready"
             : "E · Ready",

@@ -14,6 +14,12 @@ Four seats per crew. The initial admission limits are 12 rooms and 48 connection
 
 `npm test` checks role trade-offs, kit changes, collectible drops, kiosk affordability/ownership, station rhythms, crew movement and revival, and four real socket clients including public-room removal on full/launch and host departure. `FULL_LINE=1 npm run test:browser` walks all nine solo stations; the touch path catches and delivers a note and chooses gear, then rotates and resumes. `npm run test:crew` boards the same tram with two independent browsers, chooses and buys shared gear, starts the next station and leaves in host-handoff order. A four-client test is not a sustained multi-crew load test; touch emulation is not a physical-phone benchmark.
 
+## Signal Lights · v1.2.0 (client only)
+
+The browser entry and release package say v1.2.0. The unchanged v1.1.0 depot reports its own installed version and protocol 6. No restart, nginx edit or new storage on the service is needed. Keep the previous asset directory for existing tabs. Verify a keeper connected before the entry swap can still act after it. Restore the previous entry alone for rollback.
+
+Run `PAPER=1 POLISH=1 npm run test:browser` for pins, reload, pass navigation, the Regent’s flare and independent dash and skill availability on desktop and touch. The Curtain Call commands below now verify local-only favorites in a real crew, the completed split receipt, immediate paint choice and last ride after reload. Keep the earlier version’s build to check existing records on one origin.
+
 ## Curtain Call · v1.1.0
 
 `TOUR=curtain ROLE=bellguard PAPER=1 npm run test:browser` plays all three duels and selects Velvet Rose after boarding. `TOUR=curtain PAPER=1 npm run test:crew` checks a Vesper/Bellguard pair from the public lobby through a two-mask knockout, Tiger and Owl carryover, and host departure. Omit `BASE` to run against a private, temporary depot and the local build. The health check reports the installed package version. Keep `package.json` with the service.
