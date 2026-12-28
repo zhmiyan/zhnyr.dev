@@ -1,4 +1,6 @@
 import { slots, find, colors, tones } from '../core/studio.js';
+import { starlight } from '../core/stars.js';
+import { drawSky } from './observatory.js';
 
 const atlases = {};
 const sprites = new Map();
@@ -86,10 +88,10 @@ export function sprite(key,id,look) {
   if (key === 'scenes') result = scene(item.index);
   else {
     const [w,h,maskY] = pieces[key];
-    const flowers=key==='bows' && item.index>=6;
+    const atlas=key==='bows' ? ['bows','flowers','jewels'][Math.floor(item.index/6)] : key;
     const box = [item.index%3*w,Math.floor(item.index%6/3)*h,w,h];
     const ctx = canvasOf(w,h).getContext('2d');
-    ctx.drawImage(flowers ? atlases.flowers : atlases[key],...box,0,0,w,h);
+    ctx.drawImage(atlases[atlas],...box,0,0,w,h);
     if (tone !== 'peach' || dye) tint(ctx,box,maskY,tone,dye,item.mid);
     result = ctx.canvas;
   }
@@ -204,31 +206,39 @@ export function withPin(id,ids) {
 }
 
 // Print from the recorded looks, rather than taking a screenshot of the live scene.
-export function drawPostcard(canvas,{look,who,name,title,pin,place,flip,message}) {
+export function drawPostcard(canvas,{look,who,name,title,pin,sky,place,flip,message}) {
   const ctx=canvas.getContext('2d');
   ctx.imageSmoothingQuality='high';
   ctx.fillStyle='#fff7e9';ctx.fillRect(0,0,1080,1260);
   const back=atlases[place];
   const span=Math.min(back.width,back.height);
-  const focus=place==='platform' ? .78 : .5;
+  const focus=place==='platform' ? .78 : place==='hill' ? .69 : .5;
   ctx.drawImage(back,(back.width-span)*focus,(back.height-span)/2,span,span,32,32,1016,1016);
-  const heroineX=flip ? 747 : 333;
+  if (sky) {
+    const shade=ctx.createLinearGradient(0,32,0,430);
+    shade.addColorStop(0,'#090f36b3');shade.addColorStop(1,'#090f3600');
+    ctx.fillStyle=shade;ctx.fillRect(32,32,1016,400);
+    drawSky(ctx,sky,starlight(look),282,49,516,310);
+  }
+  const left=sky?372:333;
+  const heroineX=flip ? 1080-left : left;
   const partnerX=1080-heroineX;
-  const foot=930;
-  const partner=atlases['mini'+((pin?2:0)+(who==='leo'?1:0))];
-  const height=775,width=partner.width*height/partner.height;
-  ground(ctx,partnerX,foot-7,192);
+  const foot=sky?957:930;
+  const partner=atlases['mini'+((sky?4:pin?2:0)+(who==='leo'?1:0))];
+  const height=sky?606:775,width=partner.width*height/partner.height;
+  ground(ctx,partnerX,foot-7,sky?148:192);
   ctx.drawImage(partner,partnerX-width/2,foot-height,width,height);
-  drawDoll(ctx,look,heroineX,foot,1.17);
+  drawDoll(ctx,look,heroineX,foot,sky ? .93:1.17);
   if(look.pals) {
     ground(ctx,540,965,135);
-    ctx.drawImage(sprite('pals',look.pals),419,732,242,242);
+    const size=sky?178:242;
+    ctx.drawImage(sprite('pals',look.pals),540-size/2,974-size,size,size);
   }
   if(pin) ctx.drawImage(corsage(pin),partnerX+24,foot-height*.588,115,85);
   ctx.textAlign='center';ctx.fillStyle='#7d3948';ctx.font='600 73px Chapter,serif';
   ctx.fillText(message.trim() || title,540,1141,910);
   ctx.font='900 26px Button,sans-serif';ctx.fillStyle='#844e50';
-  ctx.fillText(`RIBBON ROOM     ·     ${name.toUpperCase()} & ME     ·     CHAPTER ${pin?'II':'I'}`,540,1206);
+  ctx.fillText(`RIBBON ROOM     ·     ${name.toUpperCase()} & ME     ·     CHAPTER ${sky?'III':pin?'II':'I'}`,540,1206);
   canvas.setAttribute('aria-label',`You and ${name} · ${title}`);
 }
 
@@ -237,24 +247,36 @@ export function writeNote(canvas,photo,lines) {
   ctx.fillStyle='#fff6e3'; ctx.fillRect(0,0,1080,1260);
   ctx.textAlign='left';
   ctx.fillStyle='#8d3847';ctx.font='900 34px Button,sans-serif';
-  ctx.fillText('LIGHTHOUSE BAY    /    RETURN TICKET',87,122);
-  ctx.save();ctx.translate(900,153);ctx.rotate(.15);
-  ctx.drawImage(corsage(photo.pin),-125,-90,250,185);ctx.restore();
-  ctx.fillStyle='#412945';ctx.font='500 66px Hand,serif';
-  let y=345;
+  if (photo.sky) {
+    const {sky,look}=photo;
+    ctx.drawImage(atlases.dome,22,20,1036,486);
+    ctx.fillStyle='#080e30a8';ctx.fillRect(22,20,1036,486);
+    ctx.textAlign='center';ctx.fillStyle='#ffedc2';ctx.font='900 25px Button,sans-serif';
+    ctx.fillText(`STARLING HILL    /    ${sky.points.length} STARS`,540,72);
+    drawSky(ctx,sky,starlight(look),284,74,512,308);
+    ctx.font='600 70px Chapter,serif';ctx.fillText(sky.name,540,460,942);
+    ctx.textAlign='left';
+  } else {
+    ctx.fillText('LIGHTHOUSE BAY    /    RETURN TICKET',87,122);
+    ctx.save();ctx.translate(900,153);ctx.rotate(.15);
+    ctx.drawImage(corsage(photo.pin),-125,-90,250,185);ctx.restore();
+  }
+  ctx.fillStyle='#412945';ctx.font=photo.sky?'500 54px Hand,serif':'500 66px Hand,serif';
+  let y=photo.sky?600:345;
   for (const message of lines) {
     let row='';
     for (const part of message.split(' ')) {
       if (ctx.measureText(row+' '+part).width>885) {
-        ctx.fillText(row,86,y); y+=82;row='';
+        if(row) {ctx.fillText(row,86,y,900); y+=photo.sky?62:82;}
+        row='';
       }
       row+= (row?' ':'')+part;
     }
-    ctx.fillText(row,86,y);y+=133;
+    ctx.fillText(row,86,y,900);y+=photo.sky?92:133;
   }
   ctx.textAlign='right';ctx.font='500 100px Hand,serif';
   ctx.fillText('— '+photo.name,969,1090);
   ctx.fillStyle='#8d3847';ctx.font='900 32px Button,sans-serif';ctx.textAlign='center';
-  ctx.fillText('RIBBON ROOM    ·    TWO SEATS TO THE SEA',540,1190);
+  ctx.fillText(photo.sky?'RIBBON ROOM    ·    A SKY OF OUR OWN':'RIBBON ROOM    ·    TWO SEATS TO THE SEA',540,1190);
   canvas.setAttribute('aria-label',photo.name+': '+lines.join(' '));
 }

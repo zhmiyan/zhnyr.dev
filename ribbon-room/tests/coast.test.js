@@ -5,7 +5,7 @@ import * as dates from '../core/date.js';
 import * as sea from '../core/coast.js';
 
 test('six flower clips survive dye and outfit sharing without renumbering the original extras',()=>{
-  assert.equal(catalog.bows.items.length,12);
+  assert.deepEqual(catalog.bows.items.slice(6,12).map(f=>f.id), ['blue','poppy','daisy','rose','sunflower','pansy']);
   for(const bloom of sea.flowers) {
     const look = paint(wear(first,'bows',bloom.id),'bows','mint');
     assert.equal(look.bows,bloom.id);

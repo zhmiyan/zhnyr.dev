@@ -1,6 +1,6 @@
 import { catalog, decode, find } from './studio.js';
 
-export const flowers = catalog.bows.items.slice(6);
+export const flowers = catalog.bows.items.slice(6,12);
 
 export const seaEndings = {
   margin:['ren','In the Margins'], window:['ren','The Window Seat'],

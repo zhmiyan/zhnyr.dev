@@ -21,6 +21,13 @@ A short, original sapphic romance. You play a woman getting ready for a date wit
 
 See [design notes and sources](DESIGN.md) for the research behind these interactions.
 
+## Chapter III · A Sky of Our Own
+
+- Choose **Chapter III** after a coast ending. If you have a previous save, open **Go on a date → Chapters → II · Coast** (or **My chapters** on the opening screen), choose an earned memory, and tap **Chapter III**. Your train gift, your relationship and your choice of partner carry over from that night.
+- On the evening of the planetarium visit, choose **Star clips → Try on stars** in the dressing room, or cycle through **Extras** from Bows to Flowers to Stars. The six celestial clips have distinct lights. Dye an accessory to change the color of the projection, or leave it off for warm white starlight. Pick **Meet her** to go.
+- Take the keys, choose who gets to see the show and follow the conversation. At the projector, select three to eight different stars in order, give the constellation a name, and tap **Light the dome**. Use **Undo**, **Clear** or tap a selected point to edit it. Choose **Close loop** or return to the first point to close the shape. Keyboard users can Tab to each star and activate it with Space or Enter. The unfinished map resumes after refresh if browser storage is available.
+- **Redraw** returns to the same map. Your pattern affects what you can say on the roof. Each woman has four possible endings here. The **III · Stars** archive keeps the first version of each ending. Use **Photo → Star chart & note** to turn your print over. Download each side of a favorite variation before replaying. Your constellation name stays in the local story journal and prints, not in outfit links.
+
 ## Dressing room
 
 - Tap a category, then a piece. Dye is specific to that item and returns to the original color when you swap it. Hair includes the skin palette. Use **Remove** on Extras or Pets to go without. **Lock** keeps the selected rack intact on shuffle. The top controls undo, redo and restore the opening look.
@@ -40,11 +47,15 @@ npx playwright install chromium
 npm run test:browser
 npm run test:story
 npm run test:sea
+npm run test:stars
 ```
 
 The first two commands require no npm dependencies. Open `dist/index.html` directly or serve the output on loopback. File URL storage depends on the browser. The browser tests use Playwright, take `BASE=https://zhnyr.dev/ribbon-room/` for the public route instead of the file, and accept `CHROMIUM_EXECUTABLE_PATH` for an existing executable and `QA_OUTPUT` for screenshots. Tests use fresh browser profiles.
 
 ## Editing
+
+- `core/stars.js` defines the planetarium routes, celestial lights, safe chart tokens and notes. The action journal accepts at most three related dates. A Chapter III run must be backed by a completed Chapter II and I from the same woman. `client/observatory.js` shares one point layout between the interactive slide, projected map and printed cards. Night portraits use 4/5, with matching chibis. The archived run is the source of truth, not the current wardrobe.
+- For a local compatibility check set `BASE` to a loopback URL and pass `PRIOR` and `CANDIDATE` as absolute paths to the previous and new packed HTML files. `npm run test:stars` serves the builds via Playwright request interception on that origin, earns both earlier dates using the UI and checks their recorded data before entering the new one. `QUICK=1` runs the desktop path only. Omit the file overrides for actual HTTPS tests.
 
 - `core/coast.js`: train encounters, flower order, reactions, second endings and postcard text. `core/date.js` checks the original festival run before restoring a trip. Never recover a second chapter from a display name, outfit or ending label alone. `scripts/sea.mjs` tests this through actual play. The partner sprites are keyed by the original save IDs; alternate train looks are poses 2 and 3. `client/art.js` shares the flower compositor between the editing table, portrait and printed photo. Keep the Caveat OFL notice with the local handwriting font.
 - `core/date.js` reconstructs the current beat from a route, outfit, and past action IDs. Preserve the v1 action sequence or version the journal before adding steps. `client/story.js` and `story.css` handle the chapter, invitations, dialogue and memories. Backgrounds, alternate portraits and a gold ribbon divider use the same embedded asset pipeline as the wardrobe. Chapter typography: Cormorant Garamond (OFL).

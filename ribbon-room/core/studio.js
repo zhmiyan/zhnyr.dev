@@ -24,7 +24,9 @@ export const catalog = {
     ['ribbon','Silk ribbon',106], ['beret','Heart beret',168], ['crown','Tiara',173],
     ['ears','Cat ears',64], ['star','Star bow',163], ['wings','Butterfly',153],
     ['blue','Forget-me-not',146], ['poppy','Poppy',109], ['daisy','Daisy',192],
-    ['rose','Tea rose',162], ['sunflower','Sunflower',178], ['pansy','Pansy',124]
+    ['rose','Tea rose',162], ['sunflower','Sunflower',178], ['pansy','Pansy',124],
+    ['crescent','Pearl moon',182], ['cherub','Heart wings',163], ['comet','Comet',137],
+    ['saturn','Saturn',132], ['nova','Ruby nova',122], ['frost','Snow star',170]
   ], true),
   pals: rack('Pets', [
     ['mochi','Mochi'], ['bun','Biscuit'], ['ginger','Marmalade'],

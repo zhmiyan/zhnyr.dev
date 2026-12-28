@@ -59,9 +59,11 @@ function showRack(key, page) {
   const number=page ?? Math.floor((worn?.index||0)/6);
   const switcher=$('rack-page');
   switcher.hidden=rack.items.length<=6;
-  switcher.textContent=number ? 'Bows' : 'Flowers';
-  switcher.onclick=()=>showRack(key,1-number);
-  $('heading').textContent = number ? 'Flowers' : rack.name;
+  const labels=['Bows','Flowers','Stars'];
+  const next=(number+1)%Math.ceil(rack.items.length/6);
+  switcher.textContent=labels[next]+' ›';
+  switcher.onclick=()=>showRack(key,next);
+  $('heading').textContent = number ? labels[number] : rack.name;
   for (const b of $('racks').children) b.setAttribute('aria-pressed',b.dataset.slot===key);
   const items = rack.items.slice(number*6,number*6+6).map(item => {
     const b = button('',() => change(wear(state.look,key,item.id)),'tile');
