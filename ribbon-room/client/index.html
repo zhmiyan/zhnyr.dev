@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-version="@@VERSION@@">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Ribbon Room · A Wish for Two</title>
 <meta name="theme-color" content="#ffede9">
-<meta name="description" content="Three chapters of sapphic romance. Dress for the lanterns, catch a seaside train and light the planetarium with Rina or Lia.">
+<meta name="description" content="Style dresses and separates, keep a photo album, and date Rina or Lia in three chapters of sapphic romance.">
 <meta property="og:title" content="Ribbon Room · A Wish for Two">
 <meta property="og:description" content="Take Rina or Lia on three dates, from the lantern festival to a midnight visit to the planetarium.">
 <meta property="og:image" content="https://zhnyr.dev/ribbon-room/preview.jpg?v=2">
@@ -14,7 +14,7 @@
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>@@ICONS@@</defs></svg>
-<div id="loading" role="status">Ribbon Room…</div>
+<div id="loading" role="status">Ribbon Room · v@@VERSION@@…</div>
 <main id="game">
   <header class="mast">
     <h1><button id="title-screen" title="Replay chapter opening" aria-label="Ribbon Room · Replay chapter opening"><img src="@@LOGO@@" alt="">Ribbon Room<span aria-hidden="true">✦</span></button></h1>
@@ -49,6 +49,7 @@
         <div class="rack-title">
           <h2 id="heading"></h2><div class="rule"></div>
           <button id="rack-page" hidden></button>
+          <button id="match-set" hidden title="Wear the matching top, bottoms and shoes"><i data-icon="sparkles"></i>Match set</button>
           <button id="remove" hidden><i data-icon="x"></i>Remove</button>
           <button id="lock"></button>
         </div>

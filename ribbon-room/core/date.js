@@ -18,8 +18,18 @@ const piecesByName = {
   knit:'knit cardigan', kitty:'kitty hoodie', milk:'lace-up vest',
   moto:'moto jacket', sailor:'sailor collar', daisy:'daisy sweater'
 };
+const dressNames = {
+  midnight:'midnight dress',vow:'rose lace dress',velvet:'velvet gown',bat:'bat-wing dress',
+  lagoon:'sea glass dress',tutu:'ballet dress',sakura:'cherry blossom dress',apron:'café apron',
+  rain:'duck raincoat',tea:'gingham dress',bear:'plaid pinafore',marina:'sailor dress'
+};
+function garment(look) {
+  const key=look.dresses?'dresses':'tops';
+  const name=look.dresses?dressNames[look.dresses]:piecesByName[look.tops];
+  return [dyes[look.dye[key]], name || find(key,look[key]).label.toLowerCase()].filter(Boolean).join(' ');
+}
 function greeting(who,look) {
-  const top = [dyes[look.dye.tops], piecesByName[look.tops]].filter(Boolean).join(' ');
+  const top=garment(look);
   if (who === 'ren') return `I saw your ${top} from the bridge and thought, “That’s the girl I get to take out tonight.” I would’ve waved, but… both hands are full.`;
   return `That ${top} is unfair. I had a very good opening line and now I can’t remember a word of it.`;
 }
@@ -46,7 +56,9 @@ function script(who,look,path) {
   const river = scene('Wish Landing','river');
   const end = (id,text) => river(text,1,null,'You',id);
   const detail = look.bows ? find('bows',look.bows).label.toLowerCase() :
-    ({check:'plaid skirt',shorts:'shorts',toffee:'frilled skirt',chain:'silver chain',tulle:'starry skirt',denim:'denim shorts'})[look.bottoms];
+    look.dresses ? dressNames[look.dresses] :
+    ({check:'plaid skirt',shorts:'shorts',toffee:'frilled skirt',chain:'silver chain',tulle:'starry skirt',denim:'denim shorts'})[look.bottoms]
+      ?? find('bottoms',look.bottoms).label.toLowerCase();
   meet(greeting(who,look));
   if (who === 'ren') {
     meet('Rina, the bookbinder next door, peeks over a huge paper lantern. The woman I’ve been buying notebooks to see is finally here on a date with me.',0,null,'You');
@@ -141,7 +153,7 @@ export function line(run) {
   if (chapterOf(run)===3) return nightLines(run,decode(run.outfit),cast[run.who].name)[run.path.length];
   if (run.from) {
     const look=decode(run.outfit);
-    const top=[dyes[look.dye.tops],piecesByName[look.tops]].filter(Boolean).join(' ');
+    const top=garment(look);
     return coastLines(run,look,top,cast[run.who].name)[run.path.length];
   }
   return script(run.who,decode(run.outfit),run.path)[run.path.length];
@@ -213,4 +225,33 @@ export function skipRead(run,seen) {
     if (beat.end || beat.trace || beat.projection || beat.craft || beat.options || !seen.has(lineKey(beat))) return run;
     run=advance(run,'next');
   }
+}
+
+// Album pages are replayable inputs, not bitmaps or alternate story flags.
+export const printLimit=24;
+export const printScenes=run=>chapterOf(run)===3
+  ? {roof:'Rooftop',hill:'Hill',dome:'Dome',river:'Lanterns',walk:'Bridge',shore:'Sunset'}
+  : {river:'Lanterns',market:'Market',walk:'Bridge',platform:'Station',train:'Train',shore:'Sunset'};
+
+function restorePrint(entry) {
+  if(typeof entry?.message!=='string' || entry.message.length>34 || typeof entry.flip!=='boolean' ||
+    typeof entry.place!=='string' || !decode(entry.outfit)) return null;
+  const run=replayDate(entry.run);
+  if(!run || !line(run).end || !Object.hasOwn(printScenes(run),entry.place)) return null;
+  return {run,place:entry.place,message:entry.message,flip:entry.flip,outfit:entry.outfit};
+}
+export function hasPrint(album,print) {
+  const id=JSON.stringify(print);
+  return album.some(p=>JSON.stringify(p)===id);
+}
+export function keepPrint(album,entry) {
+  if(album.length>=printLimit) return album;
+  const print=restorePrint(entry);
+  return !print || hasPrint(album,print) ? album : [print,...album];
+}
+export function readAlbum(raw) {
+  let entries;
+  try { entries=JSON.parse(raw); } catch { return []; }
+  if(!Array.isArray(entries)) return [];
+  return entries.slice(0,printLimit).reverse().reduce(keepPrint,[]);
 }

@@ -1,0 +1,82 @@
+/* The book is for browsing. Only its contents scroll, not the page behind it. */
+.bookTabs{display:flex;align-items:center;justify-content:center;gap:4px;background:#f8e7df;border-radius:24px;padding:3px;width:100%}
+.bookTabs button{flex:1;min-width:0;font-size:14px;padding:0 6px;background:none;border:0;box-shadow:none}
+.bookTabs [aria-pressed=true]{color:var(--berry);background:#fffefa;box-shadow:0 2px 5px #68243922}
+#look-name{width:100%;font:750 16px Button,sans-serif;color:var(--ink);background:white;border:1px solid #deaaa5;padding:12px;border-radius:12px}
+.saved{min-width:0;display:flex;flex-direction:column;align-items:stretch}
+.saved .rename,.pickLook span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 15px Petal,serif;color:#812641;max-width:100%;padding:0 6px;text-decoration:underline dotted #d8a2ad;text-underline-offset:4px}
+.saved .try{padding:0 5px;line-height:44px;font-size:14px}
+.saved .try canvas{width:100%;margin:0}
+.love{position:absolute;left:0;bottom:0;width:44px;color:#c43559}
+.love[aria-pressed=true] .icon{fill:#f16984}
+.saved .forget{width:42px}
+.saved :is(.love,.forget,.rename):hover{background:#ffe7e8}
+.pickLook{flex-direction:column;background:white;min-width:0;position:relative;border:2px solid #edd2c2;gap:0;padding:4px}
+.pickLook span{line-height:32px;text-decoration:none}
+.pickLook canvas{width:100%;border-radius:10px}
+.pickLook[aria-pressed=true]{border-color:#c83a62;background:#ffe2e7}
+.pickLook b:not(:empty){position:absolute;right:8px;top:8px;background:var(--berry);color:white;border:2px solid white;width:32px;line-height:28px;border-radius:50%}
+.stripTools{position:sticky;top:-18px;z-index:1;padding:5px 12px 9px;background:var(--shell);border-radius:0 0 20px 20px}
+dialog:has(#trio){width:min(920px,96vw)}
+#contents #trio{aspect-ratio:1800/792;width:min(100%,125dvh);border-radius:4px}
+#items [data-id=vow] .thumb canvas{filter:drop-shadow(0 3px 5px #64265646)}
+#items [data-id=vow]:not([aria-pressed=true]){background:#f6eff8}
+@media(max-width:390px){
+  #contents:has(.bookTabs,.stripTools){padding:12px 9px}
+  .bookTabs button{font-size:13px;padding-inline:2px}
+  .stripTools{top:-12px}
+}
+@media(max-width:348px){.album .saved .try{font-size:12px}.saved .forget,.saved .love{width:39px}}
+@media(max-height:610px) and (orientation:portrait){
+  #game{height:100dvh;min-height:0}
+  #game .workspace,#game:has(#quest:not([hidden])) .workspace{grid-template-rows:minmax(0,1fr) minmax(280px,1.48fr)}
+  .workspace .fitting{width:min(100%,47dvh)}
+  .wardrobe .tile{padding:1px}
+}
+
+.printPage .try{padding-right:42px}
+.printPage .try canvas{width:calc(100% + 37px);margin-right:-37px}
+#contents>canvas[width="252"][height="294"]{aspect-ratio:6/7}
+.printTools{gap:9px}
+#contents .keepHint{font-size:13px;line-height:1.25}
+.printTools .actions{gap:6px}
+.printTools .actions button{padding-inline:9px;gap:4px;white-space:nowrap}
+#keep-print:disabled{opacity:1;background:#f6e6de;color:#73434c}
+#restyle{background:#ffe9dc;color:#83374e}
+@media(max-width:410px),(max-height:530px){
+  .printTools .actions .icon{display:none}
+  .printTools .actions button{padding-inline:8px;font-size:13px;flex:auto}
+  .printTools .actions{gap:5px}
+  #contents .keepHint{font-size:12px}
+}
+@media(max-height:445px) and (orientation:landscape){
+  .printTools:has(#turn-print:not([hidden])) :is(#dedication,.keepHint){grid-column:span 2}
+  .printTools:has(#turn-print) #restyle{padding-inline:3px}
+  .printTools:has(#restyle[hidden]) #turn-print{grid-column:span 2}
+  .printTools:has(#restyle:not([hidden])) .printScenes img{height:6dvh}
+  #contents:has(#souvenir){padding-block:3px 7px}
+}
+@media(max-height:705px) and (orientation:portrait){
+  #contents:has(.printDesk) #souvenir{max-height:29dvh}
+  .printTools .printScenes img{height:4dvh}
+  .printTools .printScenes button{gap:2px;padding-block:2px}
+  .printTools{gap:5px}
+}
+
+#match-set{background:#faead0;color:#844629;border-radius:22px;white-space:nowrap;gap:4px}
+#match-set:disabled{opacity:.75}
+#match-set:not(:disabled):hover{box-shadow:inset 0 0 0 1px #dd9958}
+.drawer{container-type:inline-size}
+@container (max-width:485px){
+  .rack-title:has(#match-set:not([hidden])){gap:4px}
+  .rack-title:has(#match-set:not([hidden])) :is(.rule,.icon),.rack-title:has(#match-set:not([hidden])) h2:before{display:none}
+  .rack-title:has(#match-set:not([hidden])) button{font-size:12px;min-width:44px;padding-inline:6px}
+  .rack-title:has(#match-set:not([hidden])) h2{font-size:16px}
+}
+@container (max-width:310px){
+  .rack-title:has(#match-set:not([hidden])) #heading{font-size:14px}
+  .rack-title:has(#match-set:not([hidden])) button{font-size:11px;padding-inline:4px}
+}
+/* Let the latest toast clear the mirror instead of covering the control row. */
+#status:not(:empty){inset:max(env(safe-area-inset-top),6px) auto auto 50%;font-size:14px}
+@media(max-width:580px){#status:not(:empty){font-size:12px;padding:7px 12px}}

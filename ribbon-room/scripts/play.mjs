@@ -100,7 +100,7 @@ try {
     await hit('#shuffle');
     await page.reload({waitUntil:'domcontentloaded',timeout:30000});
     await hit('#cards');
-    assert.equal(await page.locator('#wins').textContent(),'1/6');
+    assert.equal(await page.locator('#wins').textContent(),'1/12');
     await hit('[data-card=picnic]');
     assert.match(await page.locator('#stage').getAttribute('aria-label'),/Daisy day.*Biscuit.*Petal park/);
     console.log('earn, keep and wear a style stamp: pass');

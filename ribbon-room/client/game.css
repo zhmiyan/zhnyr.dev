@@ -60,7 +60,7 @@ h2{font-size:clamp(23px,2.2vw,31px)}
 .tools button{flex:1;padding:0 10px}
 .tools .primary{flex:1.24}
 .wardrobe{display:flex;flex-direction:column;padding:7px;background:#ffebea;min-width:0}
-#racks{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;padding:6px 5px 0}
+#racks{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px;padding:6px 5px 0}
 .tab{display:flex;flex-direction:column;gap:4px;position:relative;color:#84505a;font-size:clamp(12px,1vw,14px);font-weight:900;padding:9px 0 12px;border-radius:17px 17px 0 0;border:1.5px solid transparent;border-bottom:none}
 .tab canvas{width:86%;height:clamp(32px,5.4vh,54px);object-fit:contain;filter:drop-shadow(0 2px 0 #ffffffc9)}
 .tab[aria-pressed=true]{background:#fff9f1;color:#b82854;border-color:#f1b9be}
@@ -245,3 +245,15 @@ dialog::backdrop{background:#55293468}
   .mast h1{font-size:18px}
 }
 @media(max-width:845px) and (orientation:landscape){.palette>span{display:none}}
+
+/* Extend the rack instead of shrinking the artwork to fit a longer list. */
+#racks{container-type:inline-size}
+@container (max-width:420px){.tab{font-size:10px;letter-spacing:-.04em;min-width:0}}
+@container (max-width:340px){.tab{font-size:9px;letter-spacing:-.055em}}
+#rack-page[data-page="0"]{background:#ffdfdf;color:#9f2f4e;border-color:#e9a2ae}
+#rack-page[data-page="0"]:before{content:'✦';color:#b56918}
+@media(max-width:410px),(max-height:500px){#rack-page[data-page="0"]:before{display:none}}
+@media(prefers-reduced-motion:no-preference){
+  .tile .thumb{animation:unfold .18s ease-out}
+  @keyframes unfold{from{opacity:.3;transform:translateY(5px) scale(.97)}to{opacity:1;transform:none}}
+}

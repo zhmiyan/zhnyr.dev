@@ -133,12 +133,19 @@ async function night(w,h,who,touch=false) {
   assert.ok(front!==await pixels());
   assert.match(await photo.getAttribute('aria-label'),/Wishbone/);
   await download('map');await hit('#turn-print');await hit('[data-print=hill]');assert.ok(front!==await pixels());
+  const edited=await pixels();await hit('#keep-print');
   await hit('#close');await refresh();
   assert.equal((await data())[0].book.length,1);
   await hit('#memories');await snap('memories');
   assert.equal(await p.locator('#stars-tab').getAttribute('aria-pressed'),'true');
   await hit('[data-memory='+ (rina?'orbit':'negatives')+']');await hit('#from-memory');
   assert.ok(front===await pixels(),'reopened chart on the original outfit');await hit('#close');
+  // From a finished date, Memories selects this chapter. The invitations
+  // menu starts on Festival instead; the saved print is a separate edition.
+  await hit('#leave');await hit('#replay');await hit('#book');await hit('#prints');
+  await hit('.printPage .try');assert.ok(edited===await pixels(),'reloaded edited sky print');
+  await hit('#turn-print');assert.match(await photo.getAttribute('aria-label'),/Wishbone/);
+  await hit('#close');await hit('#go-date');await hit('#memories');
   await hit('#coast-tab');await hit('[data-memory]');await hit('#another');
   assert.match(await p.innerText('.chapter h1'),/A Sky of Our Own/);
   console.log('paired postcard, chart, archive and older memory replay: ok');

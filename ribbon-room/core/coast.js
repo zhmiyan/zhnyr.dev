@@ -84,10 +84,13 @@ export function coastLines(run,look,top,name) {
   let place='Platform Two', background='platform';
   const say=(text,pose=0,options=null,speaker=name)=>beats.push({text,pose,options,speaker,place,background});
   say(greetings[run.from]);
-  if (look.tops===previous.tops && look.dye.tops===previous.dye.tops) {
+  const key=look.dresses?'dresses':'tops';
+  const same=Boolean(look.dresses)===Boolean(previous.dresses) && look[key]===previous[key];
+  if (same && look.dye[key]===previous.dye[key]) {
     say(rina ? `That’s the ${top} you wore on the bridge. I can draw it from memory now.` : `Same ${top} as our first date. I think that officially makes it my lucky outfit.`,1);
-  } else if (look.tops===previous.tops) {
-    say(`Wait. That’s the same ${find('tops',look.tops).label.toLowerCase()} as last time, but you dyed it! I love the ${top} on you.`,1);
+  } else if (same) {
+    const piece=look.dresses?'dress':find('tops',look.tops).label.toLowerCase();
+    say(`Wait. That’s the same ${piece} as last time, but you dyed it! I love the ${top} on you.`,1);
   } else {
     say(rina ? `You look lovely in that ${top}. There. I said it before the train came.` : `The ${top} is new to me. Good thing I brought color film today.`,1);
   }

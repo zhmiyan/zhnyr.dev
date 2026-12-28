@@ -1,6 +1,14 @@
-# Ribbon Room
+# Ribbon Room · v0.5.0
 
 [Play the dress-up game](https://zhnyr.dev/ribbon-room/) · A single-player paper doll and a wardrobe of original illustrated pieces. No account, server process, or external asset requests required.
+
+## The Atelier · v0.5.0
+
+- **Dress** opens Gala and Daywear, with six one-piece looks per page. **Separates** restores the exact top and bottoms you had on, including both dyes. Choosing any top or bottom also takes off a dress. Shuffle stays in the current mode. Hidden pieces never score on a style card or change during a shuffle.
+- **New ›** on Tops, Bottoms or Shoes opens the second rack. Choose a separate and press **Match set** to fill in the coordinating pieces. It keeps the chosen dye, hair, accessories, pet and backdrop. It is an explicit outfit change, not a shuffle, and takes one Undo to revert. The classic six outfits also have matches. Open **Scenes → Dates** to pose in six locations from the story.
+- The six additional **Style cards** bring the collection to twelve. A clue opens the exact rack page, including day dresses or stars. Rina and Lia notice the visible outfit even when you change only the dress dye.
+- **Lookbook**: tap a saved name to edit it, heart a look, or pick Favorites. Save at least three looks to open **Make a photo strip**. Select three in order to print an 1800 × 792 PNG with your outfit names. Names and hearts are private to this browser, not part of shared outfit links.
+- **Photo for two → Keep** adds a separate copy to **Lookbook → Postcards**. Keep up to 24 alternate outfits, locations, captions, side arrangements and constellations. Once you change your clothes, open a photo and try **Use current outfit**. Keep the new edition without rewriting the original ending. Open a saved print to see its other side where available or to download it. The album stores validated outfit codes and replay inputs under `ribbon-room:postcards:1`, never a gallery of PNG data. It only lives in the current browser. Download prints you want to keep elsewhere.
 
 ## Chapter I · A Wish for Two
 
@@ -26,7 +34,7 @@ See [design notes and sources](DESIGN.md) for the research behind these interact
 - Choose **Chapter III** after a coast ending. If you have a previous save, open **Go on a date → Chapters → II · Coast** (or **My chapters** on the opening screen), choose an earned memory, and tap **Chapter III**. Your train gift, your relationship and your choice of partner carry over from that night.
 - On the evening of the planetarium visit, choose **Star clips → Try on stars** in the dressing room, or cycle through **Extras** from Bows to Flowers to Stars. The six celestial clips have distinct lights. Dye an accessory to change the color of the projection, or leave it off for warm white starlight. Pick **Meet her** to go.
 - Take the keys, choose who gets to see the show and follow the conversation. At the projector, select three to eight different stars in order, give the constellation a name, and tap **Light the dome**. Use **Undo**, **Clear** or tap a selected point to edit it. Choose **Close loop** or return to the first point to close the shape. Keyboard users can Tab to each star and activate it with Space or Enter. The unfinished map resumes after refresh if browser storage is available.
-- **Redraw** returns to the same map. Your pattern affects what you can say on the roof. Each woman has four possible endings here. The **III · Stars** archive keeps the first version of each ending. Use **Photo → Star chart & note** to turn your print over. Download each side of a favorite variation before replaying. Your constellation name stays in the local story journal and prints, not in outfit links.
+- **Redraw** returns to the same map. Your pattern affects what you can say on the roof. Each woman has four possible endings here. The **III · Stars** archive keeps the first version of each ending. Use **Photo → Star chart & note** to turn your print over. Download each side of a favorite variation before replaying. Your constellation name stays in the local story journal, saved postcards and prints, not in outfit links.
 
 ## Dressing room
 
@@ -48,11 +56,18 @@ npm run test:browser
 npm run test:story
 npm run test:sea
 npm run test:stars
+npm run test:atelier
+# Optional upgrade test: use the preceding packed release, not the candidate twice.
+PRIOR=/absolute/path/to/previous/index.html npm run test:upgrade
 ```
 
 The first two commands require no npm dependencies. Open `dist/index.html` directly or serve the output on loopback. File URL storage depends on the browser. The browser tests use Playwright, take `BASE=https://zhnyr.dev/ribbon-room/` for the public route instead of the file, and accept `CHROMIUM_EXECUTABLE_PATH` for an existing executable and `QA_OUTPUT` for screenshots. Tests use fresh browser profiles.
 
 ## Editing
+
+- The packer reads the displayed version from `package.json`. `npm run test:atelier` covers outfit changes, try-on, stamps, the lookbook and photo copies. With `BASE` set to the canonical game and `SHELF` to the homepage, it also checks public navigation. `test:upgrade` uses an isolated loopback origin with a real look, style stamp, first ending and suspended second route. `test:stars` has its own older upgrade path for pre-III builds only.
+- The outfit URL remains byte-identical v1 for separates. A dress adds one required eighth field under v2 and retains the underlying separates so they can be restored. Keep slot order stable. Parallel indices in the top, bottom and shoe sheets define matched trios. `client/album.js` controls the lookbook and strip maker. Never insert a user caption as HTML.
+- `tailor`, `pleats`, `steps`, `gala` and `day` use the secondary `weave` mask, stacked in that order. Both 320 × 256 dress pages have the thigh registration built in; draw the shoes underneath and the hair above. The second scene page crops existing story backdrops. Preserve the original atlas and mask for saved looks.
 
 - `core/stars.js` defines the planetarium routes, celestial lights, safe chart tokens and notes. The action journal accepts at most three related dates. A Chapter III run must be backed by a completed Chapter II and I from the same woman. `client/observatory.js` shares one point layout between the interactive slide, projected map and printed cards. Night portraits use 4/5, with matching chibis. The archived run is the source of truth, not the current wardrobe.
 - For a local compatibility check set `BASE` to a loopback URL and pass `PRIOR` and `CANDIDATE` as absolute paths to the previous and new packed HTML files. `npm run test:stars` serves the builds via Playwright request interception on that origin, earns both earlier dates using the UI and checks their recorded data before entering the new one. `QUICK=1` runs the desktop path only. Omit the file overrides for actual HTTPS tests.

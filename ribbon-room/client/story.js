@@ -1,5 +1,5 @@
-import { beginDate, continueDate, advance, line, readJournal, keepsakes, cast, transcript, skipRead, lineKey } from '../core/date.js';
-import { decode, find } from '../core/studio.js';
+import { beginDate, continueDate, advance, line, readJournal, keepsakes, cast, transcript, skipRead, lineKey, printLimit, printScenes, keepPrint, readAlbum, hasPrint } from '../core/date.js';
+import { decode, encode, find } from '../core/studio.js';
 import { corsage, withPin, thumbnail, drawPostcard, writeNote } from './art.js';
 import { flowers, pinOf, seaEndings, letter } from '../core/coast.js';
 import { chapterOf, nightEndings, nightNote, skyOf, starlight } from '../core/stars.js';
@@ -85,7 +85,7 @@ export function storyMode({images,el,icon,button,printLook,sheet,showRack,curren
     resume.append(icon('chevron-right'));
     const note=el('p','postmark',night ? 'Wear a celestial clip to choose the color of your constellation.' :
       'A note from the florist: wear a flower clip to make a matching pair.');
-    act.append(el('div','brand','Ribbon Room'),center,note,resume);
+    act.append(el('div','brand','Ribbon Room · v'+document.documentElement.dataset.version),center,note,resume);
   }
   ticket.onclick=()=>{
     const name=cast[book.ticket.who].name;
@@ -154,27 +154,81 @@ export function storyMode({images,el,icon,button,printLook,sheet,showRack,curren
       dateScene();
     } else invitations();
   }
-  function postcard(run) {
+  const albumKey='ribbon-room:postcards:1';
+  let album=[], transient=false;
+  try { album=readAlbum(localStorage.getItem(albumKey)); } catch { transient=true; }
+  function storeAlbum(next) {
+    album=next;
+    try { localStorage.setItem(albumKey,JSON.stringify(album));transient=false; }
+    catch { transient=true; }
+  }
+  function printInfo(run,entry) {
     const {who}=run;
     const sky=skyOf(run);
     const title=sky?.name ?? pages[chapterOf(run)-1][line(run).end][1];
-    const photo={look:decode(run.outfit),name:cast[who].name,who,title,pin:pinOf(run),sky,
-      place:sky?'roof':run.from?'shore':'river',flip:false,message:''};
+    return {look:decode(entry?.outfit??run.outfit),name:cast[who].name,who,title,pin:pinOf(run),sky,
+      place:entry?.place??(sky?'roof':run.from?'shore':'river'),flip:entry?.flip??false,message:entry?.message??''};
+  }
+  function showPrints(list,confirmRemove,back) {
+    for(const entry of album) {
+      const photo=printInfo(entry.run,entry);
+      const preview=()=>{
+        const mini=Object.assign(el('canvas'),{width:252,height:294});
+        mini.getContext('2d').scale(mini.width/1080,mini.height/1260);
+        drawPostcard(mini,photo);
+        return mini;
+      };
+      const row=el('div','saved printPage');
+      const use=button('Open',()=>postcard(entry.run,entry),'try');
+      const name=photo.name+' · '+(photo.message.trim()||photo.title);
+      use.setAttribute('aria-label','Open '+name);use.prepend(preview());
+      const remove=button('',()=>confirmRemove(preview(),'postcard',back,()=>{
+        storeAlbum(album.filter(item=>item!==entry));
+      }),'forget','trash-2');
+      remove.setAttribute('aria-label','Remove '+name);
+      row.append(use,remove);list.append(row);
+    }
+  }
+  function postcard(run,entry) {
+    const photo=printInfo(run,entry);
+    const {sky,title}=photo;
     const board=el('div','printDesk');
     const canvas=Object.assign(el('canvas'),{id:'souvenir',width:1080,height:1260});
     const choices=el('div','printScenes');
     const tools=el('div','printTools');
     const input=Object.assign(el('input'),{id:'dedication',maxLength:34,placeholder:title});
     input.setAttribute('aria-label','Postcard caption');
+    input.value=photo.message;
+    const snapshot=()=>({run,place:photo.place,message:photo.message,flip:photo.flip,outfit:encode(photo.look)});
+    const keep=control('keep-print','Keep',()=>{
+      save.focus({preventScroll:true});
+      storeAlbum(keepPrint(album,snapshot()));renderCard();
+    },'pill','book-heart');
+    const keepHint=el('p','keepHint');keepHint.setAttribute('role','status');
+    const wardrobe=encode(current());
+    const change=control('restyle','',()=>{
+      photo.look=decode(encode(photo.look)===wardrobe ? run.outfit : wardrobe);
+      renderCard();
+    },'pill');
     let reverse=false;
     const note=sky ? nightNote(run) : photo.pin ? letter(run) : null;
     const renderCard=()=>{
+      const saved=hasPrint(album,snapshot());
+      const full=album.length>=printLimit;
+      keep.disabled=saved || full;
+      keep.lastChild.textContent=saved?'Kept':full?'Full':'Keep';
+      keep.setAttribute('aria-label',saved?'Kept in Lookbook':full?'Postcard album full':'Keep in Lookbook');
+      keepHint.textContent=transient?'This visit only. Download a PNG to keep it.':
+        full && !saved?'Remove a postcard from your Lookbook to make room.':
+        saved?'Saved in Lookbook → Postcards':'Keep a copy in Lookbook → Postcards';
+      const today=encode(photo.look)===wardrobe;
+      change.hidden=reverse || (today && wardrobe===run.outfit);
+      change.textContent=today?'Use date outfit':'Use current outfit';
       if (reverse) writeNote(canvas,photo,note);
       else drawPostcard(canvas,photo);
       for(const b of choices.children) b.setAttribute('aria-pressed',b.dataset.print===photo.place);
     };
-    const scenes=sky ? {roof:'Rooftop',hill:'Hill',dome:'Dome',river:'Lanterns',walk:'Bridge',shore:'Sunset'} :
-      {river:'Lanterns',market:'Market',walk:'Bridge',platform:'Station',train:'Train',shore:'Sunset'};
+    const scenes=printScenes(run);
     for (const [id,label] of Object.entries(scenes)) {
       const b=button(label,()=>{ photo.place=id;renderCard(); });
       b.dataset.print=id;
@@ -189,8 +243,8 @@ export function storyMode({images,el,icon,button,printLook,sheet,showRack,curren
       link.click();
     },'pill primary','download');
     const flip=control('switch-sides','Swap sides',()=>{photo.flip=!photo.flip;renderCard();},'pill');
-    const btns=el('div','actions');btns.append(flip,save);
-    tools.append(choices,input);
+    const btns=el('div','actions');btns.append(flip,keep,save);
+    tools.append(choices,input,change);
     if (note) {
       const noteLabel=sky?'Star chart & note':'Read her note';
       const changeSide=control('turn-print',noteLabel,()=>{
@@ -203,7 +257,7 @@ export function storyMode({images,el,icon,button,printLook,sheet,showRack,curren
       changeSide.disabled=true;
       document.fonts.load('500 66px Hand').catch(()=>{}).finally(()=>{changeSide.disabled=false;});
     }
-    tools.append(btns);board.append(canvas,tools);
+    tools.append(btns,keepHint);board.append(canvas,tools);
     sheet('Photo for two',board);
     renderCard();
   }
@@ -389,7 +443,7 @@ export function storyMode({images,el,icon,button,printLook,sheet,showRack,curren
     center.append(el('p','kicker','Chapter I   ·   Act I'),el('h1','','A Wish for Two'),art('crest','flourish'));
     const start = control('dress-now','Choose your outfit',dress);
     start.append(icon('chevron-right'));
-    act.append(el('div','brand','Ribbon Room'),center,start);
+    act.append(el('div','brand','Ribbon Room · v'+document.documentElement.dataset.version),center,start);
     if(Object.keys(book.endings).length) act.append(control('archive','My chapters',()=>memories(1),'ghost'));
   }
   for(let i=0;i<22;i++) {
@@ -412,7 +466,7 @@ export function storyMode({images,el,icon,button,printLook,sheet,showRack,curren
       if (document.querySelector('#next')) step('next');
     }
   });
-  return { dress, open(shared) {
+  return { dress, showPrints, open(shared) {
     if (shared || book.screen==='dress') dress();
     else if (book.screen==='departure') departure(book.ticket);
     else if (book.screen==='date') dateScene();

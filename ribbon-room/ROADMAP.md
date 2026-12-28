@@ -38,4 +38,16 @@ The packaged client passed the rules suite (including every stamp) and a clean i
 - [x] Trace and name a constellation. Light the dome, replay the moment, choose the ending, and save a paired night photo and a personalized sky chart.
 - [x] Verify replay and migration on real browser-earned histories and test touch, keyboard, rotation and the canonical public game.
 
-Run `npm run test:stars` for both dates through the planetarium, drafts, player-designed star paths and the two printed faces. Preserve the twelve star anchors and the first two chapters’ action order for replay. Next possible addition: an album for alternate charts separate from the original ending keepsakes.
+Run `npm run test:stars` for both dates through the planetarium, drafts, player-designed star paths and the two printed faces. Preserve the twelve star anchors and the first two chapters’ action order for replay. The separate album for alternate charts is included in The Atelier below.
+
+## v0.5.0 · The Atelier
+
+First numbered release, following Chapter III. The story and freestyle dressing room are still one game.
+
+- [x] Add twelve dresses and eighteen mixable separates. Match a set in one step, preserve dyes under a dress, and reopen both v1 and v2 links.
+- [x] Give both women dialogue for the new outfits, bring six story scenes into the mirror, and add six second-page style challenges. Clues must show the piece that solves them.
+- [x] Rename and heart saved outfits. Make a three-look photo strip without altering the current fitting.
+- [x] Keep restyled couple prints and alternate stars separately from the first ending. Reopen, download or delete a copy without rewriting the story.
+- [x] Upgrade from real Chapter III browser data, including one earned ending and another paused romance. Use `npm run test:upgrade` with `PRIOR` and `npm run test:atelier` for the new controls. See the game README for test options.
+
+Release gate: compare the isolated packed build to the public client and exercise the shelf and new controls on desktop and touch emulation. Physical devices and Safari require separate checks.

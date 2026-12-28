@@ -1,6 +1,7 @@
-import { slots, first, find, catalog, tones, colors, wear, paint, shuffle, cards, checks, claim, encode, decode, saveLook, restore, serialize } from '../core/studio.js';
+import { slots, first, find, catalog, tones, colors, wear, paint, shuffle, cards, checks, claim, encode, decode, saveLook, restore, serialize, covered, matchSet } from '../core/studio.js';
 import { loadArt, render, thumbnail } from './art.js';
 import { storyMode } from './story.js';
+import { makeBook } from './album.js';
 
 const $ = id => document.getElementById(id);
 const el = (tag,cls,text) => {
@@ -59,11 +60,16 @@ function showRack(key, page) {
   const number=page ?? Math.floor((worn?.index||0)/6);
   const switcher=$('rack-page');
   switcher.hidden=rack.items.length<=6;
-  const labels=['Bows','Flowers','Stars'];
+  const labels={bows:['Bows','Flowers','Stars'],dresses:['Gala','Daywear'],
+    scenes:['Classic','Dates']}[key] || ['Classic','New'];
   const next=(number+1)%Math.ceil(rack.items.length/6);
   switcher.textContent=labels[next]+' ›';
+  switcher.setAttribute('aria-label',`Show ${labels[next]} · ${rack.name}`);
+  switcher.dataset.page=number;
+  switcher.title=`${labels[number]} · ${number+1} of ${labels.length}`;
   switcher.onclick=()=>showRack(key,next);
-  $('heading').textContent = number ? labels[number] : rack.name;
+  const title=key==='bows' || key==='scenes' || key==='dresses' ? labels[number] : 'New '+rack.name.toLowerCase();
+  $('heading').textContent=number || key==='dresses' ? title : rack.name;
   for (const b of $('racks').children) b.setAttribute('aria-pressed',b.dataset.slot===key);
   const items = rack.items.slice(number*6,number*6+6).map(item => {
     const b = button('',() => change(wear(state.look,key,item.id)),'tile');
@@ -97,13 +103,17 @@ function refreshRack() {
   const look = state.look;
   for (const b of $('items').children) {
     const id = b.dataset.id;
-    b.setAttribute('aria-pressed',id===look[active]);
+    b.setAttribute('aria-pressed',!covered(look,active) && id===look[active]);
     const signature = [look.tone,id===look[active] && look.dye[active]].join();
     if (b.dataset.color !== signature) {
       b.dataset.color = signature;
       b.firstChild.replaceChildren(thumbnail(active,id,look));
     }
   }
+  const match=$('match-set');
+  const worn=$('items').querySelector('[aria-pressed=true]');
+  match.hidden=!worn || look.dresses!==null || !['tops','bottoms','shoes'].includes(active);
+  match.disabled=match.hidden || matchSet(look,active)===look;
   $('remove').hidden = !catalog[active].optional;
   $('remove').disabled = !look[active];
   const locked = state.locks.includes(active);
@@ -112,9 +122,10 @@ function refreshRack() {
   $('lock').setAttribute('aria-label',hint);
   $('lock').setAttribute('aria-pressed',locked);
   $('lock').replaceChildren(icon(locked ? 'lock-keyhole' : 'lock-keyhole-open'),locked ? 'Locked' : 'Lock');
-  $('shuffle').disabled = state.locks.length === slots.length;
+  $('shuffle').disabled=slots.every(k=>state.locks.includes(k) || covered(look,k) || (k==='dresses' && !look.dresses));
+  $('remove').lastChild.textContent=active==='dresses'?'Separates':'Remove';
   for (const b of $('custom').querySelectorAll('button')) {
-    b.disabled = !look[active];
+    b.disabled = !look[active] || covered(look,active);
     const selected = b.dataset.tone ? b.dataset.tone===look.tone : b.dataset.colorId===(look.dye[active]||'original');
     b.setAttribute('aria-pressed',selected);
   }
@@ -176,7 +187,7 @@ function updateCards() {
   const clues = el('div','clues');
   Object.entries(card.needs).forEach(([slot,id],i) => {
     const piece = find(slot,id).label;
-    const cue = button(piece,() => showRack(slot),matched[i] ? 'met' : '',matched[i] ? 'check' : 'circle');
+    const cue = button(piece,() => showRack(slot,Math.floor(find(slot,id).index/6)),matched[i] ? 'met' : '',matched[i] ? 'check' : 'circle');
     cue.dataset.clue=slot;
     cue.setAttribute('aria-label',(matched[i] ? 'Matched: ' : 'Find ')+piece+', '+catalog[slot].name);
     clues.append(cue);
@@ -202,29 +213,6 @@ function printLook(look,size) {
 function tryOn(look) {
   $('sheet').close();
   change(look);
-}
-function openBook() {
-  const list = el('div','album');
-  state.book.forEach((look,i) => {
-    const row = el('div','saved');
-    const name = find('tops',look.tops).label + ' · ' + find('scenes',look.scenes).label;
-    const use = button('Wear',() => tryOn(look),'try');
-    use.setAttribute('aria-label','Wear '+name);
-    use.prepend(printLook(look,276));
-    const remove = button('',() => {
-      const yes = button('Remove',() => {
-        state.book.splice(i,1); write(); openBook();
-      },'pill primary');
-      yes.id = 'confirm';
-      const actions = el('div','actions');
-      actions.append(button('Keep',openBook,'pill'),yes);
-      sheet('Remove this look?',printLook(look,410),actions);
-    },'forget','trash-2');
-    remove.setAttribute('aria-label','Remove '+name);
-    row.append(use,remove); list.append(row);
-  });
-  const text = state.book.length ? 'Choose a look to wear it again. Saved in this browser.' : 'Tap Save look to keep an outfit in this browser.';
-  sheet('Lookbook',el('p','',text),list);
 }
 function saveCurrent() {
   const book = saveLook(state.book,state.look);
@@ -274,9 +262,10 @@ async function start() {
   for (const node of document.querySelectorAll('i[data-icon]')) node.replaceWith(icon(node.dataset.icon));
   try { state = restore(localStorage.getItem(storageKey)); } catch { say('Storage is off. Photos still work.'); }
   await loadArt(images);
-  for (const key of slots) {
+  for (const key of ['hair','tops','bottoms','dresses','shoes','bows','pals','scenes']) {
     const item = catalog[key].items[key === 'pals' ? 2 : key === 'scenes' ? 1 : 0];
-    const tab = button(catalog[key].name,() => showRack(key),'tab');
+    const tab = button(key==='dresses'?'Dress':catalog[key].name,() => showRack(key),'tab');
+    tab.setAttribute('aria-label',catalog[key].name);
     tab.dataset.slot=key;
     tab.prepend(thumbnail(key,item.id));
     $('racks').append(tab);
@@ -285,6 +274,10 @@ async function start() {
   $('redo').onclick = () => change(redo.pop(),'redo');
   $('reset').onclick = () => { change(first); say('Original outfit restored'); };
   $('shuffle').onclick = () => change(shuffle(state.look,state.locks));
+  $('match-set').onclick=()=>{
+    $('items').querySelector('[aria-pressed=true]')?.focus({preventScroll:true});
+    change(matchSet(state.look,active));
+  };
   $('lock').onclick = () => {
     const locked = state.locks.includes(active);
     state.locks = locked ? state.locks.filter(key => key !== active) : [...state.locks,active];
@@ -293,17 +286,18 @@ async function start() {
   };
   $('remove').onclick = () => change(wear(state.look,active,null));
   $('cards').onclick = openCards;
-  $('book').onclick = openBook;
   $('save').onclick = saveCurrent;
   $('photo').onclick = openPhoto;
   $('close').onclick = () => $('sheet').close();
   $('sheet').onclick = e => { if (e.target === $('sheet')) $('sheet').close(); };
   const chapter = storyMode({images, el, icon, button, printLook, sheet, showRack, current:()=>state.look});
+  const openBook=makeBook({state,el,button,printLook,tryOn,write,sheet,chapter});
+  $('book').onclick=()=>openBook();
   window.addEventListener('hashchange',() => {
     if (decode(location.hash.slice(1))) chapter.dress();
     sharedLook();
   });
-  showRack(active);
+  showRack(state.look.dresses?'dresses':active);
   refresh();
   chapter.open(Boolean(decode(location.hash.slice(1))));
   document.body.dataset.ready = 'yes';
