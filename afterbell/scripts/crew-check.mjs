@@ -376,13 +376,24 @@ async function rush() {
       assert.ok(await guest.locator("#owl").isDisabled());
       assert.ok(await host.locator("#tiger").isDisabled());
       await host.locator("#owl").click();
-      await host.waitForFunction(
-        () =>
-          document.querySelector("#sheet").hidden ||
-          document.querySelector("#owl").textContent.includes("Owned"),
+      // A final purchase can paint Owned one round trip before automatic continuation.
+      // Click only if the host actually has another affordable option on some shelf.
+      const exit = await host.waitForFunction(() => {
+        if (document.querySelector("#sheet").hidden) return "automatic";
+        if (
+          document.querySelector("#owl").textContent.includes("Owned") &&
+          document.querySelector("#tools button:enabled")
+        )
+          return "manual";
+        return false;
+      });
+      const exitMode = await exit.jsonValue();
+      if (exitMode === "manual") await host.locator("#leave-shop").click();
+      for (const page of group) await page.locator("#hud").waitFor();
+      console.log(
+        "Owl purchase confirmed on both clients; shop exit:",
+        exitMode,
       );
-      if (await host.locator("#leave-shop").isVisible())
-        await host.locator("#leave-shop").click();
       paid = true;
     }
     await delay(55);
