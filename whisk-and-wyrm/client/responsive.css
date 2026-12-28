@@ -1,99 +1,125 @@
-@media (max-aspect-ratio: 13/10){
-  .world{background-size:auto 100%}
-  #kitchen{background-position:46% center}
-  #stage[data-station=oven] #kitchen{background-position:10% center}
-  #stage[data-station=shelf] #kitchen{background-position:86% center}
-  #kitchen{transition:background-position .75s ease-in-out}
-  #hero{--height:min(45dvh,53vw)}
-  #stage[data-scene=work] #hero{--height:min(36dvh,52vw)}
-  #foe{--height:min(37dvh,43vw)}
-  #stage.arena #hero{--height:min(29dvh,38vw)}
-  #task{gap:8px 12px}
+@media(max-aspect-ratio:13/10){
+  .world{background-size:cover}
+  #cast{--baker:min(34dvh,36vw);--guest:min(26dvh,26vw);--bench:min(23vw,30dvh);--maker-x:26%;--guest-x:75%;--walk:3%}
+  #stage{--foot:28%}
+  #speech{top:32%;--say:67%;max-width:49vw}
+  #hero{transition-duration:.42s}
+  #ally{left:10%;bottom:calc(var(--foot) + 1%)}
+  #task{font-size:clamp(14px,1.95vw,23px);column-gap:1em}
+  #controls button span:last-child:not(#bag-count){display:none}
+  .hp{width:43%}#health{left:6%;width:88%}
+  #tip{font-size:clamp(13px,2.4vw,24px)}
+  .choose{bottom:26%;gap:6vw}
+  .choose .wood{font-size:clamp(20px,4.2vw,38px)}
+  .choose .actor{width:min(100%,33dvh)}
+  .mast{top:6.5%}
 }
-@media (max-width:760px) and (orientation:portrait){
-  :root{--pad:max(14px,4vw);--bottom:max(env(safe-area-inset-bottom),6dvh)}
-  header{top:max(env(safe-area-inset-top),3.5dvh)}
-  h1,#stage:not([data-scene=home]) h1{font-size:clamp(23px,7.8vw,51px);letter-spacing:-.06em}
-  h1 em{font-size:.78em}
-  #rank{font-size:clamp(15px,4vw,25px);padding:.48em .55em;min-width:0;gap:.27em}
-  #rank .icon{width:1.38em}#steps{margin-top:4px;gap:1px}
-  #kitchen{background-position:47% center}
-  #hero{--height:min(43dvh,80vw);bottom:25%}
-  #stage[data-scene=work] #hero{--height:min(35dvh,64vw);bottom:35%}
-  #stage[data-station=oven] #hero{left:34%}
-  #stage[data-station=shelf] #hero{left:64%}
-  #stage[data-station=oven] #kitchen{background-position:9% center}
-  #stage[data-station=shelf] #kitchen{background-position:88% center}
-  #oven{display:none}
-  #home-nav{width:93vw;gap:9px;grid-template-columns:1fr 1.32fr 1fr}
-  #home-nav button{min-width:0;font-size:clamp(15px,4.3vw,25px);flex-direction:column;gap:.18em;height:clamp(68px,10dvh,104px);padding:6px}
-  #home-nav #play{font-size:clamp(23px,6.45vw,38px);height:clamp(82px,12dvh,120px);gap:.23em}
+@media(max-width:830px), (orientation:portrait){
+  header{font-size:clamp(14px,2.5vw,24px)}
+  header button{gap:.32em;padding:.5em}
+  #task{font-size:clamp(14px,1.95vw,22px)}
+  .need span{font-size:.95em}
+  #panel{font-size:16px}
+}
+@media(orientation:portrait){
+  #stage{--pad:max(12px,3.4vw);--foot:31%;--say:63%}
+  .mast{top:9.5%}h1{font-size:min(13vw,10dvh)}
+  .mast strong{font-size:clamp(16px,4.3vw,34px)}
+  .choose button{width:44vw}.choose{gap:2vw;bottom:26.5%}
+  .choose .actor{width:min(100%,31dvh)}.choose .wood{width:88%;font-size:clamp(21px,5.1vw,40px)}
+  .choose small{font-size:clamp(11px,2.85vw,21px)}.choose [aria-pressed=true] .wood::before{font-size:.54em}
+  #home-nav{width:93vw;gap:8px;grid-template-columns:1fr 1.32fr 1fr;bottom:9%}
+  #home-nav button{min-width:0;font-size:clamp(15px,4.3vw,26px);flex-direction:column;gap:.18em;height:clamp(63px,10dvh,104px);padding:6px}
+  #home-nav #play{font-size:clamp(22px,6.35vw,40px);height:clamp(76px,12dvh,120px);gap:.23em}
   #home-nav #play .triangle{height:.95em;width:.83em}
-  #active-nav{top:max(12.7dvh,80px);width:calc(100% - var(--pad)*2);justify-content:space-between}
-  .small{padding:.38em .57em;min-height:44px}
-  #task,#combat,#milestone{bottom:max(2.8dvh,env(safe-area-inset-bottom));padding:13px;width:93vw}
-  #task{grid-template-areas:'job assist' 'needs needs' 'phase phase';grid-template-columns:1fr auto;gap:9px 5px}
-  .job{gap:7px}.job .icon{width:clamp(30px,9vw,52px)}.job small{font-size:10px;letter-spacing:.015em}
-  #needs{justify-content:space-around;gap:4px}
-  .need{font-size:clamp(12px,3.1vw,16px)}.need .icon{display:block;margin:auto;width:2em}
-  #assist,#special{min-width:0;font-size:clamp(15px,4.8vw,22px);padding:7px 10px}
-  .job h2{font-size:clamp(18px,5.3vw,30px)}
-  .phase{font-size:14px;gap:6px}
-  #stage[data-scene=won] #hero{bottom:46%;--height:min(27dvh,50vw)}
-  #stage.arena:not([data-scene=won]) #hero,#foe{bottom:30%}
-  #foe{--height:46vw}#stage.arena:not([data-scene=won]) #hero{--height:42vw}
-  #health{left:3.5%;width:93%;top:23%}
-  .hp{width:49%;display:flex;flex-wrap:wrap;justify-content:space-between;gap:3px;padding:7px;font-size:15px}
-  .hp .bar{flex:0 0 100%}.hp span{font-size:13px}
-  #warning{top:38%;font-size:16px}
-  #notice{bottom:32%;font-size:17px}
-  #milestone{display:grid;grid-template-columns:auto 1fr;gap:.6em;font-size:14px}
-  #milestone .chunk{grid-column:1/-1;width:100%;min-width:0}
-  #stage[data-scene=won] #milestone{display:flex}
-  .perks{gap:.42em}.perks .chunk{grid-column:auto!important;white-space:normal;line-height:1.2;padding:.5em .24em;min-width:0}
-  #combat{grid-template-columns:1fr auto;gap:7px}
-  #ammo{font-size:15px}#special{grid-column:1/-1;flex-direction:row;gap:.65em}
-  #auto{min-width:92px;min-height:48px}
-  #help-count{font-size:10px;text-transform:none;letter-spacing:0}
-  .cards{gap:6px}.card{gap:4px;font-size:12px;padding:6px 4px}.card .icon{width:30px}
-  #panel{padding:14px;font-size:15px}
-  #effects .bolt{animation-name:shot-phone}
-  @keyframes shot-phone{0%{left:32%;top:60%}50%{top:46%}100%{left:71%;top:60%;rotate:360deg}}
+  #tip{bottom:4.1%;font-size:clamp(13px,3.35vw,22px)}.version{bottom:.75%;right:0;left:0;font-size:clamp(11px,2.8vw,18px)}
+  #cast{--bench:28vw;--baker:min(32dvh,41vw);--guest:min(26dvh,34vw);--maker-x:24%;--guest-x:76%;--walk:3%}
+  #speech{--say:62%;top:30%;max-width:65vw;min-width:40vw;font-size:clamp(15px,3.9vw,26px)}
+  #speech::before,#speech::after{margin-left:9%}
+  #sample{width:41%}#line i+i{display:none}
+  [data-event=rush] #table::before{margin-left:-2vw}[data-event=rush] #line{left:89%} [data-event=rush] #guest{left:66%}
+  #stage[data-event=alarm] #omen{bottom:49%;width:34vw}
+  #ally{width:16vw;left:9%;bottom:calc(var(--foot) + 15%)}
+  #hero{transition-duration:.32s}
+  #controls button{min-width:44px;flex-direction:column;font-size:.93em;line-height:1;gap:.22em;padding:.4em}
+  #controls button span:last-child:not(#bag-count){display:inline}
+  #controls .icon{width:1.6em}
+  header{font-size:clamp(14px,3.7vw,22px)}
+  #calendar{top:calc(100% + 10px);font-size:.96em;padding:.36em .6em .45em;min-height:2.8em;gap:.7em;white-space:nowrap}
+  #calendar .monster{width:2.3em}#steps i{height:.39em}
+  #profile{padding:.48em .65em .56em .32em;gap:.37em;font-size:1.08em}
+  #xp-text{font-size:.72em}
+  #task,#combat,#milestone{bottom:max(2.5dvh,env(safe-area-inset-bottom));padding:clamp(10px,3.3vw,26px);width:94vw;gap:.58em}
+  #task{grid-template-areas:'job job speed' 'needs needs payout' 'phase phase phase';grid-template-columns:1fr auto auto;font-size:clamp(14px,3.55vw,23px)}
+  .job{gap:.6em}.job .icon{width:2.9em}.job h2{font-size:1.43em}.job small{font-size:.76em}
+  #needs{justify-content:start;gap:.75em}.need{font-size:.87em;min-width:2em}
+  .need span{display:none}.need .icon{width:2.4em}
+  .payout b{font-size:1.18em}.payout small{font-size:.79em;letter-spacing:0}
+  .speed{padding:.33em .5em;gap:0;min-height:48px;font-size:1.09em}
+  #notice{bottom:calc(var(--foot) - 4.7%);font-size:clamp(14px,3.4vw,21px)}
+  #health{left:3%;width:94%;top:22%;gap:5px}
+  .hp{width:50%;display:flex;flex-wrap:wrap;justify-content:space-between;gap:.22em;padding:.48em;font-size:clamp(14px,3.8vw,22px)}
+  .hp .bar{flex:0 0 100%}.hp span{font-size:.87em}
+  #warning{top:35.5%;font-size:clamp(15px,3.8vw,23px)}
+  .arena #cast{--floor:29%;--baker:min(27dvh,38vw)}#foe{--size:min(27dvh,41vw);--pos:76%}
+  .arena #ally{bottom:27%}#echo{--pos:51%;--size:17vw}#echo b{font-size:.9em}
+  #stage[data-scene=won] #hero{left:37%}#stage[data-scene=won] #ally{left:68%;bottom:35%;width:26vw}
+  #combat{width:94vw;grid-template-columns:1fr 1fr auto;gap:.44em;font-size:clamp(13px,3.35vw,23px)}
+  #ammo{display:block;line-height:1.1;font-size:1.05em}#ammo .icon{width:2.3em;float:left;margin-right:.35em}
+  #ammo b{display:block;overflow-wrap:anywhere}#ammo small{margin-bottom:.24em}
+  #burst b{font-size:1.16em;line-height:1.05}#burst .bar{height:.78em}
+  #milestone{gap:.5em;font-size:clamp(14px,3.7vw,21px)}#milestone h2{font-size:1.33em}#milestone i{width:3.2em}.count{max-width:4em}
+  #panel{padding:14px;font-size:15px}.cards{gap:6px}#panel .card{font-size:13px;padding:.46em;gap:.38em}
+  #panel .card .icon{width:2.15em}#panel .card .monster,#panel .card .neighbor{width:3.1em}
+  #panel .tabs{gap:5px}.stat>i{width:3.6em}#panel .stat{gap:.69em}
 }
-@media (max-height:670px) and (orientation:portrait){
-  #active-nav{top:70px}.small{font-size:14px}#hero{bottom:26%}
-  #stage[data-scene=work] #hero{--height:30dvh;bottom:37%}
-  #task,#milestone,#combat{padding:10px;gap:6px;bottom:max(2dvh,env(safe-area-inset-bottom))}
-  #notice{bottom:34%;font-size:16px}
-  #stage[data-scene=won] #hero{--height:23dvh;bottom:44%}
-  #stage.arena:not([data-scene=won]) #hero,#foe{bottom:32%;max-height:28dvh;max-width:28dvh}
-  #health{top:22%}.hp{font-size:14px}#warning{top:35%}
-  .need .icon{display:inline-block;width:1.9em}.need{font-size:11px}.need span{display:block}
-  #panel{padding:12px;font-size:14px}.card{flex-wrap:wrap;justify-content:center}
+@media(orientation:portrait) and (max-height:755px){
+  .mast{top:6%}.choose{bottom:27%}
+  #stage{--foot:36%;--pad:10px}
+  #cast{--baker:min(28dvh,42vw);--guest:min(22dvh,32vw)}
+  #speech{top:28%;font-size:14px;padding:.45em .7em .58em}
+  #task{padding:9px 11px;gap:.36em;font-size:14px}.speed{min-height:44px}
+  #profile,#controls button{font-size:14px;min-height:44px}#profile .actor{width:2.25em}#controls button{padding:.3em .48em}
+  #calendar{top:calc(100% + 6px);font-size:13px}
+  #notice{bottom:calc(var(--foot) - 6%)}
+  #health{top:max(22%,136px)}.hp{font-size:13px}#warning{top:max(36%,208px);font-size:14px}
+  #panel{padding:12px;font-size:14px}
 }
-@media (max-height:570px) and (orientation:landscape){
-  :root{--pad:12px;--p:2px;--bottom:max(4dvh,env(safe-area-inset-bottom))}
-  h1{font-size:10dvh}#stage:not([data-scene=home]) h1{font-size:6.2dvh}
-  #rank{min-width:105px;font-size:15px;padding:.35em .55em}#rank .icon{width:21px}
-  #active-nav{top:max(var(--pad),env(safe-area-inset-top));left:50%;transform:translateX(-50%)}
-  .small{min-height:44px;min-width:44px;padding:4px 8px;font-size:13px}
-  #home-nav{width:min(80vw,132dvh);gap:11px}
-  #home-nav button{height:clamp(45px,12dvh,62px);font-size:clamp(15px,4dvh,21px)}
-  #home-nav #play{font-size:clamp(22px,6dvh,34px);height:clamp(54px,15dvh,77px)}
-  #hero{--height:44dvh;bottom:25%}
-  #stage[data-scene=work] #hero{--height:33dvh;bottom:32%}
-  #task,#combat,#milestone{width:min(92vw,860px);padding:8px 12px;bottom:max(3dvh,env(safe-area-inset-bottom));font-size:13px}
-  #task{gap:4px 13px}.job small{font-size:10px}.job h2{font-size:19px}
-  .job .icon{width:35px}.need{font-size:11px}.need span{display:none}.need .icon{width:24px}.bar{height:10px}
-  #assist,#special{font-size:17px;min-width:100px;padding:5px 6px}
-  #notice{bottom:28%}#warning{top:38%}
-  #stage.arena #hero{--height:29dvh;bottom:26%}#foe{--height:37dvh;bottom:26%}
-  #stage[data-scene=won] #hero{bottom:42%;--height:30dvh}
-  #health{top:18%;left:6%;width:88%}.hp{font-size:14px;padding:5px 10px}
-  #combat{max-width:590px}#milestone h2{font-size:20px}#milestone p{font-size:12px}
-  #stage[data-scene=won] #milestone{gap:4px}#stage[data-scene=won] #milestone p{display:none}
-  #milestone .chunk{min-width:0}
-  #panel{max-height:92dvh;width:min(87vw,560px)}
+@media(max-width:380px){
+  #panel .card{font-size:12px;gap:3px;padding:4px}.card .icon{display:none}
+  #panel .card .monster,#panel .card .neighbor{width:2.65em}
+  #task{column-gap:4px}#needs{gap:.45em}.count small{font-size:.68em}
+  #ammo .icon{float:none;width:2em}#ammo{font-size:1em}.job h2{font-size:1.25em}
+  #panel .tabs button{font-size:.89em}
 }
-@media (min-aspect-ratio:2/1){.world{background-size:100% 112%;background-position:50% 54%}}
-@media(prefers-reduced-motion:reduce){*,*::after{transition:none!important;animation:none!important}#effects .bolt{left:50%}.pop{translate:-50% 0}}
+@media(orientation:landscape) and (max-height:600px){
+  :root{--p:2px}#stage{--pad:10px;--foot:29%}
+  .mast{top:3.5%}.mast strong{font-size:3.6dvh;border-width:2px}
+  .choose{bottom:25%}.choose .actor{width:31dvh}.choose .wood{font-size:4.55dvh;min-width:30dvh}
+  .choose small{font-size:clamp(10px,2.65dvh,14px)}
+  #home-nav{width:min(80vw,132dvh);gap:11px;bottom:7.2dvh}
+  #home-nav button{height:clamp(44px,12dvh,62px);font-size:clamp(14px,4dvh,21px);padding:.35em .5em}
+  #home-nav #play{height:clamp(49px,15dvh,77px);font-size:clamp(21px,6.4dvh,34px)}
+  #tip,.version{font-size:clamp(11px,3.1dvh,16px);bottom:1.2dvh}
+  header{font-size:clamp(13px,3.7dvh,18px)}header button{gap:.28em;padding:.3em .5em;min-height:44px}
+  #controls button{min-height:44px;padding:.28em .42em}#controls button span:last-child:not(#bag-count){display:none}
+  #cast{--bench:33dvh;--baker:35dvh;--guest:26dvh;--maker-x:32%;--guest-x:69%}
+  #speech{top:26%;padding:.39em .7em .52em;font-size:clamp(12px,3.65dvh,18px);max-width:44vw}
+  #task,#combat,#milestone{padding:7px 9px;gap:4px .8em;width:min(94vw,870px);font-size:clamp(12px,3.45dvh,16px)}
+  .job h2{font-size:1.3em}.job .icon{width:2.5em}.job small{letter-spacing:0}
+  .need span{display:none}.need .icon{width:2em}.need{min-width:2em}.bar{height:10px}
+  #task{grid-template-columns:1.25fr 1fr auto auto}
+  #notice{font-size:14px;bottom:calc(var(--foot) - 3.3%)}#warning{top:max(34%,113px);font-size:13px}
+  #echo b{font-size:13px}#health{top:max(19%,65px);left:7%;width:86%}.hp{font-size:clamp(13px,3.8dvh,19px);padding:.33em .65em}
+  #combat{max-width:570px}#milestone{max-width:690px}#milestone h2{font-size:18px}
+  #milestone i{width:3.3em}.speed{padding:.24em .45em;font-size:1.14em}
+  #panel{max-height:94dvh;width:min(89vw,590px);padding:14px;font-size:14px}
+}
+@media(min-aspect-ratio:2/1){.world{background-size:100% 119%;background-position:50% 53%}}
+@media(orientation:portrait) and (max-height:540px){
+  #calendar{top:0;min-height:44px}#calendar .monster,#profile .actor,#controls button span:last-child:not(#bag-count){display:none}
+  #profile{padding:.33em}#profile,#calendar{font-size:12px}
+  #calendar{left:48%}#health{top:16%}#warning{top:32%}#speech{top:21%}
+  .mast{top:3%}.choose .actor{width:29dvh}
+}
+@media(prefers-reduced-motion:reduce){*,*::after{transition:none!important;animation:none!important}#motes{display:none}}

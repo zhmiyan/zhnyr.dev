@@ -1,258 +1,268 @@
 (() => {
-  const g=bakery;
-  const byId=id=>document.getElementById(id);
-  const stage=byId('stage'),panel=byId('panel'),pages=byId('pages'),hero=byId('pippa');
-  const key='whisk-and-wyrm:v1';
-  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-  const names=['Flour','Butter','Egg','Honey','Berries','Chocolate'];
-  const perks={speed:['Hot oven','40% faster'],batch:['Big batch','+1 per bake'],power:['Spiced sugar','+3 damage']};
-  let s=g.fresh(), store=true, speed=1, sound=false;
-  try {
-    s=g.restore(localStorage.getItem(key));
-    speed=localStorage.getItem(key+':speed')==='2'?2:1;
-    sound=localStorage.getItem(key+':sound')==='true';
-  } catch { store=false; }
-  let home=true, last=performance.now(), clock=0, saved=0, hitUntil=0, lastScene='', lastLevel=0;
-  let outcomeAt=0,noticeTimer=0,audio;
-  const text=(id,t)=>{const el=byId(id);if(el.textContent!==String(t))el.textContent=t;};
-  const show=(id,on)=>{byId(id).hidden=!on;};
-  const bar=(id,f)=>{byId(id).style.transform=`scaleX(${Math.max(0,Math.min(1,f))})`;};
+  'use strict';
+  const g=bakery, $=id=>document.getElementById(id);
+  const stage=$('stage'), panel=$('panel'), pages=$('pages');
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)'), fx=feedback(stage,reduced);
+  const text=(id,t)=>{const el=$(id);if(el.textContent!==String(t))el.textContent=t;};
+  const show=(id,on)=>{$(id).hidden=!on;};
+  const bar=(id,value)=>{$(id).style.transform=`scaleX(${Math.max(0,Math.min(1,value))})`;};
+  const cap=str=>str[0].toUpperCase()+str.slice(1);
+  function tile(el,index,cols=3,rows=2){
+    if(el.dataset.pose===String(index))return;
+    el.dataset.pose=index;
+    el.style.setProperty('--x',`${(index%cols)*100/(cols-1)}%`);
+    el.style.setProperty('--y',`${Math.floor(index/cols)*100/(rows-1)}%`);
+  }
+  function icon(el,id,role){el.classList.toggle('dresser',role==='dresser');tile(el,id,4,4);}
+  document.querySelectorAll('[data-i]').forEach(el=>icon(el,+el.dataset.i));
+  for(let i=0;i<22;i++){
+    const spark=document.createElement('i');
+    spark.style.cssText=`left:${i*53%98}%;top:${17+i*13%67}%;animation-delay:-${i*7%41/10}s;animation-duration:${4+i%5}s`;
+    $('motes').append(spark);
+  }
+  const key='whisk-and-wyrm:v2:', old='whisk-and-wyrm:v1';
+  let store=true, home=true, sound=false, speed=1, clock=0, hitUntil=0, last=Date.now(), saved=last;
+  let lastView='', lastPhase='', lastStats='', hiddenAt=null;
+  const cache=new Map();
+  function read(k){try{return localStorage.getItem(k);}catch{store=false;return null;}}
+  function write(k,v){try{localStorage.setItem(k,v);}catch{store=false;}}
+  function load(role){
+    const encoded=read(key+role), cached=cache.get(role);
+    if(cached&&(!store||cached.encoded===encoded))return cached.state;
+    const state=g.restore(encoded??(role==='baker'?read(old):null),role);
+    const slot={encoded,state:state.role===role?state:g.fresh(role)};
+    cache.set(role,slot);return slot.state;
+  }
+  let s=load(read(key+'selected')==='dresser'?'dresser':'baker');
+  speed=(read(key+'speed')??read(old+':speed'))==='2'?2:1;
+  sound=(read(key+'sound')??read(old+':sound'))==='true';fx.setSound(sound);
   function save(){
-    try {
-      localStorage.setItem(key,JSON.stringify(s));
-      localStorage.setItem(key+':speed',String(speed));localStorage.setItem(key+':sound',String(sound));
-    }catch{store=false;}
-    saved=clock;
-  }
-  function tone(freq,delay=0,duration=.12){
-    if(!sound||!window.AudioContext)return;
-    try{
-      audio??=new AudioContext();if(audio.state==='suspended')audio.resume().catch(()=>{});
-      const a=audio.createOscillator(),v=audio.createGain(),t=audio.currentTime+delay;
-      a.type='triangle';a.frequency.value=freq;v.gain.setValueAtTime(.065,t);v.gain.exponentialRampToValueAtTime(.0001,t+duration);
-      a.connect(v).connect(audio.destination);a.start(t);a.stop(t+duration);
-    }catch{sound=false;}
-  }
-  function iconAt(el,n){
-    el.style.setProperty('--x',`${(n%4)/3*100}%`);el.style.setProperty('--y',`${Math.floor(n/4)/3*100}%`);
-  }
-  function icon(n){return `<i aria-hidden="true" class="icon" style="--x:${(n%4)/3*100}%;--y:${Math.floor(n/4)/3*100}%"></i>`;}
-  function frame(el,n){
-    if(el.dataset.pose===String(n))return;
-    el.dataset.pose=n;el.style.backgroundPosition=`${(n%3)*50}% ${Math.floor(n/3)*100}%`;
-  }
-  document.querySelectorAll('[data-i]').forEach(el=>iconAt(el,Number(el.dataset.i)));
-  for(let i=0;i<28;i++){
-    const spark=document.createElement('i');spark.style.cssText=`left:${(i*53)%98}%;top:${25+(i*13)%59}%;animation-delay:-${(i*7)%41/10}s;animation-duration:${4+i%5}s`;
-    byId('motes').append(spark);
-  }
-  function notice(message){
-    text('notice',message);show('notice',true);clearTimeout(noticeTimer);
-    noticeTimer=setTimeout(()=>show('notice',false),1350);
-  }
-  function puff(str,x,y){
-    const el=document.createElement('b');el.className='pop';el.style.left=x+'%';el.style.top=y+'%';el.textContent=str;
-    byId('effects').append(el);setTimeout(()=>el.remove(),930);
-  }
-  function fly(n,style){
-    const item=document.createElement('i');item.className='icon '+style;iconAt(item,n);byId('effects').append(item);
-    setTimeout(()=>item.remove(),style==='collect'?580:390);
-  }
-  function hit(id){
-    const el=byId(id);el.classList.remove('hit');void el.offsetWidth;el.classList.add('hit');setTimeout(()=>el.classList.remove('hit'),270);
-  }
-  function effect(e){
-    if(!e)return;
-    if(e.type==='gather'){fly(g.staples.indexOf(e.id),'collect');tone(570);}
-    if(e.type==='bake'){
-      notice(`+${e.count} ${g.recipes[e.id].name}  ·  Level ${s.level}`);tone(659);tone(988,.11);tone(1318,.23);
+    saved=Date.now();
+    const slot=cache.get(s.role);
+    // A suspended tab must not roll back a newer tab's shift on return or unload.
+    if(store&&read(key+s.role)!==slot.encoded){
+      home=true;fx.reset();s=load(s.role);lastView='';
+      if(panel.open)panel.close();stage.classList.remove('paused');
+      render();text('tip','A newer shift was loaded from another tab.');return false;
     }
-    if(e.type==='burst'||e.type==='throw'){
-      hitUntil=clock+350;const special=e.type==='burst';
-      fly(8+e.id,special?'bolt big':'bolt');tone(special?950:440);
-      const level=s.level;
-      setTimeout(()=>{
-        if(home||s.level!==level)return;
-        hit('foe');puff(`${special?'Burst! ':e.weak?'Weak! ':''}−${e.damage}`,72,43);tone(205);
-      },330);
-    }
-    if(e.type==='hit'){
-      hit('hero');puff(e.blocked?'Blocked!':'−25',24,41);tone(e.blocked?670:130);
-    }
-    if(s.mode==='lost'||s.mode==='won'){
-      outcomeAt=clock+660;
-      if(s.mode==='won'){tone(660,.4);tone(830,.53);tone(990,.66);}
-    }
-    save();
+    const raw=JSON.stringify(s);
+    if(slot.encoded!==raw){write(key+s.role,raw);slot.encoded=raw;slot.state=s;}
+    return true;
   }
-  function action(cmd,label,cls='plain',arg=''){
-    return `<button class="${cls}" data-cmd="${cmd}" data-arg="${arg}">${label}</button>`;
+  function homeView(){
+    const role=g.craft(s),started=s.baked||s.progress;
+    for(const button of document.querySelectorAll('[data-cmd=choose]')){
+      button.setAttribute('aria-pressed',String(button.dataset.arg===s.role));
+    }
+    $('play').querySelector('span').textContent=started?'Resume':'Play';
+    const tip=started?`${role.name} · Lv ${g.rank(s.xp).level} · Stage ${s.level}`:'Choose a shop · Your shift runs itself';
+    text('tip',store?tip:'Storage unavailable · session only');
   }
   function milestone(scene,b){
-    const box=byId('milestone');
-    if(scene==='won'){
-      box.innerHTML=`<div><small>Level ${s.level-1} cleared</small><h2>${b.name} defeated!</h2><p>Choose a perk to start level ${s.level}.</p></div><div class="perks">${Object.entries(perks).map(([k,[name,desc]])=>action('perk',`<b>${name}</b><small>${desc}</small>`,'chunk',k)).join('')}</div>`;
-    } else {
-      const retry=scene==='lost';
-      box.innerHTML=`${icon(8+b.weak)}<div class="copy"><small>${retry?'Tray restored':'Boss • Level '+s.level} · ${g.total(s.bag)}/12 pastries ready</small><h2>${retry?'Try again?':b.name}</h2><p>${g.recipes[b.weak].name} ×${s.bag[b.weak]} · Double damage. ${retry?'Burst to block hits.':''}</p></div>${action('fight',retry?'Retry':'Fight','chunk primary')}`;
+    const c=g.craft(s),won=scene==='won',lost=scene==='lost';
+    const title=won?`${b.name} defeated!`:lost?'Regrouping…':`${b.name} arrives!`;
+    const copy=won?(s.wins<=g.allies.length?`${g.allies[b.id][0]} joined! ${g.allies[b.id][1]}`:`${g.total(s.bag)} goods delivered to the village.`):
+      lost?'Stock restored. Rally strengthens your next try.':`${c.goods[b.weak].name} deals double damage.`;
+    const symbol=won?ledger.sprite('monster',b.id):lost?ledger.sprite('prop',2):ledger.icon(b.weak+8,s.role);
+    $('milestone').innerHTML=`${symbol}<div><small>${won?'Victory · +50 XP · +40 gear XP':lost?'Rally · retry':'Night raid · stage '+s.level}</small><h2>${title}</h2><p>${copy}</p></div>
+      <div class="count"><small>${won?'Next day':lost?'Retry':'Auto start'}</small><b id="wait"></b></div>`;
+  }
+  function ticket(w,b){
+    const {job}=w,v=job.visit,c=g.craft(s), clerk=g.residents[v.guest];
+    text('order-label',`Order ${job.slot+1}/9 · ${v.title}`);
+    text('recipe',`${job.name} ×${g.countFor(s,job)}`);
+    text('pay',`+${v.xp} XP`);text('training',`+${v.tools} tool XP`);
+    text('guest-name',clerk.name);
+    text('dialogue',job.slot===8?`${b.name} is at the gate!`:s.friends[v.guest]===3?clerk.greeting:v.line);
+    tile($('visitor'),v.guest);tile($('desk'),s.role==='baker'?0:1);
+    icon($('product'),job.id+8,s.role);
+    $('needs').innerHTML=Object.keys(job.needs).map(k=>`<div class="need" id="need-${k}">
+      ${ledger.icon(c.supplies.indexOf(k),s.role)}<span>${cap(k)}</span><b id="qty-${k}"></b></div>`).join('');
+    $('line').innerHTML=job.slot===5?ledger.sprite('neighbor',5)+ledger.sprite('neighbor',3):'';
+    tile($('omen').firstElementChild,b.id);
+    stage.dataset.event=['post','flower','library','sneak','smith','rush','fair','patrol','alarm'][job.slot];
+    for(const el of [$('guest'),$('speech'),$('line'),$('omen')]){
+      el.classList.remove('enter');void el.offsetWidth;el.classList.add('enter');
     }
   }
-  function updateHUD(scene,b){
-    const arena=['gate','fight','lost','won'].includes(scene);
-    stage.dataset.scene=scene;stage.classList.toggle('arena',arena);
-    show('home-nav',home);show('active-nav',!home);
-    show('task',scene==='work');show('health',scene==='fight');show('combat',scene==='fight');
-    show('milestone',arena&&scene!=='fight');show('warning',false);show('shield',false);
-    if(scene!=='work')show('notice',false);
-    text('level',`Level ${s.level}`);
-    byId('steps').innerHTML=Array.from({length:10},(_,i)=>`<i class="${i<(s.level-1)%10?'lit':''}"></i>`).join('');
-    byId('play').querySelector('span').textContent=s.baked||s.progress?'Resume':'Play';
-    if(arena){
-      frame(byId('monster'),b.id);text('foe-name',b.name);
-      if(scene!=='fight')milestone(scene,b);
+  function drawScene(scene){
+    fx.reset();lastPhase='';lastStats='';
+    const arena=!['home','work'].includes(scene), raid=scene==='fight', win=scene==='won';
+    stage.dataset.scene=scene;stage.dataset.role=s.role;stage.classList.toggle('arena',arena);
+    show('lobby',home);show('shift',!home);
+    if(home){stage.dataset.time='Morning';homeView();return;}
+    const level=win?s.level-1:s.level,day=g.chapter(level)+1,b=g.boss(level),w=arena?null:g.work(s);
+    const time=arena?'Night':w.job.visit.time;
+    stage.dataset.time=time;stage.dataset.road=day%2?'street':'hill';
+    stage.dataset.event='';stage.dataset.phase='';
+    $('maker').className='actor '+(s.role==='baker'?'pippa':'mina');
+    $('face').className=$('maker').className;tile($('face'),0);
+    tile($('forecast'),b.id);tile($('monster'),b.id);tile($('echo').firstElementChild,b.id);
+    show('ally',s.ally>=0);if(s.ally>=0)tile($('ally').firstElementChild,s.ally);
+    text('day',`Day ${day} · ${time}`);
+    $('steps').innerHTML=Array.from({length:9},(_,i)=>`<i class="${i<(level-1)%10?'lit':''}"></i>`).join('');
+    show('task',!arena);show('speech',!arena);show('health',raid);show('combat',raid);
+    show('milestone',arena&&!raid);show('warning',false);show('shield',false);show('echo',false);
+    if(!arena)ticket(w,b);
+    else if(!raid)milestone(scene,b);
+    else{
+      text('fighter',g.craft(s).name);text('foe-name',b.name);text('skill',g.craft(s).burst);
     }
-    if(scene==='work'){
-      const job=g.order(s.level);
-      iconAt(byId('product'),job.id+8);
-      text('order-label',`Bake ×${job.count+Number(s.perk==='batch')} · Boss at ${(g.chapter(s.level)+1)*10}`);
-      text('recipe',job.name);
-      byId('needs').innerHTML=Object.keys(job.needs).map(k=>{
-        const i=g.staples.indexOf(k);return `<div class="need" id="need-${k}">${icon(i)}<span>${names[i]}</span><b id="qty-${k}"></b></div>`;
-      }).join('');
+    text('live',`Day ${day}. ${arena?scene+' · '+b.name:w.job.visit.title+' · '+w.job.name}`);
+  }
+  function stats(){
+    const newStats=[speed,s.xp,s.ally,s.perk].join('/');
+    text('bag-count',g.total(s.bag));
+    if(lastStats===newStats)return;lastStats=newStats;
+    const r=g.rank(s.xp);
+    text('player',`${g.craft(s).name} · Lv ${r.level}`);text('xp-text',`${r.current} / ${r.need} XP`);
+    bar('xp',r.current/r.need);
+    for(const el of document.querySelectorAll('.speed')){
+      el.innerHTML=`<b>${speed}×</b><small>Speed</small>`;el.setAttribute('aria-label',`Shift speed ${speed}×`);
     }
-    text('live',home?'Home':scene==='work'?`Level ${s.level}. Bake ${g.order(s.level).name}`:`${scene}. ${b.name}`);
-    lastScene=scene;lastLevel=s.level;
+  }
+  function drawWork(cycle){
+    const w=g.work(s),f=s.progress/w.length, c=g.craft(s);
+    const step=w.index;
+    const station=['shelf','mix','oven','pack'][step];
+    if(stage.dataset.station!==station)stage.dataset.station=station;
+    tile($('maker'),step===3?3:step===0||reduced.matches?0:[0,1,2,1][cycle%4]);
+    const sample=step===0?c.supplies.indexOf(w.supply[Math.min(w.supply.length-1,Math.floor(s.progress/450))]):
+      step===1?(s.role==='baker'?0:1):w.job.id+8;
+    icon($('sample'),sample,s.role);
+    text('phase',w.phase);bar('fill',f);
+    text('seconds',`${Math.ceil((w.length-s.progress)/(1000*speed*g.bonuses(s).speed))}s`);
+    for(const [k,n] of Object.entries(w.job.needs)){
+      text('qty-'+k,`${s.pantry[k]}/${n}`);$('need-'+k).classList.toggle('done',s.pantry[k]>=n);
+    }
+    if(step===3)text('dialogue',w.job.slot===8?'Run!':w.job.slot===3?'Fair and square!':'Thank you, '+c.name+'!');
+  }
+  function drawFight(){
+    const f=s.fight, b=g.boss(s.level), hp=g.bonuses(s).health, c=g.craft(s);
+    const phase=f.echo?'echo':String(f.phase);
+    if(lastPhase!==phase){
+      lastPhase=stage.dataset.phase=phase;
+      text('aim',f.echo?'Target · Echo':f.phase===3?'Final rush':f.phase===2?'Phase II':'Auto battle');
+    }
+    tile($('maker'),clock<hitUntil?5:4);
+    show('echo',!!f.echo);$('echo').lastElementChild.textContent=f.echo+' HP';
+    text('hero-hp',`${f.hearts}/${hp}`);text('foe-hp',`${f.hp}/${f.max}`);
+    bar('life',f.hearts/hp);bar('foe-life',f.hp/f.max);
+    const id=g.nextAmmo(s);icon($('current-ammo'),8+Math.max(0,id),s.role);
+    text('shot-name',id<0?'Restocking':`${c.goods[id].name} ×${s.bag[id]}`);
+    text('charge',f.shield?'Shield up':f.charge===3?'Burst ready':`${f.charge}/3 throws`);
+    bar('charge-fill',f.charge/3);
+    show('warning',f.attack<=1400||f.echo>0);
+    text('warning',f.attack<=1400?`${f.phase===3?b.ultimate:b.move} · ${Math.ceil(f.attack/100)/10}s`:'Echo intercepting!');
+    show('shield',!!f.shield);
   }
   function render(){
-    const scene=home?'home':outcomeAt>clock?'fight':s.mode;
-    const b=g.boss(s.mode==='won'?s.level-1:s.level);
-    if(scene!==lastScene||lastLevel!==s.level)updateHUD(scene,b);
-    text('bag-count',g.total(s.bag));
-    let station='center',pose=0;
-    const cycle=Math.floor(clock/255);
+    const scene=home?'home':s.mode, view=[scene,s.role,s.level].join('/');
+    if(lastView!==view){lastView=view;drawScene(scene);}
+    const cycle=Math.floor(clock/265);
     if(home){
-      pose=[0,1,2,1,0,1,2,1,0,1,2,1,0,1,2,2,3,3,3,3][cycle%20];
-    } else if(scene==='work'){
-      const w=g.work(s),f=s.progress/w.length;
-      station=['shelf','center','oven','center'][w.index];
-      pose=w.index===3?3:w.index===2?(w.within>w.duration*.66?3:0):[0,1,2,1][cycle%4];
-      text('phase',w.phase);text('pct',Math.floor(f*100)+'%');bar('fill',f);
-      for(const [k,n] of Object.entries(w.job.needs)){
-        text('qty-'+k,`${s.pantry[k]}/${n}`);byId('need-'+k).classList.toggle('done',s.pantry[k]>=n);
-      }
-      text('help-count',s.help>=3?'+1 earned':`${s.help}/3 • +1 pastry`);
-      byId('assist').disabled=s.boost>0||s.help>=3;
-    } else if(scene==='fight'){
-      const f=s.fight;
-      pose=clock<hitUntil?5:4;
-      text('hero-hp',`${f.hearts}/100`);text('foe-hp',`${f.hp}/${b.hp}`);
-      bar('life',f.hearts/100);bar('foe-life',f.hp/b.hp);
-      const id=g.nextAmmo(s);iconAt(byId('current-ammo'),8+Math.max(0,id));
-      text('shot-name',id>=0?`${g.recipes[id].name} ×${s.bag[id]}`:'Empty');
-      text('auto',s.auto?'Auto: ON':'Auto: OFF');byId('auto').setAttribute('aria-pressed',String(s.auto));
-      byId('special').disabled=f.charge<3||s.mode!=='fight';
-      text('charge',f.charge===3?'4× + shield':`${f.charge}/3 throws`);
-      show('warning',f.attack<1120&&s.mode==='fight');text('warning',`${b.move}  ${Math.max(.1,f.attack/1000).toFixed(1)}s`);
-      show('shield',!!f.shield&&s.mode==='fight');
-    } else pose=scene==='won'?3:4;
-    if(stage.dataset.station!==station)stage.dataset.station=station;
-    frame(hero,reduced.matches && (scene==='home'||scene==='work')?0:pose);
+      for(const role of ['baker','dresser'])tile($(role+'-art'),!reduced.matches&&s.role===role?[0,1,2,1,0,0,3,3,3,3,0,0][cycle%12]:0);
+      return;
+    }
+    stats();
+    if(scene==='work')drawWork(cycle);
+    else if(scene==='fight')drawFight();
+    else {tile($('maker'),scene==='won'?3:4);text('wait',Math.ceil(s.wait/(1000*speed))+'s');}
   }
-  function openPanel(title,html){
-    save();stage.classList.add('paused');text('panel-title',title);pages.innerHTML=html;
-    if(!panel.open)panel.showModal();panel.scrollTop=0;
+  function openPanel(title,html,back=true){
+    const active=document.activeElement, same=panel.open&&$('panel-title').textContent===title;
+    const top=same?panel.scrollTop:0;
+    const id=active?.dataset.cmd, arg=active?.dataset.arg;
+    stage.classList.add('paused');text('panel-title',title);
+    pages.innerHTML=html+(back?ledger.button('close',home?'Back':'Resume','chunk primary'):'');
+    if(!panel.open)panel.showModal();
+    const focus=same&&[...pages.querySelectorAll('button')].find(b=>b.dataset.cmd===id&&b.dataset.arg===arg&&!b.disabled);
+    (focus||$('close')).focus({preventScroll:true});panel.scrollTop=top;
   }
   function closePanel(){
-    if(panel.open)panel.close();stage.classList.remove('paused');last=performance.now();save();render();
+    panel.close();stage.classList.remove('paused');last=Date.now();
   }
-  function menu(){
-    const row=(title,cmd,label)=>`<div class="line"><b>${title}</b>${action(cmd,label)}</div>`;
-    const fs=document.fullscreenEnabled?row('Display','fullscreen',document.fullscreenElement?'Exit fullscreen':'Fullscreen'):'';
-    openPanel('Menu',`<div class="line">${icon(9)}<div class="name">Pippa · Baker <small>${s.baked} orders · ${s.wins} bosses</small></div>${s.perk?perks[s.perk][0]:''}</div>
-      ${action('guide','How to play','chunk')}
-      ${row('Kitchen speed','speed',speed+'×')}${row('Auto burst','auto',s.auto?'On':'Off')}${row('Sound effects','sound',sound?'On':'Off')}${fs}
-      <div class="tabs">${!home?action('home','Home','chunk'):''}${action('close',home?'Back':'Resume','chunk primary')}</div>
-      <p class="sub">${store?'Progress saves in this browser.':'Storage unavailable. This session only.'} ${home?'':'Your shift is paused.'}</p>
-      ${s.baked||s.progress?action('reset','Start over','danger'):''}`);
-  }
-  function guide(){
-    openPanel('Baker’s notes',`<p><b>1. Bake.</b> Pippa collects every ingredient on the ticket, then mixes, bakes and packs it. Help with Whisk three times in one order for an extra pastry.</p>
-      <p><b>2. Pack.</b> Nine orders fill your inventory. Every tenth level is a battle. Choose a pastry in Inventory or use smart selection to exploit a weakness.</p>
-      <p><b>3. Fight.</b> Pippa throws automatically. Every three throws, Whisk burst deals 4× damage and blocks the next attack. Leave Auto on or time the burst yourself. Lost? Your starting tray comes back.</p>
-      <p><b>4. Level up.</b> Choose a perk after each win. Each new perk replaces the last. Home, menus and hidden tabs pause your shift.</p>
-      ${action('menu','Back to menu','chunk')}`);
-  }
-  function inventory(tab='pastries'){
-    const ingredients=tab==='pantry';
-    const tabs=`<div class="tabs">${action('inventory','Pastries','plain','pastries')}${action('inventory','Ingredients','plain','pantry')}</div>`;
-    const job=g.order(s.level);
-    const items=ingredients?g.staples.map((k,i)=>`<div class="card">${icon(i)}<span>${names[i]}<small>${job?.needs[k]?`Need ${job.needs[k]}`:'Not needed'}</small></span><strong>${s.pantry[k]}</strong></div>`):
-      g.recipes.map(r=>`<button class="card" data-cmd="equip" data-arg="${r.id}" aria-pressed="${r.id===s.preferred}" ${s.bag[r.id]?'':'disabled'}>${icon(r.id+8)}<span>${r.name}<small>${r.power+(s.perk==='power'?3:0)} damage</small></span><strong>×${s.bag[r.id]}</strong></button>`);
-    const hint=ingredients?'Ingredients are collected and spent on each order.':s.baked?'Tap a pastry to throw it first. Smart selection picks a weakness, then the strongest pastry.':'No pastries yet. Press Play to bake your first order.';
-    openPanel('Inventory',`${tabs}<p>${hint}</p><div class="cards">${items.join('')}</div>${ingredients?'':action('equip',s.preferred<0?'Smart selection ✓':'Use smart selection','plain','-1')}${action('close',home?'Back':'Resume','chunk primary')}`);
-    pages.querySelectorAll('.tabs button').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.arg===tab)));
-  }
-  function start(){
-    home=false;last=performance.now();outcomeAt=0;render();save();
-  }
+  function menu(){openPanel('Menu',ledger.menu(s,home,speed,sound,store));}
+  function journal(tab){openPanel('Journal',ledger.journal(s,tab));}
+  function inventory(tab){openPanel('Inventory',ledger.inventory(s,tab));}
   function command(cmd,arg){
-    tone(440);
+    if(!save())return;
+    fx.tone(395);
     switch(cmd){
-      case 'play':start();break;
-      case 'home':home=true;outcomeAt=0;byId('effects').replaceChildren();closePanel();break;
-      case 'close':closePanel();break;
+      case 'choose':
+        if(home&&['baker','dresser'].includes(arg)){s=load(arg);write(key+'selected',arg);lastView='';}
+        break;
+      case 'play':home=false;last=Date.now();break;
+      case 'home':home=true;closePanel();break;
       case 'menu':menu();break;
-      case 'guide':guide();break;
-      case 'speed':speed=speed===1?2:1;menu();break;
-      case 'sound':sound=!sound;tone(650);menu();break;
+      case 'close':closePanel();break;
+      case 'guide':openPanel('Field guide',ledger.guide(s),false);break;
+      case 'speed':speed=3-speed;write(key+'speed',String(speed));if(panel.open)menu();break;
+      case 'sound':sound=!sound;fx.setSound(sound);fx.tone(660);write(key+'sound',String(sound));menu();break;
       case 'fullscreen':{
         const promise=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
-        promise.catch(()=>notice('Fullscreen unavailable'));break;
+        promise.catch(()=>openPanel('Display','<p>Fullscreen unavailable here.</p>'));break;
       }
-      case 'auto':s.auto=!s.auto;if(panel.open)menu();break;
-      case 'inventory':inventory(arg||'pastries');break;
+      case 'journal':journal(arg||'gear');break;
+      case 'inventory':inventory(arg||'stock');break;
       case 'equip':{
         const n=Number(arg);
-        if(n===-1||s.bag[n]>0)s.preferred=n;
+        if(Number.isInteger(n)&&n>=-1&&n<s.bag.length)s.preferred=n;
         inventory();break;
       }
-      case 'assist':{
-        const event=g.assist(s);effect(event);
-        if(event&&event.type!=='bake')puff(s.help===3?'+1 pastry!':'Faster!',50,43);
-        break;
-      }
-      case 'fight':if(g.begin(s)){last=performance.now();hitUntil=0;}break;
-      case 'special':effect(g.special(s));break;
-      case 'perk':if(g.continueShift(s,arg)){last=performance.now();notice(perks[arg][0]+' equipped');}break;
-      case 'reset':openPanel('Start over?',`<p>Erase this browser’s level, inventory and perks?</p>${action('menu','Keep my save','chunk primary')}${action('erase','Erase and start over','danger')}`);break;
-      case 'erase':s=g.fresh();lastScene='';home=true;outcomeAt=0;closePanel();break;
+      case 'perk':if(s.wins&&Object.hasOwn(ledger.perks,arg)){
+        s.perk=arg;lastView='';journal('gear');
+      }break;
+      case 'ally':if(g.befriend(s,Number(arg))){lastView='';journal('allies');}break;
+      case 'reset':openPanel('Start over?',`<p>Erase ${g.craft(s).name}’s orders, XP, equipment progress and allies? Your other shop stays safe.</p>`+
+        ledger.button('menu','Keep my save','chunk primary')+ledger.button('erase','Erase this shop','danger'),false);break;
+      case 'erase':s=g.fresh(s.role);home=true;lastView='';closePanel();break;
     }
     save();render();
   }
-  document.addEventListener('click',e=>{
-    const button=e.target.closest('[data-cmd]');
-    if(button&&!button.disabled)command(button.dataset.cmd,button.dataset.arg);
+  document.addEventListener('click',event=>{
+    const button=event.target.closest('[data-cmd]');
+    if(button&&!button.disabled&&(!panel.open||panel.contains(button)))command(button.dataset.cmd,button.dataset.arg);
   });
-  panel.addEventListener('cancel',e=>{e.preventDefault();closePanel();});
+  panel.addEventListener('cancel',e=>{e.preventDefault();command('close');});
   document.addEventListener('keydown',e=>{
     if(e.repeat||e.altKey||e.ctrlKey||e.metaKey||panel.open)return;
-    if(e.key==='Escape')menu();
-    if(e.key.toLowerCase()==='i')inventory();
-    if(e.key===' '&&e.target===document.body){e.preventDefault();command(home?'play':s.mode==='work'?'assist':'special');}
+    if(e.key==='Escape')command('menu');
+    if(e.key.toLowerCase()==='i')command('inventory');
+    if(e.key.toLowerCase()==='j')command('journal');
+    if(e.key===' '&&e.target===document.body){e.preventDefault();command(home?'play':'menu');}
   });
-  document.addEventListener('fullscreenchange',()=>{if(panel.open&&byId('panel-title').textContent==='Menu')menu();});
-  document.addEventListener('visibilitychange',()=>{last=performance.now();if(document.hidden)save();});
-  window.addEventListener('pagehide',save);
-  function tick(now){
-    if(document.hidden||panel.open){last=now;}
-    else if(now-last>=32){
-      const dt=Math.min(200,now-last);last=now;clock+=dt;
-      if(!home){
-        const delta=dt*(s.mode==='work'?speed:1);
-        effect(g.step(s,delta));
-        if(clock-saved>1100)save();
-      }
-      render();
+  document.addEventListener('fullscreenchange',()=>{if(panel.open&&$('panel-title').textContent==='Menu')menu();});
+  function advance(dt,quiet){
+    const before=g.rank(s.xp).level,oldMode=s.mode;
+    const e=g.advance(s,dt,speed);
+    if(e?.type==='throw'||e?.type==='burst')hitUntil=clock+310;
+    if(s.mode!==oldMode||e?.type==='bake'||Date.now()-saved>=1500){if(!save())return;}
+    render();
+    if(e&&!quiet)fx.effect(s,e,before);
+  }
+  // Only this running page owns time. Never write an offline timestamp to a save.
+  document.addEventListener('visibilitychange',()=>{
+    const now=Date.now();
+    if(document.hidden){
+      hiddenAt=!home&&!panel.open?now:null;save();fx.reset();
+    }else if(hiddenAt!==null&&!home&&!panel.open){
+      const baked=s.baked,wins=s.wins,dt=now-hiddenAt;hiddenAt=null;
+      if(!save()){last=now;return;}
+      advance(dt,true);save();
+      if(dt>4000)fx.note(`${dt>g.MAX_GAP?'8h limit':'While away'} · ${s.baked-baked} orders · ${s.wins-wins} raids`,3200);
+    }
+    last=now;
+  });
+  window.addEventListener('pagehide',()=>{hiddenAt=null;save();});
+  window.addEventListener('pageshow',()=>{last=Date.now();});
+  function tick(){
+    const now=Date.now(),dt=now-last;
+    if(document.hidden||panel.open||dt<0)last=now;
+    else if(dt>=(home?110:40)){
+      last=now;clock+=dt;
+      if(home){if(!reduced.matches)render();}
+      else advance(dt,dt>500);
     }
     requestAnimationFrame(tick);
   }

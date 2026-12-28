@@ -5,53 +5,83 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#321d33">
   <title>Whisk &amp; Wyrm</title>
-  <meta name="description" content="Bake your way through a tiny fantasy kitchen. Stock a bag of pastries and take on a hungry boss every ten levels.">
+  <meta name="description" content="Run a magical bakery or a dress shop. Meet your neighbors, train your craft and fend off a hungry wyrm every night in this pixel idle RPG.">
   <meta property="og:title" content="Whisk &amp; Wyrm">
-  <meta property="og:description" content="Nine orders. One hungry boss. Pippa’s pastries are her ammunition.">
-  <meta property="og:image" content="https://zhnyr.dev/whisk-and-wyrm/preview.jpg?v=cherry-pixels">
+  <meta property="og:description" content="The Lantern Shift · Two shops, six tiny allies and a village that keeps going while you work.">
+  <meta property="og:image" content="https://zhnyr.dev/whisk-and-wyrm/preview.jpg?v=0.2.0">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext x='0' y='26' font-size='28'%3E%F0%9F%A5%90%3C/text%3E%3C/svg%3E">
   <style>@@CSS@@</style>
 </head>
 <body>
-<main id="stage" data-scene="home" aria-label="Whisk and Wyrm">
-  <div id="kitchen" class="world" aria-hidden="true"><i id="oven"></i><div id="motes"></div></div>
-  <div id="valley" class="world" aria-hidden="true"></div>
-  <header>
-    <h1><span>Whisk</span> <em>&amp;</em> <span>Wyrm</span></h1>
-    <div id="rank" class="wood"><i class="icon" data-i="9" aria-hidden="true"></i><div><b id="level">Level 1</b><div id="steps" aria-hidden="true"></div></div></div>
-  </header>
-  <div id="cast" aria-hidden="true">
-    <div id="hero"><div class="shadow"></div><div class="baker" id="pippa"></div><div id="shield" hidden></div></div>
-    <div id="foe"><div class="shadow"></div><div class="monster" id="monster"></div></div>
-    <div id="effects"></div>
+<main id="stage" data-scene="home" data-role="baker" aria-label="Whisk and Wyrm">
+  <div class="world" id="shop" aria-hidden="true"></div>
+  <div class="world" id="road" aria-hidden="true"></div>
+  <div id="light" aria-hidden="true"></div><div id="motes" aria-hidden="true"></div>
+  <div id="lobby">
+    <div class="mast"><h1>Whisk <em>&amp;</em> <span>Wyrm</span></h1><strong>The Lantern Shift</strong></div>
+    <div class="choose" role="group" aria-label="Choose a shop. Each has its own save.">
+      <button data-cmd="choose" data-arg="baker" aria-pressed="true">
+        <i class="actor pippa" id="baker-art"></i>
+        <span class="wood">Pippa<small>Baker</small></span>
+      </button>
+      <button data-cmd="choose" data-arg="dresser" aria-pressed="false">
+        <i class="actor mina" id="dresser-art"></i>
+        <span class="wood">Mina<small>Dressmaker</small></span>
+      </button>
+    </div>
+    <nav aria-label="Start a shift" id="home-nav">
+      <button class="chunk" data-cmd="menu"><i class="icon" data-i="7"></i>Menu</button>
+      <button class="chunk primary" data-cmd="play" id="play"><i class="triangle"></i><span>Play</span></button>
+      <button class="chunk" data-cmd="journal"><i class="icon" data-i="9"></i>Journal</button>
+    </nav>
+    <div id="tip"></div><b class="version">v0.2.0</b>
   </div>
-  <nav id="home-nav" aria-label="Main navigation">
-    <button data-cmd="menu" class="chunk"><i class="icon" data-i="7"></i>Menu</button>
-    <button data-cmd="play" id="play" class="chunk primary"><i class="triangle"></i><span>Play</span></button>
-    <button data-cmd="inventory" class="chunk"><i class="icon" data-i="6"></i>Inventory</button>
-  </nav>
-  <div id="active-nav" hidden>
-    <button data-cmd="menu" class="wood small" aria-label="Menu"><i class="icon" data-i="7"></i><span>Menu</span></button>
-    <button data-cmd="inventory" class="wood small" aria-label="Inventory"><i class="icon" data-i="6"></i><span id="bag-count">0</span></button>
+  <div id="shift" hidden>
+    <header>
+      <button class="wood" data-cmd="journal" id="profile" aria-label="Journal and equipment">
+        <i class="actor" id="face"></i>
+        <span><b id="player"></b><span class="bar"><i id="xp"></i></span><small id="xp-text"></small></span>
+      </button>
+      <button class="wood" id="calendar" data-cmd="journal" data-arg="town" aria-label="Day and village journal">
+        <span><b id="day"></b><span id="steps"></span></span><i class="monster" id="forecast"></i>
+      </button>
+      <nav id="controls" aria-label="Shop controls">
+        <button class="wood" data-cmd="inventory" aria-label="Inventory"><i class="icon" data-i="6"></i><span id="bag-count"></span></button>
+        <button class="wood" data-cmd="menu" aria-label="Menu"><i class="icon" data-i="7"></i><span>Menu</span></button>
+      </nav>
+    </header>
+    <div id="cast" aria-hidden="true">
+      <div id="omen"><i class="monster"></i></div>
+      <div id="line"></div>
+      <div id="guest"><div class="shadow"></div><i class="neighbor" id="visitor"></i></div>
+      <div id="hero"><div class="shadow"></div><i class="actor" id="maker"></i><div id="shield" hidden></div></div>
+      <div id="ally"><i class="monster"></i></div>
+      <div id="table"><i class="prop" id="desk"></i><i id="sample" class="icon"></i></div>
+      <div id="foe"><div class="shadow"></div><i class="monster" id="monster"></i></div>
+      <div id="echo"><i class="monster"></i><b></b></div>
+      <div id="effects"></div>
+    </div>
+    <div id="speech" class="paper"><b id="guest-name"></b><span id="dialogue"></span></div>
+    <section id="task" class="paper" aria-label="Current order">
+      <div class="job"><i id="product" class="icon"></i><div><small id="order-label"></small><h2 id="recipe"></h2></div></div>
+      <div id="needs"></div>
+      <div class="phase"><b id="phase"></b><div class="bar"><i id="fill"></i></div><span id="seconds"></span></div>
+      <div class="payout"><b id="pay"></b><small id="training"></small></div>
+      <button class="chunk primary speed" aria-label="Shift speed" data-cmd="speed"></button>
+    </section>
+    <section id="health" aria-label="Raid health" hidden>
+      <div class="wood hp"><b id="fighter"></b><span id="hero-hp"></span><div class="bar"><i id="life"></i></div></div>
+      <div class="wood hp"><b id="foe-name"></b><span id="foe-hp"></span><div class="bar"><i id="foe-life"></i></div></div>
+    </section>
+    <div id="warning" class="wood" hidden></div>
+    <section id="combat" class="paper" aria-label="Auto battle" hidden>
+      <button id="ammo" data-cmd="inventory"><i class="icon" id="current-ammo"></i><span><small id="aim"></small><b id="shot-name"></b></span></button>
+      <div id="burst"><small id="charge"></small><b id="skill"></b><div class="bar"><i id="charge-fill"></i></div></div>
+      <button class="chunk primary speed" aria-label="Shift speed" data-cmd="speed"></button>
+    </section>
+    <div id="milestone" class="paper" hidden></div>
+    <div id="notice" role="status" hidden></div>
   </div>
-  <section id="task" class="paper" hidden aria-label="Bake order">
-    <div class="job"><i class="icon" id="product"></i><div><small id="order-label"></small><h2 id="recipe"></h2></div></div>
-    <div id="needs"></div>
-    <div class="phase"><b id="phase"></b><div class="bar"><i id="fill"></i></div><span id="pct"></span></div>
-    <button id="assist" class="chunk primary" data-cmd="assist"><b>Whisk!</b><small id="help-count"></small></button>
-  </section>
-  <section id="health" hidden aria-label="Boss battle">
-    <div class="wood hp"><b>Pippa</b><span id="hero-hp"></span><div class="bar"><i id="life"></i></div></div>
-    <div class="wood hp"><b id="foe-name"></b><span id="foe-hp"></span><div class="bar"><i id="foe-life"></i></div></div>
-  </section>
-  <section id="combat" class="paper" hidden aria-label="Fight controls">
-    <button id="ammo" data-cmd="inventory"><i class="icon" id="current-ammo"></i><span><small>Next throw</small><b id="shot-name"></b></span></button>
-    <button id="auto" data-cmd="auto" aria-pressed="true"></button>
-    <button id="special" class="chunk primary" data-cmd="special"><b>Whisk burst</b><small id="charge"></small></button>
-  </section>
-  <div id="warning" class="wood" hidden></div>
-  <div id="notice" role="status" hidden></div>
-  <div id="milestone" class="paper" hidden></div>
   <div class="sr" aria-live="polite" id="live"></div>
 </main>
 <dialog id="panel" class="paper" aria-labelledby="panel-title">

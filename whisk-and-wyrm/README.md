@@ -1,18 +1,25 @@
-# Whisk & Wyrm — browser edition
+# Whisk & Wyrm · v0.2.0 — The Lantern Shift
 
-[Play](https://zhnyr.dev/whisk-and-wyrm/) · Single-player pastry RPG. No installation, sign-in, server process or desktop integration. Original character and monster sprites. The taskbar companion is **not** part of this release.
+[Play in the browser](https://zhnyr.dev/whisk-and-wyrm/) · A single-player pixel idle RPG. No sign-in, server process, installation or taskbar companion.
 
-## Play
+## How to play
 
-Choose Play to open Pippa’s kitchen. She collects the quantities on her ticket, mixes, bakes, then packs the order into her bag. Whisk three times during an order for one extra pastry. Inventory shows the ingredients, baked items and their damage. Set a pastry to use it first; smart selection prefers weaknesses, then high power. The bakery stops when the tab is hidden, the menu or inventory is open, or you go home. A browser-local save lets you return.
+Pick **Pippa** (Baker) or **Mina** (Dressmaker) and press **Play**. This is the only required input. Each shop has its own local save. Only the selected shop runs. Menu → Home lets you switch without deleting a shift.
 
-Every tenth level is a boss. Bring your stock, check the weakness, and start the fight. The baker throws a pastry automatically. After three throws, Whisk burst uses another pastry for quadruple damage and blocks the next enemy attack. Leave it on Auto or time it yourself. A loss returns the original tray for another try. Choose one perk after a win, replacing the previous perk. The six dessert bosses recur with stronger health in later chapters. There is no map exploration.
+- A day has nine orders and one raid. The morning post, noon rush, smith’s visit, patrol and last call have different visitors, rewards or stock. A regular’s third visit gives +4 max HP. Stages count tickets and raids, not character levels.
+- Orders give character and tool XP; raids give character and clothing XP. Hits, blocks and spare stock delivered after a win also train the outfit. There is no coin leveling. Base bonuses saturate at +12 damage, +30% work speed and 9 armor; XP ranks still track mastery after that.
+- Throws, class bursts, retries and the next day are automatic. Smart selection prefers weaknesses, then piercing shots against echoes or healing when injured. Pick a different priority in **Inventory** if desired. A burst after three throws uses one item, deals quadruple damage and blocks a strike. Pippa heals; Mina delays the next strike. At 55% health the boss summons an echo and gains its own special effect; below 24% comes the last rush. A loss restores the starting stock and adds rally strength for a retry.
+- Each new boss unlocks a little ally. The first joins automatically along with the Tailwind perk. Tap your portrait for **Journal → Gear / Village / Allies**. Only defeated allies can join, and not during combat. Perk and ally changes are free. The six bosses return with stronger stats; this is an endless loop, not a story campaign.
+- Click **1× / 2×** to change speed. `J` opens Journal, `I` opens Inventory, `Esc` opens Menu or closes a dialog. Sound effects are optional. The system reduced-motion preference is respected.
+- A running shift catches up when its tab becomes visible (up to eight real hours per absence, using the selected speed). **Home, dialogs and a closed page do not earn progress.** A tab discarded by the OS counts as closed. Saves stay in this browser; use one tab per shop. An older tab yields to a changed save instead of blindly overwriting it.
 
-## Project
+## Development
 
-- `core/bakery.js`: recipes, the deterministic shift and battle rules, local save validation.
-- `client/`: browser shell, animations, original art, audio and local storage adapter. Sprite sheets are grouped by activity. Fontsource Latin Pixelify Sans and Nunito subsets include their OFL notices.
-- `tests/`: Node rule tests. `scripts/build.py`: packs explicit client inputs and local assets into `dist/index.html`. Run from here with `node --test tests/*.cjs` and `python3 scripts/build.py` (Node 20+, Python 3). No npm install or external services. The result can be opened directly as a file, though browser storage for local files varies.
-- A static directory at `/var/www/zhnyr.dev/whisk-and-wyrm/` serves only the built `index.html` and `preview.jpg` via the existing site. Preserve the previous release outside the document root before replacing the HTML. Test menu, progress, reload, inventory, boss and continuation through the public URL. The shelf link is in `../homepage/index.html`.
+From `whisk-and-wyrm/`, run `node --test tests/*.cjs` and `python3 scripts/build.py` (Node 20+, Python 3). No dependency install for the game. `dist/index.html` embeds the scripts, sprites, backgrounds, fonts and OFL notices. It can run directly from disk, though browser storage on `file:` varies. For an optional end-to-end check, provide Playwright with Chromium via `NODE_PATH` and run `node scripts/browser.cjs`. With `BASE=https://zhnyr.dev/whisk-and-wyrm/ SHELF=https://zhnyr.dev/` it starts from the public shelf in disposable browser contexts. The browser test uses controlled elapsed time and emulated touch and visibility, not physical devices.
 
-Design references: [PokéSurvivor](https://pokesurvivor.com/) for the guest-to-play flow and self-directed attacks, [Anime Pixel Legends](https://www.roblox.com/games/127888232241302/Anime-Pixel-Legends) for auto versus manually timed special attacks. No characters, sprites or game code from either title are used.
+- `core/town.js`: craft catalogs, stable atlas indexes, visitors, order rewards and raid data. The Baker and Dressmaker share a simulation but not materials or stock.
+- `core/bakery.js`: deterministic 50 ms clock, orders, XP, battle, loading and validation. The browser supplies elapsed time. No saved real-time timestamp or fixed offline grant. `tests/legacy.json` contains actual simulation snapshots from the unversioned release, covering work, gate, battle, loss and victory.
+- `client/`: shop and raid scenes, journal, sound effects and original sprite sheets. Browser saves use `whisk-and-wyrm:v2:baker` and `whisk-and-wyrm:v2:dresser`. When the Baker slot is empty, the original `whisk-and-wyrm:v1` save is imported without altering it. Already earned orders and wins count toward XP. In a legacy raid the current boss retains its own HP scale.
+- `scripts/build.py` accepts an explicit list of browser files and embeds only referenced assets. Publish **only** `index.html` and `preview.jpg` to `/var/www/zhnyr.dev/whisk-and-wyrm/`; preserve earlier files outside the webroot and replace the HTML last. Public shelf: `../homepage/index.html`.
+
+Design references: [PokéSurvivor](https://pokesurvivor.com/) for the guest-to-play flow and self-directed attacks, [Anime Pixel Legends](https://www.roblox.com/games/127888232241302/Anime-Pixel-Legends) for the original auto versus manually timed special attacks. No characters, sprites or game code from either title are used.
