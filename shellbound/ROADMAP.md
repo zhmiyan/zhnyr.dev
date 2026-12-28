@@ -2,7 +2,7 @@
 
 Read this and [README](README.md) first. Keep this as the **one** progress file. From the repo root, check `git fetch origin main`, `git log --oneline origin/main -- shellbound`, `git status -sb` and `git log origin/main..HEAD`. Use milestone tags in commit subjects. Update this page alongside the work, verify the remote tree after each push, and drop obsolete notes.
 
-**Resume: Tidepost 1.2 deployed at `272de57`.** [Play](https://zhnyr.dev/shellbound/) · [Push history](https://github.com/zhmiyan/zhnyr.dev/commits/main/shellbound/). Start new work from current `origin/main`. Saves use schema v3; do not roll back to a server that cannot read v3 journals.
+**Resume: Wildflower Walks v1.3.0 live at `cea9044`.** [Play](https://zhnyr.dev/shellbound/) · [Push history](https://github.com/zhmiyan/zhnyr.dev/commits/main/shellbound/). Start new work from current `origin/main`. Saves use schema v4. Never downgrade to a reader that cannot open the live journals. Earlier Tidepost release: `272de57`.
 
 ## First journey
 - [x] S1 · `da86204` Rules. Tested a first harvest → meal → new biome → picnic bench. One command engine, no server or renderer imports.
@@ -25,8 +25,10 @@ Read this and [README](README.md) first. Keep this as the **one** progress file.
 ## Wildflower Walks · 1.3.0
 - [x] S13 · `f2fb655` Path rules, journal v4 and supply-aware goals. Verified an existing v3 journey, one-time prizes, rewind, late join and mid-walk host departure. All six routes have a reachable gold path.
 - [x] S14 · `b98cc46` Playable clearings. Verified touch, keyboard, rotation, hints, undo and a gold delivery. Two independent browser profiles kept their flower, supplies and pearl after changing rooms.
-- [x] S15 · Tended individual beds, pinned a bench through the trip and both gathers, cancelled a 3D preview, moved it and reloaded. Both mobile orientations and the reduced-graphics path were exercised.
-- [ ] S16 · Snapshot journals, release while empty and verify the public build, co-op and remote tree.
+- [x] S15 · `cea9044` Tended individual beds, pinned a bench through the trip and both gathers, cancelled a 3D preview, moved it and reloaded. Both mobile orientations and the reduced-graphics path were exercised.
+- [x] S16 · All 63 tests passed on a clean archive. The isolated build matched the release. The private snapshot passed integrity and v4 round-trip checks for all eight journals. No players at cutover. Matched every public file, server version, shelf navigation on desktop and emulated phone. On HTTPS: 3D harvest, replant, gold path, travel, solo reload; two separate profiles in low-graphics mode shared a walk and retained both rewards, and a separate caravan traded and recovered after departure. 3D co-op, placement preview, animated Hollow and the full low-graphics suite passed locally. See the linked push history for the documentation commit.
+
+**Later:** Try the controls on real phones. Walks are authored routes rather than free roaming, and a partially traced walk ends with the session. Keep the flower press and other earned progress durable.
 
 ## Decisions
 - Shared simulation, separate solo and online journals. Online clients send intent, never inventory. No account required. Never discard an unreadable save to start fresh.
