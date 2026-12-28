@@ -1688,3 +1688,184 @@ h2 {
     bottom: calc(max(var(--edge), env(safe-area-inset-bottom)) + 83px);
   }
 }
+
+/* A pocket field guide: keep the index and mode switch in reach. */
+#pass {
+  min-height: min(480px, 90dvh);
+  scroll-padding-block-start: 158px;
+}
+#pass header {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 4px 8px;
+  padding-block: 6px;
+  z-index: 3;
+}
+#pass header button,
+#pin-list button {
+  min-height: 44px;
+}
+#pass header #pass-close {
+  grid-column: 3;
+}
+#pass header :is(#chapters, .pass-row) {
+  grid-column: 1/-1;
+}
+#pass section {
+  margin-top: 12px;
+}
+#chapters {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 2px;
+}
+#chapters button {
+  border-radius: 0;
+  border: 0;
+  border-bottom: 2px solid #486364;
+  background: transparent;
+  color: var(--ivory);
+  font-size: 0.86rem;
+  padding: 3px 0;
+}
+#chapters button:hover {
+  background: #204953;
+}
+#chapters [aria-pressed="true"] {
+  color: var(--mint);
+  border-bottom-color: currentColor;
+  background: #1b3c41;
+}
+#pin-count,
+#pass-count {
+  color: var(--mint);
+  font:
+    700 0.85rem/1.4 "Trebuchet MS",
+    sans-serif;
+}
+#pass #unpin {
+  font-size: 0.82rem;
+  color: var(--ivory);
+  padding: 0 8px;
+  background: none;
+  border: 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+#pin-list h4 {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  color: var(--gold);
+  text-transform: uppercase;
+  letter-spacing: 0.11em;
+  font-size: 0.74rem;
+  margin: 0.95rem 0 0.35rem;
+}
+#pin-list h4::after {
+  content: "";
+  height: 0;
+  border-top: 1px dashed #63817c;
+  flex: 1;
+}
+#pin-list > div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+}
+#pin-list button {
+  display: grid;
+  grid-template-columns: 22px 1fr;
+  gap: 3px 5px;
+  align-content: start;
+  text-align: left;
+  color: var(--ivory);
+  font-size: 0.9rem;
+  line-height: 1.34;
+  padding: 9px;
+  background: #183740;
+  border: 1px solid #41665d;
+  border-radius: 4px;
+}
+#pin-list button[aria-pressed="true"] {
+  background: #244e49;
+  border-color: var(--mint);
+}
+#pin-list i {
+  grid-row: 1/3;
+  color: var(--gold);
+  font: 700 1rem Georgia;
+  text-align: center;
+}
+#pin-list button[aria-pressed="true"] i {
+  background: var(--gold);
+  color: var(--ink);
+  border-radius: 50%;
+  line-height: 22px;
+  height: 22px;
+}
+#pin-list small {
+  grid-column: 2;
+  color: #d3e4da;
+  font-weight: normal;
+  font-size: 0.78rem;
+}
+#shelves.with-picks:not([hidden]) {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+#shelf-picks:not([aria-pressed="true"]),
+#plan-open {
+  color: var(--gold);
+}
+@media (max-width: 540px) {
+  #pass {
+    padding-inline: 10px;
+  }
+  #pass header {
+    column-gap: 4px;
+  }
+  #chapters button {
+    font-size: 0.76rem;
+  }
+  #pass #pass-title {
+    font-size: 1.28rem;
+  }
+  #pass #pass-mode,
+  #pass #pass-close {
+    padding-inline: 6px;
+    font-size: 0.78rem;
+  }
+  #pin-list > div {
+    grid-template-columns: 1fr;
+  }
+  #shelves.with-picks button {
+    font-size: 0.7rem;
+    overflow-wrap: anywhere;
+  }
+  .prefs {
+    gap: 8px;
+  }
+  .prefs button {
+    font-size: 0.75rem;
+  }
+}
+@media (max-width: 365px) {
+  #shelves.with-picks:not([hidden]) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .prefs {
+    gap: 6px;
+  }
+  .prefs button {
+    font-size: 0.715rem;
+  }
+}
+@media (max-height: 450px) {
+  #pass header {
+    padding-block: 0;
+  }
+  #pass {
+    max-height: 98dvh;
+    min-height: 98dvh;
+  }
+}

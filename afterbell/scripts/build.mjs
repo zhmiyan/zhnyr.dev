@@ -36,6 +36,7 @@ const groups = {
     "board.js",
     "passenger.js",
     "kiosk.js",
+    "pins.js",
     "input.js",
     "audio.js",
     "online.js",

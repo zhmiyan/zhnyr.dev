@@ -137,7 +137,7 @@ async function checkKitSelection(p) {
       const box = range.getClientRects()[0];
       return { x: box.left + 3, y: box.top + box.height / 2 };
     });
-  assert.equal(await p.locator("#shelves button").count(), 5);
+  assert.equal(await p.locator("#shelves button:visible").count(), 5);
   await p.locator("#shelf-masks").click();
   assert.ok(await p.locator("#fox").isVisible());
   assert.ok(await p.locator("#tiger").isVisible());
@@ -369,6 +369,7 @@ async function rideExpress(id) {
   assert.ok(summary.at(-1)[1].includes(tour.paint));
   await p.reload({ waitUntil: "domcontentloaded" });
   await p.locator("#pass-open").click();
+  await p.locator("#page-garage").click();
   const paint = p.locator(`[data-paint="${id}"]`),
     pass = p.locator(`[data-tour="${id}"]`);
   assert.match(await pass.innerText(), /★/);
@@ -377,6 +378,7 @@ async function rideExpress(id) {
   assert.match(await pass.innerText(), /Unpunched/);
   await p.reload({ waitUntil: "domcontentloaded" });
   await p.locator("#pass-open").click();
+  await p.locator("#page-garage").click();
   assert.equal(await paint.getAttribute("aria-pressed"), "true");
   await pass.click();
   assert.equal(await p.locator("#tour").inputValue(), id);
@@ -442,6 +444,7 @@ async function ordinary() {
   await p.reload({ waitUntil: "domcontentloaded", timeout: 30000 });
   assert.match(await p.locator("#record").innerText(), /Best/);
   await p.locator("#pass-open").click();
+  await p.locator("#page-ledger").click();
   assert.match(
     await p.locator('#pass-stations [data-line="mothline"]').innerText(),
     /Board the tram/,
@@ -455,6 +458,7 @@ async function ordinary() {
     await p.locator("#car-windows button").count(),
     Object.keys(lines).length,
   );
+  await p.locator("#page-cat-car").click();
   const biscuit = p.locator("#car-windows [data-route=mothline]");
   assert.ok(await biscuit.evaluate((b) => b.classList.contains("aboard")));
   await biscuit.click();

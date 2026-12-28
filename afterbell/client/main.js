@@ -2,6 +2,7 @@ import { mountSignals, charge } from "./signals.js";
 import { masks, guardian } from "../game/duel.js";
 import { depart, onward, destination, tours, parFor } from "../game/express.js";
 import { pathFor, receipt, paintPreview } from "./board.js";
+import { favorites, preview } from "./pins.js";
 import { mountShelves } from "./kiosk.js";
 import { portrait } from "./passenger.js";
 import { tip } from "../game/rescue.js";
@@ -36,7 +37,8 @@ function updatePaint() {
   view?.paint?.(colors);
 }
 
-const shelves = mountShelves($("shelves"), $("tools"));
+const pins = favorites();
+const shelves = mountShelves($("shelves"), $("tools"), pins);
 let s = null,
   view = null,
   mode = "menu",
@@ -142,6 +144,7 @@ function serviceStory() {
 }
 mountPass(
   book,
+  pins,
   (id) => {
     $("line").value = id;
     service("");
@@ -290,6 +293,7 @@ function sheet(m) {
   $("sheet").dataset.mode = m;
   $("sheet").scrollTop = 0;
   show("pass-open", menu);
+  show("plan-open", menu);
   show("pet-ticket", false);
   if (s?.rescue?.safe && ["won", "choice", "shop"].includes(m)) {
     const pet = stationFor(s.line).stray;
@@ -481,7 +485,7 @@ function sheet(m) {
       m === "paused"
         ? "resume"
         : m === "choice"
-          ? "shelf-charms"
+          ? $("shelves").querySelector("[aria-pressed=true]").id
           : m === "shop"
             ? "leave-shop"
             : "restart",
@@ -636,11 +640,17 @@ function displayTools(m, receipt = null, reset = false) {
   for (const [id, t] of Object.entries(upgrades)) {
     const b = $(id),
       owned = s.gear.includes(id);
-    b.disabled =
+    const locked =
       (!!crew && !isHost()) || (m === "shop" ? !canBuy(s, id) : owned);
-    b.querySelector("small").textContent =
-      (m === "shop" ? (owned ? "Owned · " : t.price + " fares · ") : "") +
-      t.detail;
+    if (locked && document.activeElement === b)
+      $("shelves")
+        .querySelector("[aria-pressed=true]")
+        .focus({ preventScroll: true });
+    b.disabled = locked;
+    const cost = owned ? "Owned · " : m === "shop" ? t.price + " fares · " : "";
+    const info = cost + (owned ? t.detail : preview(s.p, id));
+    const note = b.querySelector("small");
+    if (note.textContent !== info) note.textContent = info;
   }
 }
 for (const [id, t] of Object.entries(upgrades)) {

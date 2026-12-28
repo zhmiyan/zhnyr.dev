@@ -4,6 +4,24 @@ export async function polish({ newPage, launch, snap, win, errors, base }) {
   for (const touch of [false, true]) {
     const [p, c] = await newPage(touch ? 390 : 980, touch ? 844 : 650, touch);
     const act = async (sel) => p.locator(sel)[touch ? "tap" : "click"]();
+    assert.ok(await p.locator("#plan-open").isVisible(), "menu kit shortcut");
+    await act("#plan-open");
+    assert.equal(await p.locator("[data-pin]").count(), 20);
+    for (const k of ["fox", "stride", "owl", "sweep"])
+      await act(`[data-pin="${k}"]`);
+    await act('[data-pin="ward"]');
+    assert.match(await p.locator("#pin-count").innerText(), /4\/4/);
+    await act("#pass-close");
+    await p.reload({ waitUntil: "domcontentloaded" });
+    await act("#pass-open");
+    await act("#page-planner");
+    assert.equal(await p.locator("[data-pin][aria-pressed=true]").count(), 4);
+    await snap(p, touch ? "planner-phone" : "planner");
+    for (const id of ["garage", "ledger", "bestiary", "cat-car"]) {
+      await act("#page-" + id);
+      assert.ok(await p.locator("#" + id).isVisible());
+    }
+    await act("#pass-close");
     await act("#rush");
     await p.selectOption("#role", "vesper");
     await launch(p, touch);

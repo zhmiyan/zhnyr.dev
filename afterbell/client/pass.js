@@ -1,3 +1,4 @@
+import { mountPlanner } from "./pins.js";
 import { collection } from "./board.js";
 import { tickets } from "./tickets.js";
 import { portrait } from "./passenger.js";
@@ -65,7 +66,7 @@ export function records(storage) {
   return { read, save, ticket: album.ticket, paint: album.paint };
 }
 
-export function mountPass(book, select, express) {
+export function mountPass(book, pins, select, express) {
   const $ = (id) => document.getElementById(id);
   const dialog = $("pass");
   let crew = false;
@@ -117,7 +118,7 @@ export function mountPass(book, select, express) {
       row("span", b, cat.name);
       b.onclick = () => reveal(line);
     }
-    $("cat-car").hidden = !riders.length;
+
     $("car-label").textContent =
       `Cat Car · ${known.size}/${riders.length} aboard`;
     if (riders.length)
@@ -169,13 +170,42 @@ export function mountPass(book, select, express) {
     row("dt", $("moth-guide"), moth.name);
     row("dd", $("moth-guide"), moth.tip);
   }
-  $("pass-open").onclick = () => {
+  mountPlanner($, pins);
+  const pages = {
+    "cat-car": "Cats",
+    planner: "Kit",
+    garage: "Tickets",
+    ledger: "Stamps",
+    bestiary: "Moths",
+  };
+  function chapter(active) {
+    const planning = active === "planner";
+    for (const id of Object.keys(pages)) {
+      $(id).hidden = id !== active;
+      $("page-" + id).setAttribute("aria-pressed", String(id === active));
+    }
+    $("pin-count").hidden = $("unpin").hidden = !planning;
+    $("pass-mode").hidden = $("pass-count").hidden =
+      planning || active === "bestiary";
+    $("pass-count").parentElement.hidden = active === "bestiary";
+    dialog.scrollTop = 0;
+  }
+  for (const [id, label] of Object.entries(pages)) {
+    const b = row("button", $("chapters"), label);
+    b.id = "page-" + id;
+    b.setAttribute("aria-controls", id);
+    b.onclick = () => chapter(id);
+  }
+  function openAt(id) {
     crew = false;
     selected = undefined;
     draw();
+    chapter(id);
     dialog.showModal();
     dialog.scrollTop = 0;
-  };
+  }
+  $("plan-open").onclick = () => openAt("planner");
+  $("pass-open").onclick = () => openAt("cat-car");
   $("pass-mode").onclick = () => {
     crew = !crew;
     draw();

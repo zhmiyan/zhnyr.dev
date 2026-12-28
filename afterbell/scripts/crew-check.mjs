@@ -306,6 +306,10 @@ async function trip() {
 }
 async function rush() {
   const host = await open();
+  await host.locator("#plan-open").click();
+  for (const id of ["tiger", "owl", "stride", "lining"])
+    await host.locator(`[data-pin="${id}"]`).click();
+  await host.locator("#pass-close").click();
   await host.locator("#rush").click();
   await host.selectOption("#role", "vesper");
   await host.locator("#co-op").click();
@@ -352,13 +356,23 @@ async function rush() {
     sawOpening ||= last.every((v) => /Swing/.test(v.task));
     await Promise.all(actors.map((a, i) => a.steer(last[i], true)));
     if (!free && all("Keeper’s kit")) {
-      for (const page of group) await page.locator("#shelf-masks").click();
+      assert.equal(
+        await host.locator("#shelf-picks").getAttribute("aria-pressed"),
+        "true",
+      );
+      assert.equal(await guest.locator("#shelf-picks").isVisible(), false);
+      assert.match(await host.locator("#stride").innerText(), /1\.12 → 0\.56s/);
+      await guest.locator("#shelf-masks").click();
       assert.ok(await guest.locator("#tiger").isDisabled());
       await host.locator("#tiger").click();
       free = true;
     }
     if (!paid && all("Fare shop")) {
-      for (const page of group) await page.locator("#shelf-masks").click();
+      assert.equal(
+        await host.locator("#shelf-picks").getAttribute("aria-pressed"),
+        "true",
+      );
+      await guest.locator("#shelf-masks").click();
       assert.ok(await guest.locator("#owl").isDisabled());
       assert.ok(await host.locator("#tiger").isDisabled());
       await host.locator("#owl").click();
@@ -425,6 +439,7 @@ async function rush() {
       sawOpening,
       won,
       carriedMasks: paid,
+      localPicks: true,
       hostLeft: true,
       errors,
     }),
