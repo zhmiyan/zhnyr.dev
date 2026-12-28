@@ -1,3 +1,4 @@
+import { recaps } from "./recap.js";
 import { mountPlanner } from "./pins.js";
 import { collection } from "./board.js";
 import { tickets } from "./tickets.js";
@@ -9,7 +10,8 @@ import { lines, stationFor } from "../game/station.js";
 // Solo bests retain all three original keys. A crew stamp never changes a solo record.
 export function records(storage) {
   const cache = new Map(),
-    album = tickets(storage);
+    album = tickets(storage),
+    log = recaps(storage);
   const keys = (id, crew) => [
     crew
       ? `afterbell:crew:best:${id}`
@@ -50,6 +52,7 @@ export function records(storage) {
       old = read(s.line, crew);
     if (s.phase !== "won") return old;
     album.stamp(s);
+    log.board(s);
     const [time, key, points] = keys(s.line, crew);
     const best = s.trip ? old.best : Math.min(old.best || s.clock, s.clock),
       score = s.trip ? old.score : Math.max(old.score, s.score),
@@ -63,7 +66,14 @@ export function records(storage) {
     } catch {}
     return { best, score, stamps };
   }
-  return { read, save, ticket: album.ticket, paint: album.paint };
+  return {
+    read,
+    save,
+    ticket: album.ticket,
+    paint: album.paint,
+    splits: log.splits,
+    lastTrip: log.lastTrip,
+  };
 }
 
 export function mountPass(book, pins, select, express) {

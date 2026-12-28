@@ -356,6 +356,10 @@ async function rideExpress(id) {
       assert.match(await p.locator("#guide-copy").textContent(), /2 masks/);
     const stub = await p.locator("#stub").innerText();
     assert.ok(stub.includes(tour.name));
+    assert.equal(await p.locator("#splits li").count(), i + 1);
+    assert.match(await p.locator("#stub-total").textContent(), /Trip total/);
+    assert.match(await p.locator("#results").textContent(), /This stop/);
+    assert.equal(await vis(p, "apply-paint"), i === 2);
     summary.push([label, stub]);
     assert.equal(
       await p.evaluate(
@@ -367,15 +371,46 @@ async function rideExpress(id) {
   }
   assert.equal(await p.locator("#next").isVisible(), false);
   assert.ok(summary.at(-1)[1].includes(tour.paint));
+  await snap(p, "final-ticket");
+  const initial = p.viewportSize();
+  for (const [width, height] of [
+    [360, 740],
+    [844, 390],
+  ]) {
+    await p.setViewportSize({ width, height });
+    await p.waitForFunction((w) => innerWidth === w, width);
+    await snap(p, `ticket-${width}`);
+    const box = await p.evaluate(() => {
+      const el = document.getElementById("sheet"),
+        b = document.getElementById("apply-paint").getBoundingClientRect();
+      return {
+        over: el.scrollWidth - el.clientWidth,
+        paint: b.bottom,
+        screen: innerHeight,
+      };
+    });
+    assert.ok(box.over === 0 && box.paint <= box.screen, JSON.stringify(box));
+  }
+  await p.setViewportSize(initial);
+  await p.locator("#apply-paint").click();
+  assert.equal(
+    await p.locator("#apply-paint").getAttribute("aria-pressed"),
+    "true",
+  );
   await p.reload({ waitUntil: "domcontentloaded" });
   await p.locator("#pass-open").click();
   await p.locator("#page-garage").click();
   const paint = p.locator(`[data-paint="${id}"]`),
     pass = p.locator(`[data-tour="${id}"]`);
   assert.match(await pass.innerText(), /★/);
+  assert.equal(await paint.getAttribute("aria-pressed"), "true");
+  const last = p.locator(`details[data-last="${id}"]`);
+  await last.locator("summary").click();
+  assert.equal(await last.locator("li").count(), 3);
   await paint.click();
   await p.locator("#pass-mode").click();
   assert.match(await pass.innerText(), /Unpunched/);
+  assert.equal(await last.count(), 0);
   await p.reload({ waitUntil: "domcontentloaded" });
   await p.locator("#pass-open").click();
   await p.locator("#page-garage").click();

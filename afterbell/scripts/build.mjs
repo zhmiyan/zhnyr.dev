@@ -34,6 +34,7 @@ const groups = {
     "pass.js",
     "tickets.js",
     "board.js",
+    "recap.js",
     "passenger.js",
     "kiosk.js",
     "pins.js",

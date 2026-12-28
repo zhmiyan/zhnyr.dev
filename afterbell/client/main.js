@@ -1,6 +1,7 @@
 import { mountSignals, charge } from "./signals.js";
 import { masks, guardian } from "../game/duel.js";
 import { depart, onward, destination, tours, parFor } from "../game/express.js";
+import { comparison } from "./recap.js";
 import { pathFor, receipt, paintPreview } from "./board.js";
 import { favorites, preview } from "./pins.js";
 import { mountShelves } from "./kiosk.js";
@@ -312,18 +313,26 @@ function sheet(m) {
       );
     }
   }
-  receipt(s, m);
+  const priorTrip =
+    m === "won" && s.trip ? book.ticket(s.trip.id, !!crew) : null;
   show("earned", m === "won");
   show("results", m === "won" || m === "lost");
   if (m === "won" || m === "lost") {
-    const prior = book.read(s.line, !!crew).score,
+    const prior = book.read(s.line, !!crew),
       bonus = s.result
         ? ` · +${s.result.board} board, +${s.result.time} time`
         : "";
+    const delta =
+      m === "won" && !s.trip
+        ? comparison(
+            { score: s.score, ms: Math.round(s.clock * 1000) },
+            { score: prior.score, ms: Math.round(prior.best * 1000) },
+          )
+        : "";
+    const label = s.trip ? "This stop" : ruleFor(s.rule).name;
     set(
       "results",
-      `${ruleFor(s.rule).name} · ${s.score.toLocaleString("en-US")} pts · best chain ${s.bestChain}${bonus}` +
-        (m === "won" && !s.trip && s.score > prior ? " · new best!" : ""),
+      `${label} · ${s.score.toLocaleString("en-US")} pts · best chain ${s.bestChain}${s.trip ? "" : bonus}${delta ? " · " + delta : ""}`,
     );
   }
   if (m === "won") {
@@ -338,6 +347,7 @@ function sheet(m) {
           .join(" · "),
     );
   }
+  receipt(s, m, book, priorTrip, updatePaint);
   show("setup", menu || m === "lobby");
   show("depot", m === "lobby" || m === "waiting");
   show("create", m === "lobby");
@@ -385,13 +395,13 @@ function sheet(m) {
       "subtitle",
       destination(s)
         ? `Next: ${stationFor(destination(s)).name}`
-        : "All three stops!",
+        : tours[s.trip.id].name + " · ticket complete",
     );
     set(
       "story",
       destination(s)
         ? "Your gear travels with you. Everyone starts the next stop at full health."
-        : "Stars: finish · all three cats · beat the combined time.",
+        : `All three stops aboard · ${ruleFor(s.rule).name}`,
     );
   }
   if (s?.duel && ["choice", "shop"].includes(m)) {

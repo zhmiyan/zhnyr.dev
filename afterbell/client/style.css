@@ -1427,6 +1427,7 @@ h2 {
   font-size: 0.9rem;
   padding: 6px 3px;
 }
+#apply-paint::before,
 #fleet button::before {
   content: "";
   display: inline-block;
@@ -1867,5 +1868,157 @@ h2 {
   #pass {
     max-height: 98dvh;
     min-height: 98dvh;
+  }
+}
+
+/* Souvenir punch ticket: inked leg list and a distinct total. */
+.splits {
+  list-style: none;
+  font-size: 0.78rem;
+  line-height: 1.35;
+  grid-column: 1/-1;
+  margin: 4px 0;
+  padding: 2px 0;
+  font-variant-numeric: tabular-nums;
+}
+.splits li {
+  padding: 4px 0;
+  display: grid;
+  align-items: baseline;
+  grid-template-columns: minmax(0, 1fr) 6em 5em 6em;
+  gap: 5px;
+  border-top: 1px dotted #78938c;
+}
+.splits li > span:nth-child(n + 3) {
+  text-align: right;
+}
+.splits li > span:nth-child(1),
+.splits li > span:last-child {
+  font-weight: bold;
+}
+.splits li.rescued > span:nth-child(2) {
+  color: var(--mint);
+  font-weight: bold;
+}
+#stub .splits li.rescued > span:nth-child(2) {
+  color: #10614b;
+}
+#stub-total {
+  font-weight: bold;
+  font-variant-numeric: tabular-nums;
+}
+#stub-total,
+#star-goals {
+  font-size: 0.86rem;
+}
+#star-goals {
+  grid-column: 1/-1;
+  color: #753834;
+  font-weight: bold;
+}
+#stub-name {
+  font: bold italic 1.35rem Georgia;
+  color: var(--roof);
+}
+#apply-paint {
+  grid-column: 1/-1;
+  color: #fff4dc;
+  background: var(--ink);
+  border: 0;
+  font-size: 0.9rem;
+  min-height: 44px;
+  margin-top: 5px;
+}
+#apply-paint[aria-pressed="true"] {
+  background: #14554f;
+  color: #d7ffe2;
+}
+#punches details[data-last] {
+  margin: 0 0 3px 10px;
+}
+#punches summary {
+  padding: 9px 0 11px;
+  min-height: 44px;
+}
+#sheet[data-mode="won"]:has(#stub:not([hidden])) .placard {
+  width: min(100%, 522px);
+}
+#sheet[data-mode="won"]:has(#stub:not([hidden])) .line,
+#sheet[data-mode="won"]:has(#stub:not([hidden])) #story {
+  display: none;
+}
+#sheet[data-mode="won"]:has(#stub:not([hidden])) h1 {
+  font-size: clamp(2rem, 6vmin, 3.2rem);
+}
+#sheet[data-mode="won"]:has(#stub:not([hidden])) #eyebrow {
+  margin-top: 0;
+}
+#sheet[data-mode="won"]:has(#stub:not([hidden])) #subtitle {
+  letter-spacing: 0.08em;
+  margin-bottom: 5px;
+}
+@media (max-width: 485px) {
+  .splits li {
+    grid-template-columns: 1fr auto;
+    gap: 1px 6px;
+  }
+  .splits li > span:nth-child(2) {
+    grid-row: 2;
+    grid-column: 1;
+  }
+  .splits li > span:nth-child(3) {
+    grid-row: 2;
+    grid-column: 2;
+  }
+  .splits li > span:nth-child(4) {
+    grid-row: 1;
+    grid-column: 2;
+  }
+  #stub {
+    margin-block: 5px;
+  }
+  #stub-name {
+    font-size: 1.14rem;
+  }
+  #stub-total,
+  #star-goals {
+    font-size: 0.78rem;
+  }
+}
+@media (max-height: 690px) {
+  #sheet[data-mode="won"]:has(#stub:not([hidden])) .placard {
+    padding-block: 10px 4px;
+  }
+  #sheet[data-mode="won"]:has(#stub:not([hidden])) :is(#earned, #results) {
+    font-size: 0.8rem;
+    margin-top: 0.3em;
+  }
+}
+@media (max-height: 480px) and (min-width: 640px) {
+  #sheet[data-mode="won"]:has(#stub:not([hidden])) .placard {
+    display: grid;
+    width: min(100%, 850px);
+    grid-template-columns: 0.9fr 1.25fr;
+    gap: 3px 14px;
+    align-items: center;
+  }
+  #sheet[data-mode="won"] #stub:not([hidden]) {
+    grid-column: 2;
+    grid-row: 1/10;
+    margin: 0;
+  }
+  #sheet[data-mode="won"]:has(#stub:not([hidden])) .placard > *:not(#stub) {
+    grid-column: 1;
+  }
+  #sheet[data-mode="won"]:has(#stub:not([hidden])) #actions {
+    margin: 0;
+  }
+  #sheet[data-mode="won"]:has(#stub:not([hidden])) #actions button {
+    padding-inline: 6px;
+    font-size: 0.82rem;
+  }
+  #sheet[data-mode="won"] #stub .splits li {
+    grid-template-columns: minmax(0, 1fr) 5.6em 4.4em 6em;
+    font-size: 0.73rem;
   }
 }
