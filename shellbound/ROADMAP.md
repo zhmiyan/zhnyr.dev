@@ -2,7 +2,7 @@
 
 Read this and [README](README.md) first. Keep this as the **one** progress file. From the repo root, check `git fetch origin main`, `git log --oneline origin/main -- shellbound`, `git status -sb` and `git log origin/main..HEAD`. Use milestone tags in commit subjects. Update this page alongside the work, verify the remote tree after each push, and drop obsolete notes.
 
-**Resume: Little Wanderers v1.5.0 live at `b2b1060`.** [Play](https://zhnyr.dev/shellbound/) · [Push history](https://github.com/zhmiyan/zhnyr.dev/commits/main/shellbound/). Start new work from current `origin/main`. Saves use schema v6. Prior Fireside release: `1d79225`. Prior Wildflower Walks release: `cea9044`. Never downgrade to a reader that cannot open the live journals. Earlier Tidepost release: `272de57`.
+**Resume: Snailhaven v1.6.0 live at `7c294ae`.** [Play](https://zhnyr.dev/shellbound/) · [Push history](https://github.com/zhmiyan/zhnyr.dev/commits/main/shellbound/). Start new work from current `origin/main`. Saves use schema v7. Prior Little Wanderers release: `b2b1060`. Prior Fireside release: `1d79225`. Prior Wildflower Walks release: `cea9044`. Never downgrade to a reader that cannot open the live journals. Earlier Tidepost release: `272de57`.
 
 ## First journey
 - [x] S1 · `da86204` Rules. Tested a first harvest → meal → new biome → picnic bench. One command engine, no server or renderer imports.
@@ -47,8 +47,10 @@ Read this and [README](README.md) first. Keep this as the **one** progress file.
 ## Snailhaven · 1.6.0
 - [x] S25 · `8b19593` Journal v7 adds `haven`. Verified a v6 journey with Purl, all six irrigation layouts, unique gifts, grants, a failed two-journal save and bridge replacement.
 - [x] S26 · `0531933` Garden controls and guest view. Played all six Dewpaths by rotating tiles, settled Daisy Lane, restyled a roof, equipped Rosewater and tested two separate illustrated sessions before and after a visit. Checked gift notices clear the navigation.
-- [x] S27 · 3D planters, 18 residents, three roof models, close-up and dusk. Verified grid centers, scene cleanup, a 3D family rescue through lighting and reload, the illustrated regression suite and nine emulated touch layouts. Highlighted Wear dye after the first light.
-- [ ] S28 · Clean export, private save check, quiet release, live journeys and published verification.
+- [x] S27 · `b314e02` 3D planters, 18 residents, three roof models, close-up and dusk. Verified grid centers, scene cleanup, a 3D family rescue through lighting and reload, the illustrated regression suite and nine emulated touch layouts. Highlighted Wear dye after the first light.
+- [x] S28 · Shipped `7c294ae` after a clean export reproduced the build and passed 96 tests. All 20 journals in the private pre-switch backup passed integrity, migration and round-trip checks. Switched with zero players. Matched all 13 HTTPS files and checked the shelf at 1180px and 390px. Live 3D solo: water, rescue the Downs family, build, light, change roof, equip Rosewater, rotate and reload. Two illustrated clients: cross, give Purl driftwood, return, reopen both journals. Separate live trade and departure passed.
+
+**Later:** Try physical phone input and paired 3D rendering off the shared host. Finished irrigation, gifts and cottages persist. Unfinished tile turns are session-only; the daylight and close-up buttons affect the local view only.
 
 ## Decisions
 - Shared simulation, separate solo and online journals. Online clients send intent, never inventory. No account required. Never discard an unreadable save to start fresh.
