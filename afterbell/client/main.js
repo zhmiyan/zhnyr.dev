@@ -1,3 +1,4 @@
+import { mountSignals, charge } from "./signals.js";
 import { masks, guardian } from "../game/duel.js";
 import { depart, onward, destination, tours, parFor } from "../game/express.js";
 import { pathFor, receipt, paintPreview } from "./board.js";
@@ -25,6 +26,7 @@ const $ = (id) => document.getElementById(id),
   };
 const show = (id, v) => ($(id).hidden = !v);
 const snd = stationAudio();
+const signals = mountSignals($, set);
 const book = records();
 let colors;
 function updatePaint() {
@@ -177,6 +179,7 @@ function instructions() {
 }
 function enableTouch() {
   touch = true;
+  signals.touch();
   $("field").classList.add("touch");
   if (mode === "menu") set("guide-copy", instructions());
 }
@@ -247,7 +250,7 @@ const titleCopy = {
     "Shelf numbers show how many tools you can afford.",
   ],
   menu: [
-    "CURTAIN CALL · NIGHT LINE",
+    "SIGNAL LIGHTS · NIGHT LINE",
     "Afterbell",
     "The last tram",
     "Dash through gold rings. Take each note to the marked bell to call the last tram.",
@@ -688,7 +691,8 @@ function paint() {
   const g = guide(s),
     b = stationFor(s.line).route[s.lit];
   const skill = skillFor(s.p.role),
-    left = Math.ceil(s.p.skillCool);
+    left = s.p.skillCool;
+  signals.draw(s, skill);
   show("skill", s.phase === "play");
   $("skill").disabled = !s.p.hp || left > 0;
   $("skill").title = skill.detail;
@@ -701,7 +705,7 @@ function paint() {
       : s.p.riposte > 0
         ? "Parrying"
         : left
-          ? `${left}s`
+          ? charge(left, skill.cooldown).text
           : touch
             ? "Ready"
             : "E · Ready",

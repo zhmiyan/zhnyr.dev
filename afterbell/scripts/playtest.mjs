@@ -79,7 +79,7 @@ async function newPage(w, h, touch = false, flat = false) {
       document.querySelector("#role-hint")?.textContent &&
       document.querySelector("#role")?.options.length,
   );
-  assert.equal(await p.locator("#release").innerText(), "v1.1.0");
+  assert.equal(await p.locator("#release").innerText(), "v1.2.0");
   return [p, c];
 }
 const vis = (p, id) => p.locator("#" + id).isVisible(),
@@ -595,7 +595,10 @@ async function ordinary() {
   );
 }
 try {
-  if (process.env.TOUR) await rideExpress(process.env.TOUR);
+  if (process.env.POLISH) {
+    const { polish } = await import("./polish-check.mjs");
+    await polish({ newPage, launch, snap, win, errors, base });
+  } else if (process.env.TOUR) await rideExpress(process.env.TOUR);
   else await ordinary();
 } finally {
   await browser.close();

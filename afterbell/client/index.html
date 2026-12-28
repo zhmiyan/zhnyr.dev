@@ -13,7 +13,7 @@
     />
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="./style.css" />
-    <title>Afterbell · Curtain Call · v1.1.0</title>
+    <title>Afterbell · Signal Lights · v1.2.0</title>
   </head>
   <body>
     <main
@@ -52,18 +52,33 @@
           ><strong id="goal" aria-live="polite">Dash through a gold ring</strong
           ><small id="detail"></small>
         </div>
+        <div id="switchboard">
+          <div id="dash-meter">
+            <b>Dash</b
+            ><i class="fuel" aria-hidden="true"><i id="dash-fill"></i></i
+            ><span id="dash-time"></span>
+          </div>
+          <div id="signal" hidden>
+            <strong id="risk" role="status"></strong
+            ><span id="impact" aria-hidden="true"></span>
+          </div>
+        </div>
         <div id="keys">
           WASD / ↑↓←→ move &nbsp;·&nbsp; Space dash &nbsp;·&nbsp; J or click
           swing &nbsp;·&nbsp; E skill
         </div>
         <button id="skill" aria-keyshortcuts="E">
-          <strong id="skill-name"></strong><small id="skill-state"></small>
+          <strong id="skill-name"></strong><small id="skill-state"></small
+          ><i class="fuel" aria-hidden="true"><i id="skill-fill"></i></i>
         </button>
         <div id="touch">
           <div id="stick" aria-label="Move joystick"><i></i></div>
           <div class="verbs">
             <button id="swat" aria-label="Swing tuning fork">Swing</button
-            ><button id="dash" aria-label="Dash through ring">Dash</button>
+            ><button id="dash" aria-label="Dash through ring">
+              Dash<small id="dash-thumb"></small
+              ><i class="fuel" aria-hidden="true"><i id="thumb-fill"></i></i>
+            </button>
           </div>
         </div>
       </section>
@@ -75,7 +90,7 @@
           <p id="eyebrow">PLATFORM KEEPER · SOLO</p>
           <div class="mast">
             <h1 id="title">Afterbell</h1>
-            <span id="release">v1.1.0</span>
+            <span id="release">v1.2.0</span>
           </div>
           <h2 id="subtitle">The last tram</h2>
           <p id="story">

@@ -30,6 +30,7 @@ const groups = {
   client: [
     "style.css",
     "main.js",
+    "signals.js",
     "pass.js",
     "tickets.js",
     "board.js",

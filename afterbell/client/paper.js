@@ -4,7 +4,14 @@ import { trustRadius } from "../game/rescue.js";
 import { classes } from "../game/loadout.js";
 import { warning, species } from "../game/bestiary.js";
 const hex = (c) => "#" + c.toString(16).padStart(6, "0");
-import { stationFor } from "../game/station.js";
+import { stationFor, edge } from "../game/station.js";
+// Enlarge the short dimension like the WebGL camera. Project every marker and the floor print through one origin.
+export function frameFor(w, h, x) {
+  const tall = h > 1.45 * w;
+  const k = Math.min(w / (tall ? 14.4 : 20.1), h / 11.8);
+  const pan = tall ? Math.max(0, edge.x * k + 42 - w / 2) : 0;
+  return { k, cx: w / 2 - (pan * x) / edge.x };
+}
 export function paperStage(host) {
   let tramPaint;
   const c = document.createElement("canvas");
@@ -13,11 +20,12 @@ export function paperStage(host) {
   let w = 1,
     h = 1,
     k = 1,
+    cx = 0,
     cy = 1;
   function size() {
     w = host.clientWidth;
     h = host.clientHeight;
-    k = Math.min(w / 20.1, h / 11.8);
+    ({ k, cx } = frameFor(w, h, 0));
     cy = h * 0.52;
     c.width = w;
     c.height = h;
@@ -25,7 +33,7 @@ export function paperStage(host) {
   new ResizeObserver(size).observe(host);
   size();
   const project = (x, z, y = 0) => ({
-    x: w / 2 + x * k,
+    x: cx + x * k,
     y: cy + (z * 0.74 - y * 0.8) * k,
   });
   function oval(x, z, r, col, outline = false) {
@@ -45,6 +53,7 @@ export function paperStage(host) {
     g.fillText(s, a.x, a.y);
   }
   function render(s) {
+    ({ k, cx } = frameFor(w, h, s.p.x));
     const level = stationFor(s.line),
       route = level.route;
     g.fillStyle = level.scenery === "observatory" ? hex(level.sky) : "#182f3d";
@@ -64,7 +73,7 @@ export function paperStage(host) {
       }
     if (["kites", "observatory", "theatre"].includes(level.scenery)) {
       g.save();
-      g.translate(w / 2, cy);
+      g.translate(cx, cy);
       g.scale(k, 0.74 * k);
       drawSkyTiles(g, level.scenery);
       if (level.scenery === "kites") drawMarket(g);
