@@ -49,7 +49,8 @@ test('a solo trail can reach the beacon and every companion from seed, without t
   assert.deepEqual(home().friends, Object.keys(places));
   for (let j = 0; j < 3; j++) {
     doIt('enter');
-    for (const slot of [0, 5, 1, 6, 2, 7, 3, 8, 4, 9]) doIt('flip', { slot });
+    for (const slot of [0, 5, 1, 6, 2, 7, 3, 8, 4, 9])
+      doIt('flip', { slot, id: s.ruin.id, turn: s.ruin.turn });
     assert.equal(view(s, 0).ruin.end, 'won');
   }
   doIt('make', { id: 'tower' });

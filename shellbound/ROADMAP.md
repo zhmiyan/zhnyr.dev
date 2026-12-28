@@ -30,6 +30,12 @@ Read this and [README](README.md) first. Keep this as the **one** progress file.
 
 **Later:** Try the controls on real phones. Walks are authored routes rather than free roaming, and a partially traced walk ends with the session. Keep the flower press and other earned progress durable.
 
+## Fireside Friends · 1.4.0
+- [x] S17 · Journal v5, individual friendships and an untimed shared oven. Check recipe visibility, round and turn staleness, both rewards, undo, leavers and old home data. Reject stale co-op vault taps.
+- [ ] S18 · Camp, storybook and playable baking, with both 3D and reduced-graphics layouts.
+- [ ] S19 · Resolve reviewed defects and rerun paired, solo and migration checks.
+- [ ] S20 · Verify clean build, private backup, idle release, public gameplay and GitHub tree.
+
 ## Decisions
 - Shared simulation, separate solo and online journals. Online clients send intent, never inventory. No account required. Never discard an unreadable save to start fresh.
 - Keep identifiers stable. Add examples and checks before abstracting a new system. No new TODO files; operational instructions belong in the README.

@@ -34,7 +34,7 @@ export function ruin({ state, act }) {
           b = act(
             '',
             'flip',
-            { slot },
+            { slot, id: r.id, turn: r.turn },
             !found && !(r.open.length === 1 && r.open[0] === slot),
             found ? 'matched' : name ? 'gold' : 'stone',
           );

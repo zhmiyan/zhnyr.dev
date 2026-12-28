@@ -62,7 +62,12 @@ const previous = {
 };
 test('a real Tidepost home keeps its entire village while getting an empty flower press', () => {
   const home = restore(previous);
-  assert.deepEqual(home, { ...previous, version: 4, press: {} });
+  assert.deepEqual(home, {
+    ...previous,
+    version: 5,
+    press: {},
+    camp: { biscuits: 0, bakes: 0, bonds: {} },
+  });
   assert.deepEqual(restore(home), home);
   for (const press of [
     undefined,

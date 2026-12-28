@@ -33,7 +33,7 @@ test('bridge trades need consent and the exact current offer; neither side can s
 });
 test('the ruin is shared, spends light on misses and pays both journals once', () => {
   let s = act({ homes: [fresh(0), fresh(0)] }, 0, 'enter');
-  const flip = (i) => (s = act(s, i % 2, 'flip', { slot: i }));
+  const flip = (i) => (s = act(s, i % 2, 'flip', { slot: i, id: s.ruin.id, turn: s.ruin.turn }));
   flip(0);
   assert.throws(() => flip(0));
   flip(1);
@@ -52,4 +52,18 @@ test('the ruin is shared, spends light on misses and pays both journals once', (
   }
   assert.equal(s.ruin.end, 'lost');
   assert.equal(s.homes[1].bag.relic, 1);
+});
+
+test('concurrent clicks made against the same hidden stones cannot consume a spark or flip in the next vault', () => {
+  let s = act({ homes: [fresh(0), fresh(0)], serial: 0 }, 0, 'enter');
+  const first = { id: s.ruin.id, turn: 0 };
+  s = act(s, 0, 'flip', { ...first, slot: 0 });
+  assert.throws(() => act(s, 1, 'flip', { ...first, slot: 1 }), /changed/);
+  assert.equal(s.ruin.light, 7);
+  assert.equal(s.ruin.turn, 1);
+  for (const slot of [5, 1, 6, 2, 7, 3, 8, 4, 9])
+    s = act(s, 1, 'flip', { ...first, turn: s.ruin.turn, slot });
+  const next = act(s, 1, 'enter');
+  assert.throws(() => act(next, 0, 'flip', { ...first, slot: 1 }), /changed/);
+  assert.throws(() => act(next, 0, 'flip', { slot: 1 }), /changed/);
 });

@@ -1,6 +1,7 @@
+import { bonus } from './camp.js';
 import { places, items, crops } from '../content/world.js';
 import { check, lookup, spend } from './rules.js';
-import {logCatch} from './shoals.js';
+import { logCatch } from './shoals.js';
 export const biteWindow = 2700;
 export const actions = {
   plant(home, { id, slot }, now) {
@@ -15,7 +16,7 @@ export const actions = {
   gather(home, cmd, now) {
     check(now >= home.forage, 'Give the trail time to refill.');
     const item = places[home.place].find,
-      n = (home.pet === 'grove' ? 3 : 2) + (home.tea ? 2 : 0);
+      n = 2 + bonus(home, 'grove') + (home.tea ? 2 : 0);
     if (home.tea) home.tea--;
     home.forage = now + 18000;
     home.bag[item] += n;
@@ -45,7 +46,7 @@ export const actions = {
     home.bite = 0;
     if (elapsed < 0) return 'Too soon! Wait for the splash.';
     if (elapsed > biteWindow) return 'It got away!';
-    const n = home.pet === 'lake' ? 2 : 1;
+    const n = 1 + bonus(home, 'lake');
     home.bag.fish += n;
     home.stats.fish += n;
     const extra = home.chowder > 0;
@@ -53,13 +54,13 @@ export const actions = {
       home.chowder--;
       home.bag.pearl++;
     }
-    const entry=logCatch(home,draw);
+    const entry = logCatch(home, draw);
     return `+${n} Moonfin!${extra ? ' +1 pearl.' : ''} ${entry}`;
   },
   harvest(home, { slot }, now) {
     const bed = home.beds[slot];
     check(Number.isInteger(slot) && bed && now >= bed.ready, 'Not ready yet.');
-    const n = home.pet === 'meadow' ? 3 : 2;
+    const n = 2 + bonus(home, 'meadow');
     home.beds[slot] = null;
     home.bag[bed.id] += n;
     home.stats.harvest += n;

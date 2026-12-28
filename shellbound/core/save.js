@@ -3,7 +3,8 @@ import { dyes, spots } from '../content/lantern.js';
 import { hats, routes, wishes } from '../content/post.js';
 import { freshBook, validBook } from './shoals.js';
 import { walks, size } from '../content/walks.js';
-export const journalVersion = 4;
+import { emptyCamp, validCamp } from './camp.js';
+export const journalVersion = 5;
 function validPress(press) {
   return (
     !!press &&
@@ -68,6 +69,7 @@ function upgrade(old) {
 export function fresh(now) {
   return {
     version: journalVersion,
+    camp: emptyCamp(),
     press: {},
     ...additions(),
     ...seaside(),
@@ -94,6 +96,7 @@ export function restore(record) {
     record = upgrade(record);
   if (record?.version === 2) record = toV3(record);
   if (record?.version === 3) record = { ...record, version: 4, press: {} };
+  if (record?.version === 4) record = { ...record, version: 5, camp: emptyCamp() };
   const count = (n) => Number.isSafeInteger(n) && n >= 0;
   const list = (arr, table) =>
     Array.isArray(arr) && arr.every((x) => typeof x === 'string' && Object.hasOwn(table, x));
@@ -101,6 +104,7 @@ export function restore(record) {
     !(
       record?.version === journalVersion &&
       validPress(record.press) &&
+      validCamp(record) &&
       list(record.hats, hats) &&
       record.hats.includes('none') &&
       record.hats.includes(record.hat) &&

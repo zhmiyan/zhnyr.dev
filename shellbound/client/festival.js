@@ -1,3 +1,4 @@
+import { bonus } from '../core/camp.js';
 import { recipes, dyes as finishes } from '../content/lantern.js';
 import { items } from '../content/world.js';
 import portrait from './lanternwake.webp';
@@ -57,7 +58,7 @@ export function festival({ h, state, act }) {
 export function kitchen({ h, act, now }) {
   const status =
     h.pet === 'hollow'
-      ? 'Luma is helping. Every recipe makes two!'
+      ? `Luma is helping. Every recipe makes ${bonus(h, 'hollow') === 2 ? 'three' : 'two'}!`
       : 'Cook at home. Luma doubles each batch while she’s with you.';
   return [
     note(status),

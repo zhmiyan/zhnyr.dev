@@ -1,3 +1,5 @@
+import { campActions, hearts } from './camp.js';
+import { baking, ovenView } from './oven.js';
 import { walking } from './walk.js';
 import { actions } from './home.js';
 import { kitchen } from './kitchen.js';
@@ -9,8 +11,8 @@ import { flights } from './flight.js';
 import { post, letters } from './post.js';
 import { shoals } from './shoals.js';
 import { sandbar, visibleSandbar } from './sandbar.js';
-const personal = { ...actions, ...kitchen, ...workshop, ...post, ...shoals };
-const shared = { ...walking, ...caravan, ...ruins, ...flights, ...letters, ...sandbar };
+const personal = { ...campActions, ...actions, ...kitchen, ...workshop, ...post, ...shoals };
+const shared = { ...baking, ...walking, ...caravan, ...ruins, ...flights, ...letters, ...sandbar };
 export function room(homes) {
   return {
     homes,
@@ -18,6 +20,7 @@ export function room(homes) {
     linked: false,
     offer: null,
     walk: null,
+    oven: null,
     ruin: null,
     flight: null,
     sandbar: null,
@@ -38,6 +41,7 @@ export function view(state, seat) {
           positions: layout(peer),
           shown: peer.shown,
           pet: peer.pet,
+          charm: hearts(peer) >= 2,
           beds: peer.beds,
           place: peer.place,
         }
@@ -47,6 +51,7 @@ export function view(state, seat) {
     bridgeId: state.linked ? state.bridgeId : null,
     offer: state.offer,
     flight: state.flight,
+    oven: ovenView(state.oven, seat),
     sandbar: visibleSandbar(state.sandbar),
     walk: state.walk
       ? { ...state.walk, end: !!state.walk.end, prize: state.walk.end?.[seat] ?? null }

@@ -18,9 +18,9 @@ test(
       app.close();
     });
     const health = await (await fetch(base + 'health')).json();
-    assert.equal(health.version, '1.3.0');
+    assert.equal(health.version, '1.4.0');
     const rooms = async () => (await fetch(base + 'rooms')).json();
-    async function join(id, cookie, version = 4) {
+    async function join(id, cookie, version = 5) {
       cookie ??= (
         await fetch(base + 'session', { method: 'POST', headers: { Origin: origin } })
       ).headers
@@ -41,7 +41,7 @@ test(
       const state = await act('start', { id, version });
       return { w, read, act, state, cookie };
     }
-    const outdated = await join(undefined, undefined, 3);
+    const outdated = await join(undefined, undefined, 4);
     assert.equal(outdated.state.kind, 'error');
     assert.match(outdated.state.notice, /Refresh/);
     outdated.w.close();
@@ -76,8 +76,11 @@ test(
     assert.ok(start.ruin.tiles.every((v) => !v));
     assert.ok(!start.ruin.deck);
     for (const i of [0, 1, 2, 3, 4]) {
-      await both(a, 'flip', { slot: i });
-      await both(b, 'flip', { slot: i + 5 });
+      const turn = i * 2,
+        id = start.ruin.id;
+      await both(a, 'flip', { slot: i, id, turn });
+      if (!i) assert.equal((await b.act('flip', { slot: 5, id, turn })).kind, 'error');
+      await both(b, 'flip', { slot: i + 5, id, turn: turn + 1 });
     }
     await both(a, 'offer', swap);
     const left = b.read();

@@ -1,3 +1,4 @@
+import { bonus } from './camp.js';
 import { check } from './rules.js';
 // Each pair is a fragment of the same night sky. Only exposed tiles go over the wire.
 export const symbols = ['Moon', 'Star', 'Sun', 'Leaf', 'Cloud'];
@@ -9,24 +10,31 @@ export const ruins = {
       const j = Math.floor(draw() * (i + 1));
       [deck[i], deck[j]] = [deck[j], deck[i]];
     }
+    state.serial = (state.serial ?? 0) + 1;
     state.ruin = {
+      id: state.serial,
+      turn: 0,
       deck,
       open: [],
       found: [],
       light:
-        7 + (state.homes[seat].warm ? 2 : 0) + Number(state.homes.some((h) => h.pet === 'peak')),
+        7 +
+        (state.homes[seat].warm ? 2 : 0) +
+        Math.max(...state.homes.map((h) => bonus(h, 'peak'))),
       end: null,
     };
     state.homes[seat].warm = false;
     return 'The stone doors swing open.';
   },
-  flip({ ruin: r, homes }, seat, { slot }) {
+  flip({ ruin: r, homes }, seat, { slot, id, turn }) {
+    check(r && r.id === id && r.turn === turn, 'The stones changed. Pick again.');
     check(
       r && !r.end && Number.isInteger(slot) && r.deck[slot] && !r.found.includes(slot),
       'Pick a hidden stone.',
     );
     if (r.open.length === 2) r.open = [];
     check(!r.open.includes(slot), 'Choose a second stone.');
+    r.turn++;
     r.open.push(slot);
     if (r.open.length === 1) return 'One more stone…';
     if (r.deck[r.open[0]] === r.deck[slot]) {

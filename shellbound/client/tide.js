@@ -1,3 +1,4 @@
+import { bonus } from '../core/camp.js';
 import { routes, express, hats, wishes } from '../content/post.js';
 import { items, places } from '../content/world.js';
 import { freeTrip } from '../core/home.js';
@@ -91,7 +92,7 @@ function expressPanel(h, act) {
   if (h.orderDay === h.day)
     return note('Today’s express parcel is on its way. Travel for a fresh order.');
   const parcel = express(h.day);
-  const n = 1 + Number(h.pet === 'cove') + Number(h.built.includes('light'));
+  const n = 1 + bonus(h, 'cove') + Number(h.built.includes('light'));
   return row(
     icon('postbox'),
     detail(`${parcel.name} · +${n} pearl${n === 1 ? '' : 's'}`, bill(h, parcel.cost)),
@@ -118,7 +119,7 @@ export function post({ h, draft, act, refresh }) {
     letter.append(
       el('strong', '', bill(h, route.cost)),
       here
-        ? act(`Deliver · +${h.pet === 'cove' ? 3 : 2} pearls`, 'deliver', { id }, can)
+        ? act(`Deliver · +${2 + bonus(h, 'cove')} pearls`, 'deliver', { id }, can)
         : link('Travel to this stop', 'map', 'map'),
     );
   return [

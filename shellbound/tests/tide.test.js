@@ -80,7 +80,7 @@ test('one real v2 journal upgrades with lantern progress, stored positions and o
     beds: [{ id: 'potato', ready: 46 }, null, null],
   };
   const h = restore(old);
-  assert.equal(h.version, 4);
+  assert.equal(h.version, 5);
   assert.deepEqual(h.bag, { ...fresh(0).bag, ...old.bag });
   for (const k of Object.keys(old))
     if (!['version', 'bag'].includes(k)) assert.deepEqual(h[k], old[k]);
@@ -196,7 +196,8 @@ test('a courier can earn the crown with all six handwritten replies from a fresh
   visit('peak');
   gather();
   go('enter');
-  for (const slot of [0, 5, 1, 6, 2, 7, 3, 8, 4, 9]) go('flip', { slot });
+  for (const slot of [0, 5, 1, 6, 2, 7, 3, 8, 4, 9])
+    go('flip', { slot, id: read().ruin.id, turn: read().ruin.turn });
   assert.equal(read().ruin.end, 'won');
   deliver('peak');
   assert.equal(go('wear', { id: 'crown' }).hat, 'crown');

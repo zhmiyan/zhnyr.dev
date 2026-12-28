@@ -1,6 +1,6 @@
 # Shellbound
 
-A small traveling village on a giant snail. **v1.3.0 · Wildflower Walks.** [Milestones and resume point](ROADMAP.md) · route `/shellbound/`.
+A small traveling village on a giant snail. **v1.4.0 · Fireside Friends.** [Milestones and resume point](ROADMAP.md) · route `/shellbound/`.
 
 ## Module boundaries
 

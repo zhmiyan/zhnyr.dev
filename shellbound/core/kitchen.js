@@ -1,3 +1,4 @@
+import { bonus } from './camp.js';
 import { recipes } from '../content/lantern.js';
 import { lookup, spend, check } from './rules.js';
 const servings = {
@@ -37,8 +38,8 @@ export const kitchen = {
   cook(home, { id }) {
     const recipe = lookup(recipes, id);
     spend(home, recipe.cost);
-    const n = home.pet === 'hollow' ? 2 : 1;
+    const n = 1 + bonus(home, 'hollow');
     home.bag[id] += n;
-    return `+${n} ${recipe.name}${n === 2 ? ' · Luma helped!' : ''}`;
+    return `+${n} ${recipe.name}${n > 1 ? ' · Luma helped!' : ''}`;
   },
 };

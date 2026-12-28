@@ -1,3 +1,4 @@
+import { bonus } from './camp.js';
 import { routes, hats, wishes, express } from '../content/post.js';
 import { check, lookup, spend } from './rules.js';
 export const post = {
@@ -6,7 +7,7 @@ export const post = {
     check(day === h.day && h.orderDay !== day, 'Take another trip for fresh mail.');
     const task = express(day);
     spend(h, task.cost);
-    const n = 1 + Number(h.pet === 'cove') + Number(h.built.includes('light'));
+    const n = 1 + bonus(h, 'cove') + Number(h.built.includes('light'));
     h.orderDay = day;
     h.orders++;
     h.bag.pearl += n;
@@ -18,7 +19,7 @@ export const post = {
     check(!h.stamps.includes(id), 'Already stamped.');
     spend(h, route.cost);
     h.stamps.push(id);
-    const n = h.pet === 'cove' ? 3 : 2;
+    const n = 2 + bonus(h, 'cove');
     h.bag.pearl += n;
     return `Postmarked! +${n} pearls.`;
   },

@@ -1,3 +1,4 @@
+import { departOven } from '../core/oven.js';
 import { departWalk } from '../core/walk.js';
 import { randomBytes } from 'node:crypto';
 import { play, room, view } from '../core/play.js';
@@ -76,6 +77,7 @@ export function directory(store, draw) {
           rooms.delete(r.id);
           return;
         }
+        departOven(r.state, seat);
         departWalk(r.state, seat);
         departFlight(r.state, seat);
         departSandbar(r.state, seat);
