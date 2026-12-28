@@ -4,7 +4,7 @@ const ledger = ((g)=>{
   const gifts={heart:'Heal 6 HP',guard:'Block a hit',spark:'Quick throw',pierce:'2× vs echoes',slow:'Delay a strike'};
   const button=(cmd,label,cls='plain',arg='',extra='')=>`<button class="${cls}" data-cmd="${cmd}" data-arg="${arg}" ${extra}>${label}</button>`;
   const at=(n,cols=3,rows=2)=>`--x:${(n%cols)*100/(cols-1)}%;--y:${Math.floor(n/cols)*100/(rows-1)}%`;
-  const sprite=(c,n)=>`<i aria-hidden="true" class="${c}${c==='monster'&&n>=6?' overseas':''}" style="${at(n%6)}"></i>`;
+  const sprite=(c,n)=>`<i aria-hidden="true" class="${c}${c==='monster'&&n===12?' vesper':c==='monster'&&n>=6?' overseas':''}" style="${at(n%6)}"></i>`;
   const icon=(n,role='baker')=>`<i aria-hidden="true" class="icon ${role==='wood'?'crafts':role}" style="${at(n,4,4)}"></i>`;
   const tabs=(cmd,labels,tab)=>`<div class="tabs">${Object.entries(labels).map(([key,label])=>button(cmd,label,'plain',key,`aria-pressed="${key===tab}"`)).join('')}</div>`;
   function inventory(s,tab='stock'){
@@ -29,8 +29,8 @@ const ledger = ((g)=>{
     }
     const equipped=Object.entries(perks).map(([k,[name,desc]])=>button('perk',`${name}<small>${desc}</small>`,'plain',k,`aria-pressed="${k===s.perk}"`)).join('');
     return stat(sprite('actor '+role.name.toLowerCase(),0),role.name,s.xp,`+${gains.damage} damage · ${gains.health} HP`,'Orders & raids')+
-      stat(s.role==='wood'?icon(6,'wood'):sprite('prop',s.role==='baker'?3:5),role.tool,s.toolXp,`+${Math.round(100*(gains.speed-1))}% work speed`,'Orders & tune-ups')+
-      stat(s.role==='wood'?icon(7,'wood'):s.role==='baker'?sprite('prop',4):icon(15,'dresser'),role.coat,s.coatXp,`${gains.armor} armor`,'Hits, blocks & deliveries')+
+      stat(s.role==='coder'?icon(6,'coder'):s.role==='wood'?icon(6,'wood'):sprite('prop',s.role==='baker'?3:5),role.tool,s.toolXp,`+${Math.round(100*(gains.speed-1))}% work speed`,'Orders & tune-ups')+
+      stat(s.role==='coder'?icon(7,'coder'):s.role==='wood'?icon(7,'wood'):s.role==='baker'?sprite('prop',4):icon(15,'dresser'),role.coat,s.coatXp,`${gains.armor} armor`,'Hits, blocks & deliveries')+
       `<p>${role.specialty} Totals include perks, allies and buildings.</p>`+
       (s.wins?`<h3>Shift perk</h3><div class="tabs perks">${equipped}</div>`:'<p class="sub">Beat the first raid to unlock perks. Tailwind equips automatically.</p>');
   }
@@ -54,7 +54,7 @@ const ledger = ((g)=>{
       <div class="cards allies">${rows.join('')}</div><p class="sub">${s.ally<0?'Your first ally joins automatically.':`${g.allies[s.ally][0]} is with ${g.craft(s).name}.`}</p>`;
   }
   function atlas(s,idx){
-    const current=g.ports.indexOf(g.port(s)),p=g.ports[idx]||g.port(s);
+    const current=g.ports.indexOf(g.port({route:s.route})),p=g.ports[idx]||g.port(s);
     const found=s.stamps.filter(Boolean).length, complete=found===g.allies.length;
     const cleared=p.enemies.filter(i=>s.stamps[i]).length;
     const pins=g.ports.map(({name,at:[x,y]},i)=>
@@ -105,7 +105,7 @@ const ledger = ((g)=>{
   }
   function history(s){
     const rows=s.receipts.map(r=>{
-      const b=g.boss(r.boss*10+10);
+      const b=r.boss===12?g.grand:g.boss(r.boss*10+10);
       const open=r.finished.map(i=>g.projects[i].name).join(', ');
       return `<div class="receipt">${sprite('monster',r.boss)}<div><small>Night ${r.night} · ${r.retries} ${r.retries===1?'retry':'retries'}</small>
         <b>${b.name}</b> · ${r.goods} donated<p>+${r.xp} XP · +${r.tool} tool · +${r.coat} outfit</p>
@@ -114,9 +114,37 @@ const ledger = ((g)=>{
     return `<p>${g.craft(s).name} · Last five completed shifts</p>`+
       (rows.join('')||'<p class="sub">Your first entry arrives the morning after a raid.</p>')+button('commons','Back to village');
   }
-  function journal(s,tab='gear',idx=g.ports.indexOf(g.port(s))){
+  function journal(s,tab='gear',idx=g.ports.indexOf(g.port({route:s.route}))){
     return tabs('journal',{gear:'Gear',town:'Village',allies:'Allies',atlas:'Atlas'},tab)+
       (tab==='atlas'?atlas(s,idx):tab==='allies'?allies(s):tab==='town'?commonsBoard(s):training(s));
+  }
+  function crew(s){
+    const current=g.partner(s),active=current?g.craft({role:current}).name:'First guest tomorrow',open=s.mode==='work';
+    const rows=g.roles.filter(r=>r!==s.role).map(r=>{
+      const role=g.craft({role:r}),[skill,base,boost]=g.help[r],count=s.star.bonds[g.roles.indexOf(r)];
+      return button('invite',sprite('actor '+role.name.toLowerCase(),0)+
+        `<span><b>${role.name} · ${skill}</b><small>${count>=3?boost:base}</small><small>${count>=3?`Trusted · ${count} wins`:`${count}/3 wins · then ${boost.toLowerCase()}`}</small></span>`+
+        (r===s.star.choice?'<strong>✓</strong>':''),'card workmate',r,`aria-pressed="${r===s.star.choice}" ${open?'':'disabled'}`);
+    });
+    return `<p><b>${current?'Visiting: ':''}${active}</b><br>Starting day two, a guest steps in when the boss calls its echo. Three shared wins upgrade their skill.</p>`+
+      button('invite','Rotate guests automatically','plain','auto',`aria-pressed="${s.star.choice==='auto'}" ${open?'':'disabled'}`)+
+      rows.join('')+(open?'':'<p class="sub">Choose a guest during shop hours.</p>')+button('festival','Wishlight Festival','chunk');
+  }
+  function festival(s){
+    const found=s.stamps.filter(Boolean).length,completed=g.settled(s),v=s.star;
+    const ready=found===12&&completed===g.projects.length,remaining=Math.max(0,v.due-s.wins);
+    const status=v.active?(s.mode==='won'?'The village is celebrating.':'Tonight: a visitor above the clock tower.'):
+      !ready?'Fill your atlas and rebuild Hearthwick. The festival starts on its own.':
+      remaining?`Another festival in ${remaining} ${remaining===1?'raid':'raids'}.`:
+      s.booking>=0?'The ferry ticket comes first. Then it’s festival time.':'The next morning brings the festival.';
+    const charms=Object.entries(g.prizes).map(([id,[label,wins]],i)=>button('decorate',
+      (i?sprite('wish',i+2):'')+`<span>${label}<small>${wins<=v.clears?(v.flair===id?'Selected':'Wear'):`${wins} festival ${wins===1?'win':'wins'}`}</small></span>`,
+      'card',id,`aria-pressed="${v.flair===id}" ${v.clears<wins?'disabled':''}`)).join('');
+    return `<div class="fest-banner"><b>Wishlight Festival</b><span>${v.clears} ${v.clears===1?'wish':'wishes'} granted</span></div>
+      <div class="tabs">${button('journal',`${found}/12 stamps`,'plain','atlas')}${button('commons',`${completed}/6 built`)}</div>
+      <p>${status}</p><p class="sub">${ready?'Every burst lights a lantern. Three call the whole crew to strike for 105 damage and restore your health. A direct hit can put one out.':'At dusk, the clock rings thirteen times. High above it, a little voice is asking for help.'}</p>
+      ${button('crew','Choose your crew','plain')}${v.clears?button('replay','Replay the celebration','chunk primary'):''}
+      <h3>Shop charms</h3><div class="cards charms">${charms}</div>`;
   }
   function menu(s,home,speed,sound,warning){
     const role=g.craft(s);
@@ -124,9 +152,10 @@ const ledger = ((g)=>{
     const fs=document.fullscreenEnabled?row('Display','fullscreen',document.fullscreenElement?'Exit fullscreen':'Fullscreen'):'';
     return `<div class="line">${sprite('actor '+role.name.toLowerCase(),0)}<div class="name">${role.name} · ${role.job}<small>Stage ${s.level} · ${s.wins} raids cleared</small></div>${button('guide','Guide')}</div>
       <div class="tabs">${button('inventory','Inventory')}${button('journal','Journal')}</div>
+      <div class="tabs">${button('festival','Festival')}${button('crew','Crew')}${home?'':button('quiet','Quiet view')}</div>
       ${row('Shift speed','speed',speed+'×')}${row('Sound effects','sound',sound?'On':'Off')}${fs}
       ${home?'':button('home','Home · switch shops','chunk')}
-      <p class="sub">${warning||'Saves in this browser.'} ${home?'Each shop has its own save.':'Paused while this menu is open.'} · v0.4.0</p>
+      <p class="sub">${warning||'Saves in this browser.'} ${home?'Each shop has its own save.':'Paused while this menu is open.'} · v1.0.0</p>
       ${s.baked||s.progress?button('reset','Reset '+role.name+' only','danger'):''}`;
   }
   function guide(s){
@@ -135,7 +164,8 @@ const ledger = ((g)=>{
       <p><b>No babysitting.</b> Lose and your stock returns with a rally bonus. Win and leftover goods go to the village for outfit XP. Growth, perks and retries are automatic. Pick favorites in Inventory, or allies and perks in Journal.</p>
       <p><b>Rebuild Hearthwick.</b> At dawn, extra stock goes to a building and also earns outfit XP. Use Village to direct the next deliveries, see your neighbors or read the last five shifts. Each shop has its own village.</p>
       <p><b>Starfall Crossing.</b> Tap the courier letter during work to choose your daily reward. Open the Atlas with the day sign. Clear the six village raids to sail for Pearl Quay; beat both bosses in each port to reveal its letter home. Collect all twelve stamps for return tickets.</p>
+      <p><b>Wishlight Festival.</b> From day two, a guest joins you at the echo. Tap Crew to pick one. Complete the atlas and village for a special night. The festival ribbon keeps the celebration for replay. Choose Quiet view from Menu or press Q to hide the HUD without pausing the game.</p>
       <p><b>While you work.</b> Leave this tab open. Returning catches up to 8 hours of hidden play. Menus, Home and closing the page pause the shift. Use I for Inventory, J for Journal or Esc for Menu.</p>`+button('menu','Back to menu');
   }
-  return {commonsBoard,village,history,mailbox,perks,button,at,icon,sprite,journal,menu,guide,inventory};
+  return {festival,crew,commonsBoard,village,history,mailbox,perks,button,at,icon,sprite,journal,menu,guide,inventory};
 })(bakery);

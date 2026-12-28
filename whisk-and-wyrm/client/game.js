@@ -7,16 +7,22 @@
   const show=(id,on)=>{$(id).hidden=!on;};
   const bar=(id,value)=>{$(id).style.transform=`scaleX(${Math.max(0,Math.min(1,value))})`;};
   const cap=str=>str[0].toUpperCase()+str.slice(1);
+  const film=wishView(g,stage,panel,tile);
+  let quiet=false;
+  function setQuiet(value){
+    quiet=value;stage.classList.toggle('quiet',quiet);show('wake',quiet);
+    if(quiet)$('wake').focus({preventScroll:true});
+  }
   function tile(el,index,cols=3,rows=2){
     if(el.classList.contains('monster')){
-      el.classList.toggle('overseas',index>=6);index%=6;
+      el.classList.toggle('vesper',index>=12);el.classList.toggle('overseas',index>=6&&index<12);index%=6;
     }
     if(el.dataset.pose===String(index))return;
     el.dataset.pose=index;
     el.style.setProperty('--x',`${(index%cols)*100/(cols-1)}%`);
     el.style.setProperty('--y',`${Math.floor(index/cols)*100/(rows-1)}%`);
   }
-  function icon(el,id,role){el.classList.toggle('dresser',role==='dresser');el.classList.toggle('crafts',role==='wood');tile(el,id,4,4);}
+  function icon(el,id,role){el.classList.toggle('dresser',role==='dresser');el.classList.toggle('crafts',role==='wood');el.classList.toggle('coder',role==='coder');tile(el,id,4,4);}
   document.querySelectorAll('[data-i]').forEach(el=>icon(el,+el.dataset.i));
   for(let i=0;i<22;i++){
     const spark=document.createElement('i');
@@ -34,7 +40,8 @@
   function save(){
     saved=Date.now();
     if(slots.save(s))return true;
-    home=true;fx.reset();s=slots.load(s.role);lastView='';hiddenAt=null;
+    if(film.playing())film.stop();
+    setQuiet(false);home=true;fx.reset();s=slots.load(s.role);lastView='';hiddenAt=null;
     if(panel.open)panel.close();stage.classList.remove('paused');
     render();text('tip',slots.warning(s)||'A newer shift was loaded from another tab.');return false;
   }
@@ -80,10 +87,17 @@
   function drawScene(scene){
     fx.reset(!home);lastPhase='';lastStats='';
     const arena=!['home','work'].includes(scene), raid=scene==='fight', win=scene==='won';
+    stage.dataset.flair=s.star.flair;
     stage.dataset.scene=scene;stage.dataset.role=s.role;stage.classList.toggle('arena',arena);
     show('lobby',home);show('shift',!home);
     stage.dataset.port=home?'title':g.port(s).key;
-    if(home){stage.dataset.time='Morning';homeView();return;}
+    if(home){setQuiet(false);stage.dataset.time='Morning';homeView();return;}
+    const partner=g.partner(s);
+    const friend=$('helper').firstElementChild;
+    friend.className='actor '+(partner?g.craft({role:partner}).name.toLowerCase():'');
+    show('helper',!!partner&&(raid||(!arena&&s.level%10===6)));
+    show('drone',false);icon($('drone'),12,'coder');
+    show('pet',s.star.flair==='pup'&&!arena);
     const level=win?s.level-1:s.level,day=g.chapter(level)+1,b=g.boss(s),w=arena?null:g.work(s);
     const time=arena?'Night':w.job.visit.time;
     stage.dataset.time=time;stage.dataset.road=day%2?'street':'hill';
@@ -135,6 +149,9 @@
   }
   function drawFight(){
     const f=s.fight, b=g.boss(s), hp=g.bonuses(s).health, c=g.craft(s);
+    if(s.star.active)tile($('monster'),11+f.phase);
+    show('drone',f.drone>0);
+    if(g.partner(s))tile($('helper').firstElementChild,f.helper?3:0);
     const phase=f.echo?'echo':String(f.phase);
     if(lastPhase!==phase){
       lastPhase=stage.dataset.phase=phase;
@@ -146,7 +163,7 @@
     bar('life',f.hearts/hp);bar('foe-life',f.hp/f.max);
     const id=g.nextAmmo(s);icon($('current-ammo'),8+Math.max(0,id),s.role);
     text('shot-name',id<0?'Restocking':`${c.goods[id].name} ×${s.bag[id]}`);
-    text('charge',f.shield?'Shield up':f.charge===3?'Burst ready':`${f.charge}/3 throws`);
+    text('charge',s.star.active?`Lanterns ${f.glow}/3`:f.drone?`Drone ×${f.drone}`:f.shield?'Shield up':f.charge===3?'Burst ready':`${f.charge}/3 throws`);
     bar('charge-fill',f.charge/3);
     show('warning',f.attack<=1400||f.echo>0);
     text('warning',f.attack<=1400?`${f.phase===3?b.ultimate:b.move} · ${Math.ceil(f.attack/(100*speed))/10}s`:'Echo intercepting!');
@@ -154,6 +171,7 @@
   }
   function render(){
     const scene=home?'home':s.mode, view=[scene,s.role,s.level].join('/');
+    if(!film.playing()&&(view!==lastView||scene==='won'&&s.star.active))film.show(s,home);
     if(lastView!==view){lastView=view;drawScene(scene);}
     const cycle=Math.floor(clock/265);
     if(home){
@@ -185,6 +203,12 @@
   function command(cmd,arg){
     if(!home&&!panel.open&&!document.hidden&&!settle(Date.now()))return;
     if(cmd!=='choose'&&!save())return;
+    if(film.playing()){
+      if(cmd==='return'||cmd==='close'){
+        film.stop();openPanel('Wishlight Festival',ledger.festival(s));render();
+      }
+      return;
+    }
     fx.tone(395);
     switch(cmd){
       case 'choose':
@@ -193,6 +217,12 @@
       case 'play':home=false;last=Date.now();break;
       case 'home':home=true;closePanel();break;
       case 'menu':menu();break;
+      case 'quiet':if(!home){if(panel.open)closePanel();setQuiet(!quiet);}break;
+      case 'crew':openPanel('Crew',ledger.crew(s));break;
+      case 'invite':if(g.invite(s,arg)){lastView='';openPanel('Crew',ledger.crew(s));}break;
+      case 'festival':openPanel('Wishlight Festival',ledger.festival(s));break;
+      case 'decorate':if(g.decorate(s,arg)){lastView='';openPanel('Wishlight Festival',ledger.festival(s));}break;
+      case 'replay':if(s.star.clears)film.replay();break;
       case 'close':closePanel();break;
       case 'guide':openPanel('Field guide',ledger.guide(s),false);break;
       case 'speed':speed=3-speed;slots.setting('speed',String(speed));if(panel.open)menu();break;
@@ -224,7 +254,7 @@
         s.perk=arg;lastView='';journal('gear');
       }break;
       case 'ally':if(g.befriend(s,Number(arg))){lastView='';journal('allies');}break;
-      case 'reset':openPanel('Start over?',`<p>Erase ${g.craft(s).name}’s orders, XP, buildings and allies? Your other shop stays safe.</p>`+
+      case 'reset':openPanel('Start over?',`<p>Erase ${g.craft(s).name}’s orders, XP, buildings and allies? Your other shops stay safe.</p>`+
         ledger.button('menu','Keep my save','chunk primary')+ledger.button('erase','Erase this shop','danger'),false);break;
       case 'erase':s=g.fresh(s.role);home=true;lastView='';closePanel();break;
     }
@@ -237,6 +267,8 @@
   panel.addEventListener('cancel',e=>{e.preventDefault();command('close');});
   document.addEventListener('keydown',e=>{
     if(e.repeat||e.altKey||e.ctrlKey||e.metaKey||panel.open)return;
+    if(stage.classList.contains('parading'))return;
+    if(e.key.toLowerCase()==='q'&&!home){e.preventDefault();command('quiet');return;}
     if(e.key==='Escape'){e.preventDefault();command('menu');}
     if(e.key.toLowerCase()==='i')command('inventory');
     if(e.key.toLowerCase()==='j')command('journal');
@@ -277,6 +309,7 @@
   window.addEventListener('pageshow',()=>{last=Date.now();});
   function tick(){
     const now=Date.now(),dt=now-last;
+    if(film.playing()&&!document.hidden)film.animate(now);
     if(document.hidden||panel.open||dt<0)last=now;
     else if(dt>=(home?110:40)){
       last=now;clock+=dt;

@@ -1,0 +1,95 @@
+/* Wishlight Festival: keep the extra controls out of the central performance. */
+#stage,#panel{--fair:url('@@festival.webp@@')}
+.actor.lumi{background-image:url('@@lumi.png@@')}.icon.coder{background-image:url('@@gadgets.png@@')}
+#stage[data-role=coder][data-port=home] #shop{background-image:url('@@starlab.webp@@')}
+#stage[data-port=title] #shop,#stage[data-port=title][data-role=dresser] #shop,#stage[data-port=title][data-role=wood] #shop,
+#stage[data-port=festival] #shop,#stage[data-port=festival] #road{background-image:var(--fair)}
+.wish,.monster.vesper{display:inline-block;image-rendering:pixelated;aspect-ratio:1;background:url('@@wish.png@@') var(--x,0%) var(--y,0%)/300% 200% no-repeat;flex:none}
+.wish.star{--x:100%;--y:100%;width:1.72em}.hatchling{--x:0%;--y:100%}.lantern{--x:50%;--y:100%}
+#stage[data-scene=home] #light{background:linear-gradient(#1609285c,transparent 45%,#180c2859 85%,#110622ae)}
+#sky,#starscape,#charms{position:absolute;pointer-events:none;inset:0;overflow:hidden}
+#sky{z-index:-1}#charms{z-index:-1}#charms .lantern{display:none}
+#stage[data-flair=lanterns] #charms .lantern,#stage[data-flair=stars] #charms .lantern{display:block}
+[data-flair=stars] #charms .lantern{--x:100%;width:clamp(16px,3vmin,34px);animation-name:shower}
+#stage.arena #charms,#stage[data-scene=home] #charms{display:none}
+.lantern{position:absolute;width:clamp(22px,5.7vmin,77px);filter:drop-shadow(0 0 8px #ffb945);animation:lantern var(--float) steps(48) var(--delay) infinite;opacity:.84}
+@keyframes lantern{from{translate:0 100vh}to{translate:6vw -100vh}}
+@keyframes shower{from{translate:28vw -95vh}to{translate:-22vw 110vh}}
+.mast{z-index:2}#festival{display:block;margin:.8dvh auto 0;pointer-events:auto;min-height:44px}
+.mast #festival strong{margin-top:0;line-height:1.22;padding:.41em 1.85em .44em}
+#home-nav{z-index:2}.choose{gap:.35vw}
+.choose button{width:min(23.8vw,36dvh)}.choose .wood{min-width:min(20vw,24dvh);width:auto}
+.choose [aria-pressed=true] .wood::before{left:.28em;font-size:.56em}
+.choose button[aria-pressed=false] .actor{filter:brightness(.91) saturate(.9)}
+.choose [aria-pressed=true] .actor{filter:drop-shadow(1px 0 #ffedac) drop-shadow(-1px 0 #ffc04d) drop-shadow(0 0 9px #ffb031bd)}
+#stage[data-role=coder] #desk{filter:hue-rotate(230deg)}
+#helper,#drone,#pet{position:absolute;bottom:calc(var(--foot) + 1%);left:5%;width:min(14vw,19dvh);display:block;filter:drop-shadow(0 3px #31153066)}
+#helper .actor{animation:breathe 1.2s steps(4) infinite alternate;transform-origin:bottom}
+#drone{width:min(10vw,10dvh);left:34%;bottom:54%;animation:float .8s ease-in-out alternate infinite;filter:drop-shadow(0 0 8px #6dffff)}
+#pet{left:84%;width:min(13vw,16dvh);animation:float 1.45s steps(6) infinite alternate}
+[data-event=rush] #pet,[data-event=rush] #ally{display:none}
+.arena #ally{left:9%;bottom:calc(var(--foot) + 23%);width:min(12dvh,10vw)}
+.arena #helper{left:4%;width:min(14vw,19dvh)}
+#effects .pulse{animation-delay:.11s;width:5vmin;filter:drop-shadow(0 0 9px #00dfff)}
+#stage[data-port=festival] #monster{filter:drop-shadow(0 0 16px #924bd8bd)}
+#stage[data-port=festival][data-phase='3'] #monster{filter:drop-shadow(0 0 15px #ffc358)}
+#stage[data-port=festival] #charge-fill{background:#f09c34;border-color:#ffe36a}
+.quiet header,.quiet #task,.quiet #combat,.quiet #health,.quiet #warning,.quiet #mail,.quiet #notice,.quiet #milestone,.quiet #effects .pop{display:none!important}
+.quiet #cast{--floor:18%}.quiet #speech{top:23%}
+#return,#wake{position:absolute;min-height:44px;right:var(--inset,14px);bottom:var(--base,14px);padding:.58em 1em;z-index:6}
+#stage.parading #wake,#stage.parading #shift{visibility:hidden}
+#stage.quiet #wake{opacity:.87}
+/* Partner choices and the permanent story album. */
+#pages .workmate{font-size:1em;padding:.5em .75em;gap:.85em}
+.workmate .actor{width:clamp(46px,8vmin,76px)}#pages .workmate span{flex:1}#pages .workmate strong{margin:0}
+#pages .workmate b{line-height:1.1}#pages .workmate[aria-pressed=true]{background:#d6eeab}
+#pages .fest-banner{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:clamp(90px,17dvh,174px);text-align:center;background:linear-gradient(#17092954,#29103999),var(--fair) center 48%/cover;image-rendering:pixelated;border:3px solid var(--ink);color:#fff2bd;text-shadow:0 2px 0 var(--ink)}
+.fest-banner b{font:700 clamp(22px,4.2vmin,42px) Pixel,monospace;paint-order:stroke fill;-webkit-text-stroke:.16em var(--ink)}
+.charms .wish{width:clamp(32px,6vmin,62px)}.charms .card:disabled i{filter:grayscale(1);opacity:.6}
+/* Celebration and its zero-reward replay share the same four illustrated beats. */
+#panel.cinema[open]{position:fixed;inset:0;width:100%;height:100dvh;max-width:none;max-height:none;padding:0;border:0;outline:none;border-radius:0;margin:0}
+#panel.cinema .panel-heading,#panel.cinema #pages{display:none}
+#story{position:absolute;inset:0;z-index:7;overflow:hidden;isolation:isolate;background:linear-gradient(#2c113952,transparent 54%,#13081ec4),var(--fair) center/cover;image-rendering:pixelated}
+#parade{position:absolute;bottom:30%;width:100%;display:flex;justify-content:center;align-items:end;gap:1vw}
+#parade .actor{width:min(21vw,26dvh);filter:drop-shadow(0 3px #3b124c77);animation:cheer 1.35s steps(6) alternate infinite}
+#parade .actor:nth-child(even){animation-delay:-.64s}#story[data-beat='0'] #parade{filter:brightness(.66)}
+#little{position:absolute;left:50%;bottom:57%;transform:translateX(-50%);width:min(27vw,23dvh);transition:bottom .8s steps(15),filter .8s;animation:float .75s steps(6) infinite alternate;filter:drop-shadow(0 0 17px #ffce63)}
+#story[data-beat='0'] #little{bottom:49%;filter:brightness(.65)}#story[data-beat='3'] #little{bottom:68%}
+#story[data-beat='0'] #starscape,#story[data-beat='1'] #starscape{opacity:.25}
+#ending{position:absolute;left:50%;transform:translateX(-50%);bottom:5%;width:min(780px,91%);text-align:center;padding:1.65vmin 2vw}
+#ending h2{color:var(--cherry);margin:.12em}#ending p{font-size:clamp(14px,2.05vmin,23px);line-height:1.25}
+#return{bottom:auto;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right))}
+@media(orientation:portrait){
+  .choose{display:grid;grid-template-columns:repeat(2,1fr);gap:1.4dvh 2vw;width:min(89vw,63dvh);left:50%;transform:translateX(-50%);bottom:25.6%;align-content:center}
+  .choose button{width:100%}.choose .actor{width:min(35vw,15dvh)}.choose .wood{width:98%;display:flex;align-items:center;justify-content:center;gap:.42em;min-height:4.3dvh;font-size:clamp(17px,4.7vw,30px);padding:.28em .12em .38em}
+  .choose .wood small{font-size:clamp(10px,2.6vw,18px);margin:0}.choose [aria-pressed=true] .wood::before{display:none}
+  .choose [aria-pressed=true] .actor{translate:0 -.15em}
+  .mast{top:max(8%,calc(env(safe-area-inset-top) + 53px))}.mast h1{font-size:min(12.2vw,7.7dvh)}
+  .mast #festival strong{font-size:clamp(15px,3.7vw,24px);padding:.21em 1.65em .3em}
+  #controls{gap:5px}#controls button{padding:.32em .37em}
+  #controls button:focus-visible,#profile:focus-visible,#calendar:focus-visible{outline-offset:-5px;box-shadow:0 2px var(--ink)}
+  #controls #team span{display:none}#controls #team .wish{width:1.95em}
+  #helper,.arena #helper{width:17vw;left:1%;bottom:calc(var(--foot) - 1%)}
+  #stage.arena:not([data-scene=won]) #hero{left:30%}
+  .arena #helper{width:14vw;left:.4%;bottom:calc(var(--foot) - 3.9%);z-index:1}
+  .arena #ally{left:8%;bottom:calc(var(--foot) + 17%);width:13vw}
+  #pet{left:48%;bottom:calc(var(--foot) - 1%);width:16vw}
+  #drone{left:33%;bottom:50%;width:12vw}
+  #parade{bottom:33%}#parade .actor{width:24vw}#little{bottom:56%}
+  #ending{bottom:7%;padding:1em .65em}#ending h2{font-size:clamp(20px,5.3vw,35px)}
+}
+@media(orientation:portrait) and (max-height:740px){
+  .choose{bottom:25%;row-gap:.6dvh}.choose .actor{width:13.25dvh}
+  .choose .wood{min-height:30px;font-size:16px}.choose .wood small{font-size:9.8px}
+  .mast{top:max(9.5%,calc(env(safe-area-inset-top) + 61px))}#festival{margin-top:.08em}.mast h1{font-size:min(11.2vw,6.8dvh)}
+  #controls button{padding:.2em .28em}#profile{font-size:13px}
+  #ending{bottom:4%}
+}
+@media(orientation:landscape) and (max-height:600px){
+  #team span{display:none}#team .wish{width:1.7em}
+  .mast #festival strong{padding:.18em 1.7em;font-size:4.2dvh}#festival{margin:0 auto}
+  .choose button{width:min(22vw,32dvh)}.choose .wood{min-width:min(21vw,31dvh)}
+  #parade{bottom:35%}#parade .actor{width:23dvh}
+  #ending{bottom:4%;padding:1.4dvh 2vw}#ending h2{font-size:5.55dvh}#ending p{font-size:clamp(12px,3.6dvh,16px)}
+  #ending small{font-size:11px}#return{font-size:13px;padding:.25em .5em}
+}

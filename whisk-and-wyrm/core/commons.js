@@ -32,7 +32,7 @@ const commons=(()=>{
       if(built(s,i)){finished.push(i);s.focus=-1;}
     }
     const [xp,tool,coat]=marks(s).map((n,i)=>n-s.marks[i]);
-    s.receipts.unshift({night:s.wins,boss:s.route,goods,xp,tool,coat,retries:s.retries,finished,partial:s.partial});
+    s.receipts.unshift({night:s.wins,boss:s.star.active?12:s.route,goods,xp,tool,coat,retries:s.retries,finished,partial:s.partial});
     s.receipts.length=Math.min(5,s.receipts.length);
     s.retries=0;s.marks=marks(s);s.partial=false;
   }
@@ -43,7 +43,7 @@ const commons=(()=>{
       (s.focus===-1||(count(s.focus)&&s.focus<a.length&&!built(s,s.focus)))&&count(s.retries)&&
       typeof s.partial==='boolean'&&Array.isArray(s.marks)&&s.marks.length===3&&
       s.marks.every((v,i)=>count(v)&&v<=marks(s)[i])&&Array.isArray(s.receipts)&&s.receipts.length<=5&&
-      s.receipts.every((r,i)=>r&&r.night===completed-i&&r.night>0&&count(r.boss)&&r.boss<s.stamps.length&&
+      s.receipts.every((r,i)=>r&&r.night===completed-i&&r.night>0&&count(r.boss)&&(r.boss<s.stamps.length||(r.boss===12&&s.star.clears>0))&&
         [r.goods,r.xp,r.tool,r.coat,r.retries].every(count)&&typeof r.partial==='boolean'&&
         Array.isArray(r.finished)&&r.finished.length<=projects.length&&r.finished.every(j=>count(j)&&j<a.length&&built(s,j)));
   }

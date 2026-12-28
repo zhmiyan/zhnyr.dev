@@ -87,7 +87,7 @@ const crossing = (()=>{
   function valid(s,count){
     return typeof s.mail==='string'&&Object.hasOwn(mail,s.mail)&&count(s.parcels)&&s.parcels<=s.wins+1&&
       typeof s.delivered==='boolean'&&!(s.mode==='work'&&s.delivered)&&Array.isArray(s.stamps)&&s.stamps.length===size&&s.stamps.every(count)&&
-      s.stamps.reduce((a,b)=>a+b,0)===s.wins&&count(s.route)&&s.route<size&&
+      s.stamps.reduce((a,b)=>a+b,0)+s.star.clears===s.wins&&count(s.route)&&s.route<size&&
       (s.mode!=='won'||s.stamps[s.route]>0)&&
       Number.isInteger(s.ally)&&(s.wins===0?s.ally===-1:s.stamps[s.ally]>0)&&
       (s.booking===-1||(count(s.booking)&&s.booking<ports.length&&!s.stamps.includes(0)));

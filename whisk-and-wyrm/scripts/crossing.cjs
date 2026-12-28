@@ -5,7 +5,7 @@ const {resolve}=require('node:path');
 const {pathToFileURL}=require('node:url');
 const game=require('../core/bakery');
 const base=process.env.BASE||pathToFileURL(resolve(__dirname,'../dist/index.html')).href;
-const key='whisk-and-wyrm:v4:';
+const key='whisk-and-wyrm:v5:';
 const faults=[];
 async function inspect(browser,role){
   const touch=role==='dresser';
@@ -17,7 +17,7 @@ async function inspect(browser,role){
   const click=async sel=>{const el=p.locator(sel+':visible').first();if(touch)await el.tap();else await el.click();};
   const saved=()=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)),key+role);
   const modal=()=>p.locator('dialog[open]').innerText();
-  assert.equal(await p.locator('.version').innerText(),'v0.4.0');
+  assert.equal(await p.locator('.version').innerText(),'v1.0.0');
   await click(`[data-cmd=choose][data-arg=${role}]`);await click('#play');await click('#mail');
   await click('dialog [data-cmd=mail][data-arg=stock]');await click('#close');
   const sim=game.fresh(role);assert.ok(game.chooseMail(sim,'stock'));

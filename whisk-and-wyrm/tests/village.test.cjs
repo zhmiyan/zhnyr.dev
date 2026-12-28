@@ -17,7 +17,7 @@ test('the next morning applies leftovers once, respects a focus, keeps outfit XP
   assert.equal(g.restore(JSON.stringify({...copy,goods:-1})).level,1);
 });
 
-test('all three shops can finish a village unattended, bonuses are applied and the ledger stays bounded',()=>{
+test('all shops can finish a village unattended, bonuses are applied and the ledger stays bounded',()=>{
   for(const role of g.roles){
     const s=g.fresh(role);g.advance(s,3600000);
     assert.equal(g.settled(s),6);assert.equal(s.focus,-1);assert.equal(s.receipts.length,5);
