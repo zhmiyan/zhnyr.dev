@@ -384,3 +384,67 @@ body:not(.dive) #notice,
     transition: none !important;
   }
 }
+
+#revision {
+  font: 700 0.78rem var(--mono);
+  color: #cee9e8;
+  letter-spacing: 0.05em;
+}
+#lobby .story-mark {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #fff3d3;
+  margin-top: 18px;
+}
+#lobby .actions {
+  margin-top: 7px;
+  margin-bottom: 16px;
+}
+.routes-label {
+  margin: 0 0 11px;
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: #e1f8f0;
+}
+.routes-label span {
+  font-size: 0.81rem;
+  font-weight: 400;
+  color: #c6e5e3;
+  margin-left: 4px;
+}
+#lobby :is(#afterglow, #whalesong) small {
+  font-size: 0.87rem;
+}
+#lobby .fine {
+  font-size: 0.85rem;
+}
+@media (max-height: 780px) and (min-width: 760px) {
+  #lobby .story-mark {
+    margin-top: 12px;
+  }
+  #lobby h1 {
+    margin-block: 14px;
+    font-size: clamp(3.7rem, 10.6vh, 5.5rem);
+  }
+  #lobby .actions {
+    margin-bottom: 11px;
+  }
+  #lobby .lede {
+    font-size: 1.12rem;
+  }
+}
+@media (max-width: 365px) {
+  #lobby .over {
+    letter-spacing: 0.07em;
+    gap: 8px;
+  }
+  #lobby .over:before {
+    width: 18px;
+  }
+  .routes-label span {
+    font-size: 0.76rem;
+  }
+  #lobby :is(#afterglow, #whalesong) small {
+    font-size: 0.81rem;
+  }
+}

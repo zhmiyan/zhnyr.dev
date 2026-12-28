@@ -39,6 +39,14 @@ function act(type) {
   if (type === "interact") {
     const button = $("interact");
     if (button.hidden || button.disabled) return;
+    if (button.dataset.action === "crossing") {
+      crossing();
+      return;
+    }
+    if (button.dataset.action === "arrive") {
+      if (guide.ferry.land(s)) arrival();
+      return;
+    }
     if (button.dataset.action === "sing") {
       voyage.sing();
       return;
@@ -67,7 +75,11 @@ function act(type) {
 }
 const input = controls($("stage"), $("stick"), $("rise"), $("sink"), {
   active: () =>
-    s?.phase === "dive" && !book.showing && !voyage.showing && !finder.showing,
+    s?.phase === "dive" &&
+    !book.showing &&
+    !voyage.showing &&
+    !finder.showing &&
+    !$("arrival").open,
   act,
 });
 const book = logbook({ stage: $("stage"), clearInput: input.clear });
@@ -140,6 +152,13 @@ function update(next) {
   hud.update(s);
   if (s?.phase === "dive") feedback(s, old, event);
   if (s?.phase !== "dive") book.ashore();
+  if (
+    $("arrival").open &&
+    (s?.phase !== "dive" ||
+      s.quest ||
+      s.crew.find((m) => m.slot === s.you).air < 30)
+  )
+    endArrival();
   render?.ingest(s);
   voyage.refresh(s);
   finder.refresh(s);
@@ -222,6 +241,53 @@ async function enter(m, guided = null) {
     announce(e.message);
   }
 }
+function crossing() {
+  if (guide.ferry.active) {
+    guide.ferry.pause();
+    announce("Crossing paused. Continue in Logbook.");
+  } else {
+    if (!guide.castOff(s)) return;
+    finder.stow();
+    sound.cue("launch");
+    announce(
+      guide.ferry.current
+        ? "Follow the lights. Pulse within 6 m, then swim through the halo."
+        : "Return to the mooring. Ring the bell to call the ferry home.",
+    );
+  }
+  book.dismiss();
+  hud.update(s);
+  act("face");
+}
+function endArrival() {
+  $("arrival").close();
+  if (s?.phase === "dive") $("stage").focus({ preventScroll: true });
+}
+function arrival() {
+  if (!guide.ferry.arrived || !s?.chapterDone || s.quest) return;
+  input.clear();
+  book.dismiss();
+  finder.stow();
+  $("arrival").showModal();
+  hud.update(s);
+  sound.cue("bank");
+}
+$("arrival").oncancel = (e) => {
+  e.preventDefault();
+  endArrival();
+};
+$("end-arrival").onclick = endArrival;
+$("replay-arrival").onclick = arrival;
+$("crossing").onclick = crossing;
+const trailKey = "lantern-divers/guiding-lights";
+try {
+  $("path-lights").checked = localStorage.getItem(trailKey) !== "off";
+} catch {}
+$("path-lights").onchange = () => {
+  try {
+    localStorage.setItem(trailKey, $("path-lights").checked ? "on" : "off");
+  } catch {}
+};
 function trial() {
   finder.stow();
   if (guide.run) {
@@ -265,9 +331,11 @@ function feedback(s, old, event) {
     if (!s.quest && s.mode === "solo")
       announce(
         s.chapterDone
-          ? "Welcome back. Try Starwake or pulse to find wildlife."
+          ? guide.ferry.arrived
+            ? "Welcome home. Sail again from Logbook or try Starwake."
+            : "The harbor is lit. Guide the Night Ferry from the mooring."
           : s.next === d.requests[0].id
-            ? "Take Mina’s request at the gold ring."
+            ? "Take Mina’s request, then follow the lights."
             : "Welcome back. Your journal is safe.",
       );
     return;
@@ -295,8 +363,11 @@ function feedback(s, old, event) {
         $("pulse").disabled = $("ping").disabled = false;
       }, 2450);
     }
-    if (finder.active && !event.discovery && !event.recording) return;
-    if (event.recording) {
+    if (guide.ferry.active) {
+      if (!event.lamp && !event.charged && mine)
+        announce("Swim within 6 m of the next lantern, then pulse.");
+    } else if (finder.active && !event.discovery && !event.recording) return;
+    else if (event.recording) {
       const a = event.recording,
         who = mine ? "You" : `Diver ${event.echo.by + 1}`;
       const next = guide.song.pin;
@@ -318,6 +389,15 @@ function feedback(s, old, event) {
       );
     else announce("Lantern pulse · beacon lit for 8 s.");
   }
+  if (event.lamp) {
+    sound.cue("gate");
+    announce(
+      `${event.lamp.line} ${guide.ferry.current ? "Aim for the next light." : "Return to the dock."}`,
+    );
+  } else if (event.charged)
+    announce("Light caught! Swim through the open halo.");
+  else if (event.dimmed)
+    announce("The lamp went dark. Pulse again — your other lights are safe.");
   if (event.finish) {
     sound.cue("bank");
     announce(

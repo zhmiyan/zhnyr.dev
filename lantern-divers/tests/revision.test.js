@@ -1,0 +1,23 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+const read = (p) => readFileSync(p, "utf8");
+test("Homecoming has one visible browser release across the client, ledger and package", () => {
+  const v = JSON.parse(read("package.json")).version,
+    lock = JSON.parse(read("package-lock.json"));
+  assert.equal(v, "1.1.0");
+  assert.equal(lock.version, v);
+  assert.equal(lock.packages[""].version, v);
+  assert.ok(read("README.md").includes(`v${v}`));
+  assert.ok(read("ROADMAP.md").includes(`## v${v}`));
+  const html = read("client/index.html");
+  assert.ok(html.includes(`id="revision">v${v}`));
+  for (const id of [
+    "arrival",
+    "crossing",
+    "pilot-note",
+    "lamplight",
+    "path-lights",
+  ])
+    assert.equal(html.split(`id="${id}"`).length, 2, id);
+});

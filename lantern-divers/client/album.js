@@ -163,7 +163,7 @@ export function album({ subjects, onTrack, onWake, onClose }) {
     notes,
     "p",
     "ag-limit",
-    "Finish the request or stop Starwake to track wildlife.",
+    "Finish the request or pause your route to track wildlife.",
   );
   const tips = add(notes, "div", "ag-tips");
   for (const [i, tip] of [

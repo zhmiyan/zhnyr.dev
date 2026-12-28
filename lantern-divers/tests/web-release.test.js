@@ -32,6 +32,8 @@ test("a new browser build pins local assets without packaging the room server or
       "nightreef.js",
       "flashfin.js",
       "shared/afterglow.js",
+      "shared/crossing.js",
+      "harbor.js",
       "finder.css",
       "album.css",
       "chart.js",

@@ -9,6 +9,7 @@ import {
 } from "./viewport-check.mjs";
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
+import { lamps } from "../shared/crossing.js";
 import { district as d, dist } from "../shared/world.js";
 const base = new URL(process.env.BASE || "http://127.0.0.1:17951/").href,
   out = process.env.QA_OUTPUT;
@@ -140,6 +141,62 @@ async function click(p, id) {
   await p.locator("#" + id).click();
   await delay(190);
 }
+// This uses the banked campaign, the native compass, normal strokes and real
+// echo frames. No fabricated late-game save and no calls to the room API.
+async function nightFerry(p) {
+  const action = p.locator("#interact");
+  await action.filter({ hasText: "Night Ferry" }).waitFor();
+  await p.keyboard.press("e");
+  await p.locator("#waypoint").filter({ hasText: lamps[0].name }).waitFor();
+  for (const [i, l] of lamps.entries()) {
+    const approach = async (goal) => {
+      await p.keyboard.press("r");
+      await p.keyboard.down("w");
+      try {
+        await until(p, () => dist(me(p).pos, l.at) <= goal, l.name, 18000);
+      } finally {
+        await p.keyboard.up("w");
+      }
+    };
+    await approach(4.75);
+    await p.locator('#pulse:enabled[data-near="true"]').waitFor();
+    if (!i) {
+      await p
+        .locator("#relic-tag")
+        .filter({ hasText: "Light the halo" })
+        .waitFor();
+      await shot(p, "first-lamp");
+    }
+    await p.keyboard.press("f");
+    await until(
+      p,
+      (s) => s.beacon && dist(s.beacon.at, l.at) <= 6,
+      l.name + " echo",
+    );
+    if (dist(me(p).pos, l.at) > 1.65) await approach(1.4);
+    await p
+      .locator("#waypoint")
+      .filter({ hasText: lamps[i + 1]?.name || "Ferry bell" })
+      .waitFor();
+    console.log("Ferry lit", l.name);
+  }
+  await p.keyboard.press("r");
+  await p.keyboard.down("w");
+  try {
+    await until(p, () => dist(me(p).pos, d.dock) < 1.85, "mooring");
+  } finally {
+    await p.keyboard.up("w");
+  }
+  await action.filter({ hasText: "Ring" }).waitFor();
+  await p.keyboard.press("e");
+  await p.locator("#arrival[open]").waitFor();
+  await shot(p, "homecoming");
+  await p.keyboard.press("Escape");
+  await p.locator("#arrival").waitFor({ state: "hidden" });
+  assert.equal(latest.get(p).profile.pearls, 8);
+  await p.locator("#interact").filter({ hasText: "Starwake" }).waitFor();
+  console.log("Ferry home, Starwake restored, eight pearls intact");
+}
 async function touchDive(p) {
   await p.locator("#stick").scrollIntoViewIfNeeded();
   const pad = await p.locator("#stick").boundingBox(),
@@ -188,6 +245,8 @@ try {
   await desk.locator("body.dive #stage canvas").waitFor({ state: "visible" });
   await until(desk, (s) => s.phase === "dive", "solo dive");
   await checkDiveView(desk);
+  assert.ok(await desk.locator("#revision").count());
+  assert.doesNotMatch(await desk.locator("#waypoint").innerText(), / · 0 m/);
   await shot(desk, "dock");
   await click(desk, "pulse");
   await until(desk, (s) => s.beacon?.by === s.you, "lantern echo");
@@ -229,6 +288,11 @@ try {
     }
     await click(desk, "interact");
     await until(desk, (s) => s.quest === q.id, "accept request");
+    if (!i)
+      await desk
+        .locator("#steer-tip")
+        .filter({ hasText: "aim" })
+        .waitFor({ state: "attached" });
     if (q.entry) await swimTo(desk, q.entry);
     await swimTo(desk, q.at);
     if (i === 1) {
@@ -251,6 +315,7 @@ try {
   assert.equal(latest.get(desk).chapterDone, true);
   assert.equal(latest.get(desk).profile.pearls, 8);
   await shot(desk, "journal-complete");
+  await nightFerry(desk);
   await desk.reload({ waitUntil: "domcontentloaded" });
   await desk.locator("#loading").waitFor({ state: "hidden" });
   latest.delete(desk);
@@ -261,6 +326,12 @@ try {
     (s) => s.chapterDone && s.profile.lens === 3,
     "reload restores banked journal",
   );
+  await openLog(desk);
+  await desk.locator("#replay-arrival:visible").waitFor();
+  await desk.locator("#replay-arrival").click();
+  await desk.locator("#arrival[open]").waitFor();
+  await desk.locator("#end-arrival").click();
+  await desk.locator("#arrival").waitFor({ state: "hidden" });
   assert.match(await desk.locator("#atlas-count").innerText(), /1\/3/);
   await leaveWithFullscreen(desk);
   // The phone still rotates at full size. Bound the other software GL buffer
@@ -323,7 +394,34 @@ try {
     8,
     "veteran not rewarded twice",
   );
-  await inLog(desk, "leave");
+  // A first-time bellkeeper can light a veteran's crossing without inheriting
+  // the chapter or its reward. Two distinct browser profiles, same boat.
+  await desk.bringToFront();
+  await openLog(desk);
+  await desk.locator("#crossing").click();
+  await desk.locator("#waypoint").filter({ hasText: lamps[0].name }).waitFor();
+  await openLog(desk);
+  await phone.bringToFront();
+  await inLog(phone, "recall");
+  await until(phone, () => dist(me(phone).pos, d.dock) < 0.1, "start at pier");
+  await swimTo(phone, [0, -5, 0], 1.05);
+  await swimTo(phone, lamps[0].at, 1.15);
+  await phone.locator("#pulse:enabled").tap();
+  await until(
+    desk,
+    (s) => s.beacon?.by === host.you && dist(s.beacon.at, lamps[0].at) < 1.65,
+    "crew-lit star",
+  );
+  await desk
+    .locator("#pilot-note")
+    .filter({ hasText: lamps[1].name })
+    .waitFor();
+  assert.equal(latest.get(phone).chapterDone, false);
+  assert.equal(latest.get(phone).profile.pearls, 3);
+  assert.equal(latest.get(desk).profile.pearls, 8);
+  await desk.bringToFront();
+  await desk.locator("#leave").click();
+  await phone.bringToFront();
   await until(
     phone,
     (s) => s.crew.length === 1 && s.phase === "dive",
@@ -353,6 +451,8 @@ try {
     JSON.stringify({
       base,
       soloRequests: 3,
+      nightFerry: true,
+      crewLitFirstLamp: true,
       lens: 3,
       savedAcrossReload: true,
       pulseAndFieldGuideRestored: true,

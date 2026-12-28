@@ -1,6 +1,6 @@
 import { album } from "./album.js";
 import { district, dist } from "./shared/world.js";
-import { subjects, rare, grade, maxImage } from "./shared/afterglow.js";
+import { subjects, rare, composition, maxImage } from "./shared/afterglow.js";
 import { text, show, announce } from "./hud.js";
 const $ = (id) => document.getElementById(id);
 const stars = (n) => "★".repeat(n) + "☆".repeat(3 - n);
@@ -34,7 +34,10 @@ export function viewfinder({ guide, state, input, book, hud, face, sound }) {
     shutterAt = -Infinity;
   const focus = () => stage.focus({ preventScroll: true });
   const canTrack = () =>
-    state()?.phase === "dive" && !state().quest && !guide.run;
+    state()?.phase === "dive" &&
+    !state().quest &&
+    !guide.run &&
+    !guide.ferry.active;
   function view() {
     return {
       shots: film.shots,
@@ -138,7 +141,7 @@ export function viewfinder({ guide, state, input, book, hud, face, sound }) {
         "film-tease",
         count
           ? `Night dive · ${count}/${subjects.length} portraits`
-          : "A solo night dive · photograph the reef",
+          : "Photograph the reef by lantern light",
       );
       show("shore-album", !s && film.shots.size > 0);
       if (pages.showing) pages.update(view());
@@ -156,7 +159,7 @@ export function viewfinder({ guide, state, input, book, hud, face, sound }) {
       if (warp || low) pages.close();
       else if (changed) pages.update(view());
     }
-    $("camera").disabled = !!guide.run || low;
+    $("camera").disabled = !!guide.run || guide.ferry.active || low;
   }
   function act(type) {
     if (type === "camera") {
@@ -219,8 +222,11 @@ export function viewfinder({ guide, state, input, book, hud, face, sound }) {
     }
     lastShot = id;
     const next = film.next();
-    if (a && guide.photo === a && canTrack())
+    if (a && guide.photo === a && canTrack()) {
       guide.photoCourse(next?.id ?? null);
+      // Retain creative zoom on scenic shots, but start each new assignment wide.
+      if (next) magnify(1);
+    }
     hud.update(state());
     const finish = film.complete && !complete;
     const revealed = film.rareUnlocked && !unlocked;
@@ -262,44 +268,76 @@ export function viewfinder({ guide, state, input, book, hud, face, sound }) {
     const at = camera.position.toArray();
     const scale =
       camera.projectionMatrix.elements[5] / Math.min(camera.aspect, 1);
+    const pin = canTrack() ? guide.photo : null;
     let subject = null,
       rating = 0,
-      fill = 0;
+      reading = null,
+      tracked = null;
     for (const a of subjects) {
       if (a === rare && !film.rareUnlocked) continue;
-      const gap = dist(at, a.at);
-      if (gap > 7) continue;
+      if (a !== pin && dist(at, a.at) > 7) continue;
       projected.fromArray(a.at).project(camera);
-      const size = (a.radius * scale) / Math.max(0.01, gap);
-      const n = grade(district, a, at, projected, size, litId);
-      if (n > rating) {
+      const meter = composition(district, a, at, projected, scale, litId);
+      if (a === pin) tracked = meter;
+      if (
+        meter.stars > rating ||
+        (meter.stars && meter.stars === rating && a === pin)
+      ) {
         subject = a;
-        rating = n;
-        fill = size;
+        rating = meter.stars;
+        reading = meter;
       }
     }
-    const pin = canTrack() ? guide.photo : null;
-    const name = subject?.name || (pin ? pin.name : "Free camera");
-    const gap = pin ? dist(at, pin.at) : 0;
+    const name = subject?.name || pin?.name || "Free camera";
     const actor = state().beacon;
-    const hint =
-      rating === 3
-        ? `${actor.by === state().you ? "Glowing" : "Crew light"} · ${Math.ceil((actor.until - state().now) / 1000)} s · Snap!`
-        : rating === 2
-          ? `${dist(at, subject.at) > 6 ? "Closer than 6 m" : "Pulse for a pose"} · or snap now`
-          : rating === 1
-            ? fill < 0.25
-              ? "Zoom in or swim closer"
-              : fill > 0.77
-                ? "Zoom out or back up"
-                : "Center your subject"
-            : pin
-              ? gap < 2.3
-                ? "Back up a little"
-                : gap > 7
-                  ? "Swim to 4 m · compass to aim"
-                  : "Tap compass to aim · try 1×"
-              : "Snap a postcard or track in Album";
+    reading ??= tracked;
+    const range = reading ? `${reading.near}–${reading.far} m` : "";
+    let hint = "Snap a postcard or track in Album";
+    if (reading) {
+      text("range-readout", `${reading.gap.toFixed(1)} m`);
+      switch (reading.adjust) {
+        case "snap":
+          hint = `${actor.by === state().you ? "Glowing" : "Crew light"} · ${Math.ceil((actor.until - state().now) / 1000)} s · Snap!`;
+          break;
+        case "pulse":
+          hint = "Pulse for a pose · or snap now";
+          break;
+        case "aim":
+          hint = "Tap compass to center your subject";
+          break;
+        case "wide":
+          hint =
+            zoom > 1
+              ? `Zoom out to 1× · or back up to ${range}`
+              : `Back up to ${range}`;
+          break;
+        case "back":
+          hint = `Back up to ${range}`;
+          break;
+        case "blocked":
+          hint = "Reef in the way · follow the compass";
+          break;
+        case "closer":
+          hint = `Swim closer · aim from ${range}`;
+          break;
+      }
+    } else text("range-readout", "");
+    // Fit the corners to the current subject; stars still use the entire photo.
+    const bracket =
+      reading && rating
+        ? Math.min(
+            72,
+            Math.max(
+              30,
+              Math.round(((subject.radius * scale) / reading.gap) * 100 + 5),
+            ),
+          )
+        : 45;
+    const holder = $("finder");
+    if (holder.dataset.frame !== String(bracket)) {
+      holder.dataset.frame = String(bracket);
+      holder.style.setProperty("--frame", bracket + "vmin");
+    }
     text("focus-name", name);
     text("rating", subject ? stars(rating) : "");
     text("focus-tip", hint);

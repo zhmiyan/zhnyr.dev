@@ -4,6 +4,7 @@ import { district as d, clear, lineOpen, dist, swim } from "../shared/world.js";
 import { routeTo } from "../shared/navigation.js";
 import { lantern } from "../shared/lantern.js";
 import { subjects, illuminated, grade, darkroom } from "../shared/afterglow.js";
+import * as camera from "../shared/afterglow.js";
 const [fish, cuttle, horse, dragon] = subjects;
 const p = [1.9, -3.5, 2.6];
 const me = { slot: 0, air: 100, pos: p, warp: 0 };
@@ -88,6 +89,75 @@ test("photographers can reach a clear three-star viewpoint from all other sites 
         a.name,
       );
     }
+  }
+});
+test("a 2.38 m cuttle portrait overfills inherited zoom; the finder names the correction, not a missed aim", () => {
+  const frame = { x: 0, y: 0, z: 0.96 },
+    pos = [10, -7.6, -5.22];
+  const lens = (zoom) => zoom / Math.tan((31 * Math.PI) / 180);
+  assert.equal(grade(d, cuttle, pos, frame, lens(1.6) / 2.38, null), 0);
+  assert.equal(grade(d, cuttle, pos, frame, lens(1) / 2.38, null), 2);
+  assert.equal(typeof camera.composition, "function");
+  const close = camera.composition(d, cuttle, pos, frame, lens(1.6), null);
+  assert.equal(close.adjust, "wide");
+  assert.equal(
+    camera.composition(d, cuttle, pos, frame, lens(1), null).stars,
+    2,
+  );
+  for (const a of subjects)
+    for (const zoom of [1, 1.6]) {
+      const scale = lens(zoom),
+        at = (x) => [a.at[0], a.at[1], a.at[2] + x];
+      const reading = camera.composition(d, a, at(5), frame, scale, a.id);
+      for (const edge of [reading.near, reading.far])
+        assert.equal(
+          camera.composition(d, a, at(edge), frame, scale, a.id).stars,
+          3,
+        );
+      assert.ok(reading.near < reading.far && reading.far <= 6);
+    }
+  assert.equal(
+    camera.composition(wall, fish, p, frame, lens(1), null).adjust,
+    "blocked",
+  );
+  assert.equal(
+    camera.composition(d, fish, p, { ...frame, z: 1.3 }, lens(1), null).adjust,
+    "aim",
+  );
+});
+test("the portrait approach eases a held stroke without taking the controls away", () => {
+  const ahead = { yaw: 0, pitch: 0, f: 0.78, s: 0, v: 0 };
+  assert.equal(typeof camera.precisionStroke, "function");
+  const swimIn = (pose, u = ahead, world = d) =>
+    camera.precisionStroke(world, fish, pose, u);
+  const slow = swimIn(p);
+  assert.ok(slow.f > 0 && slow.f < 0.35);
+  assert.strictEqual(
+    swimIn(p, slow),
+    slow,
+    "never accelerate or further damp a fine stick input",
+  );
+  assert.strictEqual(swimIn(p, ahead, wall), ahead);
+  assert.strictEqual(swimIn(d.dock), ahead);
+  for (const a of [
+    { ...ahead, yaw: Math.PI },
+    { ...ahead, f: -1 },
+    { ...ahead, s: 0.6 },
+    { ...ahead, v: 0.7 },
+    { ...ahead, f: 0, v: 0.78 },
+  ])
+    assert.strictEqual(swimIn(p, a), a);
+  for (const a of subjects) {
+    let from = [a.at[0], a.at[1], a.at[2] + 6.8];
+    for (let i = 0; i < 100 && dist(from, a.at) > 4.7; i++)
+      from = swim(d, from, camera.precisionStroke(d, a, from, ahead), 0.05);
+    assert.ok(dist(from, a.at) <= 4.7);
+    for (let i = 0; i < 10; i++)
+      from = swim(d, from, camera.precisionStroke(d, a, from, ahead), 0.05);
+    assert.ok(
+      dist(from, a.at) >= 3.8,
+      "still in the frame after a delayed key-up",
+    );
   }
 });
 function store() {

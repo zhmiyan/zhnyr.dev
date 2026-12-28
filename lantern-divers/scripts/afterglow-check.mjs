@@ -175,6 +175,14 @@ async function solo() {
     await p.locator("#print").waitFor();
     const stored = await plate(p, a.id);
     assert.equal(stored.stars, 3);
+    if (i === 0) {
+      assert.equal(
+        await p.locator("#zoom").getAttribute("aria-pressed"),
+        "false",
+        "a new animal starts at wide angle",
+      );
+      await p.locator("#range-readout").filter({ hasText: /m/ }).waitFor();
+    }
     assert.ok(stored.length > 3000 && stored.length <= 320000);
     if (out) {
       const data = await p.evaluate(
@@ -227,8 +235,17 @@ async function solo() {
   await p.keyboard.press("Escape");
   await p.locator("#solo").click();
   await p.locator("#interact:visible").waitFor();
+  // The offer and the accepted chapter both display Mina's title. Only
+  // the actual bearing (mooring -> bell) proves the room has answered.
+  assert.equal(rooms.get(p).quest, null);
+  assert.match(await p.locator("#mission").textContent(), /bell/i);
+  assert.doesNotMatch(await p.locator("#waypoint").textContent(), /bell/i);
   await p.keyboard.press("e");
-  await p.locator("#mission").filter({ hasText: /bell/i }).waitFor();
+  await p
+    .locator("#waypoint")
+    .filter({ hasText: /Ferry bell/i })
+    .waitFor();
+  assert.equal(rooms.get(p).quest, "tideglass/bell");
   await p.keyboard.press("v");
   await p.keyboard.press("b");
   await p.locator("#album[open]").waitFor();

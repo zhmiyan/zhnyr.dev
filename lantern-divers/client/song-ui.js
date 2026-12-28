@@ -212,10 +212,10 @@ export function songUI({
       endReunion();
       if (piano.open || map.open) dismiss();
       $("song-tease").textContent = song.wins
-        ? "Solo encore · visit Pip’s family"
+        ? "Encore · visit Pip’s family"
         : song.records.size
-          ? `Continue solo · ${song.records.size}/3 calls`
-          : "A solo voyage · find the lost calf";
+          ? `Continue · ${song.records.size}/3 calls`
+          : "Follow the calls of a lost calf";
       return;
     }
     if ($("stage").hasAttribute("data-reunion") && !song.canPlay(s))

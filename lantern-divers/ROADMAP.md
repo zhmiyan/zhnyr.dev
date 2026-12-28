@@ -1,11 +1,19 @@
 # Lantern Divers
 
+## v1.1.0 · Homecoming
+
+- [x] Keep the same journals, protocol and quest rewards. Teach the first return and guide the next unobstructed leg in the water. Optional guiding lights and reduced-motion support.
+- [x] Add a ferry finale tied to the completed chapter. Check crew lighting, expiry, ordered contact, course priority, replay and checkpoint restoration. The server remains authoritative for every original reward.
+- [x] Reproduce the inherited long lens and overshoot in Afterglow. Preserve grading thresholds. Retake the puffer, get four three-star pictures, export a postcard, reload, and take a crew-lit portrait in rotated touch emulation.
+
+Browser checks: all three returns and both lenses, the ferry lamps, replay after reload, a new crewmate lighting the pilot’s first star, and no repeat pearl reward. Desktop mouse capture, portrait / landscape touch emulation, Whalesong, field notes, the Afterglow route and repeat-dive GPU counts were checked separately. An offer already names the bell: wait for the **bearing** and room acceptance before checking that the album blocks new tracking. A field-guide pin remains optional at the dock; a request can take priority.
+
 ## Afterglow · night photography
 
-- [ ] Dive from shore or take the camera out with a crew. Swim, aim, zoom, stow, and get back to requests without a stray action. Keep low-air guidance, dialog focus, and touch controls live.
-- [ ] Frame moving wildlife through clear water. Score the actual view. See a different pose after a nearby crew pulse and earn a third star. Three portraits bring out a hidden fourth animal.
-- [ ] Keep real frames in a bounded local album, revisit a photo across reloads, export a postcard with no HUD, and wear or hide an aurora wake after completing the set.
-- [ ] Test solo, two players, repeat dives and old stories. Match the public build to GitHub and preserve a dive through release.
+- [x] Dive from shore or take the camera out with a crew. Swim, aim, zoom, stow, and get back to requests without a stray action. Keep low-air guidance, dialog focus, and touch controls live.
+- [x] Frame moving wildlife through clear water. Score the actual view. See a different pose after a nearby crew pulse and earn a third star. Three portraits bring out a hidden fourth animal.
+- [x] Keep real frames in a bounded local album, revisit a photo across reloads, export a postcard with no HUD, and wear or hide an aurora wake after completing the set.
+- [x] Test solo, two players, repeat dives and old stories. For each release, apply the public bundle and socket checks below.
 
 ## Whalesong · Tideglass outer reef
 

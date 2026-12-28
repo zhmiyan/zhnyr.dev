@@ -613,3 +613,138 @@ body.dive {
     content: "RMB / F";
   }
 }
+
+/* The compass is also a short, contextual lesson. Don't put a tutorial over
+   the swimmer's sightline, especially on a landscape phone. */
+#play-ui #face[data-here="true"]:after {
+  display: none;
+}
+@media (min-width: 760px) {
+  #waypoint {
+    font-size: 0.92rem;
+  }
+  #mission {
+    font-size: 0.8rem;
+  }
+  #relic-tag {
+    font-size: 0.92rem;
+  }
+}
+#steer-tip {
+  display: block;
+  font-size: 0.83rem;
+  color: #b8eadd;
+  font-weight: 500;
+  margin-top: 2px;
+}
+#face[data-charged="true"] {
+  border-color: #76ffcf;
+  color: #99ffde;
+}
+#lamplight {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 11px 0;
+  font: 700 0.82rem var(--mono);
+  color: #496364;
+}
+#lamplight span:before {
+  content: "◇ ";
+  font-size: 1.08rem;
+}
+#lamplight span.lit {
+  color: #11655c;
+}
+#lamplight span.lit:before {
+  content: "✦ ";
+  color: #a45214;
+}
+#pilot {
+  border-block: 1px solid #c7bda3;
+  margin-block: 10px;
+  padding-bottom: 9px;
+}
+#pilot h3 {
+  margin-top: 10px;
+}
+#pilot button {
+  margin: 3px 4px 2px 0;
+}
+.dive:has(#arrival[open])
+  :is(.instruments, #play-ui, #touch, #notice, #relic-tag) {
+  display: none !important;
+}
+#arrival {
+  position: fixed;
+  inset: 0;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  padding: 0;
+  color: var(--paper);
+  background: linear-gradient(transparent 43%, #02132592 61%, #020f20fa);
+  text-align: center;
+}
+#arrival::backdrop {
+  background: transparent;
+}
+#arrival[open] {
+  display: grid;
+  align-items: end;
+  justify-items: center;
+}
+#arrival > div {
+  padding: 16px 18px max(4.5vh, env(safe-area-inset-bottom));
+  text-shadow: 0 2px 5px #001223;
+}
+#arrival h2 {
+  font:
+    italic 500 clamp(2rem, 6vmin, 4rem) / 1 Georgia,
+    serif;
+  margin: 7px 0;
+  color: #fff3d6;
+  letter-spacing: -0.04em;
+}
+#arrival .over {
+  font-size: 0.88rem;
+}
+#arrival-line {
+  font-size: 1.12rem;
+  line-height: 1.35;
+  color: #e6f8f4;
+  max-width: 410px;
+  margin: 10px auto 16px;
+  text-wrap: balance;
+}
+#end-arrival {
+  font-size: 1rem;
+  min-height: 48px;
+  padding-inline: 22px;
+  background: #123040;
+  color: #ffe1a0;
+  border-color: #ffe09c;
+}
+@media (max-height: 510px) {
+  #steer-tip,
+  #arrival-line {
+    display: none;
+  }
+  #arrival > div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    width: min(93vw, 800px);
+    padding: 4px 0 12px;
+  }
+  #arrival h2 {
+    font-size: 1.65rem;
+  }
+  #arrival .over {
+    display: none;
+  }
+}

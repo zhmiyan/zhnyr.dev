@@ -3,9 +3,10 @@ import { deck, cameraTip } from "./shared/navigation.js";
 import { quality } from "./quality.js";
 import { district as d, clear, swim, lineOpen, dist } from "./shared/world.js";
 import { diver, piece } from "./models.js";
+import { harbor } from "./harbor.js";
 import { flashfin } from "./flashfin.js";
 import { nightReef } from "./nightreef.js";
-import { subjects, illuminated } from "./shared/afterglow.js";
+import { subjects, illuminated, precisionStroke } from "./shared/afterglow.js";
 import { reef } from "./reef.js";
 import { sanctuary } from "./sanctuary.js";
 import { buildDistrict } from "./scenery.js";
@@ -58,6 +59,8 @@ export function ocean(stage, { input, move, failure, guide, finder }) {
     music = sanctuary(scene, d),
     animals = flashfin(scene, subjects),
     gardens = nightReef(scene, subjects),
+    home = harbor(scene, d),
+    arrival = document.getElementById("arrival"),
     models = new Map(),
     local = new T.Vector3(...d.dock),
     target = new T.Vector3(),
@@ -191,6 +194,12 @@ export function ocean(stage, { input, move, failure, guide, finder }) {
       }
     }
   }
+  function stroke(dt, from) {
+    const u = input.read(dt);
+    return finder.active && guide.photo && !s.quest
+      ? precisionStroke(d, guide.photo, from, u)
+      : u;
+  }
   function frame(now) {
     raf = 0;
     if (lost || document.hidden || s?.phase !== "dive") return;
@@ -213,6 +222,15 @@ export function ocean(stage, { input, move, failure, guide, finder }) {
     const dt = Math.min(0.065, Math.max(0, (now - last) / 1000));
     last = now;
     time += dt;
+    if (arrival.open) {
+      // Same WebGL context and boat. Only one scene renders at a time.
+      home.arrival(renderer, camera.aspect, now / 1000, reduced);
+      cameraReset = true;
+      marker.hidden = true;
+      needsPaint = false;
+      raf = requestAnimationFrame(frame);
+      return;
+    }
     const diving = s?.phase === "dive";
     const concert = score.open || stage.hasAttribute("data-reunion");
     const night = finder.active && !concert;
@@ -232,7 +250,7 @@ export function ocean(stage, { input, move, failure, guide, finder }) {
       cameraReset = true;
     }
     if (diving) {
-      const u = input.read(dt);
+      const u = stroke(dt, pred);
       // Predict immediate input; absorb small authoritative corrections smoothly rather than snapping the camera.
       pred = swim(d, pred, u, dt);
       const blend = 1 - Math.exp(-dt * 4.5);
@@ -254,15 +272,19 @@ export function ocean(stage, { input, move, failure, guide, finder }) {
         // Frame the find beside the shoulder instead of hiding it in the helmet.
         const relic =
           s.carrier === null && d.requests.find((q) => q.id === s.quest);
-        const subject = relic || (!s.quest && (guide.lead || guide.song.pin));
+        const subject =
+          relic ||
+          (!s.quest && (guide.ferry.current || guide.lead || guide.song.pin));
         const marvel =
           !s.quest && guide.song.pin && guide.song.pin !== guide.song.well
             ? Math.max(0, 1 - dist(pred, guide.song.pin.at) / 6)
             : 0;
-        const shoulder = subject
-          ? Math.min(camera.aspect * 0.93, 1) *
-            (1.06 - Math.min(1, dist(pred, subject.at) / 8) * 0.6)
-          : 0.34;
+        const shoulder = guide.ferry.current
+          ? Math.min(camera.aspect * 1.55, 1.32)
+          : subject
+            ? Math.min(camera.aspect * 0.93, 1) *
+              (1.06 - Math.min(1, dist(pred, subject.at) / 8) * 0.6)
+            : 0.34;
         target
           .copy(local)
           .addScaledVector(dir, 2.3)
@@ -371,6 +393,7 @@ export function ocean(stage, { input, move, failure, guide, finder }) {
     set.tick(reduced ? 0 : time, s, local, right, camera, !!guide.run, night);
     living.tick(reduced ? 0 : time, s, local, camera, guide, reduced);
     music(reduced ? 0 : time, local, right, camera, guide.song, dt, concert);
+    home.tick(s, guide, local, camera, reduced ? 0 : time, night || concert);
     renderer.render(scene, camera);
     if (night) finder.frame(canvas, camera, projected, litId);
     needsPaint = false;
@@ -400,6 +423,33 @@ export function ocean(stage, { input, move, failure, guide, finder }) {
         if (marker.textContent !== caption) marker.textContent = caption;
       }
     }
+    const halo = guide.ferry.current;
+    if (
+      halo &&
+      guide.ferry.inRange(s.crew.find((m) => m.slot === s.you).pos) &&
+      !concert &&
+      !night
+    ) {
+      projected.fromArray(halo.at);
+      projected.y += guide.ferry.until ? 1.84 : 1.08;
+      projected.project(camera);
+      if (
+        projected.z > 0 &&
+        projected.z < 1 &&
+        Math.abs(projected.x) < 0.68 &&
+        Math.abs(projected.y) < 0.65
+      ) {
+        visible = true;
+        marker.style.left = `${(projected.x + 1) * 50}%`;
+        marker.style.top = `${(1 - projected.y) * 50}%`;
+        const line = guide.ferry.until
+          ? "Swim through"
+          : matchMedia("(pointer:coarse)").matches
+            ? "Tap Light"
+            : "F · Light the halo";
+        if (marker.textContent !== line) marker.textContent = line;
+      }
+    }
     marker.hidden = !visible;
     raf = requestAnimationFrame(frame);
   }
@@ -407,7 +457,12 @@ export function ocean(stage, { input, move, failure, guide, finder }) {
   // A slow GPU must not stretch a key-up or starve a held stroke. The server
   // receives <= 20 updates/s even when display frames are dropped.
   function sendStroke() {
-    const { f, s: side, v, yaw } = input.read(0);
+    const {
+      f,
+      s: side,
+      v,
+      yaw,
+    } = stroke(0, s.crew.find((m) => m.slot === s.you).pos);
     const sig = [f, side, v, yaw].map((x) => Math.round(x * 1000)).join(":");
     if (sig === lastSig && !f && !side && !v) return;
     move({ type: "move", seq: ++seq, f, s: side, v, yaw });

@@ -251,7 +251,7 @@ export function buildDistrict(scene, d) {
   moor.material = new T.MeshBasicMaterial({
     color: "#ffcf72",
     transparent: true,
-    opacity: 0.74,
+    opacity: 0.5,
     depthWrite: false,
   });
   piece(scene, "drum", "#ad7151", [0.98, -0.02, 6.35], [0.21, 0.67, 0.21]);

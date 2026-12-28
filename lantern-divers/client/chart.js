@@ -104,6 +104,15 @@ function draw(s, guide) {
     circle(x, y, 12, lit ? a.color : ink, a.color);
     label(i === 3 ? "✦" : i + 1, x, y, lit ? ink : a.color);
   }
+  if (guide.ferry.active) {
+    for (const [i, stop] of guide.ferry.stops.entries()) {
+      const pos = point(stop.at);
+      const on = i < guide.ferry.step;
+      if (guide.ferry.current === stop) circle(...pos, 14, null, gold);
+      circle(...pos, 10, on ? stop.color : ink, stop.color);
+      label(on ? "✓" : "✦", ...pos, on ? ink : stop.color);
+    }
+  }
   for (const p of s.crew)
     if (p !== me) {
       const at = point(p.pos);
@@ -179,13 +188,15 @@ export function chart(guide, route) {
   }
   return (s) => {
     const num = song.records.size,
-      blocked = !!(s.quest || guide.run);
+      blocked = !!(s.quest || guide.run || guide.ferry.active);
     $("song-count").textContent = `${num}/${instruments.length} CALLS RECORDED`;
-    $("song-info").textContent = blocked
-      ? "Finish the request or stop Starwake to plot a course."
-      : num === instruments.length
-        ? `Surface at the Moonwell. Answer her calls with 1, 2, 3 or tap the keys. Verse ${song.verse + 1} of 3.`
-        : "Pip is lost. Pulse within 3 m of each instrument to learn his mother’s song. Split up or swim together. Pick a course below.";
+    $("song-info").textContent = guide.ferry.active
+      ? "The stars are ferry lamps. Pulse within 6 m, then swim into the light. Pause the ferry in Logbook to change routes."
+      : blocked
+        ? "Finish the request or stop Starwake to plot a course."
+        : num === instruments.length
+          ? `Surface at the Moonwell. Answer her calls with 1, 2, 3 or tap the keys. Verse ${song.verse + 1} of 3.`
+          : "Pip is lost. Pulse within 3 m of each instrument to learn his mother’s song. Split up or swim together. Pick a course below.";
     for (const { site, b, tag } of pins) {
       const locked = site === well && num < instruments.length,
         pinned = song.pin === site;

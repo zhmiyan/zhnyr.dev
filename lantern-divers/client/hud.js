@@ -50,6 +50,8 @@ export function makeHud(guide) {
       ? "Field guide · charted"
       : "Field guide · pulse up close";
   }
+  const coarse = matchMedia("(pointer:coarse)");
+  const stamps = [...$("lamplight").children];
   let clockId;
   function syncClock() {
     const ms = guide.elapsed();
@@ -74,6 +76,13 @@ export function makeHud(guide) {
       show("touch", phase === "dive");
       show("waypoint", phase === "dive");
       if (!s) {
+        if (guide.ferry.arrived) {
+          text("story-mark", "Night Ferry · Home in Tideglass");
+          text(
+            "story-line",
+            "Mina rings the bell at dusk. Tonight, the ferry answers.",
+          );
+        }
         eid = "";
         text("water-name", d.title);
         text("depth", "SURFACE");
@@ -102,29 +111,51 @@ export function makeHud(guide) {
         tar = guide.target(s),
         lens = d.lenses[s.profile.lens - 1],
         available = d.lenses[s.profile.lens];
+      const boat = guide.ferry,
+        ferry = boat.active,
+        lamp = boat.current,
+        lightable = ferry && boat.inRange(me.pos),
+        charged = ferry && boat.until > s.now,
+        remaining = charged ? Math.ceil((boat.until - s.now) / 1000) : 0;
       const song = guide.song,
         site = song.near(me.pos),
         recording = site && !song.records.has(site.id) && !guide.run,
         following = song.pin && !s.quest && !guide.run,
-        canSing = !guide.run && song.canPlay(s);
+        canSing = !guide.run && !ferry && !guide.photo && song.canPlay(s);
       const near = within(d, me.pos),
         run = guide.run,
         air = airSource(d, me.pos);
       $("air-gauge").firstElementChild.style.transform =
         `scaleX(${me.air / 100})`;
       text("refill", air && me.air < 100 ? "+ REFILL" : "");
+      const cameraOut = $("stage").hasAttribute("data-lens");
       text(
         "pulse-label",
-        recording
-          ? "Record"
-          : near && !guide.found.has(near.id)
-            ? "Chart"
-            : "Pulse",
+        ferry
+          ? lightable && !charged
+            ? "Light"
+            : "Pulse"
+          : cameraOut
+            ? "Pulse"
+            : recording
+              ? "Record"
+              : near && !guide.found.has(near.id)
+                ? "Chart"
+                : "Pulse",
       );
       $("pulse").dataset.near = String(
-        !!recording || (!!near && !guide.found.has(near.id)),
+        ferry
+          ? lightable && !charged
+          : cameraOut
+            ? !!(
+                guide.photo &&
+                dist(me.pos, guide.photo.at) <= 6 &&
+                lineOpen(d, me.pos, guide.photo.at)
+              )
+            : !!recording || (!!near && !guide.found.has(near.id)),
       );
       $("face").dataset.danger = String(!!tar.air);
+      $("face").dataset.charged = String(charged);
       const dx = tar.at[0] - me.pos[0],
         dz = tar.at[2] - me.pos[2];
       const angle = Math.hypot(dx, dz) < 0.3 ? 0 : Math.atan2(dx, -dz) + me.yaw;
@@ -133,21 +164,23 @@ export function makeHud(guide) {
         "mission",
         tar.air
           ? "LOW AIR · SWIM TO REFILL"
-          : guide.photo && !q
-            ? `AFTERGLOW · ${tar.via ? guide.photo.name : "NIGHT DIVE"}`
-            : following
-              ? `Whalesong ${song.records.size}/${song.sites.length} · ${tar.via ? song.pin.name : canSing ? "Answer" : recording ? "Record" : song.pin === song.well ? "Surface" : "Pulse at 3 m"}`
-              : run
-                ? "STARWAKE"
-                : q
-                  ? s.carrier === s.you
-                    ? `Carrying ${q.item}`
-                    : q.name
-                  : guide.lead
-                    ? fieldHint(tar)
-                    : s.chapterDone && !next
-                      ? "Harbor restored"
-                      : next?.name || d.title,
+          : ferry
+            ? `FERRY ${boat.step}/3 · ${lamp ? (charged ? `SWIM IN · ${remaining}s` : lightable ? "PULSE NOW" : "PULSE AT 6 m") : "RING THE BELL"}`
+            : guide.photo && !q
+              ? `AFTERGLOW · ${tar.via ? guide.photo.name : "NIGHT DIVE"}`
+              : following
+                ? `Whalesong ${song.records.size}/${song.sites.length} · ${tar.via ? song.pin.name : canSing ? "Answer" : recording ? "Record" : song.pin === song.well ? "Surface" : "Pulse at 3 m"}`
+                : run
+                  ? "STARWAKE"
+                  : q
+                    ? s.carrier === s.you
+                      ? `Carrying ${q.item}`
+                      : q.name
+                    : guide.lead
+                      ? fieldHint(tar)
+                      : s.chapterDone && !next
+                        ? "Harbor restored"
+                        : next?.name || d.title,
       );
       text(
         "atlas-count",
@@ -167,6 +200,67 @@ export function makeHud(guide) {
           button.setAttribute("aria-label", `${label} ${a.name}`);
         }
         button.disabled = !!(q || run) && !tracking;
+      }
+      // Stamps read the actual journal. The shore keeps only an in-tab caption,
+      // never a competing local source of quest unlocks.
+      const returned = s.profile.completed.length;
+      stamps.forEach((el, i) => {
+        const lit = s.profile.completed.includes(d.requests[i].id);
+        if (el.classList.contains("lit") !== lit) {
+          el.classList.toggle("lit", lit);
+          el.setAttribute(
+            "aria-label",
+            d.requests[i].item + (lit ? " restored" : " missing"),
+          );
+        }
+      });
+      text(
+        "story-mark",
+        s.chapterDone
+          ? boat.arrived
+            ? "Night Ferry · Home in Tideglass"
+            : "Night Ferry · Ready at the pier"
+          : returned
+            ? `Continue Chapter I · ${returned}/3 returned`
+            : "Chapter I · Return three keepsakes",
+      );
+      if (returned)
+        text(
+          "story-line",
+          s.chapterDone
+            ? boat.arrived
+              ? "Mina rings the bell at dusk. Tonight, the ferry answers."
+              : "The lanterns are lit. One last boat is waiting for a pilot."
+            : returned === 1
+              ? "The bell is ringing again. Beneath the wreck, a compass still points home."
+              : "One chart is missing. Follow its starlight below the violet arch.",
+        );
+      show("pilot", s.chapterDone);
+      if (s.chapterDone) {
+        const resume = !boat.arrived && boat.step;
+        text(
+          "crossing",
+          ferry
+            ? "Pause ferry"
+            : boat.arrived
+              ? "Sail again"
+              : resume
+                ? "Resume crossing"
+                : "Guide the ferry",
+        );
+        $("crossing").disabled = !ferry && !!(s.quest || run || me.air < 25);
+        show("replay-arrival", boat.arrived && !ferry && !run && !s.quest);
+        $("replay-arrival").disabled = !dock;
+        text(
+          "pilot-note",
+          ferry
+            ? lamp
+              ? `${boat.step}/3 · ${lamp.name}. Pulse within 6 m, then swim into the light before it fades. A crewmate can do either part.`
+              : "All three lights are burning. Return to the mooring and ring the bell."
+            : boat.arrived
+              ? "The last ferry made it home. Watch its arrival from the mooring, or sail again."
+              : `${boat.step}/3 lights · Pulse near each lamp, then swim through it in eight seconds. A crewmate can help.`,
+        );
       }
       const trial = s.mode === "solo" && s.chapterDone;
       show("trial", trial);
@@ -195,10 +289,43 @@ export function makeHud(guide) {
       );
       const gap = dist(me.pos, tar.at),
         dy = tar.at[1] - me.pos[1];
+      const stationed = dock && tar.at === d.dock && !tar.air;
+      $("face").dataset.here = String(stationed || lightable);
       text(
         "waypoint",
-        `${tar.label} · ${gap.toFixed(0)} m${Math.abs(dy) > 1.25 ? ` · ${dy > 0 ? "↑" : "↓"} ${Math.abs(dy).toFixed(0)} m` : ""}`,
+        stationed
+          ? ferry
+            ? "Ferry bell · at the pier"
+            : needsWorkshop(d, s)
+              ? "Lantern workshop"
+              : "At the mooring"
+          : `${tar.label} · ${gap.toFixed(0)} m${Math.abs(dy) > 1.25 ? ` · ${dy > 0 ? "↑" : "↓"} ${Math.abs(dy).toFixed(0)} m` : ""}`,
       );
+      const assist = tar.air
+        ? "Find air"
+        : ferry
+          ? lamp
+            ? charged
+              ? "Swim through the halo"
+              : lightable
+                ? "Pulse, then swim through"
+                : "Follow the lights"
+            : "Return to the pier"
+          : !guide.photo &&
+              !run &&
+              !guide.lead &&
+              !following &&
+              q &&
+              s.carrier === null &&
+              gap > REACH
+            ? tar.via
+              ? "Turn here, then aim again"
+              : coarse.matches
+                ? "Tap to aim · push the stick up"
+                : "R to aim · hold W to swim"
+            : "";
+      text("steer-tip", assist);
+      show("steer-tip", !!assist);
       text(
         "issuer",
         q
@@ -262,19 +389,48 @@ export function makeHud(guide) {
         call = song.wins ? "Play encore" : "Answer song";
         actionable = true;
       }
-      const start =
-        trial && dock && !run && !guide.lead && !following && !guide.photo;
+      const openDock =
+        dock &&
+        !run &&
+        !guide.lead &&
+        !following &&
+        !guide.photo &&
+        !q &&
+        !ferry;
+      const launch = openDock && s.chapterDone && !s.next && !boat.arrived;
+      const start = trial && openDock && !launch;
+      if (guide.lead && !q) {
+        // A field note is a soft pin. Keep dock actions available on the
+        // second thumb, and be explicit when a request will take priority.
+        description = `Tracking ${guide.lead.name}. A request takes priority until you return the keepsake.`;
+        if (actionable && !workshop) call = "Switch to request";
+      }
+      if (launch) {
+        call = boat.step ? "Resume Night Ferry" : "Guide Night Ferry";
+        actionable = true;
+      }
+      if (ferry) {
+        actionable = !lamp && dock;
+        call = "Ring the bell";
+        description = $("pilot-note").textContent;
+        text("issuer", "SENA · NIGHT PILOT");
+        text("quest-title", "The first crossing");
+      }
       if (start) {
         call = "Start Starwake";
         actionable = true;
       }
-      $("interact").dataset.action = canSing
-        ? "sing"
-        : start
-          ? "trial"
-          : workshop
-            ? "workshop"
-            : "interact";
+      $("interact").dataset.action = ferry
+        ? "arrive"
+        : launch
+          ? "crossing"
+          : canSing
+            ? "sing"
+            : start
+              ? "trial"
+              : workshop
+                ? "workshop"
+                : "interact";
       show("interact", actionable);
       text("objective", description);
       text("interact", call);

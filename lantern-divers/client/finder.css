@@ -83,8 +83,8 @@ body:has(#stage[data-lens]) #notice {
   left: 50%;
   top: 50%;
   transform: translate(-50%, -50%);
-  width: 48vmin;
-  height: 42vmin;
+  width: var(--frame, 48vmin);
+  height: var(--frame, 42vmin);
   filter: drop-shadow(0 1px 2px #032331aa);
 }
 .brackets i {
@@ -137,6 +137,19 @@ body:has(#stage[data-lens]) #notice {
 #rating {
   color: var(--accent);
 }
+#range-readout {
+  font: 700 0.84rem var(--mono);
+  color: #d3f1f0;
+  font-variant-numeric: tabular-nums;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .brackets {
+    transition:
+      width 0.16s ease-out,
+      height 0.16s ease-out;
+  }
+}
+#range-readout:empty,
 #rating:empty {
   display: none;
 }
@@ -332,7 +345,7 @@ body:has(#stage[data-lens]) #notice {
     height: 35px;
   }
   .brackets {
-    height: 35vmin;
+    height: min(53vmin, var(--frame, 35vmin));
   }
 }
 @media (max-height: 400px) and (min-width: 610px) {

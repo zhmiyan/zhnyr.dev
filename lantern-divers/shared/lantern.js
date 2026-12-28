@@ -3,6 +3,7 @@
 import { dist, lineOpen, airSource, atDock } from "./world.js";
 import { darkroom, subjects, rare } from "./afterglow.js";
 import { whalesong } from "./whalesong.js";
+import { crossing } from "./crossing.js";
 import { notebook } from "./notebook.js";
 import { routeTo, bearingTarget } from "./navigation.js";
 export const wildlife = [
@@ -46,6 +47,7 @@ export function within(d, p) {
 export function lantern(d, store, clock = () => performance.now()) {
   const song = whalesong(d, store);
   const film = darkroom(store);
+  const ferry = crossing(d, store);
   let photo = null;
   let offset = 0;
   let room,
@@ -61,6 +63,7 @@ export function lantern(d, store, clock = () => performance.now()) {
     atlas.save({ best });
   }
   function refresh() {
+    ferry.refresh();
     film.refresh();
     atlas.refresh();
     song.refresh();
@@ -71,6 +74,7 @@ export function lantern(d, store, clock = () => performance.now()) {
       // A suspended tab can miss the storage event. Read at admission before
       // handling a beacon or picking the next guided course, never per tick.
       if (s) refresh();
+      ferry.pause();
       room = s?.id;
       photo = null;
       run = null;
@@ -79,7 +83,10 @@ export function lantern(d, store, clock = () => performance.now()) {
       song.plot(null);
       song.resetPhrase();
     }
-    if (s?.phase !== "dive") return result;
+    if (s?.phase !== "dive") {
+      ferry.pause();
+      return result;
+    }
     const echo = s.beacon;
     if (echo && echo.until > s.now && lastEcho !== `${echo.by}:${echo.until}`) {
       lastEcho = `${echo.by}:${echo.until}`;
@@ -96,6 +103,7 @@ export function lantern(d, store, clock = () => performance.now()) {
         !s.quest &&
         !lead &&
         !photo &&
+        !ferry.active &&
         !run &&
         !song.pin &&
         !song.near(echo.at)
@@ -107,6 +115,7 @@ export function lantern(d, store, clock = () => performance.now()) {
           null;
       }
     }
+    ferry.tick(s, result);
     const me = s.crew.find((a) => a.slot === s.you);
     if (run) {
       offset = s.now - clock();
@@ -150,6 +159,7 @@ export function lantern(d, store, clock = () => performance.now()) {
     lead = null;
     photo = null;
     song.plot(null);
+    ferry.pause();
     run = { index: 0, origin: me.pos, started: null, warp: me.warp };
     return true;
   }
@@ -171,6 +181,16 @@ export function lantern(d, store, clock = () => performance.now()) {
         at: gates[run.index],
         label: `Gate ${run.index + 1}/${gates.length}`,
       });
+    if (ferry.active && !s.quest) {
+      const lamp = ferry.current;
+      return routeTo(
+        d,
+        p,
+        lamp
+          ? { at: lamp.at, label: lamp.name }
+          : { at: d.dock, label: "Ferry bell" },
+      );
+    }
     if (photo && !s.quest)
       return routeTo(d, p, { at: photo.at, label: photo.name });
     if (song.pin && !s.quest)
@@ -182,6 +202,14 @@ export function lantern(d, store, clock = () => performance.now()) {
   return {
     observe,
     refresh,
+    ferry,
+    castOff(s) {
+      if (run || !ferry.begin(s)) return false;
+      lead = null;
+      photo = null;
+      song.plot(null);
+      return true;
+    },
     song,
     elapsed() {
       return run?.started == null
@@ -216,16 +244,19 @@ export function lantern(d, store, clock = () => performance.now()) {
       if (run || !item || (item === rare && !film.rareUnlocked)) return false;
       lead = null;
       song.plot(null);
+      ferry.pause();
       photo = item;
       return true;
     },
     sail(id) {
       if (run || !song.plot(id)) return false;
+      if (id) ferry.pause();
       photo = null;
       lead = null;
       return true;
     },
     track(id) {
+      if (id) ferry.pause();
       photo = null;
       song.plot(null);
       lead = wildlife.find((a) => a.id === id) || null;

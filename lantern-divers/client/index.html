@@ -65,7 +65,10 @@
                 title="Face the marker (R)"
               >
                 <span aria-hidden="true" id="compass-needle"></span>
-                <span id="waypoint"></span>
+                <span
+                  ><span id="waypoint"></span
+                  ><small id="steer-tip" hidden></small
+                ></span>
               </button>
               <div class="dive-tools">
                 <button
@@ -134,9 +137,10 @@
                   <i></i><i></i><i></i><i></i>
                 </div>
                 <div id="meter">
-                  <b id="focus-name"></b
-                  ><span id="rating" aria-hidden="true"></span
-                  ><small id="focus-tip"></small>
+                  <b id="focus-name"></b>
+                  <span id="rating" aria-hidden="true"></span>
+                  <span id="range-readout"></span>
+                  <small id="focus-tip"></small>
                 </div>
                 <div id="print" role="status" hidden>
                   <img id="proof" alt="" />
@@ -184,16 +188,24 @@
           <div class="selvedge"></div>
           <div class="notes">
             <section id="lobby">
-              <p class="over">I &nbsp; / &nbsp; TIDEGLASS HARBOR</p>
+              <p class="over">
+                TIDEGLASS HARBOR <span id="revision">v1.1.0</span>
+              </p>
               <h1>Lantern<br /><em>Divers</em></h1>
-              <p class="lede">
+              <p class="lede" id="story-line">
                 The ferry bell fell silent years ago.<br />Down below, it’s
                 still ringing.
+              </p>
+              <p class="story-mark" id="story-mark">
+                Chapter I · Return three keepsakes
               </p>
               <div class="actions">
                 <button class="primary" id="solo">Dive solo</button
                 ><button id="create">Create crew</button>
               </div>
+              <p class="routes-label">
+                Side voyages <span>solo or from a crew dive</span>
+              </p>
               <button id="whalesong" type="button">
                 <svg
                   width="54"
@@ -213,7 +225,7 @@
                 <span
                   >Whalesong
                   <small id="song-tease"
-                    >A solo voyage · find the lost calf</small
+                    >Follow the calls of a lost calf</small
                   ></span
                 ><span aria-hidden="true">›</span>
               </button>
@@ -235,7 +247,7 @@
                 </svg>
                 <span
                   >Afterglow<small id="film-tease"
-                    >A solo night dive · photograph the reef</small
+                    >Photograph the reef by lantern light</small
                   ></span
                 ><span aria-hidden="true">›</span>
               </button>
@@ -245,7 +257,7 @@
               </p>
               <ul id="crews"></ul>
               <p class="fine" id="shore-progress">
-                Guest journal · saved for this browser
+                Your journal stays with this browser
               </p>
             </section>
             <section id="waiting" hidden>
@@ -260,15 +272,17 @@
             <details>
               <summary>How to dive</summary>
               <p>
-                Click open water once to hide the cursor and steer. Look toward
-                your destination and hold W. Use A/D to strafe, S to reverse,
-                Shift to swim fast, Space to rise and C to dive. Esc frees the
-                cursor. On touch, drag to look, swim with the left stick and use
-                Up or Dive for depth. Tap the compass or press R to face the
-                next marker. Open Map (M) on any dive to play Whalesong with
-                your crew. Take out the camera (V) for Afterglow. Aim at a
-                creature, pulse from within 6 m, then snap (E). View your photos
-                with B.
+                Start with Dive solo. Take Mina’s request with E or the gold
+                button. Follow the trail of lights. Return all three keepsakes
+                to unlock the Night Ferry. Click open water once to hide the
+                cursor and steer. Look toward your destination and hold W. Use
+                A/D to strafe, S to reverse, Shift to swim fast, Space to rise
+                and C to dive. Esc frees the cursor. On touch, drag to look,
+                swim with the left stick and use Up or Dive for depth. Tap the
+                compass or press R to face the next marker. Open Map (M) on any
+                dive to play Whalesong with your crew. Take out the camera (V)
+                for Afterglow. Aim at a creature, pulse from within 6 m, then
+                snap (E). View your photos with B.
               </p>
             </details>
           </div>
@@ -276,6 +290,20 @@
       </div>
       <p id="notice" role="status" aria-live="polite"></p>
     </main>
+    <dialog
+      id="arrival"
+      aria-labelledby="arrival-title"
+      aria-describedby="arrival-line"
+    >
+      <div>
+        <p class="over">TIDEGLASS &nbsp; / &nbsp; FIRST CROSSING</p>
+        <h2 id="arrival-title">The ferry is home.</h2>
+        <p id="arrival-line">
+          Three lights on the water. One bell on the pier. And every seat full.
+        </p>
+        <button id="end-arrival" autofocus>Back to dive</button>
+      </div>
+    </dialog>
     <dialog id="album" aria-label="Afterglow photo album"></dialog>
     <dialog id="logbook" aria-labelledby="log-title">
       <div class="log-heading">
@@ -297,6 +325,15 @@
           <p class="over" id="issuer"></p>
           <h3 class="commission" id="quest-title"></h3>
           <p id="objective"></p>
+          <div id="lamplight" aria-label="Harbor lights">
+            <span>Bell</span><span>Compass</span><span>Chart</span>
+          </div>
+          <div id="pilot" hidden>
+            <h3>Night Ferry</h3>
+            <p id="pilot-note"></p>
+            <button id="crossing">Guide the ferry</button>
+            <button id="replay-arrival" hidden>Watch arrival</button>
+          </div>
           <button id="trial" hidden>Start Starwake</button>
           <p id="trial-note" class="fine" hidden></p>
           <h3>Lantern workshop</h3>
@@ -322,6 +359,10 @@
           </p>
           <ul id="species"></ul>
         </details>
+        <label class="swim-mode"
+          ><input id="path-lights" type="checkbox" checked /> Guiding lights in
+          the water</label
+        >
         <label class="swim-mode"
           ><input id="follow-pitch" type="checkbox" checked /> Swim where I
           look</label

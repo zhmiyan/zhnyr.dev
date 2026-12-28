@@ -56,6 +56,8 @@ export function illuminated(d, s, unlocked) {
   }
   return lit;
 }
+const small = 0.25,
+  large = 0.77;
 // projection is the real camera's normalized device coordinate, including
 // zoom. fill is the diameter relative to the shorter edge of the photo.
 export function grade(d, a, from, { x, y, z }, fill, litId) {
@@ -74,8 +76,57 @@ export function grade(d, a, from, { x, y, z }, fill, litId) {
     !lineOpen(d, from, a.at)
   )
     return 0;
-  if (off > 0.31 || fill < 0.25 || fill > 0.77) return 1;
+  if (off > 0.31 || fill < small || fill > large) return 1;
   return litId === a.id ? 3 : 2;
+}
+// The live meter uses the same short-edge scale and thresholds as the actual
+// exposure. Round toward the safe side: the displayed endpoints must work.
+export function composition(d, a, from, projection, scale, litId) {
+  const gap = dist(from, a.at),
+    span = a.radius * scale,
+    fill = span / Math.max(0.01, gap);
+  const near = Math.ceil(10 * Math.max(1.6, span / large)) / 10,
+    far = Math.floor(10 * Math.min(6, span / small)) / 10;
+  const stars = grade(d, a, from, projection, fill, litId);
+  const adjust =
+    stars >= 2
+      ? stars === 3
+        ? "snap"
+        : gap > 6
+          ? "closer"
+          : "pulse"
+      : !lineOpen(d, from, a.at)
+        ? "blocked"
+        : gap < 1.6
+          ? "back"
+          : gap > 7
+            ? "closer"
+            : !(projection.z >= -1 && projection.z <= 1) ||
+                Math.max(Math.abs(projection.x), Math.abs(projection.y)) > 0.31
+              ? "aim"
+              : fill > large
+                ? "wide"
+                : "closer";
+  return { gap, stars, near, far, adjust };
+}
+// Limit only a direct forward approach to the pinned animal. A partial stick
+// stroke remains precise. Turning away, strafing or backing up stays free.
+export function precisionStroke(d, subject, from, u) {
+  if (!subject || u.f <= 0 || Math.abs(u.s) > 0.07) return u;
+  const at = subject.at,
+    gap = dist(from, at);
+  if (gap > 6.8 || gap < 1.6) return u;
+  const rate = Math.hypot(u.f, u.v),
+    limit = 0.19 + Math.max(0, gap - 4.85) * 0.42;
+  if (rate <= limit) return u;
+  const ahead =
+    -(at[0] - from[0]) * Math.sin(u.yaw) - (at[2] - from[2]) * Math.cos(u.yaw);
+  if (
+    ahead * u.f + (at[1] - from[1]) * u.v < 0.94 * rate * gap ||
+    !lineOpen(d, from, at)
+  )
+    return u;
+  return { ...u, f: (u.f * limit) / rate, v: (u.v * limit) / rate };
 }
 // One key per plate: a snapshot from an older tab can't replace the book.
 // Up to four compressed portraits and one rolling postcard, never raw pixels.
