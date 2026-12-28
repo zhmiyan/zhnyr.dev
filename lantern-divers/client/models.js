@@ -160,7 +160,8 @@ export function diver(slot) {
   add("ring", brass, [0.5, -0.32, -0.16], [0.095, 0.124, 0.09]);
   for (const y of [-0.39, -0.626])
     add("drum", brass, [0.5, y, -0.16], [0.138, 0.042, 0.14]);
-  add(
+  const glass = piece(
+    group,
     "ball",
     "#ffe693",
     [0.5, -0.51, -0.16],
@@ -177,7 +178,14 @@ export function diver(slot) {
     [0.32, -0.46, 0],
   );
   flush();
-  return { group, fins, ribbon };
+  return {
+    group,
+    fins,
+    ribbon,
+    paint(tint) {
+      glass.material = material(tint || "#ffe693", true);
+    },
+  };
 }
 export function keepsake(form) {
   const g = new T.Group();

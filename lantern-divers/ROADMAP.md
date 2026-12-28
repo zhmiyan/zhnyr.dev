@@ -1,5 +1,20 @@
 # Lantern Divers
 
+## v1.3.0 · Starfall
+
+- [x] Catch falling stars with the dock cat. Steer through three tides with drift, catch streaks, a pulse field and optional calm pace. Persist scores and the selected lantern glow.
+- [x] Exercise handoff to a normal request, touch rotation, pause and reload. Check Ghost Nets and air detours in the same browser release.
+- [x] Preserve different actions arriving on the same frame while debouncing duplicate taps. Keep Map on compact phones, restore keyboard focus after Undo or Reset, protect tied portraits, and verify both the postcard and the byte-exact JPEG download.
+
+Local gate: 73 Node tests and all 12 browser checks passed, including a veteran’s skiff yielding to a crew request, one assisted rescue, and an upgraded protected portrait. Browser emulation does not certify physical phone performance. Use the public entry, byte and open-socket release gate below.
+
+## v1.2.0 · Ghost Nets
+
+- [x] Free three kite rays from physical nets in air pockets. Switch between the rescue map and call map, complete each tangle and earn gold wing tips at par.
+- [x] Validate undo, hints, drag, keyboard, rotation, a real buddy pulse, saved companions, quest priority and air safety.
+
+Folded into the v1.3.0 browser release rather than promoted separately.
+
 ## v1.1.0 · Homecoming
 
 - [x] Keep the same journals, protocol and quest rewards. Teach the first return and guide the next unobstructed leg in the water. Optional guiding lights and reduced-motion support.

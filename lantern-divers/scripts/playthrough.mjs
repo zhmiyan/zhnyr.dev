@@ -295,6 +295,14 @@ try {
         .waitFor({ state: "attached" });
     if (q.entry) await swimTo(desk, q.entry);
     await swimTo(desk, q.at);
+    if (!i) {
+      await desk.keyboard.press("h");
+      await desk.locator('#air-route[aria-pressed="true"]').waitFor();
+      assert.match(await desk.locator("#mission").textContent(), /AIR DETOUR/);
+      await desk.locator("#air-route").click();
+      await desk.locator('#air-route[aria-pressed="false"]').waitFor();
+      assert.equal(latest.get(desk).quest, q.id);
+    }
     if (i === 1) {
       await desk.locator("#relic-tag").waitFor({ state: "visible" });
       assert.match(await desk.locator("#relic-tag").innerText(), /compass/i);
@@ -360,9 +368,24 @@ try {
     until(desk, underway, "guest launch"),
   ]);
   await checkDiveView(phone, true);
+  // A personal skiff round must yield immediately when a crewmate accepts
+  // the next request. Do this from the same veteran profile, not a seeded room.
+  await desk.bringToFront();
+  await openLog(desk);
+  await desk.locator("#skiff-launch").click();
+  await desk.locator("#star-launch").click();
+  await desk.locator('#skiff[data-phase="sailing"]').waitFor();
+  await phone.bringToFront();
   await phone.locator("#interact").tap();
   await until(desk, (s) => s.quest === d.requests[0].id, "shared request");
+  await desk.locator("#skiff").waitFor({ state: "hidden" });
+  assert.equal(latest.get(desk).id, host.id);
+  assert.equal(latest.get(desk).profile.pearls, 8);
   await touchDive(phone);
+  await phone.locator("#air-route").tap();
+  await phone.locator('#air-route[aria-pressed="true"]').waitFor();
+  await phone.locator("#air-route").tap();
+  await phone.locator('#air-route[aria-pressed="false"]').waitFor();
   await inLog(phone, "ping");
   await until(desk, (s) => s.beacon?.by === 0, "visible buddy beacon");
   await checkDiveView(phone, true);
@@ -451,6 +474,7 @@ try {
     JSON.stringify({
       base,
       soloRequests: 3,
+      crewQuestReplacedSkiff: true,
       nightFerry: true,
       crewLitFirstLamp: true,
       lens: 3,

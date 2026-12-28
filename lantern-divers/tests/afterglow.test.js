@@ -217,6 +217,123 @@ test("the last scenic shot and retakes do not replace a better portrait, even wi
   assert.equal(restored.shots.get(fish.id).stars, 3);
   assert.equal(restored.shots.get(horse.id).name, horse.name);
 });
+test("a protected portrait keeps its crew light on a tie; the real retake becomes the one rolling postcard", () => {
+  const db = store(),
+    film = darkroom(db),
+    original = { ...snap(fish, 3), crew: true },
+    retake = { ...snap(fish, 3), image: jpeg.replace("AA", "AQ"), depth: 3 };
+  film.keep(original);
+  film.keep({ id: "postcard", image: jpeg, stars: 0, depth: 1 });
+  const diver = darkroom(db);
+  // The album gets just this Map. A diver in another tab may miss the event.
+  assert.ok(film.shots.protect(fish.id, true));
+  assert.equal(diver.keep(retake), "postcard");
+  const again = darkroom(db);
+  assert.equal(again.shots.size, 2);
+  assert.deepEqual(again.shots.get(fish.id), {
+    ...original,
+    name: fish.name,
+    protected: true,
+  });
+  assert.deepEqual(again.shots.get("postcard"), {
+    ...retake,
+    id: "postcard",
+    name: "Tideglass Harbor",
+    stars: 0,
+  });
+  assert.equal(again.next(), cuttle);
+  assert.ok(again.shots.protect(fish.id, false));
+  assert.equal(diver.keep(retake), fish.id);
+  assert.equal(darkroom(db).shots.get(fish.id).image, retake.image);
+});
+test("legacy portraits stay untouched until a retake, and a higher score replaces even a protected photo", () => {
+  const key = "lantern-divers/afterglow-v1/puffer",
+    db = store(),
+    old = JSON.stringify({ ...snap(fish), name: fish.name });
+  db.setItem(key, old);
+  const film = darkroom(db);
+  assert.equal(db.getItem(key), old);
+  assert.equal(film.keep({ ...snap(fish), depth: 3 }), fish.id);
+  assert.equal(film.shots.get(fish.id).depth, 3);
+  db.setItem(key, JSON.stringify({ ...snap(fish), protected: true }));
+  assert.equal(film.keep(snap(fish)), "postcard");
+  assert.equal(film.keep(snap(fish, 3)), fish.id);
+  const next = darkroom(db);
+  assert.equal(next.shots.get(fish.id).stars, 3);
+  assert.equal(next.keep({ ...snap(fish, 3), depth: 1 }), fish.id);
+  assert.equal(next.shots.get(fish.id).depth, 1);
+  assert.equal(db.data.size, 2);
+});
+test("a stale Protect click cannot write over a newer print or lock a different photo", () => {
+  const db = store(),
+    camera = darkroom(db);
+  camera.keep(snap(fish));
+  const album = darkroom(db);
+  camera.keep({ ...snap(fish, 3), image: jpeg.replace("AA", "AQ") });
+  assert.equal(album.shots.protect(fish.id, true), null);
+  assert.equal(album.shots.get(fish.id).stars, 3);
+  assert.equal(darkroom(db).keep(snap(fish, 3)), fish.id);
+  assert.equal(album.shots.protect(fish.id, true), null, "same stars, new image");
+  assert.equal(darkroom(db).shots.get(fish.id).image, jpeg);
+});
+test("only saved portraits accept protection; invalid flags and corrupt plates never block a retake", () => {
+  const db = store(),
+    key = "lantern-divers/afterglow-v1/puffer",
+    film = darkroom(db);
+  film.keep({ id: "postcard", image: jpeg, stars: 0, depth: 1 });
+  for (const id of ["postcard", fish.id, dragon.id, "bogus"])
+    assert.equal(film.shots.protect(id, true), null);
+  db.setItem(key, JSON.stringify({ ...snap(fish), protected: "true" }));
+  film.refresh();
+  assert.equal(film.shots.get(fish.id).protected, undefined);
+  assert.equal(film.keep(snap(fish)), fish.id);
+  assert.equal(film.shots.protect(fish.id, "true"), null);
+  film.shots.protect(fish.id, true);
+  const tooBig = jpeg.slice(0, -2).padEnd(camera.maxImage + 1, "A");
+  assert.equal(film.keep({ ...snap(fish), image: tooBig }), null);
+  assert.equal(film.shots.get("postcard").depth, 1);
+  db.setItem(key, "not json");
+  film.refresh();
+  assert.equal(film.next(), fish);
+  assert.equal(film.keep(snap(fish)), fish.id);
+});
+test("a failed edit never rolls back a newer favorite of the same rating", () => {
+  const db = store(),
+    film = darkroom(db),
+    write = db.setItem;
+  film.keep(snap(fish));
+  db.setItem = () => {
+    throw Error("quota");
+  };
+  film.shots.protect(fish.id, true);
+  db.setItem = write;
+  const other = darkroom(db),
+    retake = { ...snap(fish), image: jpeg.replace("AA", "AQ") };
+  other.keep(retake);
+  other.shots.protect(fish.id, true);
+  assert.equal(film.shots.protect(fish.id, false), null);
+  assert.equal(film.keep(snap(fish)), "postcard");
+  assert.equal(darkroom(db).shots.get(fish.id).image, retake.image);
+});
+test("a full store keeps protection local without overwriting a later upgrade from another tab", () => {
+  const db = store(),
+    film = darkroom(db),
+    write = db.setItem;
+  film.keep(snap(fish));
+  db.setItem = () => {
+    throw Error("quota");
+  };
+  assert.equal(film.shots.protect(fish.id, true).temporary, true);
+  film.refresh();
+  assert.equal(film.keep(snap(fish)), "postcard");
+  assert.equal(film.temporary, true);
+  assert.equal(film.shots.get(fish.id).protected, true);
+  assert.equal(darkroom(db).shots.get(fish.id).protected, undefined);
+  db.setItem = write;
+  darkroom(db).keep(snap(fish, 3));
+  assert.equal(film.shots.protect(fish.id, false), null);
+  assert.equal(darkroom(db).shots.get(fish.id).stars, 3);
+});
 test("bad photos cannot unlock anything and a full store still lets this tab play", () => {
   const db = store(),
     film = darkroom(db);

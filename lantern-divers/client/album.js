@@ -111,11 +111,7 @@ function postcard(photo, subject, shot) {
   c.translate(-50, -48);
   c.fillStyle = red;
   c.fill(new Path2D(crest));
-  const link = document.createElement("a");
-  link.href = card.toDataURL("image/jpeg", 0.95);
-  if (link.href === "data:,") throw Error("Empty print");
-  link.download = `afterglow-${subject.id}.jpg`;
-  link.click();
+  return card.toDataURL("image/jpeg", 0.95);
 }
 
 export function album({ subjects, onTrack, onWake, onClose }) {
@@ -146,18 +142,31 @@ export function album({ subjects, onTrack, onWake, onClose }) {
     detail = add(caption, "span"),
     note = add(entry, "p", "ag-note");
   name.setAttribute("aria-live", "polite");
-  const actions = add(notes, "div", "ag-actions"),
-    save = add(actions, "button", "primary", "Download postcard"),
+  const downloads = add(notes, "div", "ag-actions ag-downloads"),
+    save = add(downloads, "button", "primary", "Download postcard"),
+    original = add(downloads, "button", "ag-original", "Original JPEG"),
+    actions = add(notes, "div", "ag-actions"),
+    protect = add(actions, "button", "ag-protect"),
     track = add(actions, "button"),
     clear = add(actions, "button", null, "Clear pin"),
     next = add(actions, "button", "ag-next", "Next ›");
+  const retakes = add(
+    notes,
+    "p",
+    "ag-retakes",
+    "Only a higher rating replaces a protected portrait. Ties go to the postcard.",
+  );
+  retakes.id = "ag-retakes";
+  original.setAttribute("aria-label", "Download original JPEG");
+  protect.setAttribute("aria-label", "Protect portrait");
+  protect.setAttribute("aria-describedby", retakes.id);
   const error = add(notes, "p", "ag-limit");
   error.setAttribute("role", "status");
   const warning = add(
     notes,
     "p",
     "ag-limit",
-    "Some photos may only last in this tab. Download your favorites before leaving.",
+    "Some photos or changes may only last in this tab. Download your favorites before leaving.",
   );
   const limit = add(
     notes,
@@ -165,11 +174,12 @@ export function album({ subjects, onTrack, onWake, onClose }) {
     "ag-limit",
     "Finish the request or pause your route to track wildlife.",
   );
-  const tips = add(notes, "div", "ag-tips");
+  const tips = add(notes, "div", "ag-tips"),
+    touch = matchMedia("(pointer:coarse)").matches;
   for (const [i, tip] of [
     "Frame one animal in clear water.",
     "Center it at about half the frame.",
-    "Pulse (F) within 6 m, then snap that pose within 8 s. A crewmate’s pulse works too.",
+    `Pulse${touch ? "" : " (F)"} within 6 m, then snap that pose within 8 s. A crewmate’s pulse works too.`,
   ].entries()) {
     const row = add(tips, "p");
     add(row, "b", null, "★".repeat(i + 1));
@@ -179,7 +189,7 @@ export function album({ subjects, onTrack, onWake, onClose }) {
     tips,
     "p",
     "ag-keys",
-    matchMedia("(pointer:coarse)").matches
+    touch
       ? "Tap compass to aim · Snap to shoot"
       : "V Camera / stow   R Aim   E Snap",
   );
@@ -225,20 +235,56 @@ export function album({ subjects, onTrack, onWake, onClose }) {
       );
     }
   }
-  function ready() {
-    const photo = proof.firstChild;
-    save.disabled = !photo.naturalWidth;
-    error.textContent =
-      !save.hidden && photo.complete && save.disabled
-        ? "Print unavailable. Try taking another photo."
-        : "";
+  // A crew request or a change in another tab can remove a focused action.
+  // Keep the keyboard in the album so its shortcuts still work.
+  function action(button, visible, enabled = true) {
+    if ((!visible || !enabled) && document.activeElement === button)
+      back.focus({ preventScroll: true });
+    button.hidden = !visible;
+    button.disabled = !visible || !enabled;
   }
-  save.onclick = () => {
+  function ready() {
+    if (!view) return;
+    const photo = proof.firstChild,
+      exposed = photo.tagName === "IMG",
+      loaded = photo.complete && photo.naturalWidth > 0;
+    action(save, exposed, loaded);
+    action(original, exposed, loaded);
+    downloads.hidden = !exposed;
+    const portrait = exposed && selected !== free && !!view.shots.protect;
+    retakes.hidden = !portrait;
+    action(protect, portrait, loaded || !!view.shots.get(selected.id)?.protected);
+    if (exposed && photo.complete && !loaded)
+      error.textContent = "Print unavailable. Try taking another photo.";
+  }
+  function download(raw) {
     try {
-      postcard(proof.firstChild, selected, view.shots.get(selected.id));
+      const photo = proof.firstChild,
+        link = document.createElement("a");
+      // The proof is already the saved JPEG. Never recompress the original.
+      const src = raw
+        ? photo.src
+        : postcard(photo, selected, view.shots.get(selected.id));
+      if (!/^data:image\/jpeg;base64,/i.test(src)) throw Error("Empty print");
+      link.href = src;
+      link.download = `afterglow-${selected.id}${raw ? "-original" : ""}.jpg`;
+      link.click();
+      error.textContent = "";
     } catch {
-      error.textContent = "Couldn’t download this postcard. Try again.";
+      error.textContent = "Couldn’t download this photo. Try again.";
     }
+  }
+  save.onclick = () => download(false);
+  original.onclick = () => download(true);
+  protect.onclick = () => {
+    const change = view.shots.protect(
+      selected.id,
+      protect.getAttribute("aria-pressed") !== "true",
+    );
+    update({ ...view, ...change });
+    if (!change)
+      error.textContent =
+        "This portrait changed in another tab. Check the new photo first.";
   };
   function select(a) {
     selected = a;
@@ -246,26 +292,30 @@ export function album({ subjects, onTrack, onWake, onClose }) {
     render();
   }
   function render() {
+    error.textContent = "";
     const sealed = locked(selected),
       scenic = selected === free;
     for (const { a, b, thumb } of cells) {
       const shot = !locked(a) && view.shots.get(a.id);
-      b.hidden = a === free && !shot;
+      action(b, a !== free || !!shot);
       if (b.hidden) continue;
-      const label = locked(a)
+      let label = locked(a)
         ? "Locked subject"
         : a === free
           ? "Latest postcard"
           : `${a.name} · ${shot ? `${shot.stars} of 3 stars` : "No photo"}`;
+      if (shot?.protected) label += " · Protected";
       b.setAttribute("aria-label", label);
       b.title = label;
       b.setAttribute("aria-pressed", String(selected === a));
       b.classList.toggle("pinned", a.id === view.pin);
+      b.classList.toggle("ag-protected", !!shot?.protected);
       showFrame(thumb, a, shot);
     }
     const shot = !sealed && view.shots.get(selected.id);
     showFrame(proof, selected, shot);
-    save.hidden = !shot;
+    protect.setAttribute("aria-pressed", String(!!shot?.protected));
+    protect.textContent = shot?.protected ? "Protected" : "Protect";
     ready();
     const total = subjects.filter(
       (a) => !locked(a) && view.shots.has(a.id),
@@ -288,18 +338,20 @@ export function album({ subjects, onTrack, onWake, onClose }) {
     note.textContent = sealed
       ? "Photograph the first three species to reveal the last one."
       : scenic
-        ? "Your latest free shot. The next one takes its place."
+        ? "Your latest free shot or retake. The next postcard replaces it."
         : shot
           ? selected.note
           : "Track this subject, then follow the marker and aim from 3–6 m away.";
     track.textContent = shot ? "Track" : "Track subject";
     track.className = shot ? "" : "primary";
-    track.hidden =
-      sealed || scenic || view.pin === selected.id || view.air == null;
+    action(
+      track,
+      !sealed && !scenic && view.pin !== selected.id && view.air != null,
+      !!view.canTrack,
+    );
     if (track.hidden) delete track.dataset.trackPhoto;
     else track.dataset.trackPhoto = selected.id;
-    track.disabled = track.hidden || !view.canTrack;
-    clear.hidden = !view.pin;
+    action(clear, !!view.pin);
     warning.hidden = !view.temporary;
     limit.hidden = view.canTrack || view.air == null;
     progress.textContent = view.complete
@@ -307,7 +359,7 @@ export function album({ subjects, onTrack, onWake, onClose }) {
       : view.rareUnlocked
         ? "Photograph the Crown sea dragon to earn the aurora wake."
         : "Three portraits reveal the fourth subject. All four unlock the aurora wake.";
-    wake.hidden = !view.complete;
+    action(wake, view.complete);
     wake.textContent = `Aurora wake · ${view.wake ? "On" : "Off"}`;
     wake.setAttribute("aria-pressed", String(view.wake));
   }

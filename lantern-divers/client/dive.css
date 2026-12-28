@@ -748,3 +748,21 @@ body.dive {
     display: none;
   }
 }
+
+.dive #air-route {
+  pointer-events: auto;
+  touch-action: none;
+  text-align: left;
+  color: var(--paper);
+  min-height: 44px;
+}
+.dive #air-route[aria-pressed="true"] {
+  border-color: #72f8df;
+  background: #064e55;
+}
+.dive #air-route:hover {
+  border-color: #a3fbec;
+}
+.dive #air-route:active {
+  transform: none;
+}

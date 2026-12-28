@@ -1,0 +1,419 @@
+/* The shore stays a single manifest. More room for the harbor mural than
+   another column of actions, even with the third side voyage. */
+#ghost-nets {
+  width: 100%;
+  align-items: center;
+  justify-content: start;
+  background: #062e36ec;
+  color: #94f3d3;
+  text-align: left;
+  gap: 14px;
+  border-color: #8af0bb99;
+  padding: 8px 15px;
+  margin-bottom: 12px;
+}
+#ghost-nets:hover {
+  background: #0b4650;
+}
+#ghost-nets svg {
+  flex: none;
+}
+#ghost-nets span {
+  font:
+    italic bold 1.35rem/1.15 Georgia,
+    serif;
+  color: var(--paper);
+}
+#ghost-nets small {
+  display: block;
+  color: #b2f9dd;
+  font:
+    normal 0.87rem/1.4 "Trebuchet MS",
+    Arial,
+    sans-serif;
+}
+#ghost-nets span:last-child {
+  margin-left: auto;
+  color: var(--amber);
+  font-size: 1.7rem;
+}
+@media (max-width: 374px) {
+  #ghost-nets {
+    gap: 6px;
+    padding-inline: 9px;
+  }
+  #ghost-nets small {
+    font-size: 0.81rem;
+  }
+}
+@media (min-width: 760px) and (max-height: 800px) {
+  #lobby :is(#afterglow, #whalesong, #ghost-nets) {
+    padding-block: 5px;
+  }
+  #lobby .story-mark {
+    margin-top: 8px;
+  }
+  #lobby h1 {
+    margin-block: 11px;
+    font-size: clamp(3.3rem, 9.45vh, 4.9rem);
+  }
+  #lobby h3 {
+    margin-top: 10px;
+    padding-top: 10px;
+  }
+  #lobby #shore-progress {
+    margin-top: 8px;
+  }
+}
+#chart-switch,
+#ray-buddies {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+#chart-switch button,
+#ray-buddies button {
+  color: var(--ink);
+  border-color: #799d91;
+  background: transparent;
+  flex: 1;
+  padding: 7px 9px;
+  white-space: nowrap;
+}
+#chart-switch [aria-pressed="true"],
+#ray-buddies [aria-pressed="true"] {
+  background: #154854;
+  color: #fff6db;
+}
+#net-routes {
+  margin: 12px 0 8px;
+  border-top: 1px solid var(--edge);
+}
+#net-routes button {
+  width: 100%;
+  padding: 7px 4px;
+  text-align: left;
+  justify-content: flex-start;
+  gap: 9px;
+  min-height: 51px;
+  background: none;
+  border: none;
+  border-radius: 0;
+  border-bottom: 1px solid var(--edge);
+  color: var(--ink);
+}
+#net-routes [aria-pressed="true"],
+#net-routes button:enabled:hover {
+  background: #dbe6d0;
+}
+#net-routes b {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 1px solid #0d3a4b70;
+  transform: rotate(-6deg);
+  border-radius: 48% 50% 45% 15%;
+  flex: none;
+}
+#net-routes small {
+  margin-left: auto;
+  white-space: nowrap;
+  color: #285552;
+  font: 700 0.81rem var(--mono);
+}
+#net-info,
+#net-bonus {
+  line-height: 1.4;
+}
+#net-bonus {
+  font-size: 0.83rem;
+  color: #3a5655;
+}
+#ray-friends h3 {
+  margin-top: 14px;
+  font-size: 1.2rem;
+}
+#ray-buddies {
+  margin-bottom: 6px;
+  gap: 4px;
+}
+#ray-buddies button {
+  font-size: 0.82rem;
+  padding-inline: 6px;
+}
+body:has(#net-desk[open])
+  :is(#play-ui, .instruments, #touch, #notice, #relic-tag) {
+  visibility: hidden;
+}
+#net-desk {
+  padding: 0;
+  width: min(800px, calc(100vw - 24px));
+  max-width: none;
+  max-height: calc(100dvh - 22px);
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid #fff0bf;
+  border-radius: 14px;
+  box-shadow: 0 14px 68px #001127b3;
+  overscroll-behavior: contain;
+  user-select: none;
+}
+#net-desk::backdrop {
+  background: #011f32b8;
+}
+.net-head {
+  display: flex;
+  align-items: center;
+  gap: 17px;
+  border-bottom: 1px solid var(--edge);
+  padding: 13px 20px;
+}
+.net-head .over {
+  color: #845427;
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+}
+#net-title {
+  margin: 2px 0 0;
+  font:
+    italic 600 clamp(1.35rem, 3.6vw, 2.1rem) / 1.07 Georgia,
+    serif;
+}
+#net-air {
+  margin-left: auto;
+  color: #106452;
+  font: 700 0.91rem var(--mono);
+  white-space: nowrap;
+}
+#net-exit {
+  background: #0f414d;
+  color: #ffedc8;
+}
+.net-body {
+  display: grid;
+  grid-template-columns: minmax(290px, 1.6fr) minmax(213px, 1fr);
+  gap: 20px;
+  padding: 20px;
+  align-items: center;
+}
+.loom {
+  --rim: clamp(6px, 1.4vw, 16px);
+  background: radial-gradient(
+    ellipse at 50% -20%,
+    #21655f,
+    #0c3545 59%,
+    #07273b
+  );
+  border-radius: 9px;
+  padding: 14px var(--rim) 15px;
+  box-shadow:
+    inset 0 0 0 3px #d3a86c,
+    inset 0 0 0 5px #183e4a;
+}
+#net-anchors,
+#net-floats {
+  display: grid;
+  grid-template-columns: repeat(var(--ends), minmax(0, 1fr));
+  justify-items: center;
+  align-items: center;
+}
+#net-anchors {
+  position: relative;
+}
+#net-anchors:before {
+  content: "";
+  position: absolute;
+  inset: 49% 2% auto;
+  border-top: 2px solid #dbba7b;
+}
+#net-anchors span {
+  position: relative;
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  color: var(--strand);
+  background: #06263b;
+  border: 2px solid;
+  font: 700 1rem var(--mono);
+}
+#net-lines {
+  display: block;
+  width: 100%;
+  height: clamp(125px, 25dvh, 224px);
+  overflow: visible;
+  pointer-events: none;
+}
+#net-lines path {
+  stroke-width: 3;
+  stroke-linecap: round;
+  opacity: 0.84;
+  filter: drop-shadow(0 2px 1px #021523);
+}
+#net-lines path.hot {
+  stroke-width: 6;
+  opacity: 1;
+  filter: drop-shadow(0 0 5px #ffe4ac88);
+}
+#net-floats {
+  touch-action: none;
+}
+#net-floats button {
+  width: clamp(44px, 6vw, 54px);
+  height: clamp(44px, 6vw, 54px);
+  padding: 0;
+  position: relative;
+  touch-action: none;
+  background: var(--strand);
+  color: #082b39;
+  border: 2px solid #fff6d5;
+  border-radius: 40% 40% 52% 52%;
+  font: 900 1.23rem var(--mono);
+  box-shadow:
+    inset 0 -5px 0 #00243f28,
+    0 4px 0 #061a26;
+  cursor: grab;
+}
+#net-floats .straight:after {
+  content: "✓";
+  position: absolute;
+  right: -2px;
+  bottom: -3px;
+  border-radius: 50%;
+  font: 800 0.74rem/17px Arial;
+  width: 17px;
+  background: #2d6b5e;
+  color: white;
+}
+#net-floats button[aria-pressed="true"],
+#net-floats button.hinted {
+  outline: 3px solid #fff6c6;
+  outline-offset: 2px;
+  transform: translateY(-4px);
+}
+#net-counts {
+  font: 700 0.95rem/1.45 var(--mono);
+  color: #875126;
+}
+#net-rule {
+  margin: 12px 0 8px;
+  font-size: 1rem;
+  line-height: 1.4;
+}
+#net-tell {
+  color: #116452;
+  font-weight: bold;
+  min-height: 2.8em;
+  font-size: 0.92rem;
+  line-height: 1.4;
+}
+.net-actions {
+  display: flex;
+  gap: 5px;
+  margin-top: 8px;
+}
+.net-actions button {
+  flex: 1;
+  padding-inline: 6px;
+  background: transparent;
+  border-color: #7c9587;
+  color: var(--ink);
+}
+.net-actions button:enabled:hover {
+  background: #dce7cf;
+}
+#free-ray,
+#crew-pull {
+  width: 100%;
+  margin-top: 9px;
+  background: #0b554e;
+  color: white;
+}
+#free-ray {
+  color: #312009;
+  background: #ffca71;
+  border-color: #a86c29;
+}
+#net-desk.solved .loom {
+  box-shadow:
+    inset 0 0 0 3px #ffda83,
+    inset 0 -30px 90px #41caa856;
+}
+@media (max-width: 615px) {
+  .net-body {
+    grid-template-columns: 1fr;
+    padding: 12px;
+    gap: 14px;
+  }
+  #net-desk {
+    width: min(428px, calc(100vw - 14px));
+  }
+  .net-head {
+    padding: 10px 12px;
+    gap: 7px;
+  }
+  .net-head .over {
+    letter-spacing: 0.03em;
+    font-size: 0.64rem;
+  }
+  #net-air {
+    font-size: 0.78rem;
+  }
+  #net-exit {
+    padding-inline: 11px;
+  }
+  #net-rule {
+    margin: 6px 0;
+    font-size: 1rem;
+  }
+  #net-tell {
+    min-height: 1.4em;
+  }
+  .net-guide {
+    padding: 0 3px;
+  }
+  #net-lines {
+    height: clamp(106px, 21dvh, 180px);
+  }
+}
+@media (min-width: 616px) and (max-height: 500px) {
+  .net-head {
+    padding: 6px 14px;
+  }
+  .net-body {
+    padding: 10px;
+    gap: 14px;
+  }
+  .net-head h2 {
+    font-size: 1.32rem;
+  }
+  #net-lines {
+    height: clamp(88px, 25dvh, 125px);
+  }
+  #net-title {
+    font-size: 1.28rem;
+  }
+  #net-rule {
+    font-size: 0.85rem;
+    margin: 4px 0;
+  }
+  #net-tell {
+    font-size: 0.83rem;
+    min-height: 1.5em;
+  }
+  .net-actions {
+    margin-top: 4px;
+  }
+  #net-counts {
+    font-size: 0.76rem;
+  }
+  .loom {
+    padding-block: 10px;
+  }
+  #net-desk {
+    max-height: calc(100dvh - 10px);
+  }
+}

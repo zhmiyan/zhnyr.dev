@@ -68,7 +68,20 @@ export function songUI({
       );
     else announce("Course cleared.");
   }
-  const drawChart = chart(guide, route);
+  function rescue(id) {
+    const s = state();
+    if (!guide.rescue(s, id)) return;
+    dismiss();
+    hud.update(s);
+    face();
+    const a = guide.nets.pin;
+    announce(
+      a
+        ? `${a.name} · Swim into the air pocket at ${a.spring}.`
+        : "Rescue course cleared.",
+    );
+  }
+  const drawChart = chart(guide, route, rescue);
   function openChart() {
     if (state()?.phase !== "dive" || piano.open) return;
     if (map.open) {
@@ -77,6 +90,7 @@ export function songUI({
     }
     if (book.showing) book.dismiss();
     input.clear();
+    drawChart.open();
     map.showModal();
     map.querySelector(".sheets").scrollTop = 0;
     refresh(state());
@@ -232,7 +246,7 @@ export function songUI({
         dismiss();
         return;
       }
-      drawChart(s);
+      drawChart.redraw(s);
     }
   }
   return {

@@ -1,6 +1,30 @@
 # Lantern Divers · Tideglass Harbor
 
-**v1.1.0 · Homecoming** (browser release)
+**v1.3.0 · Starfall** (browser release including Ghost Nets)
+
+## Starfall · midnight skiff
+
+Choose **Starfall** on shore, or **Logbook → Play Starfall** while breathing at the mooring between requests. In a crew this is a personal game on the same boat; a new shared request ends your round. No pearls or equipment are required. Catch the next star by steering to the gold ripple. Watch where it will land, especially when the wind picks up. Beat all three tides to collect Rose, Seafoam and Iris. Pick a glow in the logbook; it changes your own lamp and the ordinary guiding lights, not the strength of the crew lantern.
+
+- Tap the water, drag, or move one lane with A/D or the arrow keys. **Pulse** (F) briefly widens your catch. Chains earn bonus points. **P** pauses or resumes. Escape pauses a run; Escape again or **Back to dive** leaves. Losing focus pauses the skiff.
+- Choose **Calm pace** before you cast off for slower stars and a wider catch. The same colors are available. Local bests, colors and pace stay under `lantern-divers/starfall-v1`. Your journal and crew rewards are separate.
+- `npm run test:stars` plays through using visible landing marks. It covers keyboard, pointer, portrait-to-landscape touch, replay, save restoration, and an ordinary bell request.
+
+
+- `npm run test:helm` checks the Map shortcut down to 320 px wide, and that a quick pulse followed immediately by an interaction sends both actions without doubling a pickup.
+
+## Ghost Nets · the kite ray nursery
+
+Pick **Ghost Nets** on shore or **Map → Ghost Nets** on a solo or crew dive between requests. Three pups are stuck in drifting fishing lines. Pick any spring, tap the compass (R) to face the next turn and swim into the bubbles. The air pocket refills your supply while you work.
+
+- **Rescue** (E) opens a real rope puzzle. Swap two bottom floats by tapping, dragging or pressing their left-to-right position keys (1–6). The top row stays fixed. Free the ray once every strand runs straight. Hint shows a helpful pair. Undo and Reset are free; backing out keeps your arrangement for this dive.
+- A crewmate can **Pulse** within 4 m of the spring. While that beacon shines, **Use crew pull** swaps a helpful pair for you once per board. It counts as one move. The last swap is yours. Each diver keeps an individual rescue book; helping does not award someone else’s rescue.
+- Each new rescue brings that pup alongside. Switch companions or choose Off on the rescue map. Revisit a cleared net to practise. Match par at all three to unlock golden wing tips. Rescues, best scores and companions stay in this browser under `lantern-divers/ghost-nets-v1`, separate from banked pearls and journal progress.
+- `npm run test:nets` runs all three sites, rope controls, reload and the handoff to Whalesong. `npm run test:nets-crew` uses independent browser profiles, real beacons and touch emulation in both orientations.
+
+**Air detour:** tap the air gauge or press **H** while submerged. The compass points to a refill; tap again to cancel. Reaching air returns you to your original destination without discarding a request or a personal pin. Below 25% the emergency bearing takes priority and cannot be dismissed.
+
+## The first chapter
 
 First dive: choose **Dive solo**, take Mina’s request with **E** and face the compass with **R**. Swim with **W** until you can recover the bell. Face the compass again, then take the bell to the golden ring. On a phone, tap the compass and push the swim stick forward. The little trail of lights marks one clear leg of the course at a time. Turn it off in Logbook. At the pier, each returned keepsake lights another lantern. A wildlife pin can be cleared under Field guide.
 
@@ -24,7 +48,7 @@ Choose **Afterglow** on shore to take the first assignment. In any ordinary solo
 
 - **Snap** (`E` or left click while steering) takes the photo. Zoom (`Z`) changes the actual lens. Read the live distance beside the stars. You slow down on a direct approach to a tracked animal, and a new assignment starts at 1×. A visible subject within 7 m earns a star. Center it at a good size for two. For three, use **Pulse** (`F`) in clear water within 6 m and catch its glowing pose before the beacon fades. A crewmate can light the scene for you. The shutter and album are yours alone.
 - Three different portraits reveal a fourth subject. Photograph all four to unlock the **aurora wake**. Stow the camera and swim to see it. You can switch it off in the album. Low air or recall puts the camera away. The dive continues while you read.
-- The album keeps the best rating per subject (a tie replaces the photo) and one rolling postcard for other shots, including crew pictures or a lower-rated retake. **Download** prints the actual shot without the HUD. The camera only reads game pixels. Nothing is uploaded. Photos and the wake live in this browser, separately from server journals. If storage is unavailable, download your pictures before leaving the tab.
+- The album keeps the best rating per subject and one rolling postcard. **Protect** keeps a portrait when another shot ties its rating; the retake becomes the postcard. A higher score replaces even a protected portrait. Unprotected ties still replace the original. Choose **Download postcard** for a framed print or **Original JPEG** for the exact saved image without re-encoding. The camera only reads game pixels. Nothing is uploaded. Photos and the wake live in this browser, separately from server journals. If storage is unavailable, download your pictures before leaving the tab.
 
 ## Whalesong · an optional voyage
 
@@ -70,6 +94,7 @@ Focused browser checks against a running game:
 
 - `shared/afterglow.js` defines subjects, beacon range, composition and bounded photo storage. `client/viewfinder.js` copies a rendered frame on demand. `client/album.js` handles the prints. `client/flashfin.js` and `client/nightreef.js` build the animals and their gardens.
 
+- `shared/starfall.js` owns the star shower and unlocks. `client/star-ui.js` handles controls, `client/skiff.js` the 3D pilot and the night sky shared with the ferry. `shared/nets.js` owns the tangled permutations, buddy help and rescue records; `client/net-ui.js` and `client/kites.js` are the rope board and the kite rays.
 - `shared/notebook.js` refreshes browser notes and rewards when joining a boat. Idle tabs also follow changes on shore. A private tab can play without storage, but its in-memory discoveries cannot travel to another tab.
 - `content/soundings.js` defines the sites, motifs and coat colors. `shared/whalesong.js` handles recordings and verse checkpoints. `client/chart.js` draws the map, `song-ui.js` runs playback and input, and `sanctuary.js` renders the instruments and moonwhales.
 

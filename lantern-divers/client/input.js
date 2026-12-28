@@ -153,9 +153,17 @@ export function controls(stage, stick, rise, sink, { active, act }) {
       }
     } else if (
       !e.repeat &&
-      ["KeyE", "KeyF", "KeyR", "KeyJ", "KeyM", "KeyV", "KeyB", "KeyZ"].includes(
-        e.code,
-      )
+      [
+        "KeyE",
+        "KeyF",
+        "KeyR",
+        "KeyJ",
+        "KeyM",
+        "KeyH",
+        "KeyV",
+        "KeyB",
+        "KeyZ",
+      ].includes(e.code)
     ) {
       e.preventDefault();
       act(
@@ -164,6 +172,7 @@ export function controls(stage, stick, rise, sink, { active, act }) {
           KeyF: "ping",
           KeyR: "face",
           KeyJ: "logbook",
+          KeyH: "air",
           KeyM: "map",
           KeyV: "camera",
           KeyB: "album",

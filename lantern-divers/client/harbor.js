@@ -174,11 +174,12 @@ function ferryboat(map) {
 // Single full-screen dusk pass, rendered only during the optional closing scene.
 // Keep the moon circular on both orientations. The water reflects the sky
 // and the warm line of cabin windows; no camera feed or offscreen passes.
-function horizon(scene) {
+export function horizon(scene) {
   const uniforms = {
     seconds: { value: 0 },
     aspect: { value: 1 },
     boat: { value: 0 },
+    tint: { value: new T.Vector3(1, 1, 1) },
   };
   const sky = new T.Mesh(
     new T.PlaneGeometry(2, 2),
@@ -187,7 +188,7 @@ function horizon(scene) {
       depthWrite: false,
       depthTest: false,
       vertexShader: `varying vec2 st;void main(){st=uv;gl_Position=vec4(position.xy,0.999,1.);}`,
-      fragmentShader: `varying vec2 st;uniform float aspect,seconds,boat;
+      fragmentShader: `varying vec2 st;uniform float aspect,seconds,boat;uniform vec3 tint;
  float hash(vec2 v){return fract(sin(dot(v,vec2(71.151,23.731)))*41347.12);}
  void main(){
   float x=(st.x-.5)*aspect, y=st.y-.58;
@@ -213,7 +214,7 @@ function horizon(scene) {
    c+=(.19+glint)*(cool*vec3(.85,.76,.72)+warm*gold*.91);
    c+=vec3(.17,.32,.36)*glint;
   }
-  gl_FragColor=vec4(c,1.);
+  gl_FragColor=vec4(c*tint,1.);
  }`,
     }),
   );
@@ -371,7 +372,14 @@ export function harbor(scene, d) {
     }
     const tar = bearing,
       boat = guide.ferry;
-    if (!tar.air && !s.quest && !boat.active && !guide.song.pin && !guide.lead)
+    if (
+      !tar.air &&
+      !s.quest &&
+      !boat.active &&
+      !guide.nets.pin &&
+      !guide.song.pin &&
+      !guide.lead
+    )
       return;
     start.copy(local);
     direction.fromArray(tar.at).sub(start);
@@ -382,7 +390,11 @@ export function harbor(scene, d) {
     beads.material.color.set(
       tar.air
         ? "#70fff4"
-        : boat.current?.color || guide.song.pin?.color || "#ffde80",
+        : boat.current?.color ||
+            (!s.quest && guide.nets.pin?.color) ||
+            (!s.quest && guide.song.pin?.color) ||
+            guide.sky.tint ||
+            "#ffde80",
     );
     const span = Math.min(10, gap - 0.88),
       count = Math.min(16, Math.ceil(span / 0.56));

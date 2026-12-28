@@ -117,11 +117,13 @@ export function makeHud(guide) {
         lightable = ferry && boat.inRange(me.pos),
         charged = ferry && boat.until > s.now,
         remaining = charged ? Math.ceil((boat.until - s.now) / 1000) : 0;
+      const net = !s.quest && !guide.run && !ferry && guide.nets.pin;
       const song = guide.song,
         site = song.near(me.pos),
         recording = site && !song.records.has(site.id) && !guide.run,
         following = song.pin && !s.quest && !guide.run,
-        canSing = !guide.run && !ferry && !guide.photo && song.canPlay(s);
+        canSing =
+          !guide.run && !ferry && !guide.photo && !net && song.canPlay(s);
       const near = within(d, me.pos),
         run = guide.run,
         air = airSource(d, me.pos);
@@ -154,7 +156,12 @@ export function makeHud(guide) {
               )
             : !!recording || (!!near && !guide.found.has(near.id)),
       );
-      $("face").dataset.danger = String(!!tar.air);
+      $("face").dataset.danger = String(!!tar.urgent);
+      $("air-route").setAttribute("aria-pressed", String(!!tar.air));
+      $("air-route").setAttribute(
+        "aria-label",
+        `Air ${me.air}%, depth ${(-me.pos[1]).toFixed(1)} m. ${tar.urgent ? "Low air" : tar.air ? "Cancel detour" : air ? "Breathing" : "Find air"}`,
+      );
       $("face").dataset.charged = String(charged);
       const dx = tar.at[0] - me.pos[0],
         dz = tar.at[2] - me.pos[2];
@@ -163,24 +170,28 @@ export function makeHud(guide) {
       text(
         "mission",
         tar.air
-          ? "LOW AIR · SWIM TO REFILL"
-          : ferry
-            ? `FERRY ${boat.step}/3 · ${lamp ? (charged ? `SWIM IN · ${remaining}s` : lightable ? "PULSE NOW" : "PULSE AT 6 m") : "RING THE BELL"}`
-            : guide.photo && !q
-              ? `AFTERGLOW · ${tar.via ? guide.photo.name : "NIGHT DIVE"}`
-              : following
-                ? `Whalesong ${song.records.size}/${song.sites.length} · ${tar.via ? song.pin.name : canSing ? "Answer" : recording ? "Record" : song.pin === song.well ? "Surface" : "Pulse at 3 m"}`
-                : run
-                  ? "STARWAKE"
-                  : q
-                    ? s.carrier === s.you
-                      ? `Carrying ${q.item}`
-                      : q.name
-                    : guide.lead
-                      ? fieldHint(tar)
-                      : s.chapterDone && !next
-                        ? "Harbor restored"
-                        : next?.name || d.title,
+          ? tar.urgent
+            ? "LOW AIR · SWIM TO REFILL"
+            : "AIR DETOUR · TAP AIR TO CANCEL"
+          : net
+            ? `RESCUE · ${net.name} · ${guide.nets.freed.size}/3`
+            : ferry
+              ? `FERRY ${boat.step}/3 · ${lamp ? (charged ? `SWIM IN · ${remaining}s` : lightable ? "PULSE NOW" : "PULSE AT 6 m") : "RING THE BELL"}`
+              : guide.photo && !q
+                ? `AFTERGLOW · ${tar.via ? guide.photo.name : "NIGHT DIVE"}`
+                : following
+                  ? `Whalesong ${song.records.size}/${song.sites.length} · ${tar.via ? song.pin.name : canSing ? "Answer" : recording ? "Record" : song.pin === song.well ? "Surface" : "Pulse at 3 m"}`
+                  : run
+                    ? "STARWAKE"
+                    : q
+                      ? s.carrier === s.you
+                        ? `Carrying ${q.item}`
+                        : q.name
+                      : guide.lead
+                        ? fieldHint(tar)
+                        : s.chapterDone && !next
+                          ? "Harbor restored"
+                          : next?.name || d.title,
       );
       text(
         "atlas-count",
@@ -302,28 +313,38 @@ export function makeHud(guide) {
           : `${tar.label} · ${gap.toFixed(0)} m${Math.abs(dy) > 1.25 ? ` · ${dy > 0 ? "↑" : "↓"} ${Math.abs(dy).toFixed(0)} m` : ""}`,
       );
       const assist = tar.air
-        ? "Find air"
-        : ferry
-          ? lamp
-            ? charged
-              ? "Swim through the halo"
-              : lightable
-                ? "Pulse, then swim through"
-                : "Follow the lights"
-            : "Return to the pier"
-          : !guide.photo &&
-              !run &&
-              !guide.lead &&
-              !following &&
-              q &&
-              s.carrier === null &&
-              gap > REACH
-            ? tar.via
-              ? "Turn here, then aim again"
-              : coarse.matches
-                ? "Tap to aim · push the stick up"
-                : "R to aim · hold W to swim"
-            : "";
+        ? tar.label === "Surface"
+          ? coarse.matches
+            ? "Hold Up to breathe"
+            : "Hold Space to breathe"
+          : "Swim into the bubbles"
+        : net
+          ? guide.nets.reachable(s)
+            ? "Air pocket · safe to untangle"
+            : tar.via
+              ? "At the turn, aim again"
+              : "Swim into the bubbles"
+          : ferry
+            ? lamp
+              ? charged
+                ? "Swim through the halo"
+                : lightable
+                  ? "Pulse, then swim through"
+                  : "Follow the lights"
+              : "Return to the pier"
+            : !guide.photo &&
+                !run &&
+                !guide.lead &&
+                !following &&
+                q &&
+                s.carrier === null &&
+                gap > REACH
+              ? tar.via
+                ? "Turn here, then aim again"
+                : coarse.matches
+                  ? "Tap to aim · push the stick up"
+                  : "R to aim · hold W to swim"
+              : "";
       text("steer-tip", assist);
       show("steer-tip", !!assist);
       text(
@@ -385,6 +406,16 @@ export function makeHud(guide) {
         actionable = false;
         description = `Photograph ${guide.photo.name}. Aim from 3–6 m and pulse for a special pose. Stow the camera to return to requests.`;
       }
+      if (net) {
+        actionable = guide.nets.reachable(s);
+        call = guide.nets.freed.has(net.id)
+          ? "Practice net"
+          : `Rescue ${net.name}`;
+        text("issuer", "GHOST NETS / NURSERY");
+        text("quest-title", net.name + " · " + net.spring);
+        description =
+          "Swim into the air pocket to straighten the crossed lines. A crewmate’s pulse nearby can lend a hand. Change course in Map.";
+      }
       if (canSing) {
         call = song.wins ? "Play encore" : "Answer song";
         actionable = true;
@@ -394,6 +425,7 @@ export function makeHud(guide) {
         !run &&
         !guide.lead &&
         !following &&
+        !net &&
         !guide.photo &&
         !q &&
         !ferry;
@@ -420,17 +452,19 @@ export function makeHud(guide) {
         call = "Start Starwake";
         actionable = true;
       }
-      $("interact").dataset.action = ferry
-        ? "arrive"
-        : launch
-          ? "crossing"
-          : canSing
-            ? "sing"
-            : start
-              ? "trial"
-              : workshop
-                ? "workshop"
-                : "interact";
+      $("interact").dataset.action = net
+        ? "net"
+        : ferry
+          ? "arrive"
+          : launch
+            ? "crossing"
+            : canSing
+              ? "sing"
+              : start
+                ? "trial"
+                : workshop
+                  ? "workshop"
+                  : "interact";
       show("interact", actionable);
       text("objective", description);
       text("interact", call);
