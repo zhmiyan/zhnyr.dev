@@ -74,7 +74,7 @@ export function scoutbook({ h, state, act, send }) {
       ),
       link(live ? 'Resume' : 'Roam', 'roam', 'pet'),
     ),
-    link('Snailhaven · family cottages', 'haven', 'home'),
+    line(link('Snailhaven', 'haven', 'home'), link('Race a snail', 'derby', 'cup')),
     note(
       'Steer with the stick or WASD. Tap the ground to walk. Map shows every hiding spot. Press E or tap Whistle, then head for the gold flag. Bring all three home before leaving the search.',
     ),

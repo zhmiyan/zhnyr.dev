@@ -88,6 +88,7 @@ export function crew({ state: s, h, act, send, draft }) {
       act(s.visiting[s.seat] ? 'Go home' : 'Cross bridge', 'cross'),
       link('Shared ruins', 'ruin', 'ruin'),
     ),
+    link(s.race && !s.race.prize ? 'Open Pocket Derby' : 'Challenge a neighbor', 'derby', 'cup'),
     link(
       s.visiting[s.seat] ? 'Neighbor’s Snailhaven' : 'Snailhaven · visit & give',
       'haven',

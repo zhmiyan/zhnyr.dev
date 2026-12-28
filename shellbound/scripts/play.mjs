@@ -1,3 +1,4 @@
+import { derbyCheck } from './derby.mjs';
 import { havenCheck } from './haven.mjs';
 import { fireside } from './fireside.mjs';
 import { scouts, scoutTouch, allFamilies } from './scouts.mjs';
@@ -32,7 +33,9 @@ async function open(width, height, touch = false) {
     deviceScaleFactor: Number(process.env.QA_DPR || 1),
     hasTouch: touch,
     isMobile: touch,
-    reducedMotion: process.env.CHECK === 'motion' ? 'no-preference' : 'reduce',
+    reducedMotion: ['motion', 'derby-motion'].includes(process.env.CHECK)
+      ? 'no-preference'
+      : 'reduce',
   });
   p.on('pageerror', (e) => errors.push(e.message));
   p.on('console', (m) => {
@@ -117,6 +120,8 @@ try {
   if (mode === 'all' || mode === 'crew') await crew();
   if (mode === 'all' || mode === 'festival') await festival();
   if (mode === 'all' || mode === 'relay') await relay();
+  if (['derby', 'derby-pair', 'derby-tour', 'derby-motion'].includes(mode))
+    await derbyCheck({ open, ready, shot, panel, close, page, fit, fieldFit }, mode);
   for (const id of ['haven', 'haven-pair', 'dew'])
     if (mode === id) await havenCheck({ open, ready, shot, panel, close, fit, fieldFit, page }, id);
   if (mode === 'motion') await motion();
@@ -152,6 +157,10 @@ try {
       'scout',
       'scout-pair',
       'families',
+      'derby',
+      'derby-pair',
+      'derby-tour',
+      'derby-motion',
       'haven',
       'haven-pair',
       'dew',

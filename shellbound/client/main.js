@@ -17,7 +17,10 @@ import { roam, scoutbook } from './scoutbook.js';
 import { scouting } from './scouting.js';
 import { haven } from './haven.js';
 import { dew } from './dew.js';
+import { derby, cups, derbyKey } from './derby.js';
 const pages = {
+  derby,
+  cups,
   haven,
   dew,
   roam,
@@ -49,6 +52,8 @@ const pages = {
   menu,
 };
 const titles = {
+  derby: 'Pocket Derby',
+  cups: 'Trophy tent',
   haven: 'Snailhaven',
   dew: 'Dewpaths',
   roam: 'Little wanderers',
@@ -247,6 +252,7 @@ function paint() {
     'ping',
     h.rescues.some((k) => !h.haven[k]?.roof),
   );
+  $('#derby').classList.toggle('ping', !!state.race && !state.race.prize);
   $('#roam').classList.toggle('ping', !!state.roam && !state.roam.end);
   const ongoing = state.walk && !state.walk.end;
   $('#camp').classList.toggle('ping', !!state.oven && !state.oven.end);
@@ -307,7 +313,13 @@ function update(next) {
   paint();
   renderPage();
   notify(withdrawn ? 'The trade was withdrawn.' : next.notice);
-  if (current === 'oven' && boardChanged('oven', prior?.oven, next.oven))
+  if (
+    current === 'derby' &&
+    next.race?.mine?.plan &&
+    prior?.race?.mine?.plan !== next.race.mine.plan
+  )
+    chime(next.race.prize ? [660, 990] : [550]);
+  else if (current === 'oven' && boardChanged('oven', prior?.oven, next.oven))
     chime(next.oven.end === 'won' ? [784, 1047] : [523]);
   else if (current === 'walk' && boardChanged('walk', prior?.walk, next.walk))
     chime(next.walk.end ? [523, 784, 1047] : [440 + next.walk.path.length * 14]);
@@ -408,6 +420,7 @@ setInterval(() => {
     renderPage();
   }
 }, 140);
+$('#derby').prepend(icon('cup'));
 $('#haven').prepend(icon('home'));
 $('#roam').prepend(icon('roam'));
 $('#camp').prepend(icon('camp'));
@@ -440,6 +453,7 @@ document.addEventListener('click', (e) => {
   if (id && state) show(id);
 });
 document.addEventListener('keydown', (e) => {
+  if (current === 'derby') derbyKey(e, body);
   if (current === 'walk') walkKey(e, state.walk, body);
   if (state && !dialog.open && e.key === 'Escape') {
     e.preventDefault();
