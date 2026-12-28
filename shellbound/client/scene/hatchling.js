@@ -1,9 +1,9 @@
-import { babies } from '../../content/scouts.js';
+import { racers } from '../../content/derby.js';
 const ink = 0x3b2631,
   mint = 0x93e2b3,
   cream = 0xffefbb;
 export function hatchling(parent, part, id) {
-  const { shell } = babies[id];
+  const { shell } = racers[id];
   const little = part(parent, 'scoutbook', ({ orb, rod }) => {
     orb(cream, 0, 0.106, 0, 0.537, 0.121, 0.242);
     orb(mint, 0, 0.178, 0, 0.53, 0.133, 0.259);

@@ -9,6 +9,7 @@ import {
   Vector2,
   MathUtils,
 } from 'three';
+import { speedway } from './speedway.js';
 import { planter } from './planter.js';
 import { habitat } from './habitat.js';
 import { campfire } from './campfire.js';
@@ -99,7 +100,16 @@ export function mount(world, open) {
     const camp = lens?.dataset.lens === 'camp';
     const roam = lens?.dataset.lens === 'roam';
     const garden = lens?.dataset.lens === 'haven';
-    const next = garden ? 'haven' : roam ? 'roam' : camp ? 'camp' : walk?.id;
+    const race = lens?.sprint;
+    const next = race
+      ? `derby:${race.id}`
+      : garden
+        ? 'haven'
+        : roam
+          ? 'roam'
+          : camp
+            ? 'camp'
+            : walk?.id;
     if (next !== fieldId) {
       field?.dispose();
       field = null;
@@ -108,12 +118,15 @@ export function mount(world, open) {
       delete canvas.dataset.camp;
       delete canvas.dataset.roam;
       delete canvas.dataset.haven;
-      if (garden) field = planter(kit.part);
+      delete canvas.dataset.derby;
+      delete canvas.dataset.sprint;
+      if (race) field = speedway(kit.part, race.course);
+      else if (garden) field = planter(kit.part);
       else if (roam) field = habitat(kit.part, current.roam.place);
       else if (camp) field = campfire(kit.part);
       else if (walk) field = clearing(kit.part, walk);
     }
-    field?.sync?.(garden ? lens.garden : camp ? current : walk);
+    field?.sync?.(race ?? (garden ? lens.garden : camp ? current : walk));
     if (node) lensObserver.observe(node);
   }
   const observer = new ResizeObserver(resize);
@@ -142,6 +155,7 @@ export function mount(world, open) {
       h.flowers ?? Object.keys(h.press),
       h.pet,
       h.rider,
+      h.derby?.flag ?? h.pennant,
       wearsCharm(h),
       h.beds.map((b) => b && [b.id, b.ready <= now]),
     ];
@@ -189,7 +203,7 @@ export function mount(world, open) {
     if (!dirty && reading && !lens && Date.now() + offset < at) return;
     if (!dirty && lens && !drag && elapsed < 46) return;
     if (
-      (!reading || roaming || fieldId === 'haven') &&
+      (!reading || roaming || fieldId === 'haven' || lens?.sprint) &&
       !still &&
       elapsed > 57 &&
       !document.hidden &&
@@ -221,7 +235,11 @@ export function mount(world, open) {
         still ? 1 : dt,
       );
       renderer.render(field.scene, field.camera);
-      if (roaming) {
+      if (lens.sprint) {
+        const { leg, progress } = field.scene.userData;
+        if (canvas.dataset.derby !== leg) canvas.dataset.derby = leg;
+        if (canvas.dataset.sprint !== progress) canvas.dataset.sprint = progress;
+      } else if (roaming) {
         canvas.dataset.roam = lens.survey.w.place;
       } else if (fieldId === 'haven') {
         const key = field.scene.userData.summary;
@@ -289,6 +307,8 @@ export function mount(world, open) {
     });
     renderer.render(scene, camera);
     if (canvas.dataset.scene !== place) canvas.dataset.scene = place;
+    const pennant = current.home.derby.flag ?? 'none';
+    if (canvas.dataset.pennant !== pennant) canvas.dataset.pennant = pennant;
     if (still) canvas.dataset.frames = ++paints;
     else if (++paints === 3) canvas.dataset.motion = 'running';
     if (!canvas.dataset.paint) canvas.dataset.paint = 'ready';

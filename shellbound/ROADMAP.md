@@ -54,8 +54,8 @@ Read this and [README](README.md) first. Keep this as the **one** progress file.
 
 ## Pocket Derby · 1.7.0
 - [x] S29 · `1827fde` Journal v8 adds personal Derby records and a selected flag. Verified v7 Rosewater migration, six beatable pace plans, stamina, drafting, sealed turns, atomic dual rewards and replacement behavior.
-- [x] S30 · In illustrated mode rescued Purl and earned six golds, restored a Cove flag and Victory lap, reviewed splits and challenged a best plan. Two profiles saw the same 34–33 result and both restored their records after a second challenge was interrupted.
-- [ ] S31 · 3D racetrack, rolling scenery, trophy flags and responsive race controls.
+- [x] S30 · `55e2efa` In illustrated mode rescued Purl and earned six golds, restored a Cove flag and Victory lap, reviewed splits and challenged a best plan. Two profiles saw the same 34–33 result and both restored their records after a second challenge was interrupted.
+- [x] S31 · Rendered a complete 3D solo run in reduced motion, checked a separate normal-motion sprint and tested camera bounds, review, disposal, six pennant styles and both owner and guest decks. Checked touch targets at nine viewport sizes.
 - [ ] S32 · Clean build, save integrity, quiet release, public solo, pair, trade and shelf checks.
 
 ## Decisions

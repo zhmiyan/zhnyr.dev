@@ -1,4 +1,5 @@
 import { charm } from './charm.js';
+import { pennant } from './pennant.js';
 import { passenger } from './hatchling.js';
 import { garland } from './blossoms.js';
 import { Group } from 'three';
@@ -101,6 +102,7 @@ export function village(parent, part, h, other, x, now) {
   });
   const butterfly = garland(deck, part, h);
   const rider = passenger(deck, part, h.rider);
+  const wave = pennant(deck, part, h.derby?.flag ?? h.pennant);
   cottage(deck, part);
   garden(deck, part, h, now);
   let wheel;
@@ -127,6 +129,7 @@ export function village(parent, part, h, other, x, now) {
     }
     butterfly?.(time);
     rider?.(time);
+    wave?.(time);
     if (wheel) wheel.rotation.z = time * 0.72;
   };
 }
