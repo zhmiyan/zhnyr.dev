@@ -217,6 +217,7 @@ function advance(s, actors, inputs, dt) {
         catchBand(dist(m.was, source), dist(a.p, source), prev, r.r, m.fast)
       ) {
         a.note = true;
+        if (a.p.stats.fox) a.p.haste = Math.max(a.p.haste, a.p.stats.fox);
         if (a.p.stats.milk) a.p.guard = Math.max(a.p.guard, a.p.stats.milk);
         r.spent = true;
         s.caught++;
@@ -237,6 +238,7 @@ function advance(s, actors, inputs, dt) {
   for (const a of live) swat(s, !!inputs[a.slot]?.swing, dt, a.p);
   if (curtainDown(s, actors)) return;
   moths(s, dt, bodies);
+  if (curtainDown(s, actors)) return;
   if (night.fragile)
     for (const a of live)
       if (a.note && a.p.hitAt === s.clock) {

@@ -46,6 +46,14 @@ export const classes = {
     costume: "star",
     stats: { maxHp: 3, speed: 5.1, reach: 1.85 },
   },
+  vesper: {
+    name: "Vesper · Duelist",
+    skill: "riposte",
+    costume: "plume",
+    hint: "Fast fork · 4 hearts",
+    color: 0xff8aab,
+    stats: { reach: 1.88, recovery: 0.34 },
+  },
   rook: {
     name: "Rook · Tinker",
     hint: "Heavy boots · 5 hearts",
@@ -191,6 +199,34 @@ export const upgrades = {
       p.stats.speed *= 1.1;
       p.stats.recovery *= 0.85;
     },
+  },
+  fox: {
+    title: "Fox mask",
+    price: 3,
+    shelf: "masks",
+    detail: "Sprint for 1.5s on catching a note.",
+    apply: (p) => (p.stats.fox = 1.5),
+  },
+  owl: {
+    title: "Owl mask",
+    price: 4,
+    shelf: "masks",
+    detail: "Your kills cut 2s off your skill cooldown.",
+    apply: (p) => (p.stats.owl = 2),
+  },
+  hare: {
+    title: "Hare mask",
+    price: 3,
+    shelf: "masks",
+    detail: "Save a chain from one hit per keeper per stop.",
+    apply: (p) => (p.hare = true),
+  },
+  tiger: {
+    title: "Tiger mask",
+    price: 4,
+    shelf: "masks",
+    detail: "Swing hits twice against full-health moths.",
+    apply: (p) => (p.stats.tiger = true),
   },
   brake: {
     shelf: "relics",

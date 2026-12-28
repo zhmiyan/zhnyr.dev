@@ -137,7 +137,10 @@ async function checkKitSelection(p) {
       const box = range.getClientRects()[0];
       return { x: box.left + 3, y: box.top + box.height / 2 };
     });
-  assert.equal(await p.locator("#shelves button").count(), 4);
+  assert.equal(await p.locator("#shelves button").count(), 5);
+  await p.locator("#shelf-masks").click();
+  assert.ok(await p.locator("#fox").isVisible());
+  assert.ok(await p.locator("#tiger").isVisible());
   await p.locator("#shelf-relics").click();
   assert.ok(await p.locator("#pennant").isVisible());
   assert.ok(await p.locator("#brake").isVisible());

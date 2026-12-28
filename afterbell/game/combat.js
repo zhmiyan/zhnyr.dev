@@ -6,8 +6,27 @@ import { species } from "./bestiary.js";
 
 // Waiting in a corner for moths must not beat delivering notes.
 export const killCap = 6;
-export function hurt(s, p) {
+export function hurt(s, p, foe) {
   if (p.hp <= 0 || p.guard > 0 || p.dash > 0) return;
+  if (foe && p.riposte > 0) {
+    p.riposte = 0;
+    p.guard = 0.7;
+    p.counterAt = s.clock;
+    // Each blow obeys the normal KO and mask gates, even on a multi-hit counter.
+    hit(s, foe, p);
+    hit(s, foe, p);
+    s.effects.push({
+      id: ++s.serial,
+      x: p.x,
+      z: p.z,
+      life: 0.45,
+      duration: 0.45,
+      radius: 2.1,
+      color: 0xffabc8,
+    });
+    s.events.push("counter");
+    return;
+  }
   p.hp--;
   if (p.hp === 0 && p.spare) {
     p.hp = 1;
@@ -18,7 +37,11 @@ export function hurt(s, p) {
   p.hitAt = s.clock;
   loseEscort(s, s.crew ? s.crew.find((a) => a.p === p)?.slot : 0);
   s.hits++;
-  breakChain(s);
+  if (p.hare && s.chain > 0) {
+    p.hare = false;
+    p.savedChainAt = s.clock;
+    s.events.push("hare");
+  } else breakChain(s);
   p.guard = p.stats.guard;
   s.events.push("hurt");
 }
@@ -47,6 +70,7 @@ export function hit(s, e, p) {
       award(s, guardianBonus, false);
     }
     s.swats++;
+    if (p.stats?.owl) p.skillCool = Math.max(0, p.skillCool - p.stats.owl);
     if (s.legKills < killCap) {
       s.legKills++;
       award(s, 50 * species[e.kind].fares);
@@ -82,7 +106,9 @@ export function swat(s, pressed, dt, p = s.p) {
         d = Math.hypot(x, z),
         reach = p.stats.reach;
       if (d > reach || (d > 0.6 && (x * p.sx + z * p.sz) / d < -0.12)) continue;
+      const opening = p.stats.tiger && e.hp === (e.maxHp ?? species[e.kind].hp);
       hit(s, e, p);
+      if (opening) hit(s, e, p);
     }
     s.enemies = s.enemies.filter((e) => e.hp > 0);
   }

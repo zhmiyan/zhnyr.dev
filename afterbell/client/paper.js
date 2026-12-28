@@ -240,13 +240,20 @@ export function paperStage(host) {
       );
       text(a.p.x, a.p.z + 0.14, a.note ? "♫" : String(a.slot), "#183740", 0.44);
     }
+    if (s.p.riposte > 0) oval(s.p.x, s.p.z, 0.95, "#ff91c9", true);
     if (s.p.guard > 0 || s.p.haste > 0)
       oval(s.p.x, s.p.z, 0.7, "#fff1ba", true);
     oval(s.p.x, s.p.z, 0.48, hex(classes[s.p.role].color));
     text(
       s.p.x,
       s.p.z + 0.19,
-      s.p.role === "lumi" ? "✦" : s.p.role === "rook" ? "⚙" : "▲",
+      s.p.role === "lumi"
+        ? "✦"
+        : s.p.role === "rook"
+          ? "⚙"
+          : s.p.role === "vesper"
+            ? "◆"
+            : "▲",
       "#173e49",
       0.6,
     );

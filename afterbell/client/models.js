@@ -140,7 +140,15 @@ export function makeKeeper() {
   tail.rotation.x = -0.47;
   const note = p("gem", C.gold, -0.55, 1.18, 0.08, 0.29, 0.44, 0.29, true);
   const hats = {};
-  for (const id of ["scarf", "helm", "medic", "moon", "star", "wrench"]) {
+  for (const id of [
+    "scarf",
+    "helm",
+    "medic",
+    "moon",
+    "star",
+    "wrench",
+    "plume",
+  ]) {
     const accessory = new T.Group();
     body.add(accessory);
     accessory.visible = false;
@@ -219,6 +227,34 @@ export function makeKeeper() {
       0.16,
     ).rotation.z = -0.61;
   }
+  const plume = hats.plume;
+  part(plume, "drum", 0x4f2038, 0, 1.47, -0.02, 1.1, 0.1, 0.92);
+  part(plume, "drum", 0x87274b, 0, 1.59, -0.04, 0.76, 0.22, 0.72);
+  part(plume, "drum", C.gold, 0, 1.53, -0.04, 0.78, 0.055, 0.72, true);
+  part(
+    plume,
+    "gem",
+    C.cream,
+    0.38,
+    1.84,
+    -0.07,
+    0.2,
+    0.84,
+    0.22,
+    true,
+  ).rotation.z = -0.61;
+  part(
+    plume,
+    "gem",
+    0xff7d9c,
+    0.48,
+    1.73,
+    -0.08,
+    0.2,
+    0.64,
+    0.22,
+    true,
+  ).rotation.z = -1.02;
   let current;
   function dress(uniform) {
     if (current === uniform) return;

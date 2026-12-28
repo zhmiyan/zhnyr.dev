@@ -8,6 +8,7 @@ export function mountShelves(holder, offers) {
     tools: "Tools",
     kit: "Field kit",
     relics: "Relics",
+    masks: "Masks",
   };
   const groups = new Map();
   for (const [key, item] of Object.entries(upgrades)) {

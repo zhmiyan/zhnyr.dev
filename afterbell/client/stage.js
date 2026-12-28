@@ -187,9 +187,14 @@ export function makeStage(host) {
       ring.material = mat(b.hp > 0 ? classes[b.role].color : C.coral, true);
     }
     foot.position.set(p.x, 0.03, p.z);
-    mark.material = mat(p.guard > 0 ? C.cream : classes[p.role].color, true);
+    mark.material = mat(
+      p.riposte > 0 ? 0xff91c9 : p.guard > 0 ? C.cream : classes[p.role].color,
+      true,
+    );
     mark.position.set(p.x, 0.054, p.z);
-    mark.scale.setScalar(p.dash || p.guard || p.haste ? 1.3 : 1);
+    mark.scale.setScalar(
+      p.riposte > 0 ? 1.65 : p.dash || p.guard || p.haste ? 1.3 : 1,
+    );
     slash.visible = p.swing > 0.025 && p.swing < 0.252;
     slash.position.set(p.x, 0.43, p.z);
     slash.rotation.set(

@@ -437,7 +437,9 @@ function sheet(m) {
             .map(
               (id) =>
                 upgrades[id].title +
-                (id === "nine" && !s.p.spare ? " (spent)" : ""),
+                ((id === "nine" && !s.p.spare) || (id === "hare" && !s.p.hare)
+                  ? " (spent)"
+                  : ""),
             )
             .join(" · "),
       );
@@ -690,10 +692,19 @@ function paint() {
   show("skill", s.phase === "play");
   $("skill").disabled = !s.p.hp || left > 0;
   $("skill").title = skill.detail;
+  $("skill").classList.toggle("parry", s.p.riposte > 0);
   set("skill-name", skill.name);
   set(
     "skill-state",
-    !s.p.hp ? "Down" : left ? `${left}s` : touch ? "Ready" : "E · Ready",
+    !s.p.hp
+      ? "Down"
+      : s.p.riposte > 0
+        ? "Parrying"
+        : left
+          ? `${left}s`
+          : touch
+            ? "Ready"
+            : "E · Ready",
   );
   set(
     "line-label",
@@ -807,6 +818,10 @@ function paint() {
   else if (fight && boss.masked && s.note && !(r && r.lead !== null))
     set("detail", "The marked bell breaks the mask");
   $("beacon").classList.toggle("attack", !!g.attack);
+  if (s.clock - s.p.savedChainAt < 1 && !g.timing)
+    set("detail", "Hare mask · chain saved!");
+  if (s.clock - s.p.counterAt < 0.9 && !g.timing)
+    set("detail", "Riposte · parried!");
   const helping = s.p.hp === 0 || s.peers?.some((a) => a.p.hp === 0);
   if (helping)
     set(

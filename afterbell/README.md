@@ -16,6 +16,17 @@ Choose **Boss rush** for the Curtain Call ticket. Take on the Lantern Regent, Ec
 
 Prefer a normal shift? Select **Local → Roseglass Theatre** to rescue Purl and light four bells. Limelight and the guardian Prima follow you with a pink spotlight. When it turns coral, step out. As on every local ticket, you can board without a fight.
 
+### Vesper and the mask shelf
+
+**Vesper** has four hearts, a quick fork and **Riposte**. Press E or tap Riposte just before an attack lands. For 1.5 seconds, the next unprotected hit is blocked and returned as two strikes. It works even against a spotlight across the stage. A guardian’s mask still blocks the returned damage.
+
+Open **Masks** in the keeper’s kit or fare kiosk. You can stack different masks just like other tools.
+
+- **Fox** (3): sprint for 1.5 seconds after a catch.
+- **Owl** (4): cut two seconds from your skill cooldown when you finish off a moth.
+- **Hare** (3): keep an active chain through one hit per keeper per stop. The hit still costs a heart.
+- **Tiger** (4): strike twice with your fork if the target is at full health.
+
 ## Starfall Express
 
 Tap **★ Express** above the station picker for a three-stop ticket. Tap **Local** to return to ordinary shifts. Pick a Night Rule and keeper as usual. A crew takes its host’s ticket. On every connection, pack all your equipment and up to four fares; health, skills and Nine lives refresh. The first bell still offers a free item you don’t own. A wipe or a missed deadline ends the ticket. Restart takes you back to stop one.
@@ -51,7 +62,7 @@ At **Apricot Café**, both clocks chime together. Dash through either ring for o
 - **Night pass** tracks boarding, speed, an eight-link chain and clean runs (or the Pier guardian) on this browser. Solo and crew stamps, best times and high scores are separate. All rules contribute to the same record per station and mode. Select a station from the pass or consult its moth guide. The original solo times still count.
 - At the first bell, take a free tool. Try the **Clockwork key** for quicker skills or the **Lodestone** to collect drops from further away. Tools stack with each other but not with themselves.
 
-The **Charms** shelf sits beside Tools, Field kit and Relics. Pick any one item free, then use the shop at the second bell. The counters show how many items you can afford. Pause to check your gear.
+The **Charms** shelf sits beside Tools, Field kit, Relics and Masks. Pick any one item free, then use the shop at the second bell. The counters show how many items you can afford. Pause to check your gear.
 
 - **Comet spurs** (4 fares): dash through a moth to hit it once per dash. Try adding Spring heels.
 - **Milk glass** (3): catching a note shields you for 1.6 seconds. Handy for a Static rescue.

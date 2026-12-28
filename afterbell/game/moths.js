@@ -100,7 +100,7 @@ export function moths(s, dt, players = [s.p]) {
         const spot = { x: e.markX, z: e.markZ };
         for (const p of players) {
           const d = dist(p, spot);
-          if (d >= (move.inner ?? 0) && d < move.radius) hurt(s, p);
+          if (d >= (move.inner ?? 0) && d < move.radius) hurt(s, p, e);
         }
         s.effects.push({
           id: ++s.serial,
@@ -119,10 +119,12 @@ export function moths(s, dt, players = [s.p]) {
       const step = (Math.min(dt, e.t + dt) * move.distance) / move.duration;
       e.x += e.aimX * step;
       e.z += e.aimZ * step;
-      for (const p of players) if (dist(p, e) < move.radius) hurt(s, p);
+      for (const p of players) if (dist(p, e) < move.radius) hurt(s, p, e);
       if (e.t <= 0) rest(e, move);
     } else if (e.mode === "rest" && e.t <= 0) e.mode = "drift";
     e.x = limit(e.x, -edge.x, edge.x);
     e.z = limit(e.z, -edge.z, edge.z);
   }
+  if (s.enemies.some((e) => e.hp <= 0))
+    s.enemies = s.enemies.filter((e) => e.hp > 0);
 }

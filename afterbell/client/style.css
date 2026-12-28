@@ -1161,7 +1161,7 @@ h2 {
 /* Physical shelves: four cards fit at once, with availability on every tab. */
 #shelves:not([hidden]) {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 4px;
   margin-top: 12px;
   border-bottom: 2px solid var(--mint);
@@ -1462,4 +1462,31 @@ h2 {
   #sheet[data-mode="menu"] #guide-copy {
     display: none;
   }
+}
+
+#shelves button {
+  min-height: 44px;
+  line-height: 1.12;
+}
+@media (max-width: 520px) {
+  #shelves:not([hidden]) {
+    gap: 2px;
+  }
+  #shelves button {
+    font-size: 0.75rem;
+    overflow-wrap: normal;
+    padding-inline: 0;
+  }
+  #shelves #shelf-kit {
+    font-size: 0.7rem;
+  }
+}
+#skill.parry {
+  background: #ffadc9;
+  color: #3d1727;
+  border-color: #fff0bc;
+  opacity: 1;
+}
+#skill.parry #skill-state {
+  color: inherit;
 }

@@ -3,6 +3,14 @@ import { dist, edge, limit } from "./station.js";
 import { hit } from "./combat.js";
 
 export const skills = {
+  riposte: {
+    name: "Riposte",
+    detail: "Parry the next hit within 1.5s and strike back twice.",
+    cooldown: 6,
+    radius: 1.2,
+    effect: "parry",
+    duration: 1.5,
+  },
   express: {
     name: "Express",
     detail: "Refill dash and sprint for 2.5s.",
@@ -59,6 +67,9 @@ export const skills = {
 };
 export const skillFor = (role) => skills[classes[role].skill];
 export const effects = {
+  parry(s, p, allies, skill) {
+    p.riposte = skill.duration;
+  },
   sprint(s, p, allies, skill) {
     p.cool = 0;
     p.haste = skill.duration;
@@ -114,6 +125,7 @@ export const effects = {
   },
 };
 export function stepSkill(s, p, players, pressed, dt) {
+  if (p.riposte) p.riposte = Math.max(0, p.riposte - dt);
   p.haste = Math.max(0, p.haste - dt);
   p.skillCool = Math.max(0, p.skillCool - dt);
   if (!pressed || s.phase !== "play" || p.skillCool > 0 || !p.hp) return;
