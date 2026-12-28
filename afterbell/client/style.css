@@ -1256,16 +1256,101 @@ h2 {
   }
 }
 /* The Night Line's two-tone, punch-out tickets. */
-#service {
-  padding-inline: 4px;
-  border: 1px dashed var(--gold);
-  color: var(--gold);
-  font-size: 0.8rem;
-  min-height: 44px;
+.mast {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
 }
-#service[aria-pressed="true"] {
-  background: var(--gold);
+#release {
+  color: var(--mint);
+  font:
+    bold 0.77rem "Courier New",
+    monospace;
+  white-space: nowrap;
+}
+#sheet:not([data-mode="menu"]) #release {
+  display: none;
+}
+#services {
+  display: grid;
+  grid-column: 1/-1;
+  grid-template-columns: 0.76fr 1fr 1.16fr;
+  gap: 2px;
+  background: #081d25;
+  border: 1px solid #55786f;
+  padding: 3px;
+  margin-block: 2px;
+}
+#services button {
+  background: transparent;
+  border: none;
+  border-radius: 2px;
+  color: var(--ivory);
+  min-height: 44px;
+  padding: 3px 0;
+  font-size: 0.88rem;
+}
+#services button:hover {
+  background: #2e5256;
+}
+#services button[aria-pressed="true"] {
+  background: var(--mint);
   color: var(--ink);
+}
+#services #service[aria-pressed="true"] {
+  background: var(--gold);
+}
+#services #rush {
+  color: #ffb6be;
+}
+#services #rush[aria-pressed="true"] {
+  background: #ffacb8;
+  color: #41142c;
+}
+#sheet[data-mode="menu"] #subtitle {
+  margin-block: 0.25rem 0.5rem;
+}
+#sheet[data-mode="menu"] #eyebrow {
+  margin-top: 0.65rem;
+}
+#boss-bar:not([hidden]) {
+  display: block;
+  background: #43283a;
+  height: 5px;
+  position: relative;
+}
+#boss-bar i {
+  display: block;
+  transform-origin: left;
+  height: 100%;
+  background: #ffb2bb;
+}
+#boss-bar.open i {
+  background: var(--mint);
+}
+#boss-bar:after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0;
+  height: 100%;
+  width: 2px;
+  background: var(--ink);
+}
+#beacon.attack {
+  background: #b4ffcf;
+  color: #143038;
+  border-color: #16372f;
+}
+@media (max-height: 810px) {
+  #setup #itinerary {
+    display: none;
+  }
+}
+@media (max-width: 390px) {
+  #services button {
+    font-size: 0.8rem;
+  }
 }
 #setup #tour {
   color: var(--gold);

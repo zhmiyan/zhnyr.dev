@@ -1,3 +1,4 @@
+import { exposed } from "../game/duel.js";
 import * as T from "three";
 import { passengerPose } from "./passenger.js";
 import { trustRadius } from "../game/rescue.js";
@@ -201,8 +202,10 @@ export function makeStage(host) {
       clock.rotation.y = reduced ? 0 : t * 0.9;
       halo.scale.setScalar(reduced ? 1 : 0.95 + 0.09 * Math.sin(t * 3));
     }
+    const fighting = exposed(s);
     place.lamps.forEach(({ lamp, circle }, i) => {
-      const wanted = i === s.lit && s.note;
+      const wanted =
+        !fighting && !(s.duel && s.guardianDefeated) && i === s.lit && s.note;
       lamp.material = mat(
         i < s.lit ? C.mint : wanted ? C.gold : C.tile,
         i < s.lit || wanted,
@@ -252,7 +255,10 @@ export function makeStage(host) {
         o.material = mat(d.kind === "repair" ? C.mint : C.gold, true);
       }
     }
-    tram.visible = s.lit === stationFor(s.line).route.length;
+    tram.visible =
+      s.phase === "boarding" ||
+      s.phase === "won" ||
+      s.lit === stationFor(s.line).route.length;
     tram.position.set((1 - s.train) ** 2 * 20, 0.06, -6.37);
     const pose = passengerPose(s);
     passenger.g.visible = !!pose;

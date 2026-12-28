@@ -1,4 +1,5 @@
 import http from "node:http";
+import pkg from "../package.json" with { type: "json" };
 import { randomBytes } from "node:crypto";
 import { performance } from "node:perf_hooks";
 import { WebSocketServer, WebSocket } from "ws";
@@ -31,7 +32,7 @@ export function makeDepot({ origin = "", fallback } = {}) {
       res.end(
         JSON.stringify(
           path === "/health"
-            ? { ok: true, game: "afterbell", protocol }
+            ? { ok: true, game: "afterbell", protocol, version: pkg.version }
             : [...rooms.values()]
                 .filter((r) => !r.state && r.seats.size < cap.seats)
                 .map((r) => ({

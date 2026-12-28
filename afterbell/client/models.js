@@ -288,7 +288,49 @@ export function makeMoth() {
       true,
     );
   part(crown, "drum", palette.amber, 0, 0.25, 0, 0.45, 0.08, 0.38);
-  return { g, body, wings, tell, target, timer, rails, crown };
+  const mask = new T.Group();
+  body.add(mask);
+  // Fanned, porcelain half-mask with two dark eye slots.
+  for (const side of [-1, 1]) {
+    const cheek = part(
+      mask,
+      "orb",
+      palette.cream,
+      0.133 * side,
+      0.06,
+      0.285,
+      0.38,
+      0.24,
+      0.15,
+      true,
+    );
+    cheek.rotation.z = side * 0.28;
+    part(
+      mask,
+      "gem",
+      palette.coal,
+      0.14 * side,
+      0.077,
+      0.367,
+      0.155,
+      0.075,
+      0.038,
+    ).rotation.z = side * 0.28;
+    part(
+      mask,
+      "gem",
+      palette.gold,
+      0.28 * side,
+      0.18,
+      0.26,
+      0.12,
+      0.35,
+      0.1,
+      true,
+    ).rotation.z = -side * 0.68;
+  }
+  part(mask, "gem", 0xff4776, 0, 0.025, 0.37, 0.11, 0.23, 0.08, true);
+  return { g, body, wings, tell, target, timer, rails, crown, mask };
 }
 export function hoop(c, width = 0.055, inner = 1, end = 2 * Math.PI) {
   const o = new T.Mesh(

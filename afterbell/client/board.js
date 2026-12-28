@@ -38,7 +38,11 @@ export function collection(book, crew, ride) {
   }
   for (const [id, tour] of Object.entries(tours)) {
     const r = book.ticket(id, crew);
-    const b = button(list, `${stars(r.stars)}  ${tour.name}`, () => ride(id));
+    const b = button(
+      list,
+      `${stars(r.stars)}  ${tour.name}${tour.duel ? " · Boss rush" : ""}`,
+      () => ride(id),
+    );
     b.dataset.tour = id;
     tint(b, tour);
     const short = document.createElement("small");

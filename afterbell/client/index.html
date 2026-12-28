@@ -13,7 +13,7 @@
     />
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="./style.css" />
-    <title>Afterbell · Starfall Express</title>
+    <title>Afterbell · Curtain Call · v1.1.0</title>
   </head>
   <body>
     <main
@@ -31,7 +31,8 @@
         <div class="ticket">
           <small id="crew-state" hidden></small>
           <small id="night" hidden></small>
-          <small id="guardian" hidden></small>
+          <small id="guardian" hidden></small
+          ><span id="boss-bar" hidden aria-hidden="true"><i></i></span>
           <span class="row"
             ><small id="fares">0 fares</small
             ><b id="count">0 / 3 bells</b></span
@@ -72,7 +73,10 @@
             <span>◆ &nbsp; MOTHLINE TRANSIT</span><span>NIGHT LINE</span>
           </div>
           <p id="eyebrow">PLATFORM KEEPER · SOLO</p>
-          <h1 id="title">Afterbell</h1>
+          <div class="mast">
+            <h1 id="title">Afterbell</h1>
+            <span id="release">v1.1.0</span>
+          </div>
           <h2 id="subtitle">The last tram</h2>
           <p id="story">
             The night tram has lost its way. Dash through a gold sound wave to
@@ -84,14 +88,33 @@
           </p>
           <div id="setup">
             <ol id="itinerary" aria-label="Night Line route"></ol>
-            <button
-              id="service"
-              type="button"
-              aria-pressed="false"
-              aria-controls="line tour"
-            >
-              ★ Express
-            </button>
+            <div id="services" role="group" aria-label="Ticket type">
+              <button
+                id="local"
+                type="button"
+                aria-pressed="true"
+                aria-controls="line"
+              >
+                Local
+              </button>
+              <button
+                id="service"
+                type="button"
+                aria-pressed="false"
+                aria-controls="tour"
+              >
+                ★ Express
+              </button>
+              <button
+                id="rush"
+                type="button"
+                aria-pressed="false"
+                aria-controls="tour"
+              >
+                ♛ Boss rush
+              </button>
+            </div>
+            <label id="trip-label" for="line">Station</label>
             <select
               id="tour"
               aria-label="Express ticket"

@@ -25,8 +25,14 @@ export function hurt(s, p) {
 
 // Shared hit resolution keeps interruptions, loot and counts identical across attacks.
 export function hit(s, e, p) {
-  if (e.hp <= 0) return;
+  if (e.hp <= 0 || e.masked) return;
   e.hp--;
+  // Resolve the lock inside the hit, before a second keeper or a combo can strike again.
+  if (s.duel && e.boss && s.lit === 1 && e.hp === Math.floor(e.maxHp / 2)) {
+    e.masked = true;
+    s.nextRing = 0.4;
+    s.events.push("mask");
+  }
   s.effects.push({ id: ++s.serial, x: e.x, z: e.z, life: 0.32 });
   if (e.hp > 0) {
     const d = dist(e, p) || 1;

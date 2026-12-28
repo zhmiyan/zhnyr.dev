@@ -181,6 +181,13 @@ export function validate({
     );
     for (const stop of tour.stops) {
       link(lines, stop, id);
+      if (tour.duel) {
+        const l = lines[stop];
+        assert.ok(
+          l.guardian && species[l.guardian.kind].hp >= 2 && l.route.length > 2,
+          `${id}: ${stop} needs a guardian and at least three bells`,
+        );
+      }
       assert.ok(lines[stop].stray, `${id}: ${stop} needs a passenger`);
     }
   }

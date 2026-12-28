@@ -1,4 +1,4 @@
-# Afterbell · The Last Tram
+# Afterbell · Curtain Call · v1.1.0
 
 **[Play Afterbell](https://zhnyr.dev/afterbell/)** solo or with **2–4 online keepers**. Dash through an outgoing sound ring to catch a note; carry it to the marked bell. The last bell calls the tram. In a crew, every standing keeper must reach the doors.
 
@@ -6,9 +6,19 @@
 - **With friends:** **Online co-op → Create crew**. Friends select their classes and tap **Join** on the same page; the host selects **Launch shift**. No login or invite code. If a partner goes down, stand beside them to revive them. Gear and fares belong to the whole crew. The host chooses gear, shops and starts the next station. A local pause releases your controls, not the crew clock. If the host leaves, another keeper inherits the host role. Closing a tab releases its seat; mid-shift reconnect is not supported.
 - **Controls:** WASD / arrows to walk, Space / Shift to dash, hold J or the left mouse button to swing. Press **E** or tap your named skill to use it; seconds show the cooldown. Touch has a separate stick, Swing and Dash. Fullscreen and sound are optional; the same rules work in illustrated mode without WebGL.
 
+## Curtain Call · v1.1.0
+
+Choose **Boss rush** for the Curtain Call ticket. Take on the Lantern Regent, Eclipse Queen and Prima, in that order. A crew follows the host’s ticket. Each extra seat at the start of a fight gives the guardian two extra hearts.
+
+- **Masked:** lead a note to the marked bell. Your fork and skills cannot damage a masked guardian. Rescue the kitten before the second bell if you want its star.
+- **Open:** rush the guardian and hold Swing (J or left mouse). At half health it puts on a fresh mask. Ring the second bell, shop and finish the fight. Only a knockout calls the tram here. Board with every standing keeper.
+- **Souvenir:** finish all three fights to unlock **Velvet Rose** in Night pass → Paint your tram. The three usual stars and luggage rules apply. A rush never sets a local time or replaces a guardian stamp.
+
+Prefer a normal shift? Select **Local → Roseglass Theatre** to rescue Purl and light four bells. Limelight and the guardian Prima follow you with a pink spotlight. When it turns coral, step out. As on every local ticket, you can board without a fight.
+
 ## Starfall Express
 
-Tap **★ Express** beside the station picker for a three-stop ticket. Tap **← Local** to return to ordinary shifts. Pick a Night Rule and keeper as usual. A crew takes its host’s ticket. On every connection, pack all your equipment and up to four fares; health, skills and Nine lives refresh. The first bell still offers a free item you don’t own. A wipe or a missed deadline ends the ticket. Restart takes you back to stop one.
+Tap **★ Express** above the station picker for a three-stop ticket. Tap **Local** to return to ordinary shifts. Pick a Night Rule and keeper as usual. A crew takes its host’s ticket. On every connection, pack all your equipment and up to four fares; health, skills and Nine lives refresh. The first bell still offers a free item you don’t own. A wipe or a missed deadline ends the ticket. Restart takes you back to stop one.
 
 - **Milk Run:** Mothline Yard → Chime Exchange → Apricot Café. Unlock Strawberry.
 - **Kite Festival:** Glassroof Terminus → Kite Market → Lantern Pier. Unlock Jade Ribbon.
@@ -29,7 +39,7 @@ The **Halo moth** burns only the coral band. Step inside its mint center or outs
 
 Every station has a lost kitten. Catch a note, take it into the pink circle under the kitten’s name, then ring a bell without the escort getting hit. You keep the note. A teammate can ring the bell for you. If the escort takes damage or leaves before that bell, the kitten heads back to its spot. Wait a second and try again with a note, or keep playing the regular route.
 
-A rescue pays **two extra fares** and **300 base points** once per shift, at the current multiplier and Night Rule rate. It does not extend your chain. Rescue early to spend those fares at the second bell. Board the tram to keep the new passenger. In **Night pass → Cat Car**, pick a window to see a rescued passenger’s story or find the stop where a missing one waits. There are eight passengers and 40 stamps in each mode, stored in this browser.
+A rescue pays **two extra fares** and **300 base points** once per shift, at the current multiplier and Night Rule rate. It does not extend your chain. Rescue early to spend those fares at the second bell. Board the tram to keep the new passenger. In **Night pass → Cat Car**, pick a window to see a rescued passenger’s story or find the stop where a missing one waits. There are nine passengers and 45 stamps in each mode, stored in this browser.
 
 At **Apricot Café**, both clocks chime together. Dash through either ring for one note. In co-op, split up to catch both and have a second keeper ready for the next bell. Look for Soufflé between the clocks on the tram side of the platform.
 

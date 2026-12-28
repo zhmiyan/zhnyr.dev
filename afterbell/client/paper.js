@@ -198,7 +198,28 @@ export function paperStage(host) {
       for (const side of [-1, 1])
         oval(e.x + side * 0.31 * scale, e.z, 0.31 * scale, hex(spec.color));
       oval(e.x, e.z, 0.23 * scale, "#261c31");
-      text(e.x, e.z + 0.13 * scale, String(e.hp), "#fff4ce", 0.35 * scale);
+      if (e.masked) {
+        const a = project(e.x, e.z);
+        g.save();
+        g.translate(a.x, a.y);
+        g.scale(k * scale, k * scale);
+        for (const side of [-1, 1]) {
+          g.save();
+          g.scale(side, 1);
+          patch(g, "#fff0c8", [
+            [0, -0.12],
+            [0.45, -0.28],
+            [0.32, 0.09],
+            [0.14, 0.15],
+            [0, 0.07],
+          ]);
+          dot(g, "#372039", 0.19, -0.015, 0.092, 0.048);
+          g.restore();
+        }
+        star(g, "#dd2554", 0, 0, 0.14);
+        g.restore();
+      } else
+        text(e.x, e.z + 0.13 * scale, String(e.hp), "#fff4ce", 0.35 * scale);
     }
     for (const effect of s.effects) {
       oval(
@@ -233,7 +254,7 @@ export function paperStage(host) {
       oval(s.p.x, s.p.z, s.p.stats.comet, "#ffc6e6", true);
     if (s.p.swing) oval(s.p.x, s.p.z, s.p.stats.reach * 0.75, "#a7edcc", true);
     if (s.note) text(s.p.x + 0.53, s.p.z, "♫", "#ffd074", 0.75, 0.65);
-    if (s.lit === route.length) {
+    if (s.phase === "boarding" || s.phase === "won" || s.lit === route.length) {
       const x = (1 - s.train) ** 2 * 20;
       const a = project(x - 4, -7.4);
       g.fillStyle = tramPaint ? hex(tramPaint.body) : "#bf693a";
