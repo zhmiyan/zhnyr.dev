@@ -1,5 +1,5 @@
 import { tides, canSail } from "./shared/starfall.js";
-import { district } from "./shared/world.js";
+import { district, atDock, airSource } from "./shared/world.js";
 import { announce, show, text } from "./hud.js";
 import { bindDiveAction } from "./input.js";
 
@@ -172,15 +172,25 @@ export function starUI({ input, book, guide, sound, finder, state }) {
     }
     const allowed = canSail(district, s) && !guide.ferry.active && !guide.run;
     const held = sky.phase === "moored";
+    const me = s.phase === "dive" && s.crew.find((m) => m.slot === s.you);
+    const hint = allowed
+      ? held
+        ? "Your next star is waiting."
+        : "Catch falling stars for lantern colors."
+      : s.quest
+        ? "Finish the current request first."
+        : guide.ferry.active || guide.run
+          ? "Pause your crossing or stop Starwake first."
+          : me && atDock(district, me.pos) && !airSource(district, me.pos)
+            ? "You’re at the mooring. Close the logbook, then hold Up or Space to surface."
+            : "Surface at the mooring between requests.";
     text("skiff-launch", held ? "Resume Starfall" : "Play Starfall");
     $("skiff-launch").disabled = !allowed;
     text(
       "star-access",
       held
-        ? `Tide ${sky.index + 1} on hold · ${sky.score} pts. ${allowed ? "Your next star is waiting." : "Return to the mooring between requests."} Leaving this dive ends the round.`
-        : allowed
-          ? "Catch falling stars for lantern colors."
-          : "Surface at the mooring between requests or stop your timed route first.",
+        ? `Tide ${sky.index + 1} on hold · ${sky.score} pts. ${hint} Leaving this dive ends the round.`
+        : hint,
     );
     if (book.showing) wardrobe();
   }

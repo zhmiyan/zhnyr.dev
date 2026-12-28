@@ -24,7 +24,12 @@ export function logbook({ stage, clearInput }) {
     }
   }
   function dismiss() {
-    if (el.open) el.close();
+    if (!el.open) return;
+    el.close();
+    // Native close restores focus to the toggle before the queued close event.
+    // Give the very next Space back to swimming, not to that button.
+    if (document.body.classList.contains("dive"))
+      stage.focus({ preventScroll: true });
   }
   function ashore() {
     dismiss();
@@ -35,6 +40,10 @@ export function logbook({ stage, clearInput }) {
   }
   toggle.onclick = () => open();
   close.onclick = dismiss;
+  el.addEventListener("cancel", (e) => {
+    e.preventDefault();
+    dismiss();
+  });
   el.addEventListener("keydown", (e) => {
     if (
       e.code === "KeyJ" &&
@@ -54,8 +63,6 @@ export function logbook({ stage, clearInput }) {
     if (el.open) return;
     document.getElementById("log-feedback").hidden = true;
     sync();
-    if (document.body.classList.contains("dive"))
-      stage.focus({ preventScroll: true });
   });
   // Keep native fullscreen explicit: browsers without the API still get the edge-to-edge dive.
   full.onclick = async () => {

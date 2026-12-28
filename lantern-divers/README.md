@@ -1,6 +1,6 @@
 # Lantern Divers · Tideglass Harbor
 
-**v1.4.0 · Bloomtide** (browser release)
+**v1.4.1 · Bloomtide** (browser release)
 
 ## Bloomtide · bring the reef to life
 
@@ -14,7 +14,7 @@ Choose **Bloomtide** on shore for a solo swim, or launch a crew and open **Map �
 
 ## Starfall · midnight skiff
 
-Choose **Starfall** on shore, or **Logbook → Play Starfall** while breathing at the mooring between requests. In a crew, a new shared request puts your tide on hold, even mid-streak. Finish the request and return to the mooring on the same dive. Choose **Logbook → Resume Starfall**, then **Resume** to keep your stars, score and pulse charge. Leaving the dive or choosing **Back to dive** in the skiff ends the round. No pearls or equipment are required. Catch the next star by steering to the gold ripple. Watch where it will land, especially when the wind picks up. Beat all three tides to collect Rose, Seafoam and Iris. Pick a glow in the logbook; it changes your own lamp and the ordinary guiding lights, not the strength of the crew lantern.
+Choose **Starfall** on shore, or **Logbook → Play Starfall** while breathing at the mooring between requests. In a crew, a new shared request puts your tide on hold, even mid-streak. Finish the request and return to the mooring on the same dive. If you handed in a keepsake underwater, close the logbook and hold **Up** or **Space** to surface first. Choose **Logbook → Resume Starfall**, then **Resume** to keep your stars, score and pulse charge. Leaving the dive or choosing **Back to dive** in the skiff ends the round. No pearls or equipment are required. Catch the next star by steering to the gold ripple. Watch where it will land, especially when the wind picks up. Beat all three tides to collect Rose, Seafoam and Iris. Pick a glow in the logbook; it changes your own lamp and the ordinary guiding lights, not the strength of the crew lantern.
 
 - Tap the water, drag, or move one lane with A/D or the arrow keys. **Pulse** (F) briefly widens your catch. Chains earn bonus points. **P** pauses or resumes. Escape pauses a run; Escape again or **Back to dive** leaves. Losing focus pauses the skiff.
 - Choose **Calm pace** before you cast off for slower stars and a wider catch. The same colors are available. Local bests, colors and pace stay under `lantern-divers/starfall-v1`. Your journal and crew rewards are separate.

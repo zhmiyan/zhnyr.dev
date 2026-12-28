@@ -10,7 +10,7 @@ import {
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { lamps } from "../shared/crossing.js";
-import { district as d, dist } from "../shared/world.js";
+import { district as d, dist, airSource, atDock } from "../shared/world.js";
 const base = new URL(process.env.BASE || "http://127.0.0.1:17951/").href,
   out = process.env.QA_OUTPUT;
 if (out) await mkdir(out, { recursive: true });
@@ -421,7 +421,10 @@ try {
   );
   await swimTo(desk, d.requests[0].at);
   await click(desk, "interact");
-  await swimTo(desk, d.dock, 1.1);
+  // A hand-in can succeed even below the surface. Exercise that boundary
+  // directly; being inside the dock radius is not the skiff's air check.
+  await swimTo(desk, [d.dock[0], -2.1, d.dock[2]], 0.54);
+  assert.ok(atDock(d, me(desk).pos) && !airSource(d, me(desk).pos));
   await click(desk, "interact");
   await until(phone, (s) => s.profile.pearls === 3, "shared newcomer reward");
   assert.equal(
@@ -429,9 +432,31 @@ try {
     8,
     "veteran not rewarded twice",
   );
-  // A first-time bellkeeper can light a veteran's crossing without inheriting
-  // the chapter or its reward. Two distinct browser profiles, same boat.
   await desk.bringToFront();
+  await until(desk, (s) => s.quest === null, "crew hand-in");
+  await openLog(desk);
+  assert.ok(await desk.locator("#skiff-launch").isDisabled());
+  assert.match(
+    await desk.locator("#star-access").textContent(),
+    /Up or Space to surface/i,
+  );
+  // No waiting a frame to return keyboard focus: Space must be a stroke,
+  // not a second activation of the button that opened the log.
+  const focused = await desk.locator("#close-log").evaluate((button) => {
+    button.click();
+    return document.activeElement.id;
+  });
+  assert.equal(focused, "stage");
+  await desk.keyboard.down("Space");
+  try {
+    await until(
+      desk,
+      () => !!airSource(d, me(desk).pos),
+      "surface to resume skiff",
+    );
+  } finally {
+    await desk.keyboard.up("Space");
+  }
   await openLog(desk);
   await desk
     .locator("#skiff-launch:enabled")
@@ -442,6 +467,8 @@ try {
   await desk.locator("#star-launch").click();
   await desk.locator('#skiff[data-phase="sailing"]').waitFor();
   await desk.locator("#sky-back").click();
+  // A first-time bellkeeper can light a veteran's crossing without inheriting
+  // the chapter or its reward. Two distinct browser profiles, same boat.
   await openLog(desk);
   await desk.locator("#crossing").click();
   await desk.locator("#waypoint").filter({ hasText: lamps[0].name }).waitFor();
@@ -497,6 +524,7 @@ try {
       base,
       soloRequests: 3,
       crewQuestSuspendedAndResumedSkiff: true,
+      surfacedAfterSubmergedHandIn: true,
       nightFerry: true,
       crewLitFirstLamp: true,
       lens: 3,

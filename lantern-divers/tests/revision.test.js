@@ -5,7 +5,8 @@ const read = (p) => readFileSync(p, "utf8");
 test("Bloomtide has one visible browser release across the client, ledger and package", () => {
   const v = JSON.parse(read("package.json")).version,
     lock = JSON.parse(read("package-lock.json"));
-  assert.equal(v, "1.4.0");
+  assert.equal(v, "1.4.1");
+  assert.ok(read("ROADMAP.md").includes("## v1.4.0"));
   assert.ok(read("ROADMAP.md").includes("## v1.3.0"));
   assert.ok(read("ROADMAP.md").includes("## v1.2.0"));
   assert.ok(read("ROADMAP.md").includes("## v1.1.0"));

@@ -1,5 +1,10 @@
 # Lantern Divers
 
+## v1.4.1 · Back to the skiff
+
+- Distinguish a submerged hand-in from a surfaced skiff launch. Tell the pilot when to rise instead of pointing them back at the very same mooring.
+- Restore swimming focus as the log closes. Test a paused tide, a second player’s request, an underwater delivery, immediate Space, and the same tide on return.
+
 ## v1.4.0 · Bloomtide
 
 - [x] Restore three distinct underwater gardens in a solo relay, earn persistent sea sparks and revisit the route on the same profile.
