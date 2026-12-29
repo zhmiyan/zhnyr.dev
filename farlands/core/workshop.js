@@ -35,7 +35,40 @@ export function plan(book, p, previous, command) {
     const pack = (k) => {
       kit[k] = (kit[k] ?? 0) + 1;
     };
-    if (op === 'release') {
+    if (op === 'raise') {
+      if (plot.cottage || !has(paints, dye)) return reject('Choose an available roof finish.');
+      if (tiles[0]?.piece) return reject('Pack the piece on square 1 to make room for the bed.');
+      if (kit.cottage) {
+        if (!--kit.cottage) delete kit.cottage;
+      } else {
+        cost = book.workshop.cottageCost;
+        xp = cost * 5;
+      }
+      plot.cottage = { roof: dye, front: true, bedroom: false };
+      receipt = 'Cottage raised · bedroom locked';
+    } else if (op === 'spare' && plot.cottage) {
+      receipt = command.guest === 0 ? 'Spare key recalled' : 'Spare key given';
+    } else if (op === 'roof' && plot.cottage) {
+      if (!has(paints, dye)) return reject('Choose a roof finish.');
+      plot.cottage = { ...plot.cottage, roof: dye };
+      receipt = 'Roof repainted';
+    } else if (op === 'door' && plot.cottage) {
+      const k = command.room;
+      if (!['front', 'bedroom'].includes(k)) return reject('Unknown room.');
+      const house = { ...plot.cottage, [k]: !plot.cottage[k] };
+      if (k === 'front' && !house.front) house.bedroom = false;
+      if (!house.front && house.bedroom) return reject('Open the front door first.');
+      plot.cottage = house;
+      receipt = `${k === 'front' ? 'Front room' : 'Bedroom'} · ${house[k] ? 'open' : 'key only'}`;
+    } else if (op === 'lower' && plot.cottage) {
+      pack('cottage');
+      delete plot.cottage;
+      delete plot.spare;
+      receipt = 'Cottage packed · spare key returned';
+    } else if (op === 'release') {
+      if (plot.cottage) pack('cottage');
+      delete plot.cottage;
+      delete plot.spare;
       tiles.forEach((t, i) => {
         if (!t) return;
         if (i !== 4) pack('floor');
@@ -50,6 +83,7 @@ export function plan(book, p, previous, command) {
       receipt = plot.open ? 'Guests can use the facilities' : 'Facilities reserved for owner';
     } else {
       if (!Number.isInteger(cell) || cell < 0 || cell >= 9) return reject('Choose a square.');
+      if (cell === 0 && plot.cottage) return reject('The fitted bed occupies square 1.');
       const tile = tiles[cell];
       if (op === 'place' || op === 'style') {
         if (

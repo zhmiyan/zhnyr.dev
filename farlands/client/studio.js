@@ -1,3 +1,4 @@
+import { inside, room } from '../world/cottage.js';
 import { current, lock, slots, wreath, dress } from '../core/threads.js';
 import { roomAt } from '../world/village.js';
 import { distance } from '../core/harvest.js';
@@ -207,8 +208,15 @@ export function studio(book, send, preview) {
   }
   function partners() {
     const { me, invite, others, gesture, activity } = state;
+    const section = (p) => {
+      const l = inside(book.workshop.lots, state.plots, p);
+      return l ? l.id + room(l, p) : null;
+    };
     const near = others.filter(
-      (o) => distance(me.pos, o.pos) <= 4 && roomAt(me.pos) === roomAt(o.pos),
+      (o) =>
+        distance(me.pos, o.pos) <= 4 &&
+        section(me.pos) === section(o.pos) &&
+        roomAt(me.pos) === roomAt(o.pos),
     );
     const key = JSON.stringify([
       invite?.ticket,

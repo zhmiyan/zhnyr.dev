@@ -1,3 +1,4 @@
+import { refused } from './cottage.js';
 import { lots } from '../content/workshop.js';
 import { solids, fit, nearLot, street } from './street.js';
 import { blocked } from './village.js';
@@ -128,18 +129,23 @@ export function makeWorld(book) {
       .filter(Boolean);
     return { sites: area.flatMap((c) => c.sites), trees: area.flatMap((c) => c.trees) };
   }
-  let solid = [],
+  let houses = [],
+    solid = [],
     signature;
   function applyPlots(plots = {}) {
     const key = book.workshop.lots
-      .map((l) => (plots[l.id]?.tiles ? plots[l.id].rev : '-'))
+      .map((l) =>
+        plots[l.id]?.tiles ? `${plots[l.id].rev}:${plots[l.id].mine}:${plots[l.id].key}` : '-',
+      )
       .join('/');
     if (key === signature) return;
+    houses = book.workshop.lots.filter((l) => plots[l.id]?.cottage).map((l) => [l, plots[l.id]]);
     solid = book.workshop.lots.flatMap((l) => solids(book, l, plots[l.id]));
     signature = key;
   }
   const obstructs = (x, z, pad) => solid.some((s) => fit(s, { x, z }, pad));
-  function canStand(x, z) {
+  function canStand(x, z, id) {
+    if (houses.some(([l, r]) => refused(l, r, { x, z }, id))) return false;
     if (obstructs(x, z)) return false;
     if (blocked(x, z, book)) return false;
     if (!(Math.hypot(x, z) <= radius) || distance({ x, z }, mill) < mill.r + 0.27) return false;
@@ -149,26 +155,32 @@ export function makeWorld(book) {
     }
     return true;
   }
-  function step(pos, axis, dt) {
+  function step(pos, axis, dt, id) {
     const d = (speed * dt) / Math.max(1, Math.hypot(axis.x, axis.z));
     const x = pos.x + axis.x * d,
       z = pos.z + axis.z * d;
-    const nextX = canStand(x, pos.z) ? x : pos.x;
-    return { x: nextX, z: canStand(nextX, z) ? z : pos.z };
+    const nextX = canStand(x, pos.z, id) ? x : pos.x;
+    return { x: nextX, z: canStand(nextX, z, id) ? z : pos.z };
   }
-  function recover(pos) {
-    if (canStand(pos.x, pos.z)) return pos;
+  function recover(pos, id) {
+    if (canStand(pos.x, pos.z, id)) return pos;
     for (let r = 0.25; r <= 6; r += 0.25)
       for (let i = 0; i < 24; i++) {
         const x = pos.x + r * Math.sin((i * Math.PI) / 12),
           z = pos.z + r * Math.cos((i * Math.PI) / 12);
-        if (canStand(x, z)) return { x, z };
+        if (canStand(x, z, id)) return { x, z };
       }
     return { ...book.region.spawn };
   }
   return {
     chunks,
     sites,
+    forTraveler(id) {
+      return {
+        step: (pos, axis, dt) => step(pos, axis, dt, id),
+        canStand: (x, z) => canStand(x, z, id),
+      };
+    },
     around,
     applyPlots,
     obstructs,

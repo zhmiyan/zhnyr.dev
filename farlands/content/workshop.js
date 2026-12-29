@@ -22,6 +22,7 @@ export const lots = [
 export const workshop = {
   lots,
   fee: 2,
+  cottageCost: 6,
   paints: {
     pine: '#257566',
     plum: '#885489',

@@ -82,17 +82,20 @@ export function traveler(book, look) {
     p.z = pos.z;
     p.y = height(p.x, p.z);
     const asleep = action === 'sleep' && site;
+    const homeBed = asleep && site.lot;
+    model.rotation.y = homeBed ? (site.face * Math.PI) / 2 : 0;
     const seated = action === 'rest',
       stir = action === 'cook';
     shade.visible = !asleep;
     if (asleep) {
-      p.set(site.x, height(site.x, site.z) + 1.17, site.z);
+      p.set(site.x, height(site.x, site.z) + (homeBed ? 1.02 : 1.17), site.z);
       angle = 0;
     } else if (site) angle = Math.atan2(pos.x - site.x, pos.z - site.z);
     if (roomAt(p) && !asleep) p.y += 0.14;
     body.rotation.order = 'YXZ';
     const move = !moving && !action && motion(book, gesture, serverTime, reduce);
     if (move && gesture.angle !== undefined) angle = gesture.angle;
+    if (homeBed) heading = 0;
     heading += Math.atan2(Math.sin(angle - heading), Math.cos(angle - heading)) * factor;
     body.rotation.y = heading + (move?.turn || 0);
     body.rotation.z = move?.tilt || 0;

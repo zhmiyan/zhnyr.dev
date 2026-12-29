@@ -3,11 +3,11 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-    <title>Farlands · Workshop Row</title>
+    <title>Farlands · Cottage Keys</title>
     <meta name="theme-color" content="#183d38" />
     <meta
       name="description"
-      content="Earn copper at the market, build a workshop and open its doors to neighbors in Windmill Vale."
+      content="Build a cottage on Workshop Row, welcome friends to your front room and share a spare key in Windmill Vale."
     />
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="./ui/dev/client/style.css" />
@@ -113,7 +113,7 @@
         <svg class="rose"><use href="#rose" /></svg>
         <div class="wordmark">Farlands</div>
         <p id="message">Opening Windmill Vale…</p>
-        <button id="retry" hidden>Try again</button><small>v0.6.0</small>
+        <button id="retry" hidden>Try again</button><small>v0.7.0</small>
       </div>
       <dialog id="bag" aria-labelledby="heading">
         <button id="close" aria-label="Close">×</button>
@@ -130,8 +130,8 @@
         </section>
         <section id="shop-plan" aria-busy="false" hidden>
           <div id="plan-tools">
-            <button id="build-page">Build</button><button id="guest-page">Guests</button
-            ><strong id="carpentry"></strong>
+            <button id="build-page">Build</button><button id="home-page">Cottage</button
+            ><button id="guest-page">Guests</button><strong id="carpentry"></strong>
           </div>
           <div id="drawing-board">
             <div id="drawing">
@@ -145,6 +145,14 @@
             </div>
             <div id="instructions" tabindex="0">
               <div id="guide-plan"></div>
+              <div id="housing" hidden>
+                <div id="house-top">
+                  <strong id="house-title"></strong><button id="cutaway"></button>
+                </div>
+                <span id="roof-label">Roof finish</span>
+                <div id="roof-colors" aria-label="Roof colors"></div>
+                <div id="house-info"></div>
+              </div>
               <div id="piece-tools">
                 <div id="plot-picker">
                   <div id="tiles" aria-label="Floor squares from back to street"></div>
@@ -161,8 +169,10 @@
             </div>
           </div>
           <div id="plan-footer">
-            <output id="plan-message" role="status"></output><button id="stash-piece">Pack</button
-            ><button id="commit-piece"></button>
+            <output id="plan-message" role="status"></output
+            ><button id="to-keys" hidden>Keys ↓</button
+            ><button id="postcard" hidden>Save postcard</button
+            ><button id="stash-piece">Pack</button><button id="commit-piece"></button>
           </div>
         </section>
         <section id="exchange" hidden>
@@ -260,6 +270,12 @@
               G or the smile. Stand 1–4 m apart for a dance. Only the invited traveler can accept.
               Walk to stop.
             </dd>
+            <dt>Cottage</dt>
+            <dd>
+              Choose Cottage at your plot. Raise a two-room frame, then open the front room or
+              bedroom to guests. One spare key grants access to both rooms, not the deed. The quilt
+              is on square 1. Q cycles targets.
+            </dd>
             <dt>Build</dt>
             <dd>
               H or Village → Workshop Row. Follow a lot and press E. Claim for 2 copper, then expand
@@ -285,7 +301,7 @@
             this browser's cookie.
           </p>
         </section>
-        <footer>Farlands &nbsp; / &nbsp; v0.6.0</footer>
+        <footer>Farlands &nbsp; / &nbsp; v0.7.0</footer>
       </dialog>
     </main>
     <noscript>Farlands requires JavaScript and WebGL 2.</noscript>

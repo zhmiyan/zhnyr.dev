@@ -12,6 +12,16 @@ Farlands has one playable path through a shared world. Native JavaScript modules
 
 Use named messages with a `type`. A single server process serializes commands, then broadcasts nearby snapshots. A missing or duplicate session cannot take over a live character. Saves are versioned independently of the release. Never silently replace an incompatible save. Player identity is a same-site, path-scoped browser cookie; there are no accounts in this version. Do not put it in a URL, UI or log.
 
+## Cottage protocol 7 · save format 1
+
+`core/workshop.js` prices `raise`, `roof` and `lower` as a kit layered on a paid deed, not nine new floor grants. Repacking is not a second XP source. Square 1 is reserved while the frame is up. The additive `cottage` field stores roof and door states. `door` toggles one room; the rear cannot remain open without the front. A release or lower also removes the key. Existing lots without these fields stay outdoor workshops.
+
+`server/deeds.js` maps a nearby **connection number** to a single saved spare-key holder on the server, never trusting a submitted owner ID. The private `spare` record stays inside the SQLite lot; the holder gets a boolean, the owner a display label. `view` explicitly selects fields. Do not broadcast the full plot record. The same atomic lot/player revisions and busy-work guards apply. The room refuses to lock a visitor in or out of the space they currently occupy. Disconnected players returning to a newly locked room use the same safe position recovery as a new wall.
+
+`world/cottage.js` shares local/world transforms, furniture, doorway footprints and room policy. The server binds `map.forTraveler(id)` to movement; the browser uses the local role in the authoritative projection, refreshing before prediction replay. Locked occupants are omitted from unauthorized peer packets. Interactions require range and the same room, dance invitations cannot cross a partition, and occupancy compares a revisioned fixture ID rather than newly constructed object identity.
+
+`client/cottage-art.js` groups the roof and walls for camera-side cutaways. `client/cottage.js` offers temporary paint and interior views using the original shared renderer. The PNG copies an already painted, settled canvas, not the live HUD or a second rendering context. Scenery is public even when a room is locked.
+
 ## Workshop protocol 6 · save format 1
 
 - `content/workshop.js` defines fixed addresses, finishes and a parts catalog. A 3×3 plan is local to its street frontage. `core/workshop.js` prices edits and checks connected floors, occupancy of a square, support and outer-edge orientation. The client sends one intent, never geometry, wallet changes or experience. `world/street.js` resolves the same signed footprint for both sides of the road. Clearing tree dressing happens after seeding, preserving plant IDs.

@@ -1,3 +1,5 @@
+import { homeDesk, doorLabel, postcard } from './cottage.js';
+import { usable } from '../world/cottage.js';
 import { plan, edges } from '../core/workshop.js';
 import { ledgerOf } from '../core/market.js';
 import { level } from '../core/mastery.js';
@@ -30,6 +32,7 @@ export function workshops(book, send, open, hearth, sketch, announce) {
     part = 'floor',
     turn = 0,
     dye = 'pine',
+    homePage = false,
     guestPage = false,
     waiting = false,
     signature = '',
@@ -54,14 +57,7 @@ export function workshops(book, send, open, hearth, sketch, announce) {
       const b = button('', () => hearth.go(l.id));
       b.dataset.lot = l.id;
       const label = el('span', l.name + (r.mine ? ' · Yours' : ''));
-      label.append(
-        el(
-          'small',
-          r.name
-            ? `${r.name} · ${r.open ? 'Guest tools open' : 'Owner tools'}`
-            : `Vacant · ${fee} copper`,
-        ),
-      );
+      label.append(el('small', r.name ? `${r.name} · ${doorLabel(r)}` : `Vacant · ${fee} copper`));
       b.append(label, el('b', `${Math.ceil(distance(state.me.pos, l))} m ›`));
       grid.append(b);
     }
@@ -100,6 +96,10 @@ export function workshops(book, send, open, hearth, sketch, announce) {
   const submit = (op, more) => {
     if (!waiting && atPlot(state.me.pos, lot)) send(cmd(op, more));
   };
+  const home = homeDesk(book, submit, () => {
+    note = '';
+    paint();
+  });
   function permissions() {
     const r = row(),
       area = $('guest-tools');
@@ -107,7 +107,7 @@ export function workshops(book, send, open, hearth, sketch, announce) {
       el('strong', 'Visitor access'),
       el(
         'p',
-        'The street stays public. Access controls who can cook or rest here. Guests never spend your copper.',
+        'Control use of benches and stoves here. Cottage controls room entry and the bed. Guests never spend your copper.',
       ),
     );
     const toggle = button(r.open ? 'Reserve tools for me' : 'Open tools to guests', () =>
@@ -162,12 +162,15 @@ export function workshops(book, send, open, hearth, sketch, announce) {
     $('heading').textContent = `${lot.name} · ${vacant ? 'Vacant' : r.mine ? 'Yours' : r.name}`;
     $('carpentry').textContent =
       `${ledger.copper} copper · Construction ${skill.level} · ${skill.max ? 'Mastered' : `${skill.points}/${skill.need} XP`}`;
-    $('build-page').hidden = $('guest-page').hidden = !r.mine;
+    $('guest-page').hidden = !r.mine;
+    $('build-page').textContent = r.mine || r.helper ? 'Pieces' : 'Plot';
+    $('housing').hidden = !homePage;
+    mark($('home-page'), homePage);
     mark($('guest-page'), guestPage);
-    mark($('build-page'), !guestPage);
+    mark($('build-page'), !guestPage && !homePage);
     $('guest-tools').hidden = !guestPage;
-    $('piece-tools').hidden = guestPage || !edit;
-    $('guide-plan').hidden = edit;
+    $('piece-tools').hidden = homePage || guestPage || !edit;
+    $('guide-plan').hidden = homePage || edit;
     const confirm = $('commit-piece'),
       pack = $('stash-piece');
     pack.hidden = guestPage || !r.mine || !t || (!t.piece && cell === 4);
@@ -177,6 +180,25 @@ export function workshops(book, send, open, hearth, sketch, announce) {
       op = 'claim',
       label = `Claim · ${fee} copper`,
       blocked = false;
+    $('to-keys').hidden = $('postcard').hidden = true;
+    if (homePage) {
+      const card = home.draw(r, me, visitors(), waiting);
+      pack.hidden = true;
+      confirm.hidden = !card.commit;
+      $('to-keys').hidden = !r.mine || !r.cottage || !$('key-heading');
+      $('postcard').hidden = !r.cottage || card.commit || !!$('confirm-lower');
+      confirm.textContent = waiting ? 'Saving…' : (card.label ?? 'Preview');
+      confirm.onclick = card.apply ?? null;
+      disable(confirm, !allowed || !!card.blocked);
+      sketch($('model-yard'), card.preview, -1, null, card.cut ? 'inside' : 'roof');
+      textCaption(
+        card.cut
+          ? 'Cutaway · bedroom at the back'
+          : `${card.preview.cottage.roof} roof · street side`,
+      );
+      setNote(note || card.message);
+      return;
+    }
     if (vacant) {
       const own = owned();
       blocked = !!own || ledger.copper < fee;
@@ -206,7 +228,7 @@ export function workshops(book, send, open, hearth, sketch, announce) {
           'p',
           r.open
             ? 'Tools are open. Close the plan and walk up to a bench or stove. Use Q to change targets.'
-            : 'The owner has reserved the tools. You can still walk around.',
+            : 'The owner has reserved the tools. Check Cottage for room access.',
         ),
         el('p', 'The owner can give one nearby guest a temporary decorator pass.'),
       );
@@ -215,7 +237,7 @@ export function workshops(book, send, open, hearth, sketch, announce) {
       for (const [i, b] of Array.from($('tiles').children).entries()) {
         const tile = r.tiles[i],
           name = tile?.piece ? parts[tile.piece.part].label : tile ? 'Floor' : 'Ground';
-        b.textContent = String(i + 1);
+        b.textContent = r.cottage && i === 0 ? 'Bed' : String(i + 1);
         b.title = name;
         b.setAttribute('aria-label', `Square ${i + 1}: ${name}`);
         b.dataset.surface = tile?.piece ? 'built' : tile ? 'deck' : 'bare';
@@ -291,6 +313,8 @@ export function workshops(book, send, open, hearth, sketch, announce) {
   function show(site) {
     lot = site;
     guestPage = false;
+    homePage = false;
+    home.reset(row());
     signature = '';
     hearth.clearPin();
     reset(3);
@@ -328,10 +352,25 @@ export function workshops(book, send, open, hearth, sketch, announce) {
     note = '';
     paint();
   };
+  $('postcard').onclick = () => {
+    if (!postcard(lot, $('model-yard'))) setNote('Drawing your postcard… try again in a moment.');
+    else setNote('Postcard ready · PNG');
+  };
+  $('to-keys').onclick = () => {
+    const pane = $('instructions'),
+      heading = $('key-heading');
+    if (heading) {
+      pane.scrollTop += heading.getBoundingClientRect().top - pane.getBoundingClientRect().top;
+      heading.tabIndex = -1;
+      heading.focus({ preventScroll: true });
+    }
+  };
   $('stash-piece').onclick = () => submit('remove');
-  for (const id of ['guest-page', 'build-page'])
+  for (const id of ['guest-page', 'build-page', 'home-page'])
     $(id).onclick = () => {
       guestPage = id === 'guest-page';
+      homePage = id === 'home-page';
+      home.reset(row());
       note = '';
       paint();
       $('instructions').scrollTop = 0;
@@ -348,7 +387,7 @@ export function workshops(book, send, open, hearth, sketch, announce) {
       siteKey = siteSig;
       sites = lots.flatMap((l) => {
         const r = s.plots[l.id];
-        return r.open || r.mine ? fixtures(book, l, r) : [];
+        return r.open || r.mine || r.cottage ? fixtures(book, l, r) : [];
       });
     }
     if (!active()) return;
@@ -364,7 +403,7 @@ export function workshops(book, send, open, hearth, sketch, announce) {
       ledgerOf(s.me).revision,
       s.number,
       !!s.activity,
-      guestPage && visitors().map((p) => [p.number, p.name]),
+      (guestPage || homePage) && visitors().map((p) => [p.number, p.name]),
     ]);
     if (signature !== sig) {
       signature = sig;
@@ -389,7 +428,16 @@ export function workshops(book, send, open, hearth, sketch, announce) {
   function targets(pos) {
     return [
       ...lots.filter((l) => atPlot(pos, l)),
-      ...sites.filter((s) => Math.hypot(s.x - pos.x, s.z - pos.z) <= s.reach),
+      ...sites.filter(
+        (s) =>
+          Math.hypot(s.x - pos.x, s.z - pos.z) <= s.reach &&
+          usable(
+            lots.find((l) => l.id === s.lot),
+            state.plots[s.lot],
+            pos,
+            s,
+          ),
+      ),
     ];
   }
   return { directory, show, sync, receipt, busy, targets };

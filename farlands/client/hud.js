@@ -1,3 +1,4 @@
+import { inside, room as section } from '../world/cottage.js';
 import { distance, progress, crowned } from '../core/harvest.js';
 import { studio } from './studio.js';
 import { wreath } from '../core/threads.js';
@@ -165,12 +166,14 @@ export function interfaceFor(book, send, sites, preview, sketch) {
   const item = (s) => book.plants[s.kind].item;
   // Predict reach, never ownership. Check on input and snapshots even when renders are throttled.
   let lastTarget;
-  function interaction({ me, delays, activity }, pos) {
+  function interaction({ me, delays, activity, plots }, pos) {
+    const cottage = inside(book.workshop.lots, plots, pos);
     const d = (s) => distance(pos, s),
       room = roomAt(pos);
-    const ripe = room
-      ? []
-      : sites.filter((s) => !delays[s.id] && d(s) < 46).sort((a, b) => d(a) - d(b));
+    const ripe =
+      room || cottage
+        ? []
+        : sites.filter((s) => !delays[s.id] && d(s) < 46).sort((a, b) => d(a) - d(b));
     const next = book.collection.goal
       .filter((id) => !me.found.includes(id))
       .map((id) => ripe.find((s) => item(s) === id))
@@ -188,7 +191,8 @@ export function interfaceFor(book, send, sites, preview, sketch) {
         ? pin
         : null;
     if (!nearby.includes(preferred)) preferred = null;
-    selected = preferred || priority || nearby[0];
+    selected =
+      preferred || priority || (cottage && nearby.find((s) => s.lot === cottage.id)) || nearby[0];
     const natural = room
       ? book.stations.filter((s) => roomAt(s) === room).sort((a, b) => d(a) - d(b))[0]
       : next || book.stations.find((s) => s.kind === 'fire') || ripe[0];
@@ -316,7 +320,10 @@ export function interfaceFor(book, send, sites, preview, sketch) {
     const dancing = gesture?.id === 'duet';
     document.body.classList.toggle('dancing', dancing);
     hearth.draw(sky);
-    const location = roomAt(me.pos)?.name || book.region.name;
+    const home = inside(book.workshop.lots, snapshot.plots, me.pos);
+    const location = home
+      ? `${home.name} · ${section(home, me.pos) === 'front' ? 'Front room' : 'Bedroom'}`
+      : roomAt(me.pos)?.name || book.region.name;
     if ($('location').textContent !== location) $('location').textContent = location;
     $('aim').hidden = !first;
     const d = (s) => distance(me.pos, s);
@@ -340,13 +347,15 @@ export function interfaceFor(book, send, sites, preview, sketch) {
       const label = goal.actions ? goal.name : book.items[item(goal)].name;
       const pos = project(
         dest,
-        goal.kind === 'market'
-          ? 3.55
-          : goal.kind === 'keeper'
-            ? 2.25
-            : goal.kind === 'well'
-              ? 2.87
-              : 1.72,
+        goal.kind === 'plot' && snapshot.plots[goal.id].cottage
+          ? 4.7
+          : goal.kind === 'market'
+            ? 3.55
+            : goal.kind === 'keeper'
+              ? 2.25
+              : goal.kind === 'well'
+                ? 2.87
+                : 1.72,
       );
       if (!selected || ((hearth.pinned() || market.tracked()) && goal !== selected)) {
         const bearing = Math.atan2(me.pos.x - dest.x, me.pos.z - dest.z) - yaw;
@@ -354,7 +363,7 @@ export function interfaceFor(book, send, sites, preview, sketch) {
         const arrow = Math.abs(dir) > 2.55 ? '↓' : Math.abs(dir) < 0.37 ? '↑' : dir > 0 ? '←' : '→';
         hint = `${arrow} ${label} · ${Math.ceil(d(goal))} m`;
       }
-      if (d(dest) < 26 && pos && pos.top < 76)
+      if (!(home && goal.id === home.id) && d(dest) < 26 && pos && pos.top < 76)
         marker('plant', dest === goal ? label : `Door · ${label}`, pos);
     }
     if (Math.hypot(me.pos.x, me.pos.z) > book.region.radius - 1)

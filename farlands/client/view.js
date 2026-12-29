@@ -5,6 +5,8 @@ import { fittingMirror } from './mirror.js';
 import { streamCache } from './stream.js';
 import { makeWorld, key, height, mill } from '../world/terrain.js';
 import { landscape, berries, windmill, backdrop } from './scenery.js';
+import { inside, room } from '../world/cottage.js';
+import { fixtures } from '../world/street.js';
 import { streetView } from './worksite.js';
 import { hamlet } from './hamlet.js';
 import { timeOfDay, roomAt } from '../world/village.js';
@@ -179,7 +181,11 @@ export function createView(host, book) {
       }
       const avatar = figures.get(p.number);
       avatar.model.visible = p.number === number ? !first : distance(me.pos, p.pos) > 0.48;
-      const site = p.activity && book.stations.find((s) => s.id === p.activity.id);
+      let site = p.activity && book.stations.find((s) => s.id === p.activity.id);
+      if (!site && p.activity?.id.startsWith('work:')) {
+        const l = book.workshop.lots.find((l) => l.id === p.activity.id.split(':')[1]);
+        if (l) site = fixtures(book, l, state.plots[l.id]).find((s) => s.id === p.activity.id);
+      }
       avatar.update(
         p.pos,
         p.angle,
@@ -200,7 +206,8 @@ export function createView(host, book) {
     const sleeping = state.activity?.action === 'sleep';
     const pitch = sleeping && !first ? Math.max(0.41, controls.pitch) : controls.pitch;
     // Pull in before the boom enters a trunk or the windmill. The collision check does not change zoom mode.
-    const indoors = roomAt(me.pos);
+    const home = inside(book.workshop.lots, state.plots, me.pos);
+    const indoors = roomAt(me.pos) || home;
     let back = indoors ? Math.min(zoom, 3.65) : zoom;
     const dx = Math.sin(yaw) * Math.cos(pitch),
       dz = Math.cos(yaw) * Math.cos(pitch);
@@ -240,7 +247,9 @@ export function createView(host, book) {
     if (!reduce) fan.rotation.z = now * 0.00019 + 0.38;
     sky(cam, day);
     town(me.pos, cam, first, day, now, reduce, [state, ...others]);
-    const homes = String(street.draw(state.plots, me.pos));
+    const roomName = home ? room(home, me.pos) : 'outside';
+    if (host.dataset.room !== roomName) host.dataset.room = roomName;
+    const homes = String(street.draw(state.plots, me.pos, cam.position, first));
     if (host.dataset.workshops !== homes) host.dataset.workshops = homes;
     mirror.paint();
     renderer.render(scene, cam);

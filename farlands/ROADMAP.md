@@ -1,5 +1,11 @@
 # Farlands · release ledger
 
+## v0.7.0 · Cottage Keys
+
+Fit a two-room cottage on an existing street deed, turn the front room into a public workroom while keeping the bedroom private, issue or recall one persistent visitor key, sleep at home and pack the frame without erasing a build. Test both facings and the Birch seam, a blocked threshold, key expiry on release, old saves, guest cooking, shared bed occupancy and desktop and touch drawing desks. No new private instance or shared ownership.
+
+Evidence: the v0.6.0 server created an occupied deed with a rotated bench, banked food, bakery sale and dressed character. It upgraded in place, kept the old objects, spent exactly the quoted price and restored the cottage after another restart. `test:keys` used two genuine WebSocket clients. Desktop and emulated phone/tablet journeys reached sleep and rebuilt a packed cottage. Both downloaded a PNG; the public route only previews the house.
+
 ## v0.6.0 · Workshop Row
 
 Spend market copper to set up one of eight street workshops. Expand from a central deck, place and turn supported walls, furnish, dye and pack pieces, let a nearby decorator help, and share real cooking and resting facilities. Test land contention, interrupted saves, old inventories, neighbor permissions, occupied footprints, seam crossings, restart and the whole route from an empty satchel. Workshop access is separate from edit rights. This slice is not private islands, full homes or PvP.
@@ -38,5 +44,5 @@ Acceptance gates: native modules; two browsers can see each other and contend fo
 
 ## Next candidates · not promised in this build
 
-1. Construction experiment: place and rotate a supported workshop wall on a city plot. Check neighbors, permissions, chunk seams and restart.
+1. More home options: furnishings, addresses beyond the first street and a plan for reclaiming abandoned plots. Never silently erase a deed.
 2. More regions: cross a zone boundary within one chunk and a chunk within one zone. Preview and enforce risk consistently before introducing PvP.

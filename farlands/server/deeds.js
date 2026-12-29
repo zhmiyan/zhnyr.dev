@@ -1,3 +1,4 @@
+import { usable, refused, inside, room } from '../world/cottage.js';
 import { ledgerOf } from '../core/market.js';
 import { blank, plan } from '../core/workshop.js';
 import { atPlot, solids, fit, fixtures } from '../world/street.js';
@@ -14,8 +15,10 @@ export function deeds(book, store, players, map) {
     const lot = lots.find((l) => l.id === id.split(':')[1]);
     if (!atPlot(a.player.pos, lot)) return;
     const row = rows[lot.id];
-    if (row && (row.open || row.owner === a.id))
-      return fixtures(book, lot, row).find((s) => s.id === id);
+    if (!row) return;
+    return fixtures(book, lot, row).find(
+      (s) => s.id === id && usable(lot, row, a.player.pos, s, a.id),
+    );
   }
   let rows = store.plots?.() ?? {};
   map.applyPlots(rows);
@@ -29,6 +32,9 @@ export function deeds(book, store, players, map) {
           {
             rev: r.rev,
             name: r.name,
+            cottage: r.cottage,
+            key: r.spare?.id === a.id,
+            holder: r.owner === a.id ? r.spare?.label : undefined,
             open: r.open,
             mine: r.owner === a.id,
             helper: helpers.get(l.id) === a,
@@ -66,12 +72,24 @@ export function deeds(book, store, players, map) {
       };
     } else if (row.owner !== a.id && !(op === 'style' && helpers.get(id) === a))
       return error('Only the deed holder may do that.');
+    let keyholder;
+    if (op === 'spare' && cmd.guest !== 0) {
+      keyholder = [...players.values()].find((p) => p.number === cmd.guest && p !== a);
+      if (!keyholder || !atPlot(keyholder.player.pos, l))
+        return error('Choose a visitor at your cottage.');
+    }
     const result = plan(book, a.player, row, cmd);
     if (result.error) return error(result.error);
     const next = {
       ...result.plot,
       owner: op === 'claim' ? a.id : op === 'release' ? null : row.owner,
     };
+    if (op === 'spare') {
+      if (keyholder) next.spare = { id: keyholder.id, label: keyholder.player.name };
+      else delete next.spare;
+    }
+    if ([...players.values()].some((p) => refused(l, next, p.player.pos, p.id)))
+      return error('Ask the visitor to step out before locking this room.');
     if (
       solids(book, l, next).some((s) =>
         [...players.values()].some((person) => fit(s, person.player.pos)),
@@ -89,5 +107,13 @@ export function deeds(book, store, players, map) {
     map.applyPlots(rows);
     return { type: 'notice', message: result.receipt };
   }
-  return { view, act, leave, station };
+  function section(p) {
+    const l = inside(lots, rows, p);
+    return l ? `${l.id}:${room(l, p)}` : null;
+  }
+  function visible(a, p) {
+    const l = inside(lots, rows, p);
+    return !l || !refused(l, rows[l.id], p, a.id);
+  }
+  return { view, act, leave, station, section, visible };
 }

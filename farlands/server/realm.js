@@ -16,7 +16,7 @@ export function realm(book, store, clock = () => performance.now(), skyClock) {
   const land = deeds(book, store, players, map);
   const market = counter(book, store);
   const jobs = activities(book, store, players, clock, land.station);
-  const social = gestures(book, players, clock);
+  const social = gestures(book, players, clock, land.section);
   let serial = 0,
     lastSave = Date.now(),
     lastStats = Date.now();
@@ -24,7 +24,7 @@ export function realm(book, store, clock = () => performance.now(), skyClock) {
     // Schema 1 remains additive. Existing bars and inventory win over defaults.
     const stats = { ...player.stats };
     for (const [key, s] of Object.entries(book.stats)) stats[key] ??= s.start;
-    player = { ...player, stats, pos: map.recover(player.pos) };
+    player = { ...player, stats, pos: map.recover(player.pos, id) };
     const actor = {
       id,
       number: ++serial,
@@ -69,7 +69,7 @@ export function realm(book, store, clock = () => performance.now(), skyClock) {
   function act(actor, command, now) {
     const { type, id } = command;
     if (type === 'walk') {
-      if (!walk(map, actor, command, clock())) return { type: 'resync' };
+      if (!walk(map.forTraveler(actor.id), actor, command, clock())) return { type: 'resync' };
       if (command.spans.some(([x, z]) => x || z)) {
         jobs.cancel(actor);
         social.clear(actor);
@@ -125,7 +125,10 @@ export function realm(book, store, clock = () => performance.now(), skyClock) {
       return event;
     }
     if (now < actor.next) return { type: 'error', message: 'One moment — try again.' };
-    if (type === 'pick' && roomAt(actor.player.pos, book.buildings))
+    if (
+      type === 'pick' &&
+      (land.section(actor.player.pos) || roomAt(actor.player.pos, book.buildings))
+    )
       return { type: 'error', message: 'Step outside to gather.' };
     let result;
     if (type === 'pick')
@@ -146,7 +149,12 @@ export function realm(book, store, clock = () => performance.now(), skyClock) {
   function snapshot(actor, now) {
     const others = [];
     for (const p of players.values()) {
-      if (p === actor || distance(p.player.pos, actor.player.pos) > 46) continue;
+      if (
+        p === actor ||
+        distance(p.player.pos, actor.player.pos) > 46 ||
+        !land.visible(actor, p.player.pos)
+      )
+        continue;
       others.push({
         number: p.number,
         pos: p.player.pos,
@@ -168,7 +176,7 @@ export function realm(book, store, clock = () => performance.now(), skyClock) {
       type: 'state',
       ack: actor.stride.ack,
       skyTime: skyClock ? skyClock() : now,
-      protocol: 6,
+      protocol: 7,
       plots: land.view(actor),
       orders: market.orders(now),
       activity: jobs.pose(actor, true),

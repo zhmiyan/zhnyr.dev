@@ -1,4 +1,5 @@
 import * as T from '../vendor/three.module.js';
+import { cottageModel } from './cottage-art.js';
 import { Shapes, dispose } from './shapes.js';
 import { height } from '../world/terrain.js';
 import { cellAt, projectedCell } from '../world/street.js';
@@ -180,6 +181,11 @@ export function model(book, row, cell = -1) {
     if (row.name) base.add('disc', brass, -2.18, 1.06, 2.677, 0.131, 0.046, 0.131, 1.571);
     else for (const k of signs) box(base, paper, -2.18, 1.052, 2.68, 0.067, 0.302, 0.03, k * 0.785);
   } else box(base, '#e4c28b', 0, -0.001, 2.903, 5.277, 0.089, 0.509);
+  if (row.cottage) {
+    const cottage = cottageModel(book, row);
+    g.userData.cottage = cottage;
+    g.add(cottage);
+  }
   g.add(base.mesh());
   return g;
 }
@@ -202,9 +208,9 @@ export function streetView(book, scene, renderer) {
     const p = new T.Vector3(x, 0.06, z).project(cam);
     return { x: (1 + p.x) / 2, y: (1 - p.y) / 2 };
   });
-  function preview(canvas, plot, cell, pick) {
+  function preview(canvas, plot, cell, pick, display = 'cut') {
     canvas.dataset.requested = String(++serial);
-    request = { canvas, plot, cell };
+    request = { canvas, plot, cell, display };
     canvas.onclick =
       cell < 0
         ? null
@@ -219,10 +225,16 @@ export function streetView(book, scene, renderer) {
   }
   function paint() {
     if (!request) return;
-    const { canvas, plot, cell } = request;
+    const { canvas, plot, cell, display } = request;
     request = null;
     if (!canvas.offsetWidth) return;
     const m = model(book, plot, cell);
+    const exterior = display === 'roof';
+    if (plot.cottage && !exterior) m.userData.cottage.userData.preview();
+    cam.zoom = exterior ? 0.777 : display === 'inside' ? 0.91 : 1;
+    cam.updateProjectionMatrix();
+    if (exterior) m.position.y = -1.05;
+    else if (display === 'inside') m.position.y = -0.28;
     stage.add(m);
     const source = renderer.domElement,
       prev = renderer.getViewport(new T.Vector4()),
@@ -241,13 +253,16 @@ export function streetView(book, scene, renderer) {
       dispose(m);
     }
   }
-  function draw(plots, pos) {
+  function draw(plots, pos, camera, first) {
     for (const lot of book.workshop.lots) {
       const { x, z, id } = lot,
         row = plots[id],
         prev = live.get(id);
       const visible = row?.tiles && Math.hypot(x - pos.x, z - pos.z) < 50;
-      if (prev && (!visible || prev.rev !== row.rev)) {
+      if (
+        prev &&
+        (!visible || prev.rev !== row.rev || prev.key !== row.key || prev.mine !== row.mine)
+      ) {
         dispose(prev.mesh);
         live.delete(id);
       }
@@ -256,8 +271,9 @@ export function streetView(book, scene, renderer) {
         mesh.position.set(x, height(x, z), z);
         mesh.rotation.y = lot.face < 0 ? Math.PI : 0;
         scene.add(mesh);
-        live.set(id, { mesh, rev: row.rev, claimed: !!row.name });
+        live.set(id, { mesh, rev: row.rev, claimed: !!row.name, key: row.key, mine: row.mine });
       }
+      live.get(id)?.mesh.userData.cottage?.userData.view(lot, pos, camera, first);
     }
     paint();
     let n = 0;
