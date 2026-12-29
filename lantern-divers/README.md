@@ -1,6 +1,16 @@
 # Lantern Divers · Tideglass Harbor
 
-**v1.5.0 · First Light** (browser release)
+**v1.6.0 · Twin Lights** (browser release)
+
+## Twin Lights · wake the moon moth
+
+Choose **Twin Lights** on shore to play solo. For a duet, one player creates a crew and the others join the same boat. Launch together and each use **Map → Twin Lights → Follow Twin Lights** between harbor requests. No equipment or chapter unlock is required.
+
+- Hold the compass or **G** to swim; release to stop. The compass assigns opposite lanterns to partners. Try either side first. Within 2.65 m, tap **Light** or press **F** to pulse. A second pulse at the same post does not count.
+- Two lit lanterns open an arch. Swim into its glowing center to cross. Anyone can cross for the crew. Light Daybreak, Saltglass and Vesper this way. Two **different** divers lighting a pair earn a duet star. There’s no timer: one person can do both sides, including after a disconnect.
+- Switching routes or taking a request leaves the lights intact for that boat. Air detours still take priority. A new boat means a fresh flight. After the third arch, open **Flight card** or **Map → Twin Lights**. Save a PNG of the most recent flight with each player’s seat number, and turn the moon moth companion on or off. The last card, completion count, best duet tally and moth setting live in this browser (`lantern-divers/twin-lights-v1`). These are not pearl awards or server equipment.
+- `shared/twins.js` derives the shared route from ordered room signals and positions. `client/skyloom.js` renders the lanterns, bridges and moth; `client/twin-ui.js` renders map progress and the flight card. Run `npm run test:twins` and `npm run test:twins-crew` through the normal browser test harness.
+
 
 ## Start here
 

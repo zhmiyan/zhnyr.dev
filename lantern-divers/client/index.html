@@ -22,6 +22,7 @@
     <link rel="stylesheet" href="./starfall.css" />
     <link rel="stylesheet" href="./bloom.css" />
     <link rel="stylesheet" href="./pilot.css" />
+    <link rel="stylesheet" href="./twins.css" />
     <script type="module" src="./main.js"></script>
   </head>
   <body>
@@ -64,6 +65,10 @@
             <p id="loading" role="status" hidden>Lighting the harbor…</p>
             <span id="relic-tag" aria-hidden="true" hidden></span>
             <div id="play-ui" hidden>
+              <div id="twin-track" hidden aria-label="Lantern pair progress">
+                <span id="sun-status"></span><span id="arch-status"></span
+                ><span id="moon-status"></span>
+              </div>
               <div id="bloom-card" role="status" hidden>
                 <b id="bloom-title"></b><small id="bloom-line"></small>
               </div>
@@ -204,7 +209,7 @@
           <div class="notes">
             <section id="lobby">
               <p class="over">
-                TIDEGLASS HARBOR <span id="revision">v1.5.0</span>
+                TIDEGLASS HARBOR <span id="revision">v1.6.0</span>
               </p>
               <h1>Lantern<br /><em>Divers</em></h1>
               <p class="lede" id="story-line">
@@ -250,6 +255,15 @@
               <p class="routes-label">
                 Solo side trips <span>crew: launch, then use Map</span>
               </p>
+              <button id="twin-launch" type="button">
+                <span class="twin-emblem" aria-hidden="true">☀ · ☾</span>
+                <span
+                  >Twin Lights<small id="twin-tease"
+                    >Light three arches · meet a moon moth</small
+                  ></span
+                >
+                <b id="twin-mark">NEW</b>
+              </button>
               <button id="bloomtide" type="button">
                 <svg
                   width="48"
@@ -461,6 +475,13 @@
             Map shows your number, depth and crew. Use <b>Meet</b> to regroup.
             Everyone eligible gets the reward once. A stronger lantern helps the
             whole boat.
+          </p>
+          <h3>Make a bridge of light</h3>
+          <p>
+            After launching, both open <b>Map → Twin Lights</b> between
+            requests. Follow opposite markers, pulse to light Sun and Moon, then
+            swim through the middle. Hold the compass or G to swim. Your flight
+            card records who lit each side.
           </p>
           <h3>Grow coral together</h3>
           <p>
@@ -744,6 +765,13 @@
             >
               Bloomtide
             </button>
+            <button
+              id="twin-tab"
+              aria-pressed="false"
+              aria-controls="twin-sheet"
+            >
+              Twin Lights
+            </button>
           </div>
           <p id="map-last" role="status" hidden></p>
           <div id="course-sheet" hidden>
@@ -755,6 +783,31 @@
             <p id="course-hint"></p>
             <ol id="chapter-steps" aria-label="Request progress"></ol>
             <p id="course-team"></p>
+          </div>
+          <div id="twin-sheet" hidden>
+            <p class="over" id="twin-count"></p>
+            <h3 id="twin-name">Twin Lights</h3>
+            <p id="twin-tip"></p>
+            <button id="twin-follow">Follow Twin Lights</button>
+            <button id="twin-stop" hidden>Leave route</button>
+            <ol id="spans" aria-label="Shared arches"></ol>
+            <p class="chart-foot">
+              A duet is two different divers lighting opposite ends. Either can
+              cross. A lit post stays on for this dive, even if a diver leaves.
+            </p>
+            <div id="twin-memory" hidden>
+              <h3>Moon moth</h3>
+              <p id="twin-record"></p>
+              <button id="moth-toggle" aria-pressed="false">Companion</button>
+              <canvas
+                id="flight-card"
+                width="1200"
+                height="880"
+                role="img"
+                aria-label="Latest flight card"
+              ></canvas>
+              <button id="flight-save">Save flight card · PNG</button>
+            </div>
           </div>
           <div id="garden-sheet" hidden>
             <p class="over" id="garden-count"></p>

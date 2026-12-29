@@ -105,6 +105,41 @@ export function lesson(s, guide, tar, { touch = false, follow = true } = {}) {
       true,
     );
   if (guide.run || guide.ferry.active) return null;
+  if (tar.twin) {
+    const t = guide.twins,
+      near = t.near(s),
+      detail = t.describe(s);
+    if (t.done)
+      return pack(
+        "twins-done",
+        0,
+        "Twin Lights · 3/3",
+        touch ? "Tap Flight card" : "E · Flight card",
+        detail,
+      );
+    const title = `${t.step + 1}/3 · ${t.current.name}`;
+    const hint =
+      near != null
+        ? touch
+          ? "Tap Light"
+          : "F · Light this lantern"
+        : t.open && !tar.via && t.goal(s).id === "arch"
+          ? "Swim through the arch"
+          : move;
+    return pack(
+      `twins-${tar.twin}`,
+      0,
+      title,
+      hint,
+      detail,
+      near != null
+        ? "Pulse to light this lantern."
+        : t.open
+          ? "Swim into the arch. No pulse needed."
+          : `Reach the ${t.goal(s).label}, then pulse.`,
+      near == null,
+    );
+  }
   if (
     !q &&
     (guide.bloom.pin ||
@@ -271,6 +306,13 @@ export function tripLog(db) {
           ? `${q.item} is back at its marker`
           : `${s.carrier === s.you ? "You" : `Diver ${s.carrier + 1}`} recovered the ${q.item.toLowerCase()}`,
       );
+    if (event.twin) {
+      const { kind, by, bridge, side } = event.twin,
+        actor = by === s.you ? "You" : `Diver ${by + 1}`;
+      add(
+        `${bridge.name} · ${kind === "finish" ? "Moon moth awakened" : kind === "cross" ? `${actor} crossed` : kind === "link" ? `${actor} completed the pair` : `${actor} lit ${side ? "Moon" : "Sun"}`}`,
+      );
+    }
     if (event.flower)
       add(
         `${event.flower.name} in bloom · ${s.mode === "crew" ? "shared with the crew" : "in your garden"}`,

@@ -2,6 +2,8 @@
 export const assets = new Map([
   ["/", "client/index.html"],
   ["/style.css", "client/style.css"],
+  ["/twins.css", "client/twins.css"],
+  ["/shared/twins.js", "shared/twins.js"],
   ["/pilot.css", "client/pilot.css"],
   ["/shared/pilot.js", "shared/pilot.js"],
   ["/bloom.css", "client/bloom.css"],
@@ -34,6 +36,8 @@ export const assets = new Map([
     "flashfin",
     "harbor",
     "gardens",
+    "twin-ui",
+    "skyloom",
     "pilot-ui",
     "bloom-ui",
     "nightreef",

@@ -123,6 +123,10 @@ export function makeHud(guide) {
         lightable = ferry && boat.inRange(me.pos),
         charged = ferry && boat.until > s.now,
         remaining = charged ? Math.ceil((boat.until - s.now) / 1000) : 0;
+      const twin =
+        guide.twins.pinned && !s.quest && !guide.run && !ferry
+          ? guide.twins
+          : null;
       const reef = guide.bloom,
         plot = !s.quest && reef.pin,
         seed = reef.cargo,
@@ -139,6 +143,7 @@ export function makeHud(guide) {
           !guide.photo &&
           !net &&
           !plot &&
+          !twin &&
           song.canPlay(s);
       const near = within(d, me.pos),
         run = guide.run,
@@ -150,7 +155,9 @@ export function makeHud(guide) {
       const follow = $("follow-pitch").checked;
       if (!cameraOut)
         leg = lesson(s, guide, tar, { touch: coarse.matches, follow });
+      const readyLight = !!(twin && !cameraOut && twin.near(s) != null);
       const bloomAction =
+        !twin &&
         !cameraOut &&
         !ferry &&
         !run &&
@@ -158,32 +165,38 @@ export function makeHud(guide) {
         nearby;
       text(
         "pulse-label",
-        bloomAction
-          ? bloomAction
-          : ferry
-            ? lightable && !charged
-              ? "Light"
-              : "Pulse"
-            : cameraOut
-              ? "Pulse"
-              : recording
-                ? "Record"
-                : near && !guide.found.has(near.id)
-                  ? "Chart"
-                  : "Pulse",
+        twin && !cameraOut
+          ? readyLight
+            ? "Light"
+            : "Pulse"
+          : bloomAction
+            ? bloomAction
+            : ferry
+              ? lightable && !charged
+                ? "Light"
+                : "Pulse"
+              : cameraOut
+                ? "Pulse"
+                : recording
+                  ? "Record"
+                  : near && !guide.found.has(near.id)
+                    ? "Chart"
+                    : "Pulse",
       );
       $("pulse").dataset.near = String(
-        bloomAction
-          ? true
-          : ferry
-            ? lightable && !charged
-            : cameraOut
-              ? !!(
-                  guide.photo &&
-                  dist(me.pos, guide.photo.at) <= 6 &&
-                  lineOpen(d, me.pos, guide.photo.at)
-                )
-              : !!recording || (!!near && !guide.found.has(near.id)),
+        twin && !cameraOut
+          ? readyLight
+          : bloomAction
+            ? true
+            : ferry
+              ? lightable && !charged
+              : cameraOut
+                ? !!(
+                    guide.photo &&
+                    dist(me.pos, guide.photo.at) <= 6 &&
+                    lineOpen(d, me.pos, guide.photo.at)
+                  )
+                : !!recording || (!!near && !guide.found.has(near.id)),
       );
       $("face").dataset.danger = String(!!tar.urgent);
       $("air-route").setAttribute("aria-pressed", String(!!tar.air));
@@ -337,7 +350,9 @@ export function makeHud(guide) {
       const gap = dist(me.pos, tar.at),
         dy = tar.at[1] - me.pos[1];
       const stationed = dock && tar.at === d.dock && !tar.air;
-      $("face").dataset.here = String(stationed || lightable || !!bloomAction);
+      $("face").dataset.here = String(
+        stationed || lightable || readyLight || !!bloomAction,
+      );
       text(
         "waypoint",
         stationed
@@ -494,6 +509,7 @@ export function makeHud(guide) {
         !following &&
         !net &&
         !plot &&
+        !twin &&
         !guide.photo &&
         !q &&
         !ferry;
@@ -520,19 +536,28 @@ export function makeHud(guide) {
         call = "Start Starwake";
         actionable = true;
       }
-      $("interact").dataset.action = net
-        ? "net"
-        : ferry
-          ? "arrive"
-          : launch
-            ? "crossing"
-            : canSing
-              ? "sing"
-              : start
-                ? "trial"
-                : workshop
-                  ? "workshop"
-                  : "interact";
+      if (twin) {
+        actionable = twin.done && !tar.air && tar.meet == null;
+        call = "Flight card";
+        description = twin.describe(s);
+        text("issuer", "TWIN LIGHTS / THE SKYLOOM");
+        text("quest-title", twin.current?.name || "Moonrise");
+      }
+      $("interact").dataset.action = twin
+        ? "flight"
+        : net
+          ? "net"
+          : ferry
+            ? "arrive"
+            : launch
+              ? "crossing"
+              : canSing
+                ? "sing"
+                : start
+                  ? "trial"
+                  : workshop
+                    ? "workshop"
+                    : "interact";
       show("interact", actionable);
       text("objective", description);
       text("interact", call);

@@ -6,6 +6,7 @@ import { diver, piece } from "./models.js";
 import { kites } from "./kites.js";
 import { skiff } from "./skiff.js";
 import { viewGarden } from "./shared/bloom.js";
+import { skyloom } from "./skyloom.js";
 import { gardens as coralGardens } from "./gardens.js";
 import { harbor } from "./harbor.js";
 import { flashfin } from "./flashfin.js";
@@ -65,6 +66,7 @@ export function ocean(stage, { input, move, failure, guide, finder, skiffUI }) {
     animals = flashfin(scene, subjects),
     gardens = nightReef(scene, subjects),
     corals = coralGardens(scene, d, guide.bloom),
+    stars = skyloom(scene, guide.twins),
     home = harbor(scene, d),
     rays = kites(scene, d, guide.nets),
     desk = document.getElementById("net-desk"),
@@ -334,7 +336,8 @@ export function ocean(stage, { input, move, failure, guide, finder, skiffUI }) {
             : 0;
         const besideGarden =
           !s.quest &&
-          (guide.bloom.pin ||
+          (guide.twins.pinned ||
+            guide.bloom.pin ||
             (guide.bloom.latest && dist(pred, guide.bloom.latest.at) < 4));
         const shoulder = besideGarden
           ? Math.min(camera.aspect * 1.79, 1.67)
@@ -505,6 +508,16 @@ export function ocean(stage, { input, move, failure, guide, finder, skiffUI }) {
       dt,
       night || concert,
       reduced,
+    );
+    stars(
+      s,
+      local,
+      right,
+      camera,
+      reduced ? 0 : time,
+      night || concert,
+      reduced,
+      dt,
     );
     renderer.render(scene, camera);
     if (night) finder.frame(canvas, camera, projected, litId);

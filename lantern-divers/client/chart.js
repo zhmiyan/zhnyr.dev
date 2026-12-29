@@ -1,3 +1,4 @@
+import { twinSheet, twinMap } from "./twin-ui.js";
 import { tasks } from "./shared/pilot.js";
 import { mapTools, reefMap } from "./bloom-ui.js";
 import { rescueLayer } from "./net-ui.js";
@@ -10,7 +11,7 @@ const ink = "#0a3142",
   mint = "#9affdd";
 // One world-space projection for obstacles, the course line, divers and selectable pins.
 const point = ([x, , z]) => [160 + x * 9, 34 + (z - d.bounds[0][2]) * 8.4];
-function draw(s, guide, showNets, showGarden, bearing, courseLabel) {
+function draw(s, guide, showNets, showGarden, bearing, courseLabel, showTwin) {
   const c = $("bathymetry").getContext("2d");
   c.setTransform(2, 0, 0, 2, 0, 0);
   c.fillStyle = ink;
@@ -98,7 +99,8 @@ function draw(s, guide, showNets, showGarden, bearing, courseLabel) {
   c.fillStyle = gold;
   c.fillRect(-5, -5, 10, 10);
   c.restore();
-  if (courseLabel) {
+  if (showTwin) twinMap(guide.twins, c, point, circle, label);
+  else if (courseLabel) {
     if (
       s.quest &&
       s.carrier === null &&
@@ -185,6 +187,7 @@ export function chart(guide, route, rescue, garden, meet, current, align) {
       (!s.next && !s.quest) ||
       !(
         guide.buddy != null ||
+        guide.twins.pinned ||
         guide.lead ||
         guide.nets.pin ||
         guide.song.pin ||
@@ -213,9 +216,11 @@ export function chart(guide, route, rescue, garden, meet, current, align) {
     );
     put(
       "course-team",
-      s.mode === "crew"
-        ? "Select a numbered diver or Meet to regroup. Only the carrier hands in. Everyone eligible earns pearls once."
-        : "Mint rings refill your air. Tap your air gauge to take a detour.",
+      tar.twin
+        ? "One light each earns a duet. A solo diver can light both. Open Twin Lights for the flight record."
+        : s.mode === "crew"
+          ? "Select a numbered diver or Meet to regroup. Only the carrier hands in. Everyone eligible earns pearls once."
+          : "Mint rings refill your air. Tap your air gauge to take a detour.",
     );
     $("chapter-steps").hidden = !leg?.step;
     if (leg?.step)
@@ -232,35 +237,27 @@ export function chart(guide, route, rescue, garden, meet, current, align) {
   $("course-face").onclick = align;
   const tools = mapTools(guide, garden, meet);
   const layer = rescueLayer(guide.nets, rescue);
-  let showCourse = false,
-    showGarden = false,
-    showNets = false,
+  const updateTwins = twinSheet(guide.twins);
+  const layers = {
+    course: ["course-sheet", "▲ You · ○ Air · ◆ Next marker"],
+    song: ["call-sheet", "▲ You · ○ Air · ◆ Bearing"],
+    net: ["net-sheet", "▲ You · A–C Rescue sites · ◆ Bearing"],
+    bloom: ["garden-sheet", "✦ Sun Cup · 1–3 Gardens · ◆ Bearing"],
+    twin: ["twin-sheet", "S Sun · M Moon · ◇ Arch · ○ Air"],
+  };
+  let selected = "course",
     latest = null;
-  function switchSheet(n, g = false, course = false) {
-    showCourse = course;
-    $("course-sheet").hidden = !course;
-    $("course-tab").setAttribute("aria-pressed", String(course));
-    showGarden = g;
-    showNets = n;
-    $("garden-sheet").hidden = !g;
-    $("bloom-tab").setAttribute("aria-pressed", String(g));
-    $("net-sheet").hidden = !n;
-    $("call-sheet").hidden = n || g || course;
-    $("net-tab").setAttribute("aria-pressed", String(n));
-    $("song-tab").setAttribute("aria-pressed", String(!n && !g && !course));
-    $("map-key").textContent = course
-      ? "▲ You · ○ Air · ◆ Next marker"
-      : g
-        ? "✦ Sun Cup · 1–3 Gardens · ◆ Bearing"
-        : n
-          ? "▲ You · A–C Rescue sites · ◆ Bearing"
-          : "▲ You   ○ Air   ◆ Bearing";
+  function switchSheet(id) {
+    selected = id;
+    for (const [key, [sheet]] of Object.entries(layers)) {
+      $(sheet).hidden = id !== key;
+      $(`${key}-tab`).setAttribute("aria-pressed", String(id === key));
+    }
+    $("map-key").textContent = layers[id][1];
     if (latest) redraw(latest);
   }
-  $("course-tab").onclick = () => switchSheet(false, false, true);
-  $("bloom-tab").onclick = () => switchSheet(false, true);
-  $("net-tab").onclick = () => switchSheet(true);
-  $("song-tab").onclick = () => switchSheet(false);
+  for (const key of Object.keys(layers))
+    $(`${key}-tab`).onclick = () => switchSheet(key);
   const song = guide.song,
     canvas = $("bathymetry");
   const pins = places.map((site, i) => {
@@ -298,8 +295,8 @@ export function chart(guide, route, rescue, garden, meet, current, align) {
       meet(friend.slot);
       return;
     }
-    if (showCourse) return;
-    if (showGarden) {
+    if (selected === "course" || selected === "twin") return;
+    if (selected === "bloom") {
       const hit = tools.choices.find(({ bed }) => {
         const [u, v] = point(bed.at);
         return Math.hypot(x - u, y - v) < 20;
@@ -312,7 +309,7 @@ export function chart(guide, route, rescue, garden, meet, current, align) {
       }
       return;
     }
-    if (showNets) {
+    if (selected === "net") {
       const hit = layer.pins.find(({ a }) => {
         const [u, v] = point(a.at);
         return Math.hypot(x - u, y - v) < 24;
@@ -351,10 +348,14 @@ export function chart(guide, route, rescue, garden, meet, current, align) {
   }
   let lastPaint = "";
   function redraw(s) {
+    const showNets = selected === "net",
+      showGarden = selected === "bloom",
+      showCourse = selected === "course",
+      showTwin = selected === "twin";
     const tookRequest = s.quest && latest && latest.quest !== s.quest;
     latest = s;
     if (tookRequest && !showCourse) {
-      switchSheet(false, false, true);
+      switchSheet("course");
       return;
     }
     const num = song.records.size,
@@ -385,6 +386,7 @@ export function chart(guide, route, rescue, garden, meet, current, align) {
     $("clear-route").hidden = !song.pin;
     tools.party(s);
     if (showGarden) tools.update(s, blocked);
+    if (showTwin) updateTwins(s, blocked);
     refreshCoats();
     if (showNets) layer.update(blocked);
     // Crew air, chapter copy and controls stay live. Only redraw the full
@@ -400,6 +402,7 @@ export function chart(guide, route, rescue, garden, meet, current, align) {
     const paint = JSON.stringify([
       showNets,
       showGarden,
+      showTwin ? [guide.twins.step, guide.twins.lit] : null,
       caption,
       bearing,
       guide.buddy,
@@ -422,7 +425,7 @@ export function chart(guide, route, rescue, garden, meet, current, align) {
       [...guide.bloom.opened],
     ]);
     if (paint !== lastPaint) {
-      draw(s, guide, showNets, showGarden, bearing, caption);
+      draw(s, guide, showNets, showGarden, bearing, caption, showTwin);
       lastPaint = paint;
     }
   }
@@ -438,30 +441,15 @@ export function chart(guide, route, rescue, garden, meet, current, align) {
         guide.buddy != null ||
         guide.target(s).air
       )
-        return switchSheet(false, false, true);
-      if (
-        !guide.nets.pin &&
-        !guide.bloom.pin &&
-        !guide.song.pin &&
-        !guide.bloom.cargo &&
-        !guide.bloom.complete &&
-        !guide.nets.freed.size &&
-        !song.wins &&
-        !song.records.size
-      )
-        return switchSheet(false, false, true);
-      if (
-        guide.bloom.pin ||
-        (!guide.song.pin &&
-          !guide.nets.pin &&
-          !guide.ferry.active &&
-          (guide.bloom.cargo || guide.bloom.complete))
-      )
-        return switchSheet(false, true);
-      switchSheet(
-        !!guide.nets.pin ||
-          (!guide.song.pin && !!guide.nets.freed.size && !guide.ferry.active),
-      );
+        return switchSheet("course");
+      if (guide.twins.pinned) return switchSheet("twin");
+      if (guide.bloom.pin) return switchSheet("bloom");
+      if (guide.nets.pin) return switchSheet("net");
+      if (guide.song.pin) return switchSheet("song");
+      if (guide.bloom.cargo || guide.bloom.complete)
+        return switchSheet("bloom");
+      if (guide.nets.freed.size) return switchSheet("net");
+      return switchSheet(song.wins || song.records.size ? "song" : "course");
     },
   };
 }

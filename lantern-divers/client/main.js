@@ -1,4 +1,5 @@
 import { strokeTo } from "./shared/pilot.js";
+import { twinStatus } from "./twin-ui.js";
 import { pilotUI } from "./pilot-ui.js";
 import { bloomUI } from "./bloom-ui.js";
 import { starUI } from "./star-ui.js";
@@ -74,6 +75,10 @@ function act(type) {
     const button = $("interact");
     if (button.hidden || button.disabled) {
       pilot.explain();
+      return;
+    }
+    if (button.dataset.action === "flight") {
+      voyage.openChart();
       return;
     }
     if (button.dataset.action === "net") {
@@ -218,6 +223,7 @@ function working(value) {
     "afterglow",
     "ghost-nets",
     "starfall",
+    "twin-launch",
     "bloomtide",
     "shore-album",
   ])
@@ -247,6 +253,7 @@ function update(next) {
   rescue.refresh(s);
   skiffUI.refresh(s, event);
   coral.refresh(s, event);
+  twinStatus(guide.twins, s, event, sound);
   if (!old && s) stopList();
   if (!s) list();
   if (next?.phase === "dive" && old?.phase !== "dive")
@@ -308,6 +315,7 @@ async function enter(m, guided = null) {
         if (first && guideOnEntry === "nets") rescue.follow();
         if (first && guideOnEntry === "stars") skiffUI.open();
         if (first && guideOnEntry === "bloom") coral.follow();
+        if (first && guideOnEntry === "twins") voyage.twins();
       }
     };
     w.onerror = () => {
@@ -451,6 +459,10 @@ function feedback(s, old, event) {
         $("pulse").disabled = $("ping").disabled = false;
       }, 2450);
     }
+    if (guide.twins.pinned && !s.quest && !finder.active) {
+      if (mine && !event.twin) announce(guide.twins.describe(s));
+      return;
+    }
     if (guide.ferry.active) {
       if (!event.lamp && !event.charged && mine)
         announce("Swim within 6 m of the next lantern, then pulse.");
@@ -500,6 +512,7 @@ function feedback(s, old, event) {
   } else if (event.gate) sound.cue("gate");
   if (event.cancelled) announce("Back at the dock. Starwake stopped.");
 }
+$("twin-launch").onclick = () => enter({ type: "solo" }, "twins");
 $("bloomtide").onclick = () => enter({ type: "solo" }, "bloom");
 $("starfall").onclick = () => enter({ type: "solo" }, "stars");
 $("ghost-nets").onclick = () => enter({ type: "solo" }, "nets");
@@ -608,6 +621,7 @@ window.addEventListener("storage", (event) => {
   rescue.refresh(null);
   skiffUI.refresh(null);
   coral.refresh(null, {});
+  twinStatus(guide.twins, null, {}, sound);
 });
 document.addEventListener("visibilitychange", list);
 update(null);

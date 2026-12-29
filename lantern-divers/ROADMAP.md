@@ -1,5 +1,11 @@
 # Lantern Divers
 
+## v1.6.0 · Twin Lights
+
+- Light the Sun and Moon at three spans. Follow the existing guided-swim controls to a lantern and cross the arch, alone or in a crew.
+- Recognize separate beacon owners and the crossing diver, respect air and chapter priority, and keep the remaining diver on course when a partner leaves.
+- Save a flight card and a moon moth, then re-enter on a new boat with the cosmetic but no unearned bridge progress.
+
 ## v1.5.0 · First Light
 
 - Distinguish an offer, a live request, a pickup, a return, a shared delivery and the workshop. Give specific feedback outside reach and when the carrier is a teammate.

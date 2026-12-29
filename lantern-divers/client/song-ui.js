@@ -132,6 +132,28 @@ export function songUI({
     face();
     announce(hud.leg?.detail || "Story route restored.");
   };
+  function twins() {
+    const s = state();
+    if (!guide.link(s)) return;
+    dismiss();
+    hud.update(s);
+    face();
+    announce(
+      guide.twins.open
+        ? "Swim into the center of the arch."
+        : "Hold the compass or G to swim. Pulse at each lantern.",
+    );
+  }
+  $("twin-follow").onclick = twins;
+  $("twin-stop").onclick = () => {
+    const s = state();
+    if (!s || !guide.twins.pinned) return;
+    guide.twins.follow(false);
+    dismiss();
+    hud.update(s);
+    face();
+    announce("Course cleared. Lit lanterns stay on until you leave this dive.");
+  };
   function openChart() {
     if (state()?.phase !== "dive" || piano.open) return;
     if (map.open) {
@@ -301,6 +323,7 @@ export function songUI({
   }
   return {
     openChart,
+    twins,
     refresh,
     sing,
     follow: () => route(song.next().id),
