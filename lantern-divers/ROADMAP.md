@@ -1,5 +1,12 @@
 # Lantern Divers
 
+## v1.7.0 · Pocket Reef
+
+- Open the illustrated lagoon from shore, starting with two residents. Read earlier voyage records and the first returned bell for cosmetic visitors. Show how to earn each missing friend.
+- Serve three untimed snack orders. Keep earlier stars on a retry, invite Miso even with hints and earn Aurora for a perfect supper.
+- Place four decorations with touch, pointer or keyboard. Reopen the layout after a reload. Export a postcard or exchange a visit with one guest. Keep a visitor’s copy separate from both home reefs.
+- Preserve live rooms and earlier journal formats. Verify the public shelf, a saved return visit and the actual PNG.
+
 ## v1.6.0 · Twin Lights
 
 - Light the Sun and Moon at three spans. Follow the existing guided-swim controls to a lantern and cross the arch, alone or in a crew.

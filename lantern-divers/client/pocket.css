@@ -1,0 +1,647 @@
+/* Tideglass aquarium: one open picture window and the keeper’s desk. */
+#reef-open {
+  width: 100%;
+  gap: 12px;
+  padding: 7px 14px 7px 9px;
+  margin: 12px 0 0;
+  justify-content: flex-start;
+  text-align: left;
+  border-color: #b6e8d6a6;
+  background: linear-gradient(102deg, #135c64, #0b3445 78%);
+  color: #fff6e3;
+  font:
+    italic bold 1.38rem/1.12 Georgia,
+    serif;
+}
+#reef-open:hover {
+  border-color: var(--amber);
+  background: #195366;
+}
+#reef-open span:last-child {
+  margin-left: auto;
+  font-size: 1.8rem;
+  color: var(--amber);
+}
+#reef-tease {
+  display: block;
+  margin-top: 3px;
+  color: #bcf6e5;
+  font:
+    400 0.85rem/1.32 "Trebuchet MS",
+    sans-serif;
+}
+.reef-icon {
+  display: block;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  background: url("./residents.webp") 0 0/400% 400% no-repeat;
+  pointer-events: none;
+}
+#pocket {
+  width: min(1220px, 96vw);
+  height: min(752px, 94dvh);
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  margin: auto;
+  color: var(--paper);
+  background: #062331;
+  border: 1px solid #8ba9a3;
+  border-radius: 16px;
+  box-shadow: 0 16px 68px #000a;
+  overflow: hidden;
+  grid-template-columns: minmax(0, 1fr) clamp(340px, 32vw, 390px);
+  grid-template-rows: auto minmax(0, 1fr);
+  --mint: #9be7da;
+  --fine: #bddddf;
+  --line: #377078;
+  --gold: #ffda8b;
+}
+#pocket[open] {
+  display: grid;
+}
+#pocket::backdrop {
+  background: #03111de8;
+}
+#pocket :focus-visible {
+  outline: 3px solid var(--amber);
+  outline-offset: -3px;
+}
+#pocket button {
+  min-height: 44px;
+  font-size: 0.91rem;
+  padding: 8px 10px;
+  line-height: 1.2;
+}
+#pocket button:hover:enabled {
+  border-color: #ffd88a;
+}
+#pocket button[aria-disabled="true"] {
+  color: #afc6cc;
+  border-style: dashed;
+}
+.reef-head {
+  grid-column: 1/-1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px 10px 23px;
+  background: #061f2c;
+  border-bottom: 1px solid #376271;
+}
+#reef-title {
+  font:
+    italic bold clamp(1.45rem, 3.2vw, 2.25rem) / 1 Georgia,
+    serif;
+  letter-spacing: -0.04em;
+  color: #fff3d6;
+}
+#reef-count,
+.reef-key,
+#reef-label {
+  font: bold 0.77rem/1.35 var(--mono);
+  letter-spacing: 0.07em;
+  color: var(--mint);
+  text-transform: uppercase;
+}
+#reef-sound {
+  margin-left: auto;
+  border-color: transparent;
+  color: var(--mint);
+  background: transparent;
+}
+#pocket #reef-close {
+  min-width: 70px;
+}
+#reef-stage {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-width: 0;
+  min-height: 0;
+  background: #053d56;
+  user-select: none;
+}
+#reef-tank {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  cursor: pointer;
+}
+#pocket[data-pane="decor"] #reef-tank {
+  cursor: crosshair;
+}
+#reef-label,
+#reef-prompt {
+  position: absolute;
+  pointer-events: none;
+  background: #031b29cb;
+  border-radius: 6px;
+  color: #eeffff;
+}
+#reef-label {
+  top: 17px;
+  left: 18px;
+  padding: 6px 10px;
+  letter-spacing: 0.13em;
+}
+#reef-prompt {
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.85rem;
+  text-align: center;
+  padding: 6px 12px;
+  width: max-content;
+  max-width: 94%;
+}
+#pocket[data-pane="decor"] #reef-prompt {
+  top: 16px;
+  bottom: auto;
+  right: 14px;
+  left: auto;
+  transform: none;
+}
+#pocket[data-pane="decor"] #reef-label {
+  display: none;
+}
+#reef-tools {
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  border-left: 1px solid #528084;
+  overflow: hidden;
+}
+#reef-home {
+  flex: none;
+  padding: 17px 18px 0;
+}
+#pocket .meal-button {
+  width: 100%;
+  padding: 11px 14px;
+  background: #ffdc93;
+  box-shadow: inset 0 -3px #cf9042;
+  color: #182d2e;
+  border: 1px solid #fff1be;
+  font-weight: 700;
+  font-size: 1rem;
+}
+#pocket .meal-button:hover {
+  background: #ffecb4;
+}
+#pocket #supper-start {
+  justify-content: space-between;
+  min-height: 50px;
+}
+#reef-best {
+  font: 0.8rem var(--mono);
+  color: #4b3716;
+}
+#reef-home nav,
+.reef-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  justify-content: space-between;
+}
+#reef-home nav {
+  margin-top: 9px;
+  border-bottom: 1px solid var(--line);
+}
+#reef-home nav button {
+  flex: 1;
+  background: none;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  color: var(--fine);
+}
+#reef-home nav button[aria-pressed="true"] {
+  color: var(--gold);
+  border-bottom-color: var(--gold);
+}
+#reef-home nav button:hover {
+  color: #fff;
+}
+#reef-sheet {
+  min-height: 0;
+  min-width: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: #538f94 #082734;
+  padding: 16px 18px;
+  flex: 1;
+  scroll-padding: 12px;
+}
+#reef-sheet h3 {
+  color: #fff1d1;
+  font:
+    italic bold 1.52rem/1.12 Georgia,
+    serif;
+  letter-spacing: -0.02em;
+  text-transform: none;
+  margin: 0 0 6px;
+}
+#reef-sheet p:not(.reef-key),
+#reef-note,
+#reef-temp {
+  font-size: 0.92rem;
+  line-height: 1.4;
+  color: var(--fine);
+}
+#reef-catalog,
+#reef-props,
+#reef-guests {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+  margin: 11px 0 17px;
+}
+#pocket :is([data-pet], [data-prop], [data-guest]) {
+  display: flex;
+  position: relative;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 4px 1px 6px;
+  border: 1px solid #335766;
+  font:
+    600 0.77rem/1.2 "Trebuchet MS",
+    sans-serif;
+  background: #0a3040;
+  color: #e5ffff;
+}
+#pocket [data-earned="no"] {
+  color: #abc2c9;
+  background: #0a2734;
+  border-color: #244754;
+}
+#pocket [data-earned="no"] span {
+  filter: saturate(0.25) brightness(0.75);
+  opacity: 0.87;
+}
+#pocket [data-swimming="yes"]::after {
+  content: "✦";
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  color: var(--gold);
+}
+#pocket
+  :is(
+    [data-pet],
+    [data-prop],
+    [data-guest],
+    [data-light]
+  )[aria-pressed="true"] {
+  border-color: var(--gold);
+  background: #144452;
+  color: var(--gold);
+}
+#pocket :is([data-pet], [data-prop], [data-guest]):hover {
+  background: #124050;
+}
+#pocket button:enabled:is([data-pet], [data-prop], [data-guest]):hover {
+  border-color: var(--mint);
+}
+#pocket [data-earned="no"][aria-pressed="true"] span {
+  filter: none;
+  opacity: 1;
+}
+.reef-detail {
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+#pocket #reef-toggle {
+  margin-top: 10px;
+  width: 100%;
+  color: #adf8e6;
+  border-color: #609b99;
+}
+.reef-row button {
+  flex: 1;
+  min-width: 0;
+}
+#decor-pane .reef-row {
+  margin: 12px 0 24px;
+}
+#reef-props .reef-icon {
+  width: 53px;
+  height: 53px;
+}
+#reef-sheet #reef-aurora,
+#reef-sheet #reef-scope,
+#reef-sheet #supper-prize {
+  font-size: 0.84rem;
+  color: #aed1d2;
+  margin-top: 12px;
+}
+#share-pane > button {
+  display: flex;
+  width: 100%;
+  margin-top: 9px;
+}
+#reef-link {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #46818d;
+  color: var(--mint);
+  font: 1rem var(--mono);
+  background: #031824;
+  min-height: 44px;
+  border-radius: 6px;
+  margin-top: 12px;
+  user-select: text;
+}
+#reef-diner {
+  margin: 10px auto;
+  width: clamp(64px, 15vh, 122px);
+  height: auto;
+  aspect-ratio: 1;
+}
+#pocket #supper-exit {
+  flex: none;
+}
+#reef-order {
+  display: flex;
+  gap: 5px;
+  margin: 14px 0;
+  justify-content: center;
+  align-items: center;
+}
+#reef-order span {
+  padding: 12px 0;
+  flex: 1;
+  line-height: 1.2;
+  text-align: center;
+  border: 1px dashed #649094;
+  color: var(--mint);
+  border-radius: 8px;
+  font-weight: bold;
+}
+#reef-order [data-dish] {
+  border-style: solid;
+  background: #133c47;
+}
+#pocket :is([data-food="0"], [data-dish="0"]) {
+  color: #99f3c5;
+  border-color: #7bc8b2;
+}
+#pocket :is([data-food="1"], [data-dish="1"]) {
+  color: #ffbaba;
+  border-color: #ffaaa0;
+  background: #502536;
+}
+#pocket :is([data-food="2"], [data-dish="2"]) {
+  color: #ffe49f;
+  border-color: #e5ae59;
+  background: #49361d;
+}
+#pocket #supper-peek {
+  width: 100%;
+  margin-top: 9px;
+}
+#pocket #supper-replay {
+  margin-top: 16px;
+}
+#reef-status {
+  flex: none;
+  padding: 9px 18px 12px;
+  border-top: 1px solid var(--line);
+  background: #07202c;
+}
+#reef-status:has(#reef-note:empty):has(#reef-temp[hidden]) {
+  display: none;
+}
+#reef-status p {
+  color: var(--gold);
+}
+@media (max-width: 1020px), (max-height: 700px) {
+  #pocket {
+    width: 100vw;
+    height: 100dvh;
+    border: 0;
+    border-radius: 0;
+    grid-template-columns: minmax(0, 1fr) min(340px, 48vw);
+    padding: env(safe-area-inset-top) env(safe-area-inset-right)
+      env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+  .reef-head {
+    padding: 5px 12px;
+    gap: 8px;
+  }
+  #reef-home {
+    padding: 8px 10px 0;
+  }
+  #pocket #supper-start {
+    min-height: 44px;
+  }
+  #reef-home nav {
+    margin-top: 1px;
+  }
+  #reef-sheet {
+    padding: 10px 12px;
+  }
+  #reef-tools .reef-icon {
+    width: 38px;
+    height: 38px;
+  }
+  #reef-status {
+    padding: 6px 12px;
+  }
+  #reef-tools #reef-note,
+  #reef-temp {
+    font-size: 0.84rem;
+  }
+  #pocket #reef-diner {
+    width: 65px;
+  }
+  #reef-catalog,
+  #reef-props {
+    margin: 6px 0 10px;
+  }
+  .reef-detail {
+    padding-top: 9px;
+  }
+  #pocket #reef-count {
+    display: none;
+  }
+}
+@media (max-width: 680px) and (min-height: 500px), (max-aspect-ratio: 4/5) {
+  #pocket {
+    grid-template-columns: 100%;
+    grid-template-rows: auto clamp(155px, 34dvh, 43vh) minmax(0, 1fr);
+  }
+  #pocket #reef-tools {
+    border-left: 0;
+    border-top: 1px solid #7d978e;
+  }
+  #pocket #reef-label {
+    top: 8px;
+    left: 9px;
+    font-size: 0.66rem;
+  }
+  #pocket #reef-prompt {
+    bottom: 6px;
+    font-size: 0.76rem;
+    padding: 4px 8px;
+  }
+  #pocket[data-pane="decor"] #reef-prompt {
+    top: 6px;
+    bottom: auto;
+    right: 8px;
+  }
+  #pocket .reef-head button {
+    font-size: 0.8rem;
+    padding: 6px 9px;
+    min-width: 44px;
+  }
+  #reef-title {
+    font-size: 1.39rem;
+  }
+  #pocket #supper-start {
+    font-size: 0.92rem;
+    padding: 6px 10px;
+  }
+  #reef-tools .reef-icon {
+    width: 35px;
+    height: 35px;
+  }
+  #pocket :is([data-pet], [data-guest], [data-prop]) {
+    padding: 3px 0 5px;
+    font-size: 0.72rem;
+  }
+  #reef-sheet h3 {
+    font-size: 1.26rem;
+  }
+  #reef-sheet p:not(.reef-key) {
+    font-size: 0.87rem;
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  #pocket {
+    grid-template-columns: minmax(0, 1fr) clamp(276px, 43vw, 380px);
+  }
+  #reef-tools {
+    overflow: auto;
+    display: block;
+    overscroll-behavior: contain;
+  }
+  #reef-sheet {
+    overflow: visible;
+  }
+  #reef-status {
+    position: sticky;
+    bottom: 0;
+  }
+  #reef-prompt {
+    bottom: 6px;
+    padding: 4px;
+    font-size: 0.74rem;
+  }
+  #reef-diner {
+    float: left;
+    margin: 0 12px 8px 0;
+  }
+  #reef-order {
+    clear: both;
+  }
+  #reef-home {
+    padding-top: 4px;
+  }
+  #pocket #supper-start {
+    font-size: 0.9rem;
+  }
+}
+@media (max-width: 355px) {
+  #pocket .reef-head {
+    gap: 4px;
+    padding: 3px 7px;
+  }
+  #pocket .reef-head button {
+    padding: 4px 6px;
+  }
+  #reef-count {
+    display: none;
+  }
+  #reef-title {
+    font-size: 1.22rem;
+  }
+  #pocket button {
+    font-size: 0.82rem;
+    padding: 7px;
+  }
+  #pocket :is([data-pet], [data-guest], [data-prop]) {
+    font-size: 0.67rem;
+  }
+  #reef-status {
+    padding-block: 4px;
+  }
+}
+
+#reef-guests.few {
+  display: flex;
+  gap: 9px;
+}
+#pocket #reef-guests.few button {
+  flex: 1;
+  font-size: 0.9rem;
+}
+#pocket #reef-guests.few .reef-icon {
+  width: 52px;
+  height: 52px;
+}
+@media (min-width: 1021px) and (min-height: 701px) {
+  #pocket :is([data-pet], [data-prop], [data-guest]) {
+    font-size: 0.81rem;
+  }
+  #reef-catalog .reef-icon {
+    width: 49px;
+    height: 49px;
+  }
+}
+@media (max-height: 620px) and (orientation: portrait) {
+  #pocket {
+    grid-template-rows: auto 28dvh minmax(0, 1fr);
+  }
+  #pocket #reef-diner {
+    width: 46px;
+    float: left;
+    margin: 0 8px 5px 0;
+  }
+  #reef-order {
+    clear: both;
+    margin: 9px 0;
+  }
+  #reef-temp {
+    font-size: 0.77rem;
+  }
+  #reef-order span {
+    padding-block: 6px;
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  #pocket #reef-diner {
+    width: 48px;
+  }
+  #pocket #supper-title {
+    font-size: 1.24rem;
+  }
+  #reef-order {
+    margin: 6px 0;
+  }
+  #reef-order span {
+    padding-block: 6px;
+  }
+  #pocket #supper-tip {
+    font-size: 0.83rem;
+  }
+  #reef-status {
+    position: static;
+  }
+}

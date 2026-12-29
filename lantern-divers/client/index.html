@@ -23,6 +23,7 @@
     <link rel="stylesheet" href="./bloom.css" />
     <link rel="stylesheet" href="./pilot.css" />
     <link rel="stylesheet" href="./twins.css" />
+    <link rel="stylesheet" href="./pocket.css" />
     <script type="module" src="./main.js"></script>
   </head>
   <body>
@@ -209,7 +210,7 @@
           <div class="notes">
             <section id="lobby">
               <p class="over">
-                TIDEGLASS HARBOR <span id="revision">v1.6.0</span>
+                TIDEGLASS HARBOR <span id="revision">v1.7.0</span>
               </p>
               <h1>Lantern<br /><em>Divers</em></h1>
               <p class="lede" id="story-line">
@@ -252,6 +253,11 @@
                 </p>
                 <ul id="crews"></ul>
               </section>
+              <button type="button" id="reef-open" aria-haspopup="dialog" aria-controls="pocket">
+                <span class="reef-icon" aria-hidden="true"></span>
+                <span>Pocket Reef<small id="reef-tease">Meet your first two friends</small></span>
+                <span aria-hidden="true">›</span>
+              </button>
               <p class="routes-label">
                 Solo side trips <span>crew: launch, then use Map</span>
               </p>
@@ -395,6 +401,79 @@
       </div>
       <p id="notice" role="status" aria-live="polite"></p>
     </main>
+    <dialog id="pocket" aria-labelledby="reef-title">
+      <div class="reef-head">
+        <h2 id="reef-title">Pocket Reef</h2>
+        <span id="reef-count"></span>
+        <button id="reef-sound" aria-pressed="true">Sound on</button>
+        <button id="reef-close" autofocus>Back</button>
+      </div>
+      <div id="reef-stage">
+        <canvas id="reef-tank" tabindex="0" aria-label="Call the residents with Enter, Space or a tap"></canvas>
+        <span id="reef-label"></span>
+        <span id="reef-prompt"></span>
+      </div>
+      <div id="reef-tools">
+        <div id="reef-home">
+          <button id="supper-start" class="meal-button">Feed friends <small id="reef-best"></small></button>
+          <nav aria-label="Care for your reef">
+            <button id="reef-friends" data-pane="friends">Friends</button>
+            <button id="reef-decor" data-pane="decor">Decor</button>
+            <button id="reef-share" data-pane="share">Share</button>
+          </nav>
+        </div>
+        <div id="reef-sheet">
+          <div id="friends-pane">
+            <p class="reef-key" id="reef-room"></p>
+            <div id="reef-catalog"></div>
+            <div class="reef-detail">
+              <h3 id="reef-name"></h3>
+              <p id="reef-hint"></p>
+              <button id="reef-toggle"></button>
+            </div>
+          </div>
+          <div id="decor-pane" hidden>
+            <h3>On the sand</h3>
+            <p>Select a piece, then tap or drag in the water. Arrow keys on the tank move it too.</p>
+            <div id="reef-props"></div>
+            <div class="reef-row"><button id="reef-remove">Put away</button><button id="reef-undo">Undo</button></div>
+            <h3>Light</h3><div class="reef-row" id="reef-lights"></div>
+            <p id="reef-aurora">Get three stars in a single supper for the aurora.</p>
+          </div>
+          <div id="share-pane" hidden>
+            <div id="reef-visit" hidden>
+              <h3 id="reef-visitor">Bring a guest</h3>
+              <p>Pick one of your friends to visit. Copy the new link and send it back.</p>
+              <div id="reef-guests"></div>
+            </div>
+            <div id="reef-send">
+              <h3>Invite a friend</h3>
+              <p>Share a copy of the reef as it looks now. A friend can add a visitor and send a new link back.</p>
+            </div>
+            <input id="reef-link" readonly aria-label="Visit link" spellcheck="false" />
+            <button id="reef-copy" class="meal-button">Copy visit link</button>
+            <button id="reef-file">Save postcard · PNG</button>
+            <button id="reef-pin" hidden>Keep this visit</button>
+            <button id="reef-mine" hidden>My reef</button>
+            <button id="reef-kept" hidden>Open kept visit</button>
+            <p id="reef-scope">Visits are snapshots, not live rooms. Your own reef stays on this browser.</p>
+          </div>
+          <div id="supper-pane" hidden>
+            <div class="reef-row"><strong class="reef-key" id="supper-round"></strong><button id="supper-exit">End supper</button></div>
+            <div id="reef-diner" aria-hidden="true"></div>
+            <h3 id="supper-title"></h3>
+            <p id="supper-tip"></p>
+            <div id="reef-order" aria-live="polite"></div>
+            <button id="supper-ready" class="meal-button">Hide &amp; serve</button>
+            <div class="reef-row" id="reef-food" hidden></div>
+            <button id="supper-peek" hidden>Peek · skip this star</button>
+            <button id="supper-replay" class="meal-button" hidden>Another supper</button>
+            <p id="supper-prize"></p>
+          </div>
+        </div>
+        <div id="reef-status"><p id="reef-note" role="status"></p><p id="reef-temp" hidden>Storage unavailable. Changes last for this tab only.</p></div>
+      </div>
+    </dialog>
     <dialog id="guidebook" class="folio" aria-labelledby="guide-title">
       <div class="rim">
         <div>

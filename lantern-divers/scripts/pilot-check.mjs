@@ -203,6 +203,12 @@ async function solo() {
     .locator("#story-mark")
     .filter({ hasText: /1\/3.*Amber/ })
     .waitFor();
+  await p.locator("#reef-open").click();
+  const turtle = p.locator('[data-pet="7"][data-earned="yes"]');
+  await turtle.click();
+  await p.locator("#reef-toggle").click();
+  assert.equal(await turtle.getAttribute("data-swimming"), "yes");
+  await p.locator("#reef-close").click();
   await p.locator("#solo").click();
   await checkDiveView(p);
   await phase(p, "fit");

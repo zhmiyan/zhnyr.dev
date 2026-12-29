@@ -1,6 +1,16 @@
 # Lantern Divers · Tideglass Harbor
 
-**v1.6.0 · Twin Lights** (browser release)
+**v1.7.0 · Pocket Reef** (browser release)
+
+## Pocket Reef · a little cove on shore
+
+Open **Pocket Reef** below Open crews. Tap the water to call Marigold and Peach over. In **Friends**, pick a portrait to see how to meet that animal, invite it in or let it rest. You can keep one to six swimming. The original side trips and journal still count: you don’t have to repeat a finished trip to meet its animal on the same browser.
+
+- **Feed friends:** memorize the snacks left to right, choose **Hide & serve**, then tap the matching snacks or use 1, 2 and 3. Each of the three orders gets a little longer. A peek or a mistake costs that order’s star, but you can always finish and meet Miso. Three stars in one supper unlock Aurora lighting. Nobody goes hungry while you’re away.
+- **Decor:** pick a piece, then tap or drag on the sand. With the tank focused you can also press Enter to place it and use the arrows to move it. Undo reverses the last placement. Daylight and Moonrise are available immediately.
+- **Share:** save a 1600 × 1000 PNG or send a visit link. The recipient can pick one of their own residents to join the picture and copy a return link. Keep one visit on this browser and reopen it from Share. Links contain only a snapshot of the art, not a room, journal, scores, photos or a live connection. A visit never replaces your reef or unlocks a guest at home.
+
+For a direct link to your own lagoon, open [Pocket Reef](https://zhnyr.dev/lantern-divers/#pocket). Use `npm run test:pocket` and `npm run test:pocket-access` with the local test server running for two separate profiles, touch rotation, a supper retry and a perfect run, return visits, decor placement and a real download. `npm run test:pilot` also checks an earned turtle after a bell delivery and reload. Use `POCKET_TRIP=1 npm run test:twins` to launch from the locked moth portrait and invite it back to the lagoon after the expedition.
 
 ## Twin Lights · wake the moon moth
 

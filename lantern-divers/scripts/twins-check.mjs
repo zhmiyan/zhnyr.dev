@@ -199,7 +199,11 @@ let phone;
 async function solo() {
   const p = await page();
   await shot(p, "harbor");
-  await press(p, "#twin-launch");
+  if (process.env.POCKET_TRIP) {
+    await press(p, "#reef-open");
+    await press(p, '[data-pet="8"][data-earned="no"]');
+    await press(p, "#reef-toggle");
+  } else await press(p, "#twin-launch");
   await checkDiveView(p);
   await until(p, '#face[data-leg="twins-0:Sun"]');
   assert.equal(await p.locator("#interact").isVisible(), false);
@@ -231,6 +235,13 @@ async function solo() {
     .locator("#twin-tease")
     .filter({ hasText: "1 flight completed" })
     .waitFor();
+  await press(p, "#reef-open");
+  await press(p, '[data-pet="8"][data-earned="yes"]');
+  await press(p, "#reef-toggle");
+  await p.locator('[data-pet="8"][data-swimming="yes"]').waitFor();
+  await p.locator('#pocket[data-art="ready"]').waitFor();
+  await shot(p, "lagoon");
+  await press(p, "#reef-close");
   await press(p, "#solo");
   await checkDiveView(p);
   await p.keyboard.press("m");
@@ -291,7 +302,10 @@ async function pair() {
     await until(one, `#spans li:nth-child(${i + 1})[data-span=past]`);
     assert.equal(latest.get(one).id, boat);
     assert.equal(latest.get(two).id, boat);
-    console.log(stamp(),"Both journals aboard, crossing confirmed on partner map");
+    console.log(
+      stamp(),
+      "Both journals aboard, crossing confirmed on partner map",
+    );
   }
   await phone.bringToFront();
   await phone.locator("#twin-memory").waitFor();

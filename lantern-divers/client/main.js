@@ -1,3 +1,4 @@
+import { pocketUI } from "./pocket-ui.js";
 import { strokeTo } from "./shared/pilot.js";
 import { twinStatus } from "./twin-ui.js";
 import { pilotUI } from "./pilot-ui.js";
@@ -13,11 +14,12 @@ import { soundscape } from "./sound.js";
 import { makeHud, show, text, announce } from "./hud.js";
 import { logbook } from "./logbook.js";
 const $ = (id) => document.getElementById(id),
-  sound = soundscape($("sound"), $("sound-shore")),
-  guide = lantern(d, {
+  sound = soundscape($("sound"), $("sound-shore"), $("reef-sound")),
+  storage = {
     getItem: (key) => localStorage.getItem(key),
     setItem: (key, value) => localStorage.setItem(key, value),
-  }),
+  },
+  guide = lantern(d, storage),
   hud = makeHud(guide);
 let s = null,
   ws = null,
@@ -223,6 +225,7 @@ function working(value) {
     "afterglow",
     "ghost-nets",
     "starfall",
+    "reef-open",
     "twin-launch",
     "bloomtide",
     "shore-album",
@@ -238,6 +241,7 @@ function update(next) {
   sound.play(s?.phase === "dive");
   hud.update(s);
   pilot.refresh(s, old, event);
+  reef.observe(s);
   if (s?.phase === "dive") feedback(s, old, event);
   if (s?.phase !== "dive") book.ashore();
   if (
@@ -260,7 +264,7 @@ function update(next) {
     $("stage").focus({ preventScroll: true });
 }
 async function enter(m, guided = null) {
-  if (busy || s) return;
+  if (busy || s || $("pocket").open) return;
   sound.unlock();
   // A refused admission leaves a usable socket. The new button, not the
   // original socket's callback, owns the choice of solo course.
@@ -612,10 +616,12 @@ async function list() {
     }
   }
 }
+const reef = pocketUI({ db: storage, guide, sound, ashore: () => !busy && !s });
 window.addEventListener("storage", (event) => {
   if (s || (event.key && !event.key.startsWith("lantern-divers/"))) return;
   guide.refresh();
   pilot.shore();
+  reef.refresh();
   voyage.refresh(null);
   finder.refresh(null);
   rescue.refresh(null);
@@ -625,3 +631,4 @@ window.addEventListener("storage", (event) => {
 });
 document.addEventListener("visibilitychange", list);
 update(null);
+reef.arrival();
