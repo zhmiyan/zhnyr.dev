@@ -1,6 +1,9 @@
 import { jobs, actions, currentClue } from "../game/club.js";
 import { clueHeight } from "./paws.js";
 import { jobReceipt } from "./club.js";
+import { bank, choosing, lastStop } from "../game/overtime.js";
+import { rewards } from "./purse.js";
+import { clockHUD, shiftGuide, showVotes, shiftReceipt } from "./overtime.js";
 import { lightHUD, lightSlip } from "./fireflies.js";
 import { mailHUD, mailReceipt } from "./postbag.js";
 import { mountSignals, charge } from "./signals.js";
@@ -38,7 +41,7 @@ const book = records();
 let colors;
 function updatePaint() {
   const id = book.paint();
-  colors = tours[id];
+  colors = tours[id] ?? rewards[id];
   paintPreview(id);
   view?.paint?.(colors);
   view?.trail?.(jobs[book.trail()]);
@@ -79,23 +82,38 @@ for (const [id, tour] of Object.entries(tours))
   $("tour").add(new Option(tour.name, id));
 $("tour").value = "firefly";
 const selectedTour = () => ($("tour").hidden ? "" : $("tour").value);
-let selectedJob = "";
-function service(id, job = "") {
+let selectedJob = "",
+  overtime = false;
+function service(id, job = "", extra = false) {
+  overtime = extra === true;
+  show("ot-start", overtime);
+  for (const k of [
+    "trip-label",
+    "line-hint",
+    "rule-label",
+    "rule",
+    "rule-hint",
+  ])
+    show(k, !overtime);
   selectedJob =
     !id && book.invited(job) && jobs[job].line === $("line").value ? job : "";
-  show("line", !id);
+  show("line", !id && !overtime);
   show("tour", !!id);
   const rush = !!tours[id]?.duel;
-  for (const key of ["local", "service", "rush"])
+  for (const key of ["local", "service", "rush", "overtime"])
     $(key).setAttribute(
       "aria-pressed",
-      String(key === (!id ? "local" : rush ? "rush" : "service")),
+      String(
+        key ===
+          (overtime ? "overtime" : !id ? "local" : rush ? "rush" : "service"),
+      ),
     );
   if (id) $("tour").value = id;
   set("trip-label", !id ? "Station" : rush ? "Boss ticket" : "Ticket");
   $("trip-label").htmlFor = id ? "tour" : "line";
   lineLabel();
 }
+$("overtime").onclick = () => service("", "", true);
 $("local").onclick = () => service("");
 $("service").onclick = () =>
   service(tours[$("tour").value].duel ? "firefly" : $("tour").value);
@@ -130,7 +148,8 @@ function lineLabel() {
       `Follow the mint circles before the last bell. Board for ${j.trail} prints.`,
     );
   }
-  show("itinerary", !tour && !selectedJob);
+  show("itinerary", !tour && !selectedJob && !overtime);
+  if (overtime) shiftGuide($, book);
   set(
     "line-hint",
     tour
@@ -142,11 +161,23 @@ function lineLabel() {
     if (el.dataset.stop === l.id) el.setAttribute("aria-current", "step");
     else el.removeAttribute("aria-current");
   }
-  best = tour ? book.ticket(selectedTour()).ms / 1000 : book.read(l.id).best;
+  best = overtime
+    ? 0
+    : tour
+      ? book.ticket(selectedTour()).ms / 1000
+      : book.read(l.id).best;
   prefs();
 }
 function serviceStory() {
   const tour = tours[selectedTour()];
+  if (overtime) {
+    set("subtitle", "Overtime · One more stop");
+    set(
+      "story",
+      "Bank after any stop or risk your points on the next route. Beat the clock six times to bank automatically.",
+    );
+    return;
+  }
   set("subtitle", tour ? tour.name : "The last tram");
   if (tour?.festival) {
     set(
@@ -245,7 +276,7 @@ function prefs() {
   set("full", document.fullscreenElement ? "Exit fullscreen" : "Fullscreen");
   set(
     "record",
-    best && mode !== "lobby"
+    !overtime && best && mode !== "lobby"
       ? (crew ? "Crew best " : "Best ") + best.toFixed(1) + "s"
       : "",
   );
@@ -294,7 +325,7 @@ const titleCopy = {
     "ONE MORE STOP · NIGHT LINE",
     "Afterbell",
     "The last tram",
-    "Dash through gold rings and bring notes to bells. Try ★ Express for the Firefly Festival.",
+    "Dash through gold rings and bring notes to bells. Try Overtime for a timed run.",
   ],
   paused: [
     "OFF DUTY FOR A MOMENT",
@@ -360,7 +391,7 @@ function sheet(m) {
         ? ` · +${s.result.board} board, +${s.result.time} time`
         : "";
     const delta =
-      m === "won" && !s.trip
+      m === "won" && !s.trip && !s.run
         ? comparison(
             { score: s.score, ms: Math.round(s.clock * 1000) },
             { score: prior.score, ms: Math.round(prior.best * 1000) },
@@ -426,6 +457,11 @@ function sheet(m) {
     updatePaint();
     lineLabel();
   }
+  if (overtime && m === "lobby")
+    set(
+      "story",
+      "Create an Overtime crew or join another shift. Guests signal a route, the host decides.",
+    );
   if (m === "lobby" && selectedTour())
     set(
       "story",
@@ -547,6 +583,22 @@ function sheet(m) {
         $("story").textContent,
     );
   }
+  shiftReceipt($, s, m, book, !!crew && !isHost(), updatePaint);
+  if (s?.run) {
+    set("restart", "Restart run");
+    if (choosing(s)) {
+      show("restart", false);
+      show("menu", !!crew);
+    }
+    if (m === "paused") {
+      set(
+        "story",
+        `${s.run.total.toLocaleString("en-US")} pts at risk · +3s per bell, +5s for the hourglass. ${crew ? "The crew clock keeps running." : "Leaving forfeits unbanked points."}`,
+      );
+      show("restart", false);
+      if (!crew) set("menu", "Abandon run");
+    }
+  }
   if (m === "shop" || m === "choice") displayTools(m, null, true);
   prefs();
   if (!menu && m !== "lobby" && m !== "waiting")
@@ -557,7 +609,11 @@ function sheet(m) {
           ? $("shelves").querySelector("[aria-pressed=true]").id
           : m === "shop"
             ? "leave-shop"
-            : "restart",
+            : choosing(s)
+              ? "ot-bank"
+              : $("restart").hidden
+                ? "menu"
+                : "restart",
     ).focus({
       preventScroll: true,
     });
@@ -623,6 +679,7 @@ async function start() {
     snd.enable(!muted);
     await ensureView();
     s = depart({
+      overtime,
       job: selectedJob,
       tour: selectedTour(),
       role: $("role").value,
@@ -652,6 +709,27 @@ $("restart").onclick = () => {
   }
   start();
 };
+for (const id of ["bank", "cruise", "dare"])
+  $("ot-" + id).onclick = () => {
+    if (!choosing(s)) return;
+    if (crew) {
+      net.send({
+        type: !isHost() ? "signal" : id === "bank" ? "bank" : "next",
+        id,
+        stop: s.run.log.length,
+      });
+      return;
+    }
+    if (id === "bank") {
+      if (bank(s)) sheet("won");
+      return;
+    }
+    const next = onward(s, id);
+    if (next) {
+      s = next;
+      playing();
+    }
+  };
 $("next").onclick = () => {
   if (crew) {
     net.send({ type: "next" });
@@ -812,9 +890,11 @@ function paint() {
   );
   set(
     "line-label",
-    (s.trip
-      ? `★ ${s.trip.index + 1}/${tours[s.trip.id].stops.length} · `
-      : "") +
+    (s.run
+      ? `OT ${Math.min(lastStop, s.run.log.length + 1)}/${lastStop} · `
+      : s.trip
+        ? `★ ${s.trip.index + 1}/${tours[s.trip.id].stops.length} · `
+        : "") +
       stationFor(s.line).name.toUpperCase() +
       (s.job
         ? ` · ${lines[s.job.id].stray.name} ${marks}/3${clue ? "" : " ✓"}`
@@ -823,7 +903,7 @@ function paint() {
   set("fares", s.fares + " fares");
   const night = ruleFor(s.rule),
     leftOnClock = Math.max(0, Math.ceil(s.deadline - s.clock));
-  show("night", s.rule !== "standard");
+  show("night", !!s.run || s.rule !== "standard");
   set(
     "night",
     s.deadline
@@ -855,7 +935,8 @@ function paint() {
       ? `${s.lit} / ${masks} masks`
       : `${s.lit} / ${stationFor(s.line).route.length} bells`,
   );
-  set("score", s.score.toLocaleString("en-US") + " pts");
+  if (!s.run) set("score", s.score.toLocaleString("en-US") + " pts");
+  clockHUD(s, view, pin, set, show);
   const running = s.chain > 0 && s.phase === "play";
   show("chain", running);
   show("track", running);
@@ -1008,7 +1089,9 @@ function roster() {
     ? "Crew " +
         crew.id +
         " · " +
-        (tours[crew.tour]?.name ?? stationFor(crew.line).name) +
+        (crew.overtime
+          ? "Overtime"
+          : (tours[crew.tour]?.name ?? stationFor(crew.line).name)) +
         (crew.job
           ? ` · ${lines[crew.job].stray.name}: ${jobs[crew.job].title}`
           : "") +
@@ -1052,7 +1135,7 @@ async function refresh() {
     for (const r of list) {
       const b = document.createElement("button");
       b.dataset.join = r.id;
-      b.textContent = `Join ${tours[r.tour]?.name ?? stationFor(r.line).name}${r.job ? ` · ${lines[r.job].stray.name}’s job` : ""} · ${ruleFor(r.rule).name} · ${r.count}/4 · ${r.id}`;
+      b.textContent = `Join ${r.overtime ? "Overtime" : (tours[r.tour]?.name ?? stationFor(r.line).name)}${r.job ? ` · ${lines[r.job].stray.name}’s job` : ""} · ${ruleFor(r.rule).name} · ${r.count}/4 · ${r.id}`;
       b.onclick = () => enter({ type: "join", id: r.id });
       $("rooms").append(b);
     }
@@ -1067,6 +1150,7 @@ function enter(intent) {
   set("depot-note", "Connecting…");
   net.connect({
     ...intent,
+    overtime,
     job: selectedJob,
     tour: selectedTour(),
     role: $("role").value,
@@ -1076,6 +1160,7 @@ function enter(intent) {
 }
 async function receive(m) {
   if (!crew || !m.state) return;
+  const wasBanked = s?.run?.banked;
   net.remember(s?.peers ? s : null);
   s = m.state;
   crew.host = m.host;
@@ -1093,9 +1178,11 @@ async function receive(m) {
     if (!active()) playing();
   } else {
     localPause = false;
-    if (mode !== s.phase) {
+    if (mode !== s.phase || (s.run?.banked && !wasBanked)) {
       view.render(s, 0);
       sheet(s.phase);
+    } else if (choosing(s)) {
+      showVotes($, s, !isHost());
     } else if (mode === "choice" || mode === "shop") {
       show("leave-shop", mode === "shop" && isHost());
       if (mode === "shop" && m.events?.includes("purchase") && s === m.state)
@@ -1108,7 +1195,7 @@ const net = online({
   room(m) {
     crew = m;
     $("line").value = m.line;
-    service(m.tour, m.job);
+    service(m.tour, m.job, m.overtime);
     $("rule").value = m.rule;
     best = m.tour
       ? book.ticket(m.tour, true).ms / 1000

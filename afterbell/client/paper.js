@@ -1,6 +1,7 @@
 // The same shift is playable without WebGL; only projection and paint change.
 import { partner, tracks, footprint } from "./paws.js";
 import { radius as clubRadius } from "../game/club.js";
+import { drawSand } from "./overtime.js";
 import { illustrateLights } from "./fireflies.js";
 import { garden, gardenTiles, drawGardens } from "./gardens.js";
 import { postPose } from "./post.js";
@@ -148,6 +149,7 @@ export function paperStage(host) {
       text(e.x, e.z + 0.16, "♪", "#17333b", 0.64);
     }
     illustrateLights(s, still, oval, text);
+    drawSand(s, oval, text);
     for (const r of s.rings)
       oval(r.x ?? 0, r.z ?? 0, r.r, r.spent ? "#8baaa1" : "#ffd272", true);
     for (const d of s.drops)

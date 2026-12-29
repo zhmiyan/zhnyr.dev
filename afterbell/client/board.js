@@ -6,6 +6,8 @@ import {
   pocket,
   destination,
 } from "../game/express.js";
+import { rewards } from "./purse.js";
+import { timeCard } from "./overtime.js";
 import { comparison } from "./recap.js";
 import { stationFor } from "../game/station.js";
 const $ = (id) => document.getElementById(id);
@@ -21,13 +23,14 @@ function tint(el, scheme) {
 }
 const rail = { body: 0xc96337, roof: 0x286e67, paint: "Copper" };
 export function paintPreview(id) {
-  tint($("car-windows"), tours[id] ?? rail);
-  tint($("hud"), tours[id] ?? rail);
+  tint($("car-windows"), tours[id] ?? rewards[id] ?? rail);
+  tint($("hud"), tours[id] ?? rewards[id] ?? rail);
   $("hud").classList.toggle("custom-tram", !!id);
 }
 export function collection(book, crew, ride) {
   const list = $("punches"),
     fleet = $("fleet");
+  timeCard($, book, crew);
   list.replaceChildren();
   fleet.replaceChildren();
   function button(holder, text, click) {
@@ -71,20 +74,30 @@ export function collection(book, crew, ride) {
   }
   const current = book.paint();
   paintPreview(current);
-  for (const [id, scheme] of Object.entries({ "": rail, ...tours })) {
-    const open = !id || book.ticket(id).score || book.ticket(id, true).score;
+  for (const [id, scheme] of Object.entries({
+    "": rail,
+    ...tours,
+    ...rewards,
+  })) {
+    const open = !id || book.canPaint(id);
     const b = button(fleet, scheme.paint, () => select(id));
     tint(b, scheme);
     b.disabled = !open;
     b.dataset.paint = id;
     b.setAttribute("aria-pressed", String(current === id));
-    if (!open) b.title = `Finish ${scheme.name}`;
+    if (!open) {
+      b.title = scheme.stops
+        ? `Bank ${scheme.stops} in Overtime`
+        : `Finish ${scheme.name}`;
+      if (scheme.stops) b.textContent += ` · ${scheme.stops}`;
+    }
   }
 }
 function seconds(ms) {
   return `${(ms / 1000).toFixed(ms % 100 === 0 ? 1 : 3)}s`;
 }
 function fillSplits(list, rows) {
+  timeCard($, book, crew);
   list.replaceChildren();
   for (const r of rows) {
     const line = stationFor(r.line),

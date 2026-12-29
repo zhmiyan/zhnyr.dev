@@ -1,3 +1,4 @@
+import { purse } from "./purse.js";
 import { goals, tally, knownTour } from "../game/express.js";
 
 // Ticket records are per mode; a paint job unlocked in either mode suits this browser's tram.
@@ -42,14 +43,18 @@ export function tickets(storage) {
       stars: goals.filter((k) => r.stars.includes(k)),
     };
   }
+  const runs = purse(read, write);
+  const canPaint = (id) =>
+    runs.unlocked(id) ||
+    !!(knownTour(id) && (ticket(id).score || ticket(id, true).score));
   function paint(id) {
     const pick = id ?? read(brush);
-    const ready =
-      knownTour(pick) && (ticket(pick).score || ticket(pick, true).score);
+    const ready = canPaint(pick);
     if (id !== undefined && (ready || id === "")) write(brush, id);
     return ready ? pick : "";
   }
   function stamp(s) {
+    if (s.run) return runs.save(s);
     const t = tally(s);
     if (!t?.stars.length) return;
     const crew = !!s.you,
@@ -60,5 +65,5 @@ export function tickets(storage) {
       stars: goals.filter((k) => old.stars.includes(k) || t.stars.includes(k)),
     });
   }
-  return { ticket, paint, stamp };
+  return { ticket, paint, stamp, canPaint, overtime: runs.overtime };
 }

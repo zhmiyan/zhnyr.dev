@@ -1427,6 +1427,7 @@ h2 {
   font-size: 0.9rem;
   padding: 6px 3px;
 }
+#ot-paint::before,
 #apply-paint::before,
 #fleet button::before {
   content: "";
@@ -2498,5 +2499,298 @@ h2 {
   .lamp-tag {
     font-size: 10px;
     padding: 2px 4px;
+  }
+}
+
+/* Overtime · punched brass timecard and two live departures. */
+#services {
+  grid-template-columns: 0.68fr 1fr 1.09fr 1fr;
+}
+#services #overtime {
+  color: #ffce9a;
+}
+#services #overtime[aria-pressed="true"] {
+  color: #352724;
+  background: #ffbd75;
+}
+#ot-start {
+  grid-column: 1/-1;
+  padding: 0.56rem 0.72rem;
+  color: #352922;
+  background: #ffe3ad;
+  border-inline: 3px dashed #965a32;
+  text-align: left;
+}
+#ot-start > * {
+  display: block;
+}
+#ot-start strong {
+  font:
+    bold 1.12rem Georgia,
+    serif;
+}
+#ot-start #ot-times {
+  font-size: 0.87rem;
+  font-weight: bold;
+  margin: 3px 0;
+}
+#ot-start #ot-record-start {
+  color: #5d3929;
+}
+#hourglass {
+  white-space: nowrap;
+  font:
+    bold 12px/1.25 "Courier New",
+    monospace;
+  color: #3e240f;
+  background: #ffe5ad;
+  border: 1px solid #704321;
+  padding: 2px 6px;
+  border-radius: 3px;
+}
+#sheet.has-run .placard {
+  width: min(100%, 535px);
+  padding: clamp(12px, 2.6vmin, 22px);
+}
+#sheet.has-run
+  :is(
+    .line,
+    #subtitle,
+    #story,
+    #guide-copy,
+    #earned,
+    #results,
+    #light-slip,
+    #pet-ticket,
+    #post-hint,
+    #club-receipt
+  ) {
+  display: none !important;
+}
+#sheet.has-run #eyebrow {
+  margin-top: 0;
+}
+#sheet.has-run h1 {
+  font-size: clamp(1.7rem, 5.3vmin, 2.8rem);
+  margin: 3px 0 0.25em;
+}
+.ot-fare {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  background: #ffe8ba;
+  color: #432b20;
+  border-inline: 4px dashed #ba8253;
+  gap: 3px 9px;
+  padding: 0.7rem 1rem;
+}
+#ot-label,
+#ot-progress,
+.ot-route b {
+  font:
+    bold 0.78rem/1.2 "Courier New",
+    monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+#ot-total {
+  grid-row: 2;
+  font:
+    bold clamp(1.35rem, 4.6vmin, 1.9rem) / 1 Georgia,
+    serif;
+}
+#ot-progress {
+  text-align: right;
+}
+#ot-strip {
+  display: flex;
+  gap: 3px;
+  justify-content: flex-end;
+}
+#ot-strip i {
+  width: 1.45rem;
+  height: 1.45rem;
+  background: #f5d399;
+  color: #804f29;
+  text-align: center;
+  font:
+    bold 0.79rem/1.45rem "Courier New",
+    monospace;
+  border-radius: 50%;
+}
+#ot-strip .start,
+#ot-strip .cruise {
+  background: #216d62;
+  color: white;
+}
+#ot-strip .dare {
+  background: #a34138;
+  color: #fff7b4;
+}
+#ot-recap,
+#ot-note {
+  margin: 0.5em 0;
+  font-size: 0.87rem;
+  line-height: 1.25;
+  max-width: none;
+}
+#ot-recap {
+  color: var(--gold);
+  font-weight: bold;
+}
+#ot-note {
+  color: var(--ivory);
+}
+#ot-picks {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 0.65em;
+}
+#ot-bank {
+  grid-column: 1/-1;
+  background: var(--mint);
+  color: #103631;
+  font-size: 1.03rem;
+  min-height: 46px;
+}
+#ot-picks .ot-route {
+  display: flex;
+  align-items: stretch;
+  flex-direction: column;
+  gap: 5px;
+  text-align: left;
+  color: var(--ivory);
+  background: #193e45;
+  padding: 11px;
+  border-radius: 6px;
+  border: 1px solid #7fb3a3;
+  min-width: 0;
+}
+#ot-picks #ot-dare {
+  background: #492e36;
+  border-color: #d79778;
+}
+#ot-picks .ot-route:hover,
+#ot-picks #ot-bank:hover {
+  filter: brightness(1.16);
+}
+.ot-route b {
+  color: var(--mint);
+  border-bottom: 1px dashed #ffffff66;
+  padding-bottom: 5px;
+}
+#ot-dare b,
+#ot-dare-detail {
+  color: #ffbf94;
+}
+.ot-route strong {
+  font:
+    bold 1.16rem/1.1 Georgia,
+    serif;
+}
+.ot-route span {
+  font-size: 0.83rem;
+  font-weight: bold;
+}
+.ot-route small {
+  font-size: 0.78rem;
+  line-height: 1.26;
+  font-weight: normal;
+  color: #e4ece7;
+}
+.votes {
+  font:
+    bold 12px "Courier New",
+    monospace;
+  color: var(--ink);
+  background: var(--gold);
+  padding: 3px 5px;
+  align-self: flex-start;
+  border-radius: 3px;
+}
+#ot-bank .votes {
+  margin-left: 6px;
+}
+#ot-picks [aria-pressed="true"] {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+#sheet.has-run #actions {
+  margin: 0.65em 0 0.35em;
+}
+#ot-paint {
+  margin-top: 6px;
+  color: var(--gold);
+  min-height: 44px;
+}
+#ot-paint[aria-pressed="true"] {
+  color: var(--mint);
+}
+#ot-log {
+  padding-left: 1.5em;
+  font-size: 0.88rem;
+  line-height: 1.6;
+}
+@media (max-width: 475px) {
+  #services button {
+    font-size: clamp(10px, 3.08vw, 13px);
+    padding-inline: 0;
+  }
+  #ot-picks .ot-route {
+    padding: 8px;
+  }
+  #ot-strip i {
+    width: 1rem;
+    height: 1rem;
+    font-size: 10px;
+    line-height: 1rem;
+  }
+  .ot-fare {
+    padding: 0.56rem;
+  }
+  .ot-route strong {
+    font-size: 1rem;
+  }
+  .ot-route b {
+    font-size: 0.72rem;
+  }
+}
+@media (max-height: 490px) and (min-width: 640px) {
+  #sheet.has-run .placard {
+    width: min(100%, 805px);
+    padding: 10px 14px;
+  }
+  #sheet.has-run #ot-board[data-state="open"] {
+    display: grid;
+    grid-template-columns: 0.92fr 1.3fr;
+    column-gap: 12px;
+    align-items: start;
+  }
+  #sheet.has-run #ot-picks {
+    grid-area: 1/2/5/3;
+    margin-top: 0;
+  }
+  #sheet.has-run :is(#eyebrow, .prefs) {
+    display: none;
+  }
+  #sheet.has-run h1 {
+    font-size: 1.7rem;
+  }
+  #ot-picks .ot-route {
+    padding: 7px;
+    gap: 3px;
+  }
+  #ot-strip i {
+    width: 1rem;
+    height: 1rem;
+    font-size: 10px;
+    line-height: 1rem;
+  }
+  .ot-fare {
+    padding: 7px;
+  }
+  #ot-total {
+    font-size: 1.25rem;
   }
 }

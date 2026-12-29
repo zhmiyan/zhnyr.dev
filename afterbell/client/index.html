@@ -23,6 +23,7 @@
       <div id="world"></div>
       <div id="cover" aria-hidden="true"></div>
       <div id="marks" hidden aria-hidden="true">
+        <span id="hourglass" class="marker" hidden></span>
         <span class="marker lamp-tag" id="lamp-a" hidden></span>
         <span class="marker lamp-tag" id="lamp-b" hidden></span>
         <span id="mail-marker" class="marker postal" hidden></span>
@@ -137,6 +138,18 @@
               >
                 ♛ Boss rush
               </button>
+              <button
+                id="overtime"
+                type="button"
+                aria-pressed="false"
+                aria-controls="ot-start"
+              >
+                Overtime
+              </button>
+            </div>
+            <div id="ot-start" hidden>
+              <strong id="ot-depart"></strong><span id="ot-times"></span>
+              <small id="ot-record-start"></small>
             </div>
             <label id="trip-label" for="line">Station</label>
             <select
@@ -154,7 +167,7 @@
             ><label for="role">Keeper class</label>
             <select id="role"></select
             ><small id="role-hint"></small>
-            <label for="rule">Night rule</label>
+            <label id="rule-label" for="rule">Night rule</label>
             <select id="rule" aria-describedby="rule-hint"></select>
             <small id="rule-hint"></small>
           </div>
@@ -168,6 +181,34 @@
               ><button id="leave-crew" hidden>Leave crew</button>
             </div>
           </div>
+          <section id="ot-board" aria-label="Overtime ticket" hidden>
+            <div class="ot-fare">
+              <small id="ot-label"></small><strong id="ot-total"></strong>
+              <span id="ot-progress"></span
+              ><span id="ot-strip" aria-hidden="true"></span>
+            </div>
+            <p id="ot-recap"></p>
+            <p id="ot-note"></p>
+            <div id="ot-picks">
+              <button id="ot-bank">
+                <strong id="ot-cash"></strong
+                ><span id="votes-bank" class="votes" hidden></span>
+              </button>
+              <button id="ot-cruise" class="ot-route">
+                <b id="ot-cruise-title"></b><strong id="ot-cruise-name"></strong
+                ><span id="ot-cruise-detail"></span
+                ><small id="ot-cruise-hint"></small
+                ><span id="votes-cruise" class="votes" hidden></span>
+              </button>
+              <button id="ot-dare" class="ot-route">
+                <b id="ot-dare-title"></b><strong id="ot-dare-name"></strong
+                ><span id="ot-dare-detail"></span
+                ><small id="ot-dare-hint"></small
+                ><span id="votes-dare" class="votes" hidden></span>
+              </button>
+            </div>
+            <button id="ot-paint" hidden></button>
+          </section>
           <div id="pet-ticket" hidden>
             <img id="pet-portrait" alt="" width="52" height="52" />
             <div>
@@ -283,6 +324,13 @@
           </div>
         </section>
         <section id="garage" aria-label="Express collection">
+          <h3>Overtime</h3>
+          <p id="ot-record"></p>
+          <details id="ot-last" hidden>
+            <summary id="ot-summary"></summary>
+            <ol id="ot-log"></ol>
+          </details>
+          <p>Bank 1 stop for Brass Fox, 3 for Blue Hour and 6 for Daybreak.</p>
           <h3>Express tickets</h3>
           <p>
             Earn stars for finishing, rescuing all three kittens and beating the
