@@ -6,13 +6,23 @@
 - **With friends:** **Online co-op → Create crew**. Friends select their classes and tap **Join** on the same page; the host selects **Launch shift**. No login or invite code. If a partner goes down, stand beside them to revive them. Gear and fares belong to the whole crew. The host chooses gear, shops and starts the next station. A local pause releases your controls, not the crew clock. If the host leaves, another keeper inherits the host role. Closing a tab releases its seat; mid-shift reconnect is not supported.
 - **Controls:** WASD / arrows to walk, Space / Shift to dash, hold J or the left mouse button to swing. Press **E** or tap your named skill to use it; seconds show the cooldown. Touch has a separate stick, Swing and Dash. Fullscreen and sound are optional; the same rules work in illustrated mode without WebGL.
 
+## Firefly Festival · v1.5.0
+
+Choose **★ Express → Firefly Express** for Lantern Pier, Lilypond Landing and Glimmer Grove. You can also pick any of the three under **Local**. The usual gold waves still give you notes, and bells still call the tram.
+
+- **Link the lights.** Walk into either violet lantern. It stays lit while you stand there. You have four seconds after leaving it to reach the other one. In a crew, one keeper can stay behind while another lights the second lamp. You can retry from either end until the last bell. The tram never waits for a link.
+- **Collect the bonus.** Each pair pays two shared fares and 400 base points once per stop, without extending the chain. Standing keepers get at least three seconds of protection. Board for a lantern stamp. The Firefly Express receipt counts your links. Finish all three stops to unlock **Honeydew** paint, even if you skip the lanterns.
+- **Fern · Lamplighter.** Press **E** or tap **Foxfire** to plant a pool of light for five seconds. Keepers in the pool recharge Dash three times as fast and sprint for another 1.5 seconds after leaving. Two pools don’t stack. Try planting one near the first lamp.
+- **Follow the garden line.** At Lilypond Landing, find Dew among the lotus flowers. At Glimmer Grove, rescue Clover under the wisteria. Each has a letter and a job in the other garden. Dew’s job unlocks Pond Glass prints and Clover’s unlocks Petal Dust.
+- **Watch the moths.** The Glowmoth’s first ring has a safe center. Step away before the next burst fills it. The Monarch uses a hollow ring, then a tracking spotlight, then a rush. Defeating her earns a local stamp, but you can carry the last note past her instead.
+
 ## Pawprint Club · v1.4.0
 
 **Night pass → Cats → Go with Biscuit** takes you to Apricot Café. Pick your keeper, then play solo or create a crew. If Biscuit’s window is dark, rescue him at Mothline Yard first. Catch a note, visit his pink circle, ring a bell and board. You can take his job straight from the solo results. An earlier solo or crew rescue works too.
 
 At the café, Biscuit waits in a **mint circle**. Walk to him, swing at his second stop, then bring him a note at the third. He’ll let you keep it for the bell. Finish before the last bell and board to earn **Shortbread** paw prints. Select **Wear Shortbread** on the receipt or in the Cat Car. Tap again to take them off. Your trail is cosmetic and only visible on your screen.
 
-Each of the ten cats has a different destination, three clues, a thank-you and a trail. Some want you to dash through their circle. After the last clue your guide follows you, and you can still rescue the station’s own kitten. Don’t feel like a detour? Choose **Skip job** before departure or ring the bells as usual. An unfinished job doesn’t block the tram.
+Each of the twelve cats has a different destination, three clues, a thank-you and a trail. Some want you to dash through their circle. After the last clue your guide follows you, and you can still rescue the station’s own kitten. Don’t feel like a detour? Choose **Skip job** before departure or ring the bells as usual. An unfinished job doesn’t block the tram.
 
 The host picks a job. Any keeper can handle the next clue, and the whole crew earns the trail on boarding. A guest keeps their own Cat Car: helping with Biscuit’s job doesn’t grant his rescue stamp. Solo and crew job counts stay separate. You can wear either set of rewards on any ticket.
 
@@ -61,7 +71,7 @@ Tap **★ Express** above the station picker for a three-stop ticket. Tap **Loca
 - **Kite Festival:** Glassroof Terminus → Kite Market → Lantern Pier. Unlock Jade Ribbon.
 - **Starfall Express:** Moonrail Overpass → Kite Market → Crown Observatory. Unlock Blue Comet.
 
-Finish to bank your total and earn a star. Rescue all three passengers for another, or beat the combined par (shown on the ticket) for the speed star. Earn them together or across several trips. **Night pass → Express tickets** shows separate solo and crew records. Tap a ticket to select it, or choose **Paint your tram** to wear a color unlocked in either mode. Paint is local and cosmetic. A connection never inflates regular station scores, times or challenge stamps: only boarding, passenger and post stamps cross over. Closing the tab ends a run, not the collection.
+Finish to bank your total and earn a star. Rescue all three passengers for another, or beat the combined par (shown on the ticket) for the speed star. Earn them together or across several trips. **Night pass → Express tickets** shows separate solo and crew records. Tap a ticket to select it, or choose **Paint your tram** to wear a color unlocked in either mode. Paint is local and cosmetic. A connection never inflates regular station scores, times or challenge stamps: only boarding, passenger, post and lantern stamps cross over. Closing the tab ends a run, not the collection.
 
 ### New keepers and relics
 
@@ -76,7 +86,7 @@ The **Halo moth** burns only the coral band. Step inside its mint center or outs
 
 Every station has a lost kitten. Catch a note, take it into the pink circle under the kitten’s name, then ring a bell without the escort getting hit. You keep the note. A teammate can ring the bell for you. If the escort takes damage or leaves before that bell, the kitten heads back to its spot. Wait a second and try again with a note, or keep playing the regular route.
 
-A rescue pays **two extra fares** and **300 base points** once per shift, at the current multiplier and Night Rule rate. It does not extend your chain. Rescue early to spend those fares at the second bell. Board the tram to keep the new passenger. In **Night pass → Cat Car**, pick a window to see a rescued passenger’s story or find the stop where a missing one waits. There are ten passengers and 60 stamps in each mode, stored in this browser.
+A rescue pays **two extra fares** and **300 base points** once per shift, at the current multiplier and Night Rule rate. It does not extend your chain. Rescue early to spend those fares at the second bell. Board the tram to keep the new passenger. In **Night pass → Cat Car**, pick a window to see a rescued passenger’s story or find the stop where a missing one waits. There are twelve passengers and 75 stamps in each mode, stored in this browser.
 
 At **Apricot Café**, both clocks chime together. Dash through either ring for one note. In co-op, split up to catch both and have a second keeper ready for the next bell. Look for Soufflé between the clocks on the tram side of the platform.
 
@@ -112,6 +122,8 @@ Catch a note, defeat a moth or ring a bell to add a link. Every fourth link rais
 - **Last Call** (×1.5): board before the deadline. Gear and shop screens stop the clock. On Moonrail you get 39 seconds, including boarding.
 
 ## Extending it
+
+- Put two `{x,z}` positions in a station’s `lanterns` array to offer an optional relay. A ticket with `festival: true` needs three such stops. The server uses `game/fireflies.js` to check positions and expiry. `client/fireflies.js` shares poses between the illustrated and 3D views; `client/lanterns.js` reuses meshes on connections. Botanical scenery lives in `client/gardens.js`.
 
 - In `game/club.js`, key each job by the guide’s home station. Choose a different destination and three ordered `[x, z, action]` clues (`walk`, `dash`, `swing`, `note`). `scripts/validate.mjs` checks clearance. The server records the seat that earned each mark. `client/club.js` uses existing rescue stamps and separate job keys. `client/paws.js` resolves the guide and footprints for both views.
 

@@ -12,7 +12,17 @@ The loopback-only `afterbell-crew.service` uses `/opt/afterbell-crew/current`, N
 
 Four seats per crew. The initial admission limits are 12 rooms and 48 connections across the depot, not a measured concurrency promise. The room clock runs at a fixed step; clients receive bounded snapshots and render locally. Held input expires, idle rooms have a lifetime and a slow connection is dropped rather than letting writes queue without bound. The service has explicit memory and CPU limits.
 
-`npm test` checks role trade-offs, kit changes, collectible drops, kiosk affordability/ownership, station rhythms, crew movement and revival, and four real socket clients including public-room removal on full/launch and host departure. `FULL_LINE=1 npm run test:browser` walks all ten solo stations; the touch path catches and delivers a note and chooses gear, then rotates and resumes. `npm run test:crew` boards the same tram with two independent browsers, chooses and buys shared gear, starts the next station and leaves in host-handoff order. A four-client test is not a sustained multi-crew load test; touch emulation is not a physical-phone benchmark.
+`npm test` checks role trade-offs, kit changes, collectible drops, kiosk affordability/ownership, station rhythms, crew movement and revival, and four real socket clients including public-room removal on full/launch and host departure. `FULL_LINE=1 npm run test:browser` walks all twelve solo stations; the touch path catches and delivers a note and chooses gear, then rotates and resumes. `npm run test:crew` boards the same tram with two independent browsers, chooses and buys shared gear, starts the next station and leaves in host-handoff order. A four-client test is not a sustained multi-crew load test; touch emulation is not a physical-phone benchmark.
+
+## Firefly Festival · v1.5.0
+
+Use matching protocol 9 browser and depot packages. Keep the v1.4.0 entry and protocol 8 service for rollback. Check both `/crews` and established connections on port 17961 immediately before switching. Wait for an idle depot; a launched room is absent from the public list. Verify loopback `/health` reports 1.5.0 and protocol 9 before the entry swap. Old solo tabs can finish. Old crew clients must refresh.
+
+Run `npm run build` first. For these checks the crew harness also supports solo and rejects unexpected solo sockets. Use one browser run at a time:
+
+- `PAPER=1 GLOW=express npm run test:crew` links each pair on the three-stop trip, verifies the receipt controls, equips Honeydew, reloads and checks stamps. `GLOW=solo` plays just Lilypond Landing.
+- `PAPER=1 GLOW=crew npm run test:crew` sends two independent keepers to opposite lanterns. Both must finish and restore matching crew scores and stamps without solo credit. Add `BASE=https://zhnyr.dev/afterbell/` to exercise the public build.
+- `PAPER=1 GLOW=touch npm run test:crew` checks the new pass entries, casting while moving, rotation and restart. Unset `PAPER` for 3D. On a shared software renderer use `QA_DPR=0.55 GLOW=grove npm run test:crew` for Clover’s stop. Set `SHOTS` to save captures. Unset `GLOW` for earlier checks.
 
 ## Pawprint Club · v1.4.0
 

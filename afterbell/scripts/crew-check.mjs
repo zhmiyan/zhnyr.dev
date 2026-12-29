@@ -98,6 +98,10 @@ async function driver(p, rescue = true) {
           lit: id("count").textContent,
           clue: id("job-marker").hidden ? null : id("job-marker").textContent,
           job: point("job-marker"),
+          lights: id("marks").dataset.lights,
+          first: id("lamp-a").classList.contains("kindled"),
+          a: point("lamp-a"),
+          b: point("lamp-b"),
           mail: id("marks").dataset.mail,
           letter: point("mail-marker"),
           box: point("box-marker"),
@@ -580,7 +584,10 @@ async function postRun() {
   console.log(JSON.stringify({ base, shared, posted, points, won, errors }));
 }
 try {
-  if (process.env.CLUB) {
+  if (process.env.GLOW) {
+    const { festival } = await import("./firefly-check.mjs");
+    await festival({ open, driver, errors, base, delay });
+  } else if (process.env.CLUB) {
     const { clubCheck } = await import("./club-check.mjs");
     await clubCheck({ open, driver, errors, base, delay });
   } else if (process.env.POST) await postRun();

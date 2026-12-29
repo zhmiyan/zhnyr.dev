@@ -12,10 +12,12 @@
 
 ## v1.5.0 · Firefly Festival
 
-- [ ] **Two garden stops.** Visit Lilypond Landing and Glimmer Grove. Rescue Dew and Clover, collect their letters and take their Cat Car jobs. Meet the Glowmoth and the Monarch.
-- [ ] **Lantern pairs.** Light both ends of a timed link by racing across the platform or splitting a crew. Keep bells and boarding optional with respect to the link. No repeated awards. Take the Firefly Express from Lantern Pier for Honeydew paint.
-- [ ] **Fern.** Plant a temporary field of light with a team dash benefit. Draw the field, lamps, countdown and scenery on both renderers, including reduced motion.
+- [x] **Two garden stops.** Visit Lilypond Landing and Glimmer Grove. Rescue Dew and Clover, collect their letters and take their Cat Car jobs. Meet the Glowmoth and the Monarch.
+- [x] **Lantern pairs.** Light both ends of a timed link by racing across the platform or splitting a crew. Allow boarding without a link. No repeated awards. Take the Firefly Express from Lantern Pier for Honeydew paint.
+- [x] **Fern.** Plant a temporary field of light with a team dash benefit. Draw the field, lamps, countdown and scenery on both renderers, including reduced motion.
 - [ ] **Release.** Check saves, touch controls, the express route, separate crew clients and a clean package. Only switch protocol 9 with an idle depot.
+
+**Local evidence:** an actual v1.4.0 rescue kept its time, 2,532 points, four stamps and Biscuit invitation. Fern rescued Dew in illustrated mode (4,281 pts) and Clover in 3D (4,249 pts at reduced rendering density). Two independent illustrated clients lit opposite lanterns and each received 3,743 points. A three-star Firefly Express run finished in 60.033 seconds with 11,019 points, all three rescues and all three links. Honeydew and the stamps survived reload. Emulated touch covered Foxfire while steering, rotation and restart. No physical phone or sustained load benchmark.
 
 ## v1.4.0 · Pawprint Club
 
