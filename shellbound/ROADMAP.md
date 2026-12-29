@@ -2,7 +2,7 @@
 
 Read this and [README](README.md) first. Keep this as the **one** progress file. From the repo root, check `git fetch origin main`, `git log --oneline origin/main -- shellbound`, `git status -sb` and `git log origin/main..HEAD`. Use milestone tags in commit subjects. Update this page alongside the work, verify the remote tree after each push, and drop obsolete notes.
 
-**Resume: Pocket Derby v1.7.0 live at `091b8c3`.** [Play](https://zhnyr.dev/shellbound/) · [Push history](https://github.com/zhmiyan/zhnyr.dev/commits/main/shellbound/). Start new work from current `origin/main`. Saves use schema v8. Prior Snailhaven release: `7c294ae`. Prior Little Wanderers release: `b2b1060`. Prior Fireside release: `1d79225`. Prior Wildflower Walks release: `cea9044`. Never downgrade to a reader that cannot open the live journals. Earlier Tidepost release: `272de57`.
+**Resume: Moonlit Drift v1.8.0 live at `8efb6eb`.** [Play](https://zhnyr.dev/shellbound/) · [Push history](https://github.com/zhmiyan/zhnyr.dev/commits/main/shellbound/). Start new work from current `origin/main`. Saves use schema v9. Prior Pocket Derby release: `091b8c3`. Prior Snailhaven release: `7c294ae`. Prior Little Wanderers release: `b2b1060`. Prior Fireside release: `1d79225`. Prior Wildflower Walks release: `cea9044`. Never downgrade to a reader that cannot open the live journals. Earlier Tidepost release: `272de57`.
 
 ## First journey
 - [x] S1 · `da86204` Rules. Tested a first harvest → meal → new biome → picnic bench. One command engine, no server or renderer imports.
@@ -63,8 +63,10 @@ Read this and [README](README.md) first. Keep this as the **one** progress file.
 ## Moonlit Drift · v1.8.0
 - [x] S33 · `d22380d` Journal v9 replays completed stroke records and preserves the v8 Derby pennant. Twelve lakes checked for par and safe returns, six spirits, two dyes. Alternating strokes, stale input, joint payout retry, undo, departure and replacement covered.
 - [x] S34 · `255de3e` Drift on the village rail. Illustrated browser checks: all twelve par voyages, both dyes and six crowns, a bridged pair and a survivor landing alone. Tested swipe, cancel, undo and keys. One shared title assertion now covers every browser journey.
-- [x] S35 · 3D paper boat and night garden. Checked all projected cells, motion, two kitten seats, portal, full solo voyage in reduced motion and a separate moving glide. Wick flew above Puddle after reload.
-- [ ] S36 · Clean export, check save migration and quiet switch, verify assets, solo, pair, trade, homepage and push.
+- [x] S35 · `df4dcbf` 3D paper boat and night garden. Checked all projected cells, motion, two kitten seats, portal, full solo voyage in reduced motion and a separate moving glide. Wick flew above Puddle after reload.
+- [x] S36 · Published and verified `8efb6eb` on main. A clean export reproduced all 15 HTTPS files and passed 120 tests. Private switch snapshot: 28 journals migrated and round-tripped. No players at cutover. Live illustrated browsers exchanged the oar, both earned rewards, then one continued solo after a disconnect. Restored both journals independently. Separate public WebSocket checks covered harvest, crossing, trade, vault, host exit and a one-rower par voyage. Followed the homepage link in mobile and desktop HTTP responses and checked the title and controls.
+
+**Later:** Repeat the shelf click and the full 3D walkthrough on public HTTPS when the shared machine has memory for another renderer. The 3D walkthrough used the matching local build and emulated touch, not a physical device. In-progress boats are session-only.
 
 ## Decisions
 - Shared simulation, separate solo and online journals. Online clients send intent, never inventory. No account required. Never discard an unreadable save to start fresh.
