@@ -1,6 +1,16 @@
-# Farlands · v0.4.0
+# Farlands · v0.5.0
 
 [Play Windmill Vale](https://zhnyr.dev/farlands/) — an original browser sandbox for shared walks and foraging. A small bounded meadow, not the entire planned world. Walk the path toward the moving sails. Pick a sunberry, dewplum and bellpear in any order for a flower wreath. The hat remembers discoveries even if you eat the fruit. A bush is shared and grows back; a bag and its Gathering XP are personal.
+
+## v0.5.0 · Market Day
+
+Start with **B → Market & bank → Orders**. Tap Orchard tea and **Track order**. Pick a sunberry and dewplum, use a fire or the stove, then bring the tea to the ginger clerk under the striped awning on the west side of the lane. The route uses your actual bag and bank, not a checklist. Tap the tracked objective to stop following. Tracking is local to this visit and doesn't reserve a sale. For a shorter trip just sell the first sunberry.
+
+- **M → Nell’s Exchange** points straight to the stall. Use **E** or the gold prompt at the counter and **Q / ⇄** to switch between nearby actions. Your satchel can preview the ledger anywhere; you have to be at the stall to move goods or spend copper.
+- **Orders** is shared. Deliver one or several of any requested fruit or dish, up to the unfilled quantity. The bakery reserves copper for each lot. When a request is full the bakery sells its batch, then posts a new funded lot after 45 seconds. No offline rewards. A stale or oversized hand-in is refused as a whole.
+- **Bank** moves up to 300 of each food into a private vault in this town. Switch direction with ⇄. Check the before/after counts and use −, + or Max. Withdraw before eating, cooking or selling. Banking does not change XP or discovery.
+- **Shop** buys permanent unlocks; no automatic gear changes. Trail bell (5 copper) slows thirst and sleep drain by 15%. Parcel pack (12) and Copper coronet (18) are cosmetic. Guild gloves (28) add 3 Gathering XP per pick and 4 Cooking XP per portion. **Commerce 2** earns the Merchant cap. Equip purchases with **T → Outfit** or **T → Gear**. Free starter gear stays free.
+- Refresh older tabs for protocol 5. Previous format-1 saves get a ledger on the first successful transaction. Your save is still tied to this browser, not your display name. This is a local NPC market, not direct trading or an auction house.
 
 ## v0.4.0 · Threads & Gestures
 
@@ -35,6 +45,9 @@ Node 24+, npm, WebGL 2. In `farlands/` run `npm ci` and `npm start`. Open **http
 
 ## Verification
 
+- `npm run test:market` — follow a tea order, pick, cook, deposit, reload, withdraw, deliver, buy and wear a parcel pack and mastery hat. `TOUCH=1` uses touch controls for interactions, keyboard walking and phone/tablet rotation. `BASE=https://zhnyr.dev/farlands/` uses a fresh profile on the real public shelf and checks walking, preview, bank and shop without spending a shared order.
+- `npm run test:market-crew` — two real sockets pick separate berries and race one shared hand-in, then reopen both profiles after a server restart.
+
 - `npm run test:threads` — wear, discard and recall an outfit, check equipment after reload, wave, then accept a private invitation from an independent WebSocket guest using a single 3D renderer. `TOUCH=1` exercises phone and tablet rotation. `BASE=https://zhnyr.dev/farlands/` follows the public shelf and omits guest invitations and harvesting.
 
 - `npm test` — headless logic, seeded world, scoped HTTP, SQLite and real WebSocket contention.
@@ -45,7 +58,17 @@ Node 24+, npm, WebGL 2. In `farlands/` run `npm ci` and `npm start`. Open **http
 - `npm run test:look` — native browser capture while clicking with slight movement, unheld heading changes, first person, satchel, L, Esc, focus loss, denied-permission drag and touch. `BASE` exercises desktop controls on the unmodified public game with a fresh profile.
 - `npm run test:response` — locally instruments the rendered camera, withholds actual replies, checks keyboard and simultaneous touch look/movement, stops, blur and disconnect. Uses only an in-memory server.
 - `npm run test:lag` — ordered, varying delays in both directions on a real WebSocket. Triggers a pickup as predicted reach opens, cuts the connection after commit but before receipt, and checks reconnect without duplicating loot. This is not a WAN benchmark.
-- `npm run test:extend` — loads an old save against a private content-only revision with a River fig and Moss dye; picks, eats, dresses and reloads in a touch browser. Does not modify source or the live database.
+- `npm run test:extend` — loads an old save against a private content-only revision with a River fig, Moss dye and a new order; picks, eats, dresses, sells two figs and verifies the receipt and outstanding order on reload in a touch browser. Does not modify source or the live database.
+
+## Add a bakery request
+
+For an existing food, add a row to `market.orders` in `content/market.js` under its permanent item ID. For example, after introducing an ordinary `riverfig` fruit in a private copy:
+
+```js
+vale.market.orders.riverfig = {target: 3, price: 11, xp: 9, note: 'For tomorrow’s pies.'};
+```
+
+The target and unit price fund a lot. Keep already posted terms stable. Renaming keys or repricing a partially filled lot needs a deliberate migration. Use `npm run test:extend` for a complete data-only example on an existing journal.
 
 ## Add a clothing color
 

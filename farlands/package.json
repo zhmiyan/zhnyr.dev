@@ -1,6 +1,6 @@
 {
   "name": "farlands",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "type": "module",
   "private": true,
   "engines": {
@@ -16,6 +16,8 @@
     "test:lag": "node scripts/lag.mjs",
     "test:look": "node scripts/look.mjs",
     "test:hearth": "node scripts/hearth.mjs",
+    "test:market": "node scripts/market.mjs",
+    "test:market-crew": "node scripts/market-crew.mjs",
     "test:commons": "node scripts/commons.mjs"
   },
   "dependencies": {

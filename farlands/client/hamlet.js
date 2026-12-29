@@ -1,4 +1,5 @@
 import * as T from '../vendor/three.module.js';
+import { exchangeStall } from './stall.js';
 import { Shapes } from './shapes.js';
 import { height, random } from '../world/terrain.js';
 import { roomAt } from '../world/village.js';
@@ -279,10 +280,11 @@ export function hamlet(scene, book) {
     flames = [],
     lights = [],
     pots = [];
-  let host;
+  let host, clerk;
   for (const [i, site] of book.stations.entries()) {
     const b = new Shapes(),
       lit = new Shapes();
+    if (site.kind === 'market') clerk = exchangeStall(b, lit, lantern);
     if (site.kind === 'bed') bed(b, i);
     if (site.kind === 'keeper') keeper(b);
     if (site.kind === 'well') well(b, lit);
@@ -345,9 +347,10 @@ export function hamlet(scene, book) {
       pots.push({ id: site.id, pot, wisps, base });
     }
     const mesh = place(village, b.mesh(), site);
+    if (site.kind === 'market') mesh.add(clerk);
     if (site.kind === 'keeper') host = mesh;
     if (lit.pos.length) place(village, lit.mesh(glow), site);
-    if (['fire', 'stove', 'keeper'].includes(site.kind)) {
+    if (['fire', 'stove', 'keeper', 'market'].includes(site.kind)) {
       const light = place(village, new T.PointLight(0xffaa50, 0, 8, 1.5), site);
       light.position.y += site.kind === 'fire' ? 1.12 : 2.2;
       lights.push({ light, fire: site.kind === 'fire' });
@@ -391,6 +394,14 @@ export function hamlet(scene, book) {
     }
     for (const { light, fire } of lights)
       light.intensity = fire ? 6 + 1.3 * Math.sin(t * 7) : 2 + 8 * (1 - day.light);
+    if (clerk) {
+      const { x, z } = clerk.parent.position;
+      clerk.rotation.y = Math.max(
+        -0.83,
+        Math.min(0.83, Math.atan2(p.x - x, Math.max(0.5, p.z - z))),
+      );
+      clerk.rotation.z = 0.045 * Math.sin(t * 1.47);
+    }
     if (host)
       host.rotation.y = Math.max(
         -0.65,

@@ -11,6 +11,7 @@ export function activities(book, store, players, clock) {
     const spec = book.activities[action];
     if (action === 'cook') return prepare(book, p, recipe, count, site.kind);
     if (action === 'talk') return { dialogue: site.dialogue };
+    if (!spec.effects) return { error: 'Choose a transaction at the counter.' };
     return {
       player: restore(book, p, spec.effects),
       ms: spec.ms,

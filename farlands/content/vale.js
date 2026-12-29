@@ -2,7 +2,9 @@
 import { hearth, dishes } from './hearth.js';
 import { threads } from './threads.js';
 import { gestures } from './gestures.js';
+import { market } from './market.js';
 export const vale = {
+  market,
   gestures,
   threads,
   ...hearth,
@@ -31,6 +33,7 @@ export const vale = {
     thirst: { label: 'Thirst', start: 54, max: 100, drain: 0.06, color: '#77dcec' },
   },
   skills: {
+    commerce: { label: 'Commerce', cap: 100, first: 30, increment: 10 },
     cooking: { label: 'Cooking', cap: 100, first: 30, increment: 10 },
     gathering: { label: 'Gathering', cap: 100, first: 30, increment: 10 },
   },

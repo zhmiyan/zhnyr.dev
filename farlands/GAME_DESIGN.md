@@ -2,6 +2,10 @@
 
 An original classless fantasy life sandbox. A trade, a journey or making a home should be as legitimate a career as fighting. Discover the people who live down the street.
 
+## v0.5.0 · Market Day
+
+Nell trades by the lane. One fresh berry pays for a Trail bell. Cooking the same fruit before selling is worth more, but another traveler can deliver first. The bakery buys seven products in finite batches. A clock starts only after the last unit sells; a new funded order opens 45 seconds later. This is simulated bakery demand, not a closed player economy. Commerce is an independent mastery capped at 100. The Merchant cap at level 2 is separate from the four purchased unlocks. Storage is personal to the traveler and Windmill Vale; the counter never spends banked goods directly.
+
 ## v0.4.0 · Threads & Gestures
 
 A baker can work in a festival dress. The mitts decide the XP; the dress only changes appearance. Any traveler can rename themselves, change features, dye cloth, trim and boots, use three outfit hangers, and wave or invite a neighbor to dance. Ranger and the chef hat are mastery rewards. The first fruit collection now unlocks petal wings, the Moonstone and a petal dance alongside its optional wreath. The fitting mirror is private until Wear. A shared gesture is optional, brief, and never pulls either player across the room.
@@ -19,6 +23,6 @@ Walk into a blue-zone meadow in third person, zoom to your eyes, and forage a sm
 - Independent masteries up to 100: gathering, fishing, farming, refining, crafting, commerce, construction, hunting and PvP, with milestone cosmetics, techniques and emotes. Classless builds; equipment and named loadouts instead of a locked profession.
 - Add combat and spell uses for HP and MP later. Keep recovery gentle and preserve offline protection.
 - Stream chunks independently of blue/yellow/red/black zone policy. Detailed risk and loss rules are undecided. Permanent repeatable encounters including non-combat challenges before seasonal events.
-- City banks and local markets, tabs, favorites, presets, warehouses, guild and property storage. Bulk receipts are local so transportation matters. Simple NPC orders: below threshold, post one funded order to reach target stock, clear on fulfillment. Later: player commissions.
+- More bank branches, tabs, favorites, presets, warehouses, guild and property storage. Consider local bulk receipts, player commissions and variable demand.
 - Street-facing homes with useful rooms, permissions, shops, NPC staff, rentals, furniture and gardens. Very expensive private islands as optional luxury. Explore support checks when editing structures. Wilderness claims, excavation, hideout instances, taxes, destruction and property loss remain open questions.
 - More outfit patterns, creator marks, animation choices, treasure emotes and more opt-in partner gestures. Keep combat equipment legible in risky areas.

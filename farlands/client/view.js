@@ -29,6 +29,7 @@ export function createView(host, book) {
     point = new T.Vector3();
   const sky = backdrop(scene),
     fan = windmill(scene);
+  const stall = book.stations.find((s) => s.kind === 'market');
   const town = hamlet(scene, book),
     ambient = new T.HemisphereLight(0xfff8ed, 0xb3bdc7, 1.78);
   const sunlight = new T.Color(0xffe3af),
@@ -61,7 +62,13 @@ export function createView(host, book) {
       spark.position.set(
         spot.x,
         height(spot.x, spot.z) +
-          (spot.kind === 'well' ? 2.95 : spot.kind === 'keeper' ? 2.28 : 1.61),
+          (spot.kind === 'market'
+            ? 3.73
+            : spot.kind === 'well'
+              ? 2.95
+              : spot.kind === 'keeper'
+                ? 2.28
+                : 1.61),
         spot.z,
       );
       return;
@@ -206,7 +213,14 @@ export function createView(host, book) {
     // Keep a wall from covering the walker when looking away from a building.
     if (!indoors)
       for (let step = 0.22; step < back; step += 0.14) {
-        if (roomAt({ x: pivot.x + dx * step, z: pivot.z + dz * step })) {
+        const x = pivot.x + dx * step,
+          z = pivot.z + dz * step;
+        if (
+          roomAt({ x, z }) ||
+          (stall &&
+            Math.abs(x - stall.x) < stall.w / 2 + 0.1 &&
+            Math.abs(z - stall.z) < stall.d / 2 + 0.14)
+        ) {
           back = Math.max(0.35, step - 0.18);
           break;
         }

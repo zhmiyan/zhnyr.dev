@@ -1,0 +1,28 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { vale } from '../content/vale.js';
+import { createPlayer } from '../core/harvest.js';
+import { makeWorld } from '../world/terrain.js';
+import { errand } from '../client/errands.js';
+const world = makeWorld(vale);
+test('order guidance follows actual stock: ripe ingredient, nearest cooker, then the counter', () => {
+  const p = createPlayer(vale, 'Jay');
+  const route = (key = 'tea', delays = {}) => errand(vale, p, key, world.sites, delays);
+  assert.equal(route().target.id, 'brook');
+  assert.notEqual(route('sunberry', { brook: 400 }).target.id, 'brook');
+  p.bag.sunberry = 1;
+  assert.equal(route().target.id, 'bend');
+  p.bag.dewplum = 1;
+  assert.equal(route().target.id, 'orchard');
+  assert.equal(route().recipe, 'tea');
+  p.bag.tea = 1;
+  assert.equal(route().target.id, 'nell');
+  assert.equal(route().step, 'Deliver');
+  p.bag = {};
+  p.ledger = { banks: { vale: { dewplum: 2 } } };
+  assert.equal(route('dewplum').step, 'Withdraw Dewplum');
+  p.bag = { sunberry: 1, bellpear: 1 };
+  assert.match(route('tart').step, /Cooking 2/);
+  p.xp.cooking = 30;
+  assert.equal(route('tart').target.id, 'oven');
+});

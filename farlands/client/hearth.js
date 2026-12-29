@@ -17,7 +17,7 @@ function button(text, fn, style) {
 }
 
 // Only presentation lives here. Recipes, station capabilities and dialogue links are authored data.
-export function hearthUI(book, send, open, announce) {
+export function hearthUI(book, send, open, announce, clearOrder) {
   const panel = $('panel'),
     dialog = $('bag'),
     clock = $('clock');
@@ -35,6 +35,7 @@ export function hearthUI(book, send, open, announce) {
     dialog.scrollTop = 0;
   }
   function go(id) {
+    clearOrder();
     pinned = site(id);
     dialog.close();
     announce(pinned ? `Following · ${pinned.name}` : 'Route cleared');
@@ -77,7 +78,7 @@ export function hearthUI(book, send, open, announce) {
     if (pinned === s) pinned = null;
     send({ type: 'use', id: s.id, action, ...extra });
   }
-  function kitchen(s) {
+  function kitchen(s, preferred) {
     const me = state.me,
       skill = level(book.skills.cooking, me.xp.cooking);
     begin(
@@ -166,14 +167,16 @@ export function hearthUI(book, send, open, announce) {
       tabs.append(b);
     }
     choose(
-      (recipes.find(
-        ([id, r]) =>
-          limit(book, me, id) > 0 && level(book.skills[r.skill], me.xp[r.skill]).level >= r.level,
-      ) || recipes[0])[0],
+      (recipes.find(([id]) => id === preferred) ||
+        recipes.find(
+          ([id, r]) =>
+            limit(book, me, id) > 0 && level(book.skills[r.skill], me.xp[r.skill]).level >= r.level,
+        ) ||
+        recipes[0])[0],
     );
   }
-  function interact(s) {
-    if (s.actions.includes('cook')) kitchen(s);
+  function interact(s, preferred) {
+    if (s.actions.includes('cook')) kitchen(s, preferred);
     else use(s, s.actions[0]);
   }
   function sync(packet) {
@@ -207,6 +210,10 @@ export function hearthUI(book, send, open, announce) {
   }
   return {
     directory,
+    go,
+    clearPin() {
+      pinned = null;
+    },
     sync,
     interact,
     draw,

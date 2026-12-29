@@ -1,0 +1,39 @@
+import { distance, progress } from '../core/harvest.js';
+import { vault } from '../core/market.js';
+// Directions for one serving. No reservation: the board stays shared during the trip.
+export function errand(book, me, key, sites, delays) {
+  const stall = book.stations.find((s) => s.id === book.market.station);
+  const bag = me.bag,
+    bank = vault(book, me);
+  if (bag[key]) return { target: stall, step: 'Deliver' };
+  const fetch = (id) => ({ target: stall, withdraw: id, step: 'Withdraw ' + book.items[id].name });
+  if (bank[key]) return fetch(key);
+  const recipe = Object.entries(book.recipes).find(([, r]) => r.output === key);
+  const r = recipe?.[1];
+  if (r && progress(book.skills[r.skill], me.xp[r.skill]).level < r.level)
+    return { target: stall, step: `Needs ${book.skills[r.skill].label} ${r.level}` };
+  const missing = Object.entries(r?.needs ?? { [key]: 1 })
+    .filter(([k, n]) => (bag[k] ?? 0) < n)
+    .map(([k]) => k);
+  const held = missing.find((k) => bank[k]);
+  if (held) return fetch(held);
+  if (!missing.length) {
+    const target = book.stations
+      .filter((s) => s.actions.includes('cook') && r.stations.includes(s.kind))
+      .sort((a, b) => distance(me.pos, a) - distance(me.pos, b))[0];
+    return { target, step: 'Cook', recipe: recipe[0] };
+  }
+  let nearest,
+    d = Infinity;
+  for (const site of sites) {
+    if (delays[site.id] || !missing.includes(book.plants[site.kind].item)) continue;
+    const gap = distance(me.pos, site);
+    if (gap < d) {
+      nearest = site;
+      d = gap;
+    }
+  }
+  return nearest
+    ? { target: nearest, step: 'Pick ' + book.items[book.plants[nearest.kind].item].name }
+    : { target: stall, step: 'Waiting for fruit' };
+}

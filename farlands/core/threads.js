@@ -25,7 +25,8 @@ export function validateThreads(book) {
   function gate(r, id) {
     if (r)
       check(
-        r.collection === true ||
+        has(book.market.shop, r.purchase) ||
+          r.collection === true ||
           (has(book.skills, r.skill) &&
             Number.isInteger(r.level) &&
             r.level > 0 &&
@@ -79,6 +80,10 @@ const has = (set, id) => typeof id === 'string' && Object.hasOwn(set, id);
 export function lock(book, p, option) {
   const rule = option.requires;
   if (!rule) return '';
+  if (rule.purchase)
+    return p.ledger?.bought.includes(rule.purchase)
+      ? ''
+      : `Nell · ${book.market.shop[rule.purchase].cost} copper`;
   if (rule.collection) return collected(book, p) ? '' : 'Collect every fruit';
   const skill = book.skills[rule.skill];
   return level(skill, p.xp[rule.skill]).level >= rule.level ? '' : `${skill.label} ${rule.level}`;

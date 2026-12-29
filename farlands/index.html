@@ -3,11 +3,11 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-    <title>Farlands · Threads &amp; Gestures</title>
+    <title>Farlands · Market Day</title>
     <meta name="theme-color" content="#183d38" />
     <meta
       name="description"
-      content="Dress your traveler, wave to friends, cook over a fire and share a dance in Windmill Vale."
+      content="Follow a bakery order from a berry bush to Nell’s market in the shared 3D world of Windmill Vale."
     />
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="./ui/dev/client/style.css" />
@@ -62,7 +62,9 @@
           </button>
           <button id="help" title="Controls" aria-label="Controls">?</button>
         </div>
-        <button id="quest" type="button"><span id="task"></span><span id="targets"></span></button>
+        <button id="quest" type="button">
+          <span id="task"></span><span id="targets"></span><span id="following" hidden></span>
+        </button>
         <button id="places" title="Village guide (M)">
           <svg><use href="#rose" /></svg><span>Village</span><kbd>M</kbd>
         </button>
@@ -111,16 +113,51 @@
         <svg class="rose"><use href="#rose" /></svg>
         <div class="wordmark">Farlands</div>
         <p id="message">Opening Windmill Vale…</p>
-        <button id="retry" hidden>Try again</button><small>v0.4.0</small>
+        <button id="retry" hidden>Try again</button><small>v0.5.0</small>
       </div>
       <dialog id="bag" aria-labelledby="heading">
         <button id="close" aria-label="Close">×</button>
         <div class="eyebrow" id="player"></div>
         <h1 id="heading">Satchel</h1>
         <section id="items">
+          <button id="market-link">
+            <span>Market &amp; bank <small>Browse orders or follow one</small></span
+            ><b id="purse"></b>
+          </button>
           <div id="contents"></div>
           <p id="bagmsg" aria-live="polite"></p>
           <div id="reward"></div>
+        </section>
+        <section id="exchange" hidden>
+          <nav id="departments" aria-label="Counter services">
+            <button data-market="orders">Orders</button><button data-market="bank">Bank</button
+            ><button data-market="shop">Shop</button>
+          </nav>
+          <div id="counter-meta"><strong id="wallet"></strong><span id="rank"></span></div>
+          <div id="counter-body">
+            <div id="stock" aria-label="Goods" tabindex="0"></div>
+            <section id="bill" aria-labelledby="good" tabindex="0">
+              <div id="paper" tabindex="0">
+                <div id="stationery"></div>
+                <h2 id="good"></h2>
+                <p id="pitch"></p>
+                <div id="figures"></div>
+                <div id="source"></div>
+              </div>
+              <div id="adjust">
+                <button id="less" aria-label="One fewer unit">−</button><output id="units">1</output
+                ><button id="more" aria-label="One more unit">+</button
+                ><button id="all-units">Max</button
+                ><button id="reverse"><span id="swap-label"></span></button>
+              </div>
+              <div id="sign">
+                <button id="trade"></button><button id="track-order"></button
+                ><button id="go-stall">Pin counter</button
+                ><button id="open-wardrobe">Wardrobe ›</button>
+              </div>
+            </section>
+          </div>
+          <output id="receipt" role="status"></output>
         </section>
         <section id="studio" hidden>
           <div id="fitting">
@@ -186,6 +223,12 @@
               G or the smile. Stand 1–4 m apart for a dance. Only the invited traveler can accept.
               Walk to stop.
             </dd>
+            <dt>Market</dt>
+            <dd>
+              B → Market &amp; bank to browse. Track an order to find the ingredients, a cooker and
+              Nell’s striped stall. Use E at the stall to deliver, bank goods or spend copper. Q
+              switches nearby targets.
+            </dd>
             <dt>Eat</dt>
             <dd>B or open your satchel</dd>
           </dl>
@@ -200,7 +243,7 @@
             this browser's cookie.
           </p>
         </section>
-        <footer>Farlands &nbsp; / &nbsp; v0.4.0</footer>
+        <footer>Farlands &nbsp; / &nbsp; v0.5.0</footer>
       </dialog>
     </main>
     <noscript>Farlands requires JavaScript and WebGL 2.</noscript>

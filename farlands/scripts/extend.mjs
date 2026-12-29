@@ -49,7 +49,7 @@ try {
   await writeFile(
     path,
     (await readFile(path, 'utf8')) +
-      `\nvale.items.riverfig=${JSON.stringify(extra)};\nvale.plants.briar.item='riverfig';\nvale.collection.goal[0]='riverfig';\nvale.threads.fields.coat.options.moss={label:'Moss',color:'#537e48'};\n`,
+      `\nvale.items.riverfig=${JSON.stringify(extra)};\nvale.plants.briar.item='riverfig';\nvale.market.orders.riverfig={price:11,target:3,xp:9,note:'For tomorrow’s pies.'};\nvale.trail.push(['fig-a','briar',0.4,4.6],['fig-b','briar',1.3,4.9]);\nvale.collection.goal[0]='riverfig';\nvale.threads.fields.coat.options.moss={label:'Moss',color:'#537e48'};\n`,
   );
   const { vale: book } = await import('node:url').then(
     ({ pathToFileURL }) => import(pathToFileURL(join(folder, path))),
@@ -86,9 +86,58 @@ try {
     await page.locator('[data-field=coat][data-choice=moss]').getAttribute('aria-pressed'),
     'true',
   );
+  await page.locator('#close').tap();
+  // Two more fruit from the same data-only edit. Sell in one batch and
+  // confirm the durable receipt and the partially funded order on reload.
+  for (const n of [1, 2]) {
+    await page.locator('#pick').tap();
+    await page.waitForFunction((n) => +document.querySelector('#count').textContent === n, n);
+    await page.waitForTimeout(225);
+  }
+  await page.locator('#satchel').tap();
+  await page.locator('#market-link').tap();
+  await page.locator('[data-stock=riverfig]').tap();
+  await page.locator('#track-order').tap();
+  await page.evaluate(
+    () =>
+      new Promise((resolve, reject) => {
+        const press = (type) => dispatchEvent(new KeyboardEvent(type, { code: 'KeyW' }));
+        const tick = setInterval(() => {
+          if (document.querySelector('#pick').dataset.target === 'nell') {
+            clearInterval(tick);
+            clearTimeout(timer);
+            press('keyup');
+            resolve();
+          }
+        }, 20);
+        const timer = setTimeout(() => {
+          clearInterval(tick);
+          press('keyup');
+          reject(Error('Nell not reached'));
+        }, 5000);
+        press('keydown');
+      }),
+  );
+  await page.locator('#pick').tap();
+  await page.locator('#all-units').tap();
+  assert.equal(await page.locator('#units').textContent(), '2');
+  await page.locator('#less').tap();
+  assert.equal(await page.locator('#units').textContent(), '1');
+  await page.locator('#more').tap();
+  assert.match(await page.locator('#trade').textContent(), /22 copper/);
+  await page.locator('#trade').tap();
+  await page.waitForFunction(() => document.querySelector('#wallet').textContent === '22 copper');
+  await page.reload();
+  await page.locator('body[data-ready=yes] #field canvas').waitFor();
+  assert.equal(await page.locator('#player').textContent(), before);
+  await page.locator('#satchel').tap();
+  await page.locator('#market-link').tap();
+  assert.equal(await page.locator('#wallet').textContent(), '22 copper');
+  assert.match(await page.locator('[data-stock=riverfig]').textContent(), /1 left/);
+  assert.match(await page.locator('#receipt').textContent(), /18 Commerce XP/);
   assert.deepEqual(errors, []);
   console.log(
-    'PASS: only content/vale.js changed. Existing save → River fig → tap, eat, both meters rise → reload with discovery, no extra item and Moss dye worn.',
+    'PASS: only content/vale.js changed. Existing save → River fig → tap, eat, both meters rise → reload with discovery, Moss dye, two-unit sale, 22 copper, 18 Commerce XP and 1 unit outstanding.',
   );
 } finally {
   await browser?.close();

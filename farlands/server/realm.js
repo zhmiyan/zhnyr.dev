@@ -6,11 +6,13 @@ import { roomAt } from '../world/village.js';
 import { stride, walk } from './stride.js';
 
 import { gestures } from './gestures.js';
+import { counter } from './market.js';
 export const capacity = 32;
 export function realm(book, store, clock = () => performance.now(), skyClock) {
   const map = makeWorld(book),
     players = new Map(),
     delays = store.delays(Date.now());
+  const market = counter(book, store);
   const jobs = activities(book, store, players, clock);
   const social = gestures(book, players, clock);
   let serial = 0,
@@ -73,6 +75,11 @@ export function realm(book, store, clock = () => performance.now(), skyClock) {
     }
     if (['emote', 'invite', 'accept', 'decline', 'stopGesture'].includes(type))
       return social.act(actor, command, now);
+    if (type === 'trade') {
+      const event = market.trade(actor, command, now);
+      if (event.type === 'notice') social.clear(actor);
+      return event;
+    }
     if (type === 'cancel') {
       jobs.cancel(actor);
       return { type: 'cancelled' };
@@ -153,7 +160,8 @@ export function realm(book, store, clock = () => performance.now(), skyClock) {
       type: 'state',
       ack: actor.stride.ack,
       skyTime: skyClock ? skyClock() : now,
-      protocol: 4,
+      protocol: 5,
+      orders: market.orders(now),
       activity: jobs.pose(actor, true),
       gesture: social.pose(actor),
       invite: social.invite(actor),

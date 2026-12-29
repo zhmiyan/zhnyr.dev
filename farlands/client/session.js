@@ -71,7 +71,7 @@ export function connect({ onState, onEvent, onPause, onFail, onLatency }) {
         onEvent(m);
         return;
       }
-      if (m.protocol !== 4)
+      if (m.protocol !== 5)
         return failed('The valley has changed. Refresh to load the current version.');
       const fresh = !ready;
       clearTimeout(deadline);

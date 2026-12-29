@@ -113,6 +113,46 @@ function head(s, { face, hair }, { skin, shade, trim }) {
     );
 }
 function headwear(s, { hat }, { shade, coat, trim }) {
+  if (hat === 'plume') {
+    s.add('disc', leather, 0, 1.572, 0, 0.418, 0.056, 0.385)
+      .add('oval', coat, 0.028, 1.68, 0.01, 0.376, 0.155, 0.342, 0, 0, 0.09)
+      .add('pole', trim, 0, 1.628, 0, 0.359, 0.065, 0.342)
+      .add('bud', gold, -0.266, 1.652, -0.237, 0.066);
+    for (let i = 0; i < 4; i++)
+      s.add(
+        'oval',
+        i === 3 ? gold : milk,
+        -0.3 - 0.054 * i,
+        1.71 + 0.068 * i,
+        -0.184 + 0.039 * i,
+        0.057,
+        0.108,
+        0.037,
+        0.23,
+        0,
+        0.75,
+      );
+  }
+  if (hat === 'coronet') {
+    s.add('pole', '#b45b38', 0, 1.58, 0, 0.367, 0.106, 0.351).add(
+      'pole',
+      gold,
+      0,
+      1.539,
+      0,
+      0.375,
+      0.035,
+      0.358,
+    );
+    for (let i = 0; i < 9; i++) {
+      const a = (i * 2 * Math.PI) / 9,
+        x = Math.sin(a),
+        z = -Math.cos(a);
+      s.add('cone', '#fa9951', x * 0.324, 1.69, z * 0.31, 0.106, 0.195, 0.103)
+        .add('bud', gold, x * 0.324, 1.79, z * 0.31, 0.032)
+        .add('stone', '#3cbcc7', x * 0.364, 1.624, z * 0.353, 0.052, 0.072, 0.051);
+    }
+  }
   if (hat === 'straw')
     s.add('disc', '#ad5e31', 0, 1.54, 0, 0.524, 0.044, 0.471)
       .add('disc', '#edb352', 0, 1.569, 0, 0.528, 0.035, 0.475)
@@ -268,6 +308,27 @@ function clothes(s, { cut }, { coat, trim, boots }) {
     );
 }
 function pack(s, { back }, { trim, coat, boots }) {
+  if (back === 'parcel') {
+    for (const [y, w, c] of [
+      [0.649, 0.562, '#ce783f'],
+      [0.915, 0.453, '#f7be6d'],
+    ]) {
+      s.add('box', c, 0, y, 0.341, w, 0.257, 0.302)
+        .add('box', trim, 0, y, 0.341, w + 0.008, 0.038, 0.318)
+        .add('box', trim, -0.084, y, 0.341, 0.045, 0.26, 0.321);
+    }
+    s.add('box', milk, 0.094, 0.833, 0.519, 0.268, 0.168, 0.026, 0, 0, -0.19).add(
+      'bud',
+      '#ad2924',
+      0.1,
+      0.84,
+      0.544,
+      0.042,
+      0.042,
+      0.016,
+    );
+    bow(s, -0.084, 1.056, 0.359, trim, 0.51);
+  }
   if (back === 'pack') {
     s.add('box', leather, 0, 0.778, 0.296, 0.465, 0.465, 0.227)
       .add('box', '#cf7339', 0, 0.8, 0.319, 0.42, 0.39, 0.226)

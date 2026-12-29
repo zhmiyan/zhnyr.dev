@@ -1,3 +1,4 @@
+import { validateMarket } from './market.js';
 import { restore, validateHearth } from './kitchen.js';
 export { level as progress } from './kitchen.js';
 export const distance = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -46,7 +47,7 @@ export function validate(book) {
   }
   for (const id of book.collection.goal)
     require(Object.values(book.plants).some((p) => p.item === id), id);
-  return validateThreads(validateHearth(book));
+  return validateThreads(validateMarket(validateHearth(book)));
 }
 
 export function drain(book, player, seconds) {
@@ -79,7 +80,8 @@ export function forage(book, player, site, readyAt, now) {
   const { item, skill, xp: base, regrow } = book.plants[site.kind];
   const xp = base + bonus(book, player, skill);
   const count = player.bag[item] ?? 0;
-  if (count >= book.items[item].limit) return { error: 'Stack full. Eat some first.' };
+  if (count >= book.items[item].limit)
+    return { error: 'Stack full. Bank some at Nell’s Exchange.' };
   const next = {
     ...player,
     bag: { ...player.bag, [item]: count + 1 },

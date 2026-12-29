@@ -4,7 +4,18 @@ export function openStore(file) {
   const db = new DatabaseSync(file);
   db.exec(`PRAGMA journal_mode=WAL; PRAGMA busy_timeout=2000;
     CREATE TABLE IF NOT EXISTS players (id TEXT PRIMARY KEY, state TEXT NOT NULL);
+    CREATE TABLE IF NOT EXISTS markets (town TEXT PRIMARY KEY, version INTEGER NOT NULL, state TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS delays (site TEXT PRIMARY KEY, until INTEGER NOT NULL);`);
+  const branch = db.prepare('SELECT version,state FROM markets WHERE town=?');
+  const writeBranch = db.prepare(
+    'INSERT OR REPLACE INTO markets(town,version,state) VALUES(?,?,?)',
+  );
+  function market(town) {
+    const row = branch.get(town);
+    return row
+      ? { version: row.version, record: JSON.parse(row.state) }
+      : { version: 0, record: {} };
+  }
   const read = db.prepare('SELECT state FROM players WHERE id=?');
   const write = db.prepare('INSERT OR REPLACE INTO players(id,state) VALUES(?,?)');
   const pending = db.prepare('SELECT site,until FROM delays WHERE until>?');
@@ -15,6 +26,30 @@ export function openStore(file) {
   }
   return {
     save,
+    market,
+    // Player receipt, consumed goods and public stock share a single commit.
+    settle(id, player, town, version, record) {
+      db.exec('BEGIN IMMEDIATE');
+      try {
+        const row = read.get(id);
+        const current = row && JSON.parse(row.state);
+        if (
+          !current ||
+          (current.ledger?.revision ?? 0) !== player.ledger.revision - 1 ||
+          (record && (branch.get(town)?.version ?? 0) !== version)
+        ) {
+          db.exec('ROLLBACK');
+          return false;
+        }
+        if (record) writeBranch.run(town, version + 1, JSON.stringify(record));
+        save(id, player);
+        db.exec('COMMIT');
+        return true;
+      } catch (e) {
+        db.exec('ROLLBACK');
+        throw e;
+      }
+    },
     load(id) {
       const row = read.get(id);
       if (!row) return null;

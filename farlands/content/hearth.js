@@ -100,8 +100,20 @@ export const hearth = {
       d: 2.55,
       actions: ['sleep'],
     },
+    {
+      id: 'nell',
+      kind: 'market',
+      name: 'Nell’s Exchange',
+      x: -3.15,
+      z: -2.35,
+      w: 3.5,
+      d: 1.95,
+      reach: 3.45,
+      actions: ['market'],
+    },
   ],
   activities: {
+    market: { label: 'Bank & orders' },
     cook: { label: 'Cook', doing: 'Cooking' },
     talk: { label: 'Talk', doing: 'Talking' },
     drink: {
@@ -173,12 +185,20 @@ export const hearth = {
     },
   },
   dialogue: {
+    market: {
+      line: 'Nell, under the striped awning. She keeps your supplies safe and pays copper for what the bakery needs. Take what you want to sell out of the bank first.',
+      choices: [
+        ['Show me the exchange', '@nell'],
+        ['One more thing…', 'welcome'],
+      ],
+    },
     welcome: {
       line: 'Welcome to the Amber Finch. Leave your muddy boots on. I’ve seen worse.',
       choices: [
         ['Where can I sleep?', 'sleep'],
         ['What’s good to eat?', 'cooking'],
         ['Where’s the well?', 'well'],
+        ['Who buys my harvest?', 'market'],
       ],
     },
     sleep: {

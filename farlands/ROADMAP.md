@@ -1,5 +1,11 @@
 # Farlands · release ledger
 
+## v0.5.0 · Market Day
+
+Build one village exchange beside the orchard lane. Deposit and withdraw private stock, follow and fill funded bakery orders from the satchel, then spend copper on permanent wardrobe and gear purchases. Keep Commerce independent and preserve every old unlock. Acceptance: test real two-traveler last-unit contention, stale receipts and reorders, a v0.4.0 upgrade and restart, a new data-only order, keyboard and touch, discovery via the village and the public shelf.
+
+Local evidence: a v0.4.0 guest kept the same cookie, outfit, hanger, gear, movement, discoveries, fruit and XP. The market restored the vault, wallet and partial order on a second restart. Two independent profiles contested the last berry; only one got paid. An aborted SQLite write rolled back both sides. Desktop and touch routes followed an orchard tea order, delivered two products, earned Commerce 2, bought a pack and wore both rewards. `test:extend` earned 22 copper on a private data-only order. The public route deliberately leaves shared inventory untouched.
+
 ## v0.4.0 · Threads & Gestures
 
 Change display name and features, dye and layer clothes, switch three outfits independently of utility gear, earn rewards, wave and dance with nearby players. Test schema-1 compatibility, the shared 3D mirror on keyboard and touch, peer privacy and invite expiry. Only an explicit acceptance starts the Maypole step. Bank orders and housing remain separate future projects.
@@ -28,6 +34,5 @@ Acceptance gates: native modules; two browsers can see each other and contend fo
 
 ## Next candidates · not promised in this build
 
-1. Local bank & orders: fill one budget-backed bakery order from one town without duplicating stock or money on retries.
-2. Construction experiment: place and rotate a supported workshop wall on a city plot. Check neighbors, permissions, chunk seams and restart.
-3. More regions: cross a zone boundary within one chunk and a chunk within one zone. Preview and enforce risk consistently before introducing PvP.
+1. Construction experiment: place and rotate a supported workshop wall on a city plot. Check neighbors, permissions, chunk seams and restart.
+2. More regions: cross a zone boundary within one chunk and a chunk within one zone. Preview and enforce risk consistently before introducing PvP.

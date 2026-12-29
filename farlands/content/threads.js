@@ -26,10 +26,20 @@ export const threads = {
     hands: field('Gloves', 'none', {
       none: { label: 'Bare hands' },
       field: { label: 'Field gloves', xp: { gathering: 2 } },
+      guild: {
+        label: 'Guild gloves',
+        xp: { gathering: 3, cooking: 4 },
+        requires: { purchase: 'guild' },
+      },
       oven: { label: 'Oven mitts', xp: { cooking: 3 } },
     }),
     charm: field('Charm', 'none', {
       none: { label: 'No charm' },
+      bell: {
+        label: 'Trail bell',
+        conserve: { thirst: 15, sleep: 15 },
+        requires: { purchase: 'bell' },
+      },
       spring: { label: 'Spring drop', conserve: { thirst: 20 } },
       wheat: { label: 'Wheat sheaf', conserve: { hunger: 20 } },
       moon: { label: 'Moonstone', conserve: { sleep: 30 }, requires: { collection: true } },
@@ -103,10 +113,13 @@ export const threads = {
       beret: { label: 'Beret' },
       wizard: { label: 'Mage' },
       bow: { label: 'Bow' },
+      plume: { label: 'Merchant cap', requires: { skill: 'commerce', level: 2 } },
+      coronet: { label: 'Copper coronet', requires: { purchase: 'coronet' } },
       chef: { label: 'Chef', requires: { skill: 'cooking', level: 2 } },
     }),
     back: field('Back', 'pack', {
       pack: { label: 'Rucksack' },
+      parcel: { label: 'Parcel pack', requires: { purchase: 'parcel' } },
       cape: { label: 'Cape' },
       ribbon: { label: 'Ribbon' },
       wings: { label: 'Petal wings', requires: { collection: true } },
