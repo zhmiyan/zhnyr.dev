@@ -1,6 +1,6 @@
 # Shellbound
 
-A small traveling village on a giant snail. **v2.1.0 · Cottage Lights.** [Milestones and resume point](ROADMAP.md) · route `/shellbound/`.
+A small traveling village on a giant snail. **v2.2.0 · Bubble Reef.** [Milestones and resume point](ROADMAP.md) · route `/shellbound/`.
 
 ## Module boundaries
 
@@ -167,6 +167,18 @@ Tap **Cottage** on the village screen or tap the cottage on Puddle. **Build** st
 Journal v12 adds `nook` to v11 flight journals. Keep the clockwise spot order, story IDs and piece IDs stable. Define pieces and stories in `content/nook.js`, furniture shapes in `client/scene/furnishings.js` and window scenery in `client/scene/parlor.js`. The stage and the tap grid share `client/roomframe.js`. Only `core/nook.js` changes the room: revisions reject old edits, bridge IDs scope the gifts and the guest receives no private cupboard or scrapbook. The directory commits both affected journals before publishing.
 
 Run `npm test` then `npm run build` and `CHECK=nook node scripts/play.mjs` for 3D swaps, scrollable crafts, photos, day/night, travel and reload. `FLAT=1 CHECK=nook-fit` runs touch and keyboard paths across portrait, tablet and short landscape sizes. `CHECK=nook-pair` uses a 3D keeper and an illustrated visitor so one WebGL context suffices; `FLAT=1` runs both in illustrated mode. Check `crew` for the shared bridge and `sky` for a returning pilot. Use separate QA outputs and no public `BASE` for disposable saves.
+
+## Bubble Reef · v2.2.0
+
+Open **Reef** from the village or the fishing page. A fresh home can dive immediately. The Little Diver carries either one kitten or two. Choose one of six sites and tap **Dive**. The fish advance one beat per move, not on a timer. Tap an adjacent space, use WASD or press an arrow. Tap the sub or press Space to wait. Swim onto a creature’s current spot or intercept its next step. Arrows show where each one is going. Rocks are impassable.
+
+Each move uses one air. A vent gives five air once. Collect all three friends, then return to the red surface ring. An optional chest contains a relic. **Sonar** (`H`) marks the next step toward a return with the chest if possible, otherwise a safe rescue. Undo (`Z`) restores the exact previous air, catches and patrol phase. Retry (`R`) starts the chart again. Both are free, even at zero air. Closing the sheet keeps the dive in this session. End dive, returning to title or reloading abandons an unfinished solo run.
+
+For two seats, join the same caravan, build a bridge and press **Duo**. The second keeper opens **Reef** and climbs aboard. The wheel changes paws after each rescue. Either keeper can ping sonar. The pilot can pass the wheel (`P`) without spending air. A departure hands the current trip to the survivor alone. Only a successful return saves a result. Both keepers get independent first-clear and first-relic rewards, committed together. Replay for fewer moves, not duplicate payouts.
+
+**Sea album** collects 18 friends and the six pieces of Little North’s story. The first return from a site gives a pearl, and its first treasure gives silk. Complete all sites for Coral sunrise and find all relics for Deep starlight under Shell dyes. Relics also unlock hull paint. The aquarium keeps up to five active residents. Rest, Swim and Feature change the lineup. The featured animal also appears in a displayed Cottage Lights fish tank. Try three lighting schemes and a free feed animation. In WebGL, Photo downloads the tank as a PNG; the illustrated fallback shows the school by name. Nothing is uploaded.
+
+`content/reef.js` defines patrols, sites, species, paints and light. `core/tides.js` replays the position tape; the same step rules power reachability and sonar. `core/diving.js` arbitrates seats, stale turns and departure. `core/reef.js` validates journal v13 and awards discoveries. Keep old site and animal IDs stable. Test first with `npm test`, then build and run `CHECK=reef node scripts/play.mjs` for WebGL, real controls, the album, photo download and restore. Use `FLAT=1` for `CHECK=reef-fit` (nine layouts), `CHECK=reef-tour` (all six charts with visible sonar, two dyes and reload) and `CHECK=reef-pair` (guest invites, shared rescue, second trip after departure). Repeat `nook` for the shared photo path and `crew` for the room lifecycle.
 
 ## Operations
 

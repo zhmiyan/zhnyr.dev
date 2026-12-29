@@ -9,6 +9,7 @@ import {
   Vector2,
   MathUtils,
 } from 'three';
+import { ocean, nursery } from './ocean.js';
 import { interiorScene } from './inside.js';
 import { archipelago, encounter } from './archipelago.js';
 import { costume } from '../../core/roost.js';
@@ -112,25 +113,31 @@ export function mount(world, open) {
     const air = lens?.dataset.lens === 'air',
       portrait = lens?.portrait;
     const room = lens?.interior;
-    const next = room
-      ? 'nook'
-      : air
-        ? 'air'
-        : portrait
-          ? `sky:${JSON.stringify(portrait)}`
-          : tray
-            ? 'cafe'
-            : boat
-              ? `drift:${boat.id}`
-              : race
-                ? `derby:${race.id}`
-                : garden
-                  ? 'haven'
-                  : roam
-                    ? 'roam'
-                    : camp
-                      ? 'camp'
-                      : walk?.id;
+    const sea = lens?.sea,
+      tank = lens?.tank;
+    const next = sea
+      ? `reef:${sea.key}`
+      : tank
+        ? 'nursery'
+        : room
+          ? 'nook'
+          : air
+            ? 'air'
+            : portrait
+              ? `sky:${JSON.stringify(portrait)}`
+              : tray
+                ? 'cafe'
+                : boat
+                  ? `drift:${boat.id}`
+                  : race
+                    ? `derby:${race.id}`
+                    : garden
+                      ? 'haven'
+                      : roam
+                        ? 'roam'
+                        : camp
+                          ? 'camp'
+                          : walk?.id;
     if (next !== fieldId) {
       field?.dispose();
       field = null;
@@ -148,7 +155,11 @@ export function mount(world, open) {
       delete canvas.dataset.flyX;
       delete canvas.dataset.encounter;
       delete canvas.dataset.nook;
-      if (room) field = interiorScene(kit.part);
+      delete canvas.dataset.reef;
+      delete canvas.dataset.aquarium;
+      if (sea) field = ocean(kit.part, sea.key);
+      else if (tank) field = nursery(kit.part);
+      else if (room) field = interiorScene(kit.part);
       else if (air) field = archipelago(kit.part);
       else if (portrait) field = encounter(kit.part, portrait);
       else if (tray) field = tearoom(kit.part);
@@ -159,7 +170,9 @@ export function mount(world, open) {
       else if (camp) field = campfire(kit.part);
       else if (walk) field = clearing(kit.part, walk);
     }
-    field?.sync?.(room ?? tray ?? boat ?? race ?? (garden ? lens.garden : camp ? current : walk));
+    field?.sync?.(
+      sea ?? tank ?? room ?? tray ?? boat ?? race ?? (garden ? lens.garden : camp ? current : walk),
+    );
     if (node) lensObserver.observe(node);
   }
   const observer = new ResizeObserver(resize);
@@ -245,6 +258,8 @@ export function mount(world, open) {
         fieldId === 'haven' ||
         lens?.sprint ||
         lens?.boat ||
+        lens?.sea ||
+        lens?.tank ||
         lens?.interior ||
         lens?.tray ||
         flying ||
@@ -285,6 +300,10 @@ export function mount(world, open) {
           canvas.dataset.wilds = field.scene.userData.key;
         const x = lens.voyage.me.x.toFixed(2);
         if (canvas.dataset.flyX !== x) canvas.dataset.flyX = x;
+      } else if (lens.sea) {
+        if (canvas.dataset.reef !== lens.sea.key) canvas.dataset.reef = lens.sea.key;
+      } else if (lens.tank) {
+        if (canvas.dataset.aquarium !== lens.tank.water) canvas.dataset.aquarium = lens.tank.water;
       } else if (lens.interior) {
         const mark = lens.interior.theme + ':' + lens.interior.place;
         if (canvas.dataset.nook !== mark) canvas.dataset.nook = mark;
@@ -431,7 +450,7 @@ export function mount(world, open) {
     // Use the existing context. Copy before the drawing buffer is discarded, without
     // touching the room journal, dialog labels, room ID or any other overlay.
     photo() {
-      if (fieldId !== 'nook' || !field || !lens?.interior || renderer.getContext().isContextLost())
+      if (!field || !(lens?.interior || lens?.tank) || renderer.getContext().isContextLost())
         return;
       const width = 1250,
         height = 950,

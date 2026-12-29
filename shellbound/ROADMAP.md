@@ -91,8 +91,8 @@ Read this and [README](README.md) first. Keep this as the **one** progress file.
 **Later:** Test two simultaneous 3D devices on physical touch. In illustrated mode the poses and toys have a live caption, not a rendered photo. Downloaded photos stay on the device, not in the journal.
 
 ## Bubble Reef · v2.2.0
-- [x] S47 · Six solvable dive charts, mobile rescues, oxygen vents, relics and two-seat helm. Sonar returns a complete route for each chart. Tested v12 furniture, stale turns, dual write failure, rewards, disconnect and rejoin. 157 tests passed.
-- [ ] S48 · 3D submarine, underwater nursery, cottage link, album and phone controls. Verify all species, first rescue, co-op handoff, downloads and older journeys.
+- [x] S47 · `188b1ef` Six solvable dive charts, mobile rescues, oxygen vents, relics and two-seat helm. Sonar returns a complete route for each chart. Tested v12 furniture, stale turns, dual write failure, rewards, disconnect and rejoin. 157 tests passed.
+- [x] S48 · 3D submarine and aquarium, shared cottage photo control, sea album, hull colors and dyes. Local WebGL: first dive, album, photo and reload, plus two Cottage Lights downloads. Illustrated: all 18 friends and six relics, both dyes, nine sizes, shared sonar and receipts, pilot departure and independent restores. Crew trade and vault passed. 159 automated tests.
 - [ ] S49 · Clean export, back up and verify every journal, quiet switch, public play and push verification.
 
 ## Decisions

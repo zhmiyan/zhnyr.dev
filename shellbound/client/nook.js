@@ -1,3 +1,4 @@
+import { photoButton } from './keepsake.js';
 import { pieces, positions, poses, tokens, themes } from '../content/nook.js';
 import { items, places } from '../content/world.js';
 import { arrangeRoom } from '../core/nook.js';
@@ -8,33 +9,6 @@ export { cabinet, memories } from './scrapbook.js';
 const id = (name, node) => Object.assign(node, { id: 'nk-' + name });
 const yes = (flag) => (flag ? 'yes' : 'no');
 const poseIcons = { sit: 'cat', wave: 'wave', cocoa: 'cafe', doze: 'doze' };
-function photoButton({ photograph, notify }, model) {
-  const error = () => notify('No photo this time. Try again in 3D mode.');
-  return id(
-    'photo',
-    button(
-      'Photo',
-      () => {
-        try {
-          const photo = photograph();
-          if (!photo) return error();
-          photo.toBlob((blob) => {
-            if (!blob) return error();
-            const a = el('a');
-            a.download = `shellbound-${model.place}-${model.night ? 'night' : 'day'}.png`;
-            a.href = URL.createObjectURL(blob);
-            a.click();
-            setTimeout(() => URL.revokeObjectURL(a.href), 60000);
-          }, 'image/png');
-        } catch {
-          error();
-        }
-      },
-      'gold',
-      'photo',
-    ),
-  );
-}
 function controls(ctx, model, panel, go, flat) {
   const { act, h, state, send } = ctx,
     n = h.nook,
@@ -64,7 +38,8 @@ function controls(ctx, model, panel, go, flat) {
     light.prepend(icon(model.night ? 'day' : 'night'));
     tools.append(light);
   }
-  if (!flat) tools.append(photoButton(ctx, model));
+  if (!flat)
+    tools.append(id('photo', photoButton(ctx, `${model.place}-${model.night ? 'night' : 'day'}`)));
   if (state.linked)
     tools.append(id('cross', act(visiting ? 'Go home' : 'Visit', 'cross', {}, true, 'green')));
   else if (state.peer) tools.append(act('Bridge', 'bridge'));

@@ -24,7 +24,11 @@ import { cafe, guestbook, cafeKey } from './cafe.js';
 import { sky, hangar, roost, starKey, letters } from './skywilds.js';
 import { helm } from './helm.js';
 import { nook, cabinet, memories, nookKeys } from './nook.js';
+import { reef, reefKey, nursery, reefbook } from './reef.js';
 const pages = {
+  reef,
+  nursery,
+  reefbook,
   nook,
   cabinet,
   memories,
@@ -69,6 +73,9 @@ const pages = {
   menu,
 };
 const titles = {
+  reef: 'Bubble Reef',
+  nursery: 'Aquarium',
+  reefbook: 'Sea album',
   nook: 'Cottage Lights',
   cabinet: 'Indoor crafts',
   memories: 'Cottage scrapbook',
@@ -290,6 +297,7 @@ function paint() {
     'ping',
     h.rescues.some((k) => !h.haven[k]?.roof),
   );
+  $('#reef').classList.toggle('ping', !!state.dive && !state.dive.prize);
   $('#cafe').classList.toggle('ping', !!state.tray && !state.tray.prize);
   $('#drift').classList.toggle('ping', !!state.boat && !state.boat.prize);
   $('#derby').classList.toggle('ping', !!state.race && !state.race.prize);
@@ -359,7 +367,8 @@ function update(next) {
   paint();
   renderPage();
   notify(withdrawn ? 'The trade was withdrawn.' : next.notice);
-  if (current === 'sky' && next.airship?.result && !prior?.airship?.result) chime([659, 988]);
+  if (current === 'reef' && next.dive?.prize && !prior?.dive?.prize) chime([523, 784]);
+  else if (current === 'sky' && next.airship?.result && !prior?.airship?.result) chime([659, 988]);
   else if (current === 'sky' && prior && next.home.air.rings.length > prior.home.air.rings.length)
     chime([784]);
   else if (current === 'cafe' && next.tray?.prize && !prior?.tray?.prize) chime([740, 990]);
@@ -478,6 +487,7 @@ setInterval(() => {
   }
 }, 140);
 $('#cafe').prepend(icon('cafe'));
+$('#reef').prepend(icon('lake'));
 $('#cottage').prepend(icon('home'));
 $('#sky').prepend(icon('sky'));
 $('#drift').prepend(icon('Moon'));
@@ -514,6 +524,7 @@ document.addEventListener('click', (e) => {
   if (id && state) show(id);
 });
 document.addEventListener('keydown', (e) => {
+  if (current === 'reef') reefKey(e, body);
   if (current === 'nook') nookKeys(e, body);
   if (current === 'sky') starKey(e, body);
   if (current === 'cafe') cafeKey(e, body);

@@ -37,7 +37,7 @@ export function interiorScene(part) {
     camera,
     sync(model) {
       const { layout, theme, night, gifts, place, poses, pet, dragon, rank } = model;
-      const next = JSON.stringify([layout, theme, night, gifts, place]),
+      const next = JSON.stringify([layout, theme, night, gifts, place, model.swimmer]),
         party = JSON.stringify([poses, pet, dragon, rank]);
       if (next !== plan) {
         plan = next;
@@ -54,7 +54,7 @@ export function interiorScene(part) {
         if (at) lamp.position.set(at[0], 1.462, at[1]);
         parlor(shell, part, model, t);
         layout.forEach((id, i) => {
-          if (id) furnishing(shell, part, id, ...stations[i], t, night);
+          if (id) furnishing(shell, part, id, ...stations[i], t, night, model.swimmer);
         });
       }
       if (party !== guests) {

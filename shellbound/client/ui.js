@@ -1,6 +1,7 @@
 import {
   createElement,
   Camera,
+  Bubbles,
   Clock,
   Bed,
   Hand,
@@ -95,6 +96,8 @@ import {
 export const $ = (sel) => document.querySelector(sel);
 const icons = {
   photo: Camera,
+  air: Bubbles,
+  anchor: Anchor,
   time: Clock,
   wave: Hand,
   doze: Bed,

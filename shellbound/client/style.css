@@ -12,6 +12,7 @@
 @import './cafe.css';
 @import './skywilds.css';
 @import './nook.css';
+@import './reef.css';
 @font-face {
   font-family: Nunito;
   src: url('../node_modules/@fontsource-variable/nunito/files/nunito-latin-wght-normal.woff2');
@@ -148,7 +149,7 @@ p {
   display: flex;
   align-items: center;
   padding-left: 5.2vw;
-  background-image: url('./cottage.webp');
+  background-image: url('./reef.webp');
 }
 #title:before {
   position: absolute;

@@ -1,3 +1,4 @@
+import { swimmer } from './marine.js';
 // Each recipe builds in local space, on the floor and facing the open wall.
 const cream = 0xffefc6,
   oak = 0x783c26,
@@ -135,13 +136,14 @@ const build = {
       orb(i % 2 ? cream : gold, x, 1.14 + y, Math.sqrt(0.385 - x * x - (y + 0.13) ** 2), 0.049);
     }
   },
-  tank({ box, orb, cone }, t) {
+  tank({ box, orb, cone }, t, night, star) {
     box(t.wood, 0, 0.23, 0, 1.65, 0.46, 0.85);
     box(0x3ebfcd, 0, 1, 0, 1.552, 1.06, 0.76);
     box(t.wood, 0, 1.58, 0, 1.66, 0.146, 0.858);
     for (const s of sides) {
       const x = s * 0.235,
         y = 1 + s * 0.209;
+      if (star) continue;
       orb(s === 1 ? gold : coral, x, y, 0.378, 0.258, 0.15, 0.104);
       cone(gold, x - 0.294, y, 0.37, 0.156, 0.27, -Math.PI / 2);
       orb(plum, x + 0.126, y + 0.022, 0.455, 0.037);
@@ -230,18 +232,23 @@ const build = {
     }
   },
 };
-export function furnishing(parent, part, id, x, z, t, night) {
+export function furnishing(parent, part, id, x, z, t, night, star) {
   const piece = part(
     parent,
     null,
     (g) => {
       g.orb(0x925634, 0, 0.013, 0, 0.832, 0.018, 0.546);
-      build[id](g, t, night);
+      build[id](g, t, night, star);
     },
     x,
     0.024,
     z,
   );
   piece.rotation.y = x < -1 ? 0.46 : x > 1 ? -0.11 : 0.058;
+  if (id === 'tank' && star) {
+    const fish = swimmer(piece, part, star);
+    fish.position.set(0, 1, 0.5);
+    fish.scale.setScalar(1.168);
+  }
   piece.name = 'decor:' + id;
 }

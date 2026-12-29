@@ -125,6 +125,7 @@ export function bag({ h, draft }) {
       : note('The beacon is lit. Your village has a story in every valley.'),
     link('Scout book', 'scoutbook', 'snail'),
     line(link('Cottage', 'nook', 'home'), link('Scrapbook', 'memories', 'book')),
+    line(link('Bubble Reef', 'reef', 'lake'), link('Aquarium', 'nursery', 'fish')),
     line(link('Snailhaven', 'haven', 'home'), link('Derby', 'derby', 'cup')),
     line(link('Skywilds', 'sky', 'sky'), link('Flight log', 'hangar', 'book')),
     line(link('Honeybell Café', 'cafe', 'cafe'), link('Guestbook', 'guestbook', 'book')),
@@ -166,5 +167,6 @@ export function fish({ h, act, now }) {
       : act('Cast line', 'cast'),
     note(`${h.bag.fish} in your bag · ${h.stats.fish} caught so far`),
     line(link('Fish guide', 'shoals', 'shoals'), link('Tidepost', 'tide', 'tide')),
+    line(link('Bubble Reef', 'reef', 'lake'), link('Aquarium', 'nursery', 'fish')),
   ];
 }
