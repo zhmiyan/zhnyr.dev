@@ -110,6 +110,8 @@ test("four actual clients fill a public lobby, play independently and keep their
       hp: 25,
       score: 9900,
       rescue: { safe: true, lead: 2 },
+      post: { slot: 2, sent: true },
+      anchor: { x: 8, z: 4, until: 1000 },
       gear: ["comet"],
       rule: "swarm",
     });
@@ -120,6 +122,8 @@ test("four actual clients fill a public lobby, play independently and keep their
     assert.equal(untouched.state.p.hp, 3);
     assert.equal(untouched.state.score, 0);
     assert.equal(untouched.state.rescue?.safe, false);
+    assert.equal(untouched.state.post, undefined);
+    assert.equal(untouched.state.p.anchor, undefined);
     assert.deepEqual(untouched.state.gear, []);
     assert.equal(untouched.state.rule, "lastcall");
     b.send({ type: "input", x: 1, z: 0, skill: true });

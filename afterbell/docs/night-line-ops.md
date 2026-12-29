@@ -12,7 +12,13 @@ The loopback-only `afterbell-crew.service` uses `/opt/afterbell-crew/current`, N
 
 Four seats per crew. The initial admission limits are 12 rooms and 48 connections across the depot, not a measured concurrency promise. The room clock runs at a fixed step; clients receive bounded snapshots and render locally. Held input expires, idle rooms have a lifetime and a slow connection is dropped rather than letting writes queue without bound. The service has explicit memory and CPU limits.
 
-`npm test` checks role trade-offs, kit changes, collectible drops, kiosk affordability/ownership, station rhythms, crew movement and revival, and four real socket clients including public-room removal on full/launch and host departure. `FULL_LINE=1 npm run test:browser` walks all nine solo stations; the touch path catches and delivers a note and chooses gear, then rotates and resumes. `npm run test:crew` boards the same tram with two independent browsers, chooses and buys shared gear, starts the next station and leaves in host-handoff order. A four-client test is not a sustained multi-crew load test; touch emulation is not a physical-phone benchmark.
+`npm test` checks role trade-offs, kit changes, collectible drops, kiosk affordability/ownership, station rhythms, crew movement and revival, and four real socket clients including public-room removal on full/launch and host departure. `FULL_LINE=1 npm run test:browser` walks all ten solo stations; the touch path catches and delivers a note and chooses gear, then rotates and resumes. `npm run test:crew` boards the same tram with two independent browsers, chooses and buys shared gear, starts the next station and leaves in host-handoff order. A four-client test is not a sustained multi-crew load test; touch emulation is not a physical-phone benchmark.
+
+## Midnight Post · v1.3.0
+
+Both browser and depot use protocol 7. Wait for an empty public directory **and** no established connections on the depot port before replacing the active server. Install the matching package, game, server and production dependencies; check version and protocol on loopback before swapping the entry. Keep the prior service target and HTML. The prior client was 1.2.0 and the previous compatible service was 1.1.0 (protocol 6).
+
+Use `POST=1 PAPER=1 npm run test:browser` for a delivery with Mark and Return, the fare award, boarding and a restored postcard. Omit `PAPER` for WebGL, or set `POST=touch PAPER=1` to check the two taps and rotation. `POST=1 PAPER=1 npm run test:crew` checks two seats with one dispatch and one receipt each. With `POST` unset, `TOUR=post ROLE=wren PAPER=1 npm run test:browser` checks the three-stop ticket and Airmail paint. Use the ordinary browser check for simultaneous touch input. `BASE` selects a real published game instead of the local test server.
 
 ## Signal Lights · v1.2.0 (client only)
 

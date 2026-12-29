@@ -172,7 +172,7 @@ async function checkKitSelection(p) {
     "keyboard players can still see which upgrade has focus",
   );
 }
-async function win(p, rescue = false, stop = -1, duel = false) {
+async function win(p, rescue = false, stop = -1, duel = false, luggage = 0) {
   const buttons = new Set();
   const key = async (k, on) => {
     if (on && !buttons.has(k)) {
@@ -206,7 +206,10 @@ async function win(p, rescue = false, stop = -1, duel = false) {
           continue;
         }
         if (stop > 0) {
-          assert.ok(balance >= 6);
+          assert.ok(
+            balance >= 4 + luggage,
+            "two bells plus the fares packed at the previous stop",
+          );
           await p.locator("#leave-shop").click();
           paid = true;
           continue;
@@ -339,6 +342,7 @@ async function rideExpress(id) {
   await p.locator("#role").selectOption(process.env.ROLE ?? "keeper");
   await launch(p);
   const summary = [];
+  let luggage = 0;
   for (const [i, stop] of tour.stops.entries()) {
     if (i) {
       await p.locator("#next").click();
@@ -351,7 +355,22 @@ async function rideExpress(id) {
       assert.ok(await vis(p, "boss-bar"));
       assert.match(await p.locator("#guardian").innerText(), /Masked/i);
     }
-    await win(p, id === "milk" && i === 0, i, !!tour.duel);
+    assert.equal(
+      parseInt(await p.locator("#fares").textContent(), 10),
+      luggage,
+    );
+    await win(
+      p,
+      (id === "milk" || id === "post") && i === 0,
+      i,
+      !!tour.duel,
+      luggage,
+    );
+    if (i < 2) {
+      const pack = await p.locator("#stub-bonus").textContent();
+      luggage = Number(pack.match(/\+ (\d+) fare/)[1]);
+      assert.ok(luggage >= 0 && luggage <= 4);
+    }
     if (tour.duel)
       assert.match(await p.locator("#guide-copy").textContent(), /2 masks/);
     const stub = await p.locator("#stub").innerText();
@@ -634,7 +653,19 @@ async function ordinary() {
   );
 }
 try {
-  if (process.env.POLISH) {
+  if (process.env.POST) {
+    const { postCheck } = await import("./post-check.mjs");
+    await postCheck({
+      newPage,
+      launch,
+      position,
+      delay,
+      snap,
+      errors,
+      base,
+      paper,
+    });
+  } else if (process.env.POLISH) {
     const { polish } = await import("./polish-check.mjs");
     await polish({ newPage, launch, snap, win, errors, base });
   } else if (process.env.TOUR) await rideExpress(process.env.TOUR);

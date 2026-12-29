@@ -91,6 +91,9 @@ async function driver(p, rescue = true) {
               ? point("cat-marker")
               : point("beacon"),
           lit: id("count").textContent,
+          mail: id("marks").dataset.mail,
+          letter: point("mail-marker"),
+          box: point("box-marker"),
         };
       }, rescue);
     },
@@ -456,8 +459,122 @@ async function rush() {
     }),
   );
 }
+async function postRun() {
+  const host = await open();
+  await host.selectOption("#role", "wren");
+  await host.selectOption("#line", "cloudpost");
+  await host.locator("#co-op").click();
+  await host.locator("#create").click();
+  await host.locator("#launch").waitFor();
+  const id = await host.locator("#depot").getAttribute("data-room");
+  assert.ok(id);
+  const guest = await open();
+  await guest.selectOption("#role", "bellguard");
+  await guest.locator("#co-op").click();
+  const room = guest.locator(`[data-join="${id}"]`);
+  assert.match(await room.innerText(), /Cloudpost/);
+  await room.click();
+  await host.locator("#launch:enabled").click();
+  const pages = [host, guest],
+    pair = await Promise.all(pages.map((p) => driver(p, false)));
+  for (const p of pages) await p.locator("#hud").waitFor();
+  await host.keyboard.press("e");
+  await host.locator("#skill.returning").waitFor();
+  assert.equal(await guest.locator("#skill-name").textContent(), "Shelter");
+  await host.keyboard.press("e");
+  await host.waitForFunction(() => document.getElementById("skill").disabled);
+  let chose = false,
+    posted = false,
+    shop = false,
+    shared = false,
+    won = false,
+    last;
+  const until = Date.now() + 68000;
+  while (Date.now() < until) {
+    const frames = await Promise.all(pair.map((a) => a.see()));
+    last = frames;
+    const both = (mode) => frames.every((v) => v.mode === mode);
+    if (both("All aboard!")) {
+      won = true;
+      break;
+    }
+    assert.ok(
+      !frames.some((v) => v.mode === "Shift over"),
+      JSON.stringify(frames),
+    );
+    if (both("Keeper’s kit") && !chose) {
+      await Promise.all(pair.map((a) => a.stop()));
+      await host.locator("#shelf-tools").click();
+      await host.locator("#sweep").click();
+      chose = true;
+      continue;
+    }
+    if (both("Fare shop") && !shop) {
+      await Promise.all(pair.map((a) => a.stop()));
+      assert.ok(posted);
+      assert.ok(parseInt(await host.locator("#guide-copy").innerText()) >= 6);
+      await host.locator("#leave-shop").click();
+      shop = true;
+      continue;
+    }
+    if (chose && !posted) {
+      shared ||=
+        frames.some((v) => v.mail === "partner") &&
+        frames.some((v) => v.mail === "carried");
+      posted = frames.every((v) => v.mail === "sent");
+      if (!posted) {
+        for (const [i, v] of frames.entries()) {
+          if (v.mode !== "play") continue;
+          const carry = v.mail === "carried",
+            fetch = v.mail === "ready" && i === 0;
+          v.task = carry || fetch ? "Carry" : "Wait";
+          v.goal = carry ? v.box : v.letter;
+        }
+      }
+    }
+    await Promise.all(pair.map((a, i) => a.steer(frames[i], true)));
+    await delay(55);
+  }
+  assert.ok(chose && posted && shared && shop && won, JSON.stringify(last));
+  const points = [];
+  for (const page of pages) {
+    assert.match(
+      await page.locator("#earned").textContent(),
+      /Post the blue letter/,
+    );
+    points.push(
+      await page.evaluate(() =>
+        Number(localStorage.getItem("afterbell:crew:score:cloudpost")),
+      ),
+    );
+    assert.ok(
+      await page.evaluate(
+        () =>
+          JSON.parse(
+            localStorage.getItem("afterbell:crew:pass:cloudpost"),
+          ).includes("post") &&
+          !localStorage.getItem("afterbell:pass:cloudpost"),
+      ),
+    );
+  }
+  assert.ok(points[0] > 0 && points[0] === points[1]);
+  for (const page of pages) {
+    await page.locator("#menu").click();
+    await page.locator("#pass-open").click();
+    await page.locator("#page-postbag").click();
+    await page.locator("#pass-mode").click();
+    await page.locator("[data-mail=cloudpost]").click();
+    assert.match(
+      await page.locator("#letter-view").innerText(),
+      /Return address/i,
+    );
+  }
+  assert.deepEqual(errors, []);
+  console.log(JSON.stringify({ base, shared, posted, points, won, errors }));
+}
 try {
-  if (process.env.TOUR === "curtain") await rush();
+  if (process.env.POST) await postRun();
+  else if (process.env.TOUR === "curtain") await rush();
   else await trip();
 } finally {
   await b.close();

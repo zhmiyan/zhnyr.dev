@@ -12,10 +12,12 @@
 
 ## v1.3.0 · Midnight Post
 
-- [ ] **Cloudpost.** Reach Cloudpost Office as stop ten, bring Smudge aboard, and ride the new Night Mail ticket for its Airmail paint.
-- [ ] **Delivery.** After the first bell, a letter waits on each platform. Bring it to the striped box before the tram arrives. Share one carrier, dropped mail and a single reward in solo or crew. Save the illustrated letter only on boarding.
-- [ ] **Return address.** Wren marks a spot, then returns with a second skill press within eight seconds. Keep a real carried note, kitten or letter, never a client position. Show the remaining window and marker in both views.
+- [x] **Cloudpost.** Reach Cloudpost Office as stop ten, bring Smudge aboard, and ride the new Night Mail ticket for its Airmail paint.
+- [x] **Delivery.** After the first bell, a letter waits on each platform. Bring it to the striped box before the tram arrives. Share one carrier, dropped mail and a single reward in solo or crew. Save the illustrated letter only on boarding.
+- [x] **Return address.** Wren marks a spot, then returns with a second skill press within eight seconds. Keep a real carried note, kitten or letter, never a client position. Show the remaining window and marker in both views.
 - [ ] **Release.** Check ordinary and express rides, existing saves, keyboard, phone and shared play. Verify protocol 7 and only switch services between crews.
+
+**Local evidence:** Wren posted Smudge’s letter and read it after reload in 3D and illustrated mode. Two independent browsers earned 5,416 shared points, both receiving the crew card and no solo credit. Night Mail finished in 35.933s with 9,341 points, two rescues and Airmail applied after reload. The touch check covered Mark, Return and rotation. An actual v1.2.0 trip kept 2,537 points, its time and four stamps across the update without inventing mail. No physical-phone or load benchmark.
 
 ## v1.2.0 · Signal Lights
 
