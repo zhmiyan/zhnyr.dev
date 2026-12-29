@@ -1,4 +1,5 @@
-import { slots, find, colors, tones, covered } from '../core/studio.js';
+import { papers, costumes } from '../core/booth.js';
+import { decode, encode, slots, find, colors, tones, covered } from '../core/studio.js';
 import { starlight } from '../core/stars.js';
 import { flavors, ingredient } from '../core/cafe.js';
 import { drawSky } from './observatory.js';
@@ -14,7 +15,7 @@ const pieces = {
 // Parallel texture and tone-mask pages; original atlas coordinates stay stable.
 const sheets={
   tops:['tops','tailor'],bottoms:['bottoms','pleats'],shoes:['shoes','steps'],
-  dresses:['gala','day'],bows:['bows','flowers','jewels','treats']
+  dresses:['gala','day'],bows:['bows','flowers','jewels','treats','tickets']
 };
 const fabricOffset={tailor:0,pleats:448,steps:736,gala:1120,day:1632};
 const clips = [
@@ -241,8 +242,43 @@ export function withPin(id,ids) {
   return c;
 }
 
+// A booth print is a deterministic recipe. Render it identically on the desk,
+// on the proof, on a shared fragment, in the album and at export resolution.
+export function boothPrint(canvas,{partner,outfit,frame,chapter=false}) {
+  const ctx=canvas.getContext('2d');ctx.imageSmoothingQuality='high';
+  const look=decode(outfit),second=decode(partner);
+  const {stage,style,paper,flip,marks,caption}=frame;
+  const [,baseColor,ink]=papers[paper];
+  ctx.fillStyle=baseColor;ctx.fillRect(0,0,1080,1260);
+  const img=atlases[stage],square=Math.min(img.width,img.height);
+  const focus=stage==='pier'?.69:.5;
+  ctx.drawImage(img,(img.width-square)*focus,(img.height-square)/2,square,square,32,32,1016,1016);
+  ctx.drawImage(atlases.display,60,790,960,201);
+  const you=flip?747:333,other=1080-you;
+  const person=partner==='leo'?'Lia':partner==='ren'?'Rina':'Friend';
+  if(second)drawDoll(ctx,second,other,882,1.02);
+  else {
+    const guest=atlases['mini'+(style*2+(partner==='leo'?1:0))];
+    const w=guest.width*665/guest.height;
+    ground(ctx,other,876,142);ctx.drawImage(guest,other-w/2,217,w,665);
+  }
+  drawDoll(ctx,look,you,882,1.02);
+  if(look.pals){
+    ground(ctx,540,943,113);ctx.drawImage(sprite('pals',look.pals),442,760,196,196);
+  }
+  for(const [id,x,y] of marks)ctx.drawImage(sprite('bows',id),x-88,y-88,176,176);
+  const label=caption.trim() || (second?'Side by side':'You & '+person);
+  ctx.textAlign='center';ctx.fillStyle=ink;ctx.font='660 66px Petal,serif';ctx.fillText(label,540,1142,940);
+  ctx.font='900 26px Button,sans-serif';
+  ctx.fillText('RIBBON ROOM     ·     '+(chapter?person.toUpperCase()+' & ME     ·     CHAPTER V':'POCKET BOOTH'),540,1211);
+  canvas.setAttribute('aria-label',`${label} · ${second?'Two looks':person+' in '+costumes[style]} · ${marks.length} stickers`);
+  return canvas;
+}
+
 // Print from the recorded looks, rather than taking a screenshot of the live scene.
-export function drawPostcard(canvas,{look,who,name,title,pin,sky,dish,place,flip,message}) {
+export function drawPostcard(canvas,{look,who,name,title,pin,sky,dish,place,flip,message,frame}) {
+  if(frame)return boothPrint(canvas,{partner:who,outfit:encode(look),chapter:true,
+    frame:{...frame,stage:place,flip,caption:message.trim()||frame.caption}});
   const ctx=canvas.getContext('2d');
   ctx.imageSmoothingQuality='high';
   ctx.fillStyle='#fff7e9';ctx.fillRect(0,0,1080,1260);
@@ -286,7 +322,10 @@ export function writeNote(canvas,photo,lines) {
   ctx.fillStyle='#fff6e3'; ctx.fillRect(0,0,1080,1260);
   ctx.textAlign='left';
   ctx.fillStyle='#8d3847';ctx.font='900 34px Button,sans-serif';
-  if (photo.sky) {
+  if(photo.frame){
+    ctx.fillText('JUBILEE PIER    /    CARRIAGE NINE',87,122);
+    for(const [i,[id]] of photo.frame.marks.slice(0,6).entries())ctx.drawImage(sprite('bows',id),84+i*144,155,124,124);
+  } else if (photo.sky) {
     const {sky,look}=photo;
     ctx.drawImage(atlases.dome,22,20,1036,486);
     ctx.fillStyle='#080e30a8';ctx.fillRect(22,20,1036,486);
@@ -316,7 +355,7 @@ export function writeNote(canvas,photo,lines) {
   ctx.textAlign='right';ctx.font='500 100px Hand,serif';
   ctx.fillText('— '+photo.name,969,1090);
   ctx.fillStyle='#8d3847';ctx.font='900 32px Button,sans-serif';ctx.textAlign='center';
-  ctx.fillText(photo.sky?'RIBBON ROOM    ·    A SKY OF OUR OWN':'RIBBON ROOM    ·    TWO SEATS TO THE SEA',540,1190);
+  ctx.fillText(photo.frame?'RIBBON ROOM    ·    THE LAST PICTURE':photo.sky?'RIBBON ROOM    ·    A SKY OF OUR OWN':'RIBBON ROOM    ·    TWO SEATS TO THE SEA',540,1190);
   canvas.setAttribute('aria-label',photo.name+': '+lines.join(' '));
 }
 

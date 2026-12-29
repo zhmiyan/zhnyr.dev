@@ -1,0 +1,83 @@
+#mirror #booth{position:absolute;bottom:8px;right:8px;width:auto;min-height:44px;height:44px;background:#fff9e9;padding:0 12px 0 4px;font-size:15px;color:#863148;gap:1px}
+#booth canvas{width:40px;height:auto}
+#ticket:not([hidden])~#booth{display:none}
+#sheet:has(.boothDesk){width:min(920px,96vw);max-height:97dvh;border-radius:21px}
+#sheet:has(.boothDesk) .sheet-head{padding:7px 15px}
+#contents:has(.boothDesk){padding:14px}
+.boothDesk{display:grid;grid-template-columns:1.1fr 1fr;gap:18px;align-items:center;width:100%;user-select:none}
+#duet{display:block;touch-action:none;cursor:grab;width:min(100%,64dvh);justify-self:center;border-radius:6px;box-shadow:0 5px 13px #59223b30}
+#duet:active{cursor:grabbing}#duet:focus-visible{outline:3px solid #7440ae}
+.boothPanel{display:grid;gap:10px;min-width:0}
+.boothOptions,.boothFinish{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.boothOptions label{display:flex;flex-direction:column;gap:2px;min-width:0;color:#78475c;font-size:13px}
+.boothPanel :is(select,input){display:block;width:100%;min-width:0;height:44px;border-radius:11px;background:#fffefa;border:1px solid #e7b5b9;color:#713442;font:800 16px Button,sans-serif;padding:0 10px;user-select:text}
+.boothPanel select:disabled{opacity:.75;background:#f4e3da}
+.stampTray{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+.stampTray button{border:1px solid #f4c4c5;background:#ffe7df;min-height:50px;border-radius:12px}
+.stampTray canvas{width:100%;pointer-events:none}
+.stampTray button:hover{border-color:#a53a54;background:#ffdad3}
+.boothTools,.proofControls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.boothPanel .pill{font-size:15px;padding:2px 6px;min-height:44px}
+.boothTip{display:grid;place-items:center;color:#844259;font-size:14px;text-align:center;min-height:2.5em;text-wrap:balance}
+#decorate{display:flex;margin:9px auto 2px}
+.proofStage{position:absolute;inset:0;background:#220b23b0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3dvh}
+#proof{height:min(76dvh,100vw);border-radius:5px;box-shadow:0 6px 20px #0c071e75;transform:rotate(-2deg)}
+.proofControls{grid-template-columns:auto auto;gap:12px}
+.proofStage #back-line,.proofStage #next{width:auto;order:initial;min-width:90px;justify-content:center;padding:8px 17px;margin:0}
+.proofStage #next{color:#512834}
+@media(prefers-reduced-motion:no-preference){#proof{animation:develop .55s ease-out}}
+@keyframes develop{from{opacity:.3;filter:brightness(1.55);transform:translateY(-6%)}}
+.chapTabs .ghost{padding-inline:12px;font-size:15px}
+@media(max-width:740px){
+  .chapTabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;width:100%}
+  .chapTabs button.ghost{padding:5px 0;line-height:1.22;font-size:12px;min-width:0}
+  .chapTabs button.ghost span{display:block}
+}
+@media(orientation:portrait) and (max-width:750px){
+  #sheet:has(.boothDesk) .sheet-head{padding-block:2px}
+  #contents:has(.boothDesk){padding:8px 10px}
+  .boothDesk{grid-template-columns:minmax(0,1fr);gap:9px}
+  #duet{width:min(88%,calc((96dvh - 463px)*.857))}
+  .boothPanel,.boothOptions{gap:6px}
+  .boothOptions label{font-size:12px}.boothTip{font-size:13px}
+  .stampTray button{min-height:44px}.stampTray canvas{max-height:50px;object-fit:contain}
+}
+@media(orientation:portrait) and (max-height:702px){
+  #sheet:has(.boothDesk) .sheet-head{padding-block:1px}
+  .boothOptions{column-gap:6px}.boothOptions label{font-size:11px;gap:0}
+  .boothPanel,.boothOptions,.boothDesk{row-gap:4px}
+  .boothPanel .pill{font-size:13px}.boothTip{font-size:12px;min-height:2.2em}
+  #duet{width:max(112px,calc((96dvh - 408px)*.857))}
+}
+@media(max-height:540px) and (orientation:landscape){
+  #sheet:has(.boothDesk) .sheet-head{padding:0 10px}
+  #contents:has(.boothDesk){padding:5px 9px}
+  #duet{width:min(100%,65dvh)}
+  .boothDesk{grid-template-columns:.82fr 1.18fr;gap:10px}
+  .boothPanel,.boothOptions{gap:3px}
+  .boothOptions label{font-size:0;gap:0}
+  .boothOptions select,.boothPanel .pill{font-size:13px}
+  .stampTray button{min-height:44px}.stampTray canvas{max-height:44px;object-fit:contain}
+  .boothTip{font-size:12px;min-height:1.2em}
+  .proofStage #proof{height:68dvh}
+}
+@media(max-width:360px){#mirror #booth{font-size:13px;padding-inline:3px 8px}#booth canvas{width:31px}}
+
+.boothTools{grid-template-columns:repeat(4,minmax(0,1fr))}
+.boothTools .pill{font-size:clamp(12px,2vw,14px);padding-inline:1px}
+.boothDesk.bigPrint :is(.boothOptions,input,.boothFinish){display:none}
+.boothDesk.bigPrint{grid-template-columns:1fr minmax(260px,34%)}
+.boothDesk.bigPrint #duet{width:min(100%,72dvh)}
+.boothDesk.bigPrint .stampTray{grid-template-columns:repeat(3,minmax(0,1fr))}
+.boothDesk.bigPrint .boothTools{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(orientation:portrait){
+  .boothDesk.bigPrint{grid-template-columns:minmax(0,1fr)}
+  .boothDesk.bigPrint #duet{width:min(100%,calc((96dvh - 250px)*.857))}
+  .boothDesk.bigPrint .stampTray{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .boothDesk.bigPrint .boothTools{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .boothDesk.bigPrint .stampTray canvas{max-height:63px;object-fit:contain}
+}
+@media(max-height:540px) and (orientation:landscape){
+  .boothDesk.bigPrint #duet{width:min(100%,64dvh)}
+  .boothDesk.bigPrint .boothTools{grid-template-columns:repeat(2,minmax(0,1fr))}
+}

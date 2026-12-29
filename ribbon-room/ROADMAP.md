@@ -61,3 +61,12 @@ Release gate: compare the isolated packed build to the public client and exercis
 - [x] Test v0.5.0 histories and a suspended date on the same origin, plus portrait and rotated touch inputs. See `test:upgrade` and `test:cafe` in README.
 
 Release gate: clean packed client, public version and shelf entry; verify a café order and the dated recipe on desktop and touch emulation. Physical-device testing remains separate.
+
+## v0.7.0 · The Last Picture
+
+- [x] Style a pair before the first date. Put a saved outfit beside the current one or choose one of five photo costumes for either partner. Add and move stickers by touch, pointer or keyboard, and zoom on a small screen.
+- [x] Export a print and reopen an editable remix without changing the existing fitting or carrying over unrelated saves. Keep old single-look links compatible.
+- [x] Continue every Sugarbell ending through Jubilee Pier. Bring the dessert name and star chart along, wear six dyeable charms, try both arcade branches and reach four different endings per woman.
+- [x] Restore an unfinished photo, retake, rewind, check a matching clip and an unmatched print, and open the same print from the album. Verify an actual v0.6.0 save with four earned endings through the upgrade.
+
+Release gate: packed client matches the isolated build; check homepage entry, phone rotation, both routes and downloadable prints. Physical device testing remains separate.

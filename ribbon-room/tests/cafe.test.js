@@ -2,10 +2,10 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {first,decode,encode,wear,paint,catalog} from '../core/studio.js';
 import {beginDate,continueDate,advance,line,readJournal,transcript,skipRead,lineKey,keepPrint,readAlbum} from '../core/date.js';
-import {chapterOf,plot,nightEndings} from '../core/stars.js';
+import {plot,nightEndings} from '../core/stars.js';
 
 test('a wearable sweets tray and the café backgrounds travel on the original outfit links',()=>{
-  const toppings=catalog.bows.items.slice(18), scenery=catalog.scenes.items.slice(12);
+  const toppings=catalog.bows.items.slice(18,24), scenery=catalog.scenes.items.slice(12);
   assert.equal(toppings.length,6);assert.equal(scenery.length,6);
   for(const item of toppings){
     const look=paint(wear(first,'bows',item.id),'bows','lilac');
@@ -112,7 +112,7 @@ test('both women remember their night, taste the order and unlock a fourth route
         for(const answer of Object.keys(line(last).options)){
           const run=play(last,[answer]);const id=line(run).end;
           seen.add(id);ends.add(id);assert.equal(cafeEndings[id][0],who);
-          assert.equal(continueDate(run,first),null);
+          assert.equal(continueDate(run,first)?.from,id);
           const log=transcript(run).map(b=>b.text).join(' ');
           assert.doesNotMatch(log,/undefined|\b(?:him|his|he)\b/i);
           assert.match(log,/The Umbrella/);assert.match(log,/My tiny star/);

@@ -1,8 +1,11 @@
-import { beginDate, continueDate, advance, line, readJournal, keepsakes, cast, transcript, skipRead, lineKey, printLimit, printScenes, keepPrint, readAlbum, hasPrint } from '../core/date.js';
+import { chapterOf, beginDate, continueDate, advance, line, readJournal, keepsakes, cast, transcript, skipRead, lineKey, printLimit, printScenes, keepPrint, readAlbum, hasPrint } from '../core/date.js';
 import { decode, encode, find } from '../core/studio.js';
-import { corsage, withPin, thumbnail, drawPostcard, writeNote, recipeCard, sundae } from './art.js';
+import { boothPrint, corsage, withPin, thumbnail, drawPostcard, writeNote, recipeCard, sundae } from './art.js';
 import { flowers, pinOf, seaEndings, letter } from '../core/coast.js';
-import { chapterOf, nightEndings, nightNote, skyOf, starlight } from '../core/stars.js';
+import { pierEndings,pierNote } from '../core/pier.js';
+import { shotOf } from '../core/booth.js';
+import { openBooth } from './booth.js';
+import { nightEndings, nightNote, skyOf, starlight } from '../core/stars.js';
 import { dessertOf, cafeEndings, cafeNote, ingredient, flavors } from '../core/cafe.js';
 import { openCounter, freshDish } from './counter.js';
 import { traceSky, revealSky } from './observatory.js';
@@ -61,8 +64,8 @@ export function storyMode({images,el,icon,button,printLook,sheet,showRack,curren
     if (!dressing) root.focus({preventScroll:true});
     remember();
   }
-  const pages=[keepsakes,seaEndings,nightEndings,cafeEndings];
-  const roman=['I','II','III','IV'];
+  const pages=[keepsakes,seaEndings,nightEndings,cafeEndings,pierEndings];
+  const roman=['I','II','III','IV','V'];
   // Indexed by the previous chapter. The travel card and opening must also
   // agree when the ticket came from an archived run.
   const trips=[null,{
@@ -77,6 +80,10 @@ export function storyMode({images,el,icon,button,printLook,sheet,showRack,curren
     action:'To the café',place:'drizzle',title:'A Sunday Special',info:'Sweet clips',rack:'sweets',
     hint:'Wear a sweet clip and match your sundae topping for a secret reply.',
     plan:' saved you a seat by the window. Pick a sweet clip, then choose the matching topping when you share dessert. Any dye works.'
+  },{
+    action:'To the pier',place:'pier',title:'The Last Picture',info:'Pier clips',rack:'pier charms',
+    hint:'Wear a pier charm. Put its sticker on your picture for a secret reply.',
+    plan:' has two tokens for the arcade. Wear a pier charm and match it in the photo booth. Dyes are welcome.'
   }];
   const go=document.querySelector('#go-date');
   const ticket=document.querySelector('#ticket');
@@ -108,7 +115,7 @@ export function storyMode({images,el,icon,button,printLook,sheet,showRack,curren
     const chapter=chapterOf(book.ticket),trip=trips[chapter];
     const clip=control('pick-clip','Try on '+trip.rack,()=>{dismiss();showRack('bows',chapter);},'pill primary');
     const cancel=control('cancel-trip','Other dates',()=>{ dismiss();book.ticket=null;invitations(); },'pill');
-    sheet(['','Two seats for the coast','Starling Hill','Sugarbell Café'][chapter],el('p','',name+trip.plan),clip,cancel);
+    sheet(['','Two seats for the coast','Starling Hill','Sugarbell Café','Jubilee Pier'][chapter],el('p','',name+trip.plan),clip,cancel);
   };
   go.onclick=()=>{
     if (!book.ticket) return invitations();
@@ -163,7 +170,8 @@ export function storyMode({images,el,icon,button,printLook,sheet,showRack,curren
   }
   function back() {
     if (book.run.path.length) {
-      if(line(book.run).served)book.draft=dessertOf(book.run);
+      if(line(book.run).proof)book.draft=shotOf(book.run);
+      else if(line(book.run).served)book.draft=dessertOf(book.run);
       else if(line(book.run).projection) book.draft=skyOf(book.run);
       book.run={...book.run,path:book.run.path.slice(0,-1)};
       dateScene();
@@ -181,9 +189,10 @@ export function storyMode({images,el,icon,button,printLook,sheet,showRack,curren
     const {who}=run;
     const sky=skyOf(run);
     const dish=dessertOf(run);
-    const title=dish?.name ?? sky?.name ?? pages[chapterOf(run)-1][line(run).end][1];
-    return {look:decode(entry?.outfit??run.outfit),name:cast[who].name,who,title,pin:pinOf(run),sky,dish,
-      place:entry?.place??(dish?'parlor':sky?'roof':run.from?'shore':'river'),flip:entry?.flip??false,message:entry?.message??''};
+    const frame=shotOf(run);
+    const title=frame?.caption?.trim() || (dish?.name ?? sky?.name ?? pages[chapterOf(run)-1][line(run).end][1]);
+    return {look:decode(entry?.outfit??run.outfit),name:cast[who].name,who,title,pin:pinOf(run),sky,dish,frame,
+      place:entry?.place??frame?.stage??(dish?'parlor':sky?'roof':run.from?'shore':'river'),flip:entry?.flip??frame?.flip??false,message:entry?.message??''};
   }
   function showPrints(list,confirmRemove,back) {
     for(const entry of album) {
@@ -227,7 +236,7 @@ export function storyMode({images,el,icon,button,printLook,sheet,showRack,curren
       renderCard();
     },'pill');
     let reverse=false;
-    const note=photo.dish ? cafeNote(run) : sky ? nightNote(run) : photo.pin ? letter(run) : null;
+    const note=photo.frame ? pierNote(run) : photo.dish ? cafeNote(run) : sky ? nightNote(run) : photo.pin ? letter(run) : null;
     const renderCard=()=>{
       const saved=hasPrint(album,snapshot());
       const full=album.length>=printLimit;
@@ -263,7 +272,7 @@ export function storyMode({images,el,icon,button,printLook,sheet,showRack,curren
     const btns=el('div','actions');btns.append(flip,keep,save);
     tools.append(choices,input,change);
     if (note) {
-      const noteLabel=photo.dish?'Recipe & note':sky?'Star chart & note':'Read her note';
+      const noteLabel=photo.frame?'Turn over':photo.dish?'Recipe & note':sky?'Star chart & note':'Read her note';
       const changeSide=control('turn-print',noteLabel,()=>{
         reverse=!reverse;
         choices.hidden=input.hidden=flip.hidden=reverse;
@@ -346,11 +355,26 @@ export function storyMode({images,el,icon,button,printLook,sheet,showRack,curren
     stage.append(el('h2','',dish.name),sundae(dish.parts),el('p','',flavors(dish.parts).join(' · ')),row);
     act.append(stage);
   }
+  function decorate(){
+    const {outfit,who}=book.run;
+    openBooth({el,button,sheet,outfit,partner:who,draft:book.draft,
+      save:frame=>{book.draft=frame;remember();},
+      confirm:action=>{dismiss();step(action);}});
+  }
+  function proof(run){
+    const stage=el('div','proofStage');
+    const print=Object.assign(el('canvas'),{id:'proof',width:1080,height:1260});
+    boothPrint(print,{outfit:run.outfit,partner:run.who,frame:shotOf(run),chapter:true});
+    const row=el('div','proofControls');
+    row.append(control('back-line','Retake',back,'ghost'),control('next','Take the print',()=>step('next')));
+    stage.append(print,row);act.append(stage);
+  }
   function dateScene() {
     const run=book.run;
     const person=cast[run.who];
     const beat=line(run);
     view('date',beat.background);
+    if(beat.proof){proof(run);return;}
     if(beat.served){taste(run);return;}
     if(beat.trace && book.draft) { editSky();return; }
     if(beat.projection) {
@@ -384,7 +408,9 @@ export function storyMode({images,el,icon,button,printLook,sheet,showRack,curren
     words.id='speech';
     words.setAttribute('aria-live','polite');
     box.append(head,words);
-    if (beat.mix) {
+    if(beat.booth){
+      box.append(control('decorate','Decorate our photo',decorate,'storyAction','camera'));
+    } else if (beat.mix) {
       box.append(control('mix','Make a sundae',mixSundae,'storyAction','heart'));
     } else if (beat.trace) {
       const trace=control('trace','Trace our stars',editSky,'storyAction','sparkles');
@@ -429,17 +455,18 @@ export function storyMode({images,el,icon,button,printLook,sheet,showRack,curren
     }
     act.append(hero,box);
     if(beat.mix && book.draft)mixSundae();
+    if(beat.booth && book.draft)decorate();
   }
   function memories(which) {
     const chapter=typeof which==='number' ? which : chapterOf(book.run);
-    view('memories',['river','platform','hill','parlor'][chapter-1]);
+    view('memories',['river','platform','hill','parlor','pier'][chapter-1]);
     nav(book.run && line(book.run).end ? dateScene : invitations,'Back');
     const panel = el('div','invitePanel');
     const tabs=el('div','chapTabs');
     pages.forEach((page,i)=>{
       const count=Object.keys(page).filter(id=>book.endings[id]).length;
-      const label=['I · Festival','II · Coast','III · Stars','IV · Café'][i]+'  '+count+'/'+Object.keys(page).length;
-      const tab=control(['festival-tab','coast-tab','stars-tab','cafe-tab'][i],label,()=>memories(i+1),'ghost');
+      const label=['I · Festival','II · Coast','III · Stars','IV · Café','V · Pier'][i]+'  '+count+'/'+Object.keys(page).length;
+      const tab=control(['festival-tab','coast-tab','stars-tab','cafe-tab','pier-tab'][i],label,()=>memories(i+1),'ghost');
       tab.setAttribute('aria-pressed',chapter===i+1);
       tabs.append(tab);
     });
@@ -459,7 +486,7 @@ export function storyMode({images,el,icon,button,printLook,sheet,showRack,curren
         if(chapter<pages.length) actions.append(control('another','Chapter '+roman[chapter],()=>{
           dismiss();departure(run);
         },'pill primary'));
-        if(chapter>1) actions.append(control('revisit',chapter===4?'Replay café':chapter===3?'Replay night':'Replay trip',()=>{
+        if(chapter>1) actions.append(control('revisit',chapter===5?'Replay pier':chapter===4?'Replay café':chapter===3?'Replay night':'Replay trip',()=>{
           dismiss();departure(run.previous);
         },'pill'));
         sheet(title,printLook(decode(run.outfit),530),el('p','',line(run).text),actions);
@@ -475,6 +502,7 @@ export function storyMode({images,el,icon,button,printLook,sheet,showRack,curren
       'Open a coast memory to continue to Chapter III.' : 'Pick a Chapter I memory, then tap Chapter II.'));
     else if (!Object.keys(book.endings).some(id=>nightEndings[id])) panel.append(el('p','warning','Open a coast memory and tap Chapter III.'));
     else if(chapter===3 || !Object.keys(book.endings).some(id=>cafeEndings[id])) panel.append(el('p','warning','Open a Stars memory and tap Chapter IV.'));
+    else if(chapter===4 || !Object.keys(book.endings).some(id=>pierEndings[id])) panel.append(el('p','warning','Open a Café memory and tap Chapter V.'));
     act.append(panel);
   }
   function cover() {

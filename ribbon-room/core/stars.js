@@ -33,7 +33,7 @@ const glow={crescent:'#ffe184',cherub:'#ffb4e0',comet:'#96d6ff',saturn:'#dcb8ff'
 const lightDye={berry:'#ff89a8',honey:'#ffda87',mint:'#94ffd6',sky:'#89d7ff',lilac:'#d7a5ff',ink:'#9ea9ff',pearl:'#fff7dc'};
 export const starlight=look=>lightDye[look.dye.bows] || glow[look.bows] || '#ffeabb';
 
-export const chapterOf=run=>!run?.from ? 1 : Object.hasOwn(nightEndings,run.from) ? 4 : Object.hasOwn(seaEndings,run.from) ? 3 : 2;
+
 export const nightEndings={
   paper:['ren','A Paper Sky'], orbit:['ren','Same Time Next Year'],
   lucida:['ren','The Brightest Star'], marginlight:['ren','Light Left On'],

@@ -11,10 +11,11 @@
     "test:stars": "node scripts/stars.mjs",
     "test:atelier": "node scripts/atelier.mjs",
     "test:upgrade": "node scripts/upgrade.mjs",
-    "test:cafe": "node scripts/cafe.mjs"
+    "test:cafe": "node scripts/cafe.mjs",
+    "test:pier": "node scripts/pier.mjs"
   },
   "devDependencies": {
     "playwright": "1.65.1"
   },
-  "version": "0.6.0"
+  "version": "0.7.0"
 }

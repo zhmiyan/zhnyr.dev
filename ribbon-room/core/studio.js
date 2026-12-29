@@ -34,7 +34,9 @@ export const catalog = {
     ['crescent','Pearl moon',182], ['cherub','Heart wings',163], ['comet','Comet',137],
     ['saturn','Saturn',132], ['nova','Ruby nova',122], ['frost','Snow star',170],
     ['cherries','Cherries',108], ['macaron','Macaron',174], ['biscuit','Star cookie',174],
-    ['mallow','Bunny puff',205], ['bonbon','Choco heart',86], ['catcookie','Cat cookie',169]
+    ['mallow','Bunny puff',205], ['bonbon','Choco heart',86], ['catcookie','Cat cookie',169],
+    ['locket','Heart charm',123], ['instant','Camera',170], ['pony','Carousel',165],
+    ['wheel','Big wheel',135], ['pearlfan','Pearl shell',162], ['nap','Sleepy cat',142]
   ], true),
   pals: rack('Pets', [
     ['mochi','Mochi'], ['bun','Biscuit'], ['ginger','Marmalade'],

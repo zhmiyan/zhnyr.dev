@@ -1,6 +1,8 @@
 import { find, encode, decode } from './studio.js';
 import { coastLines, unpackPin, seaEndings } from './coast.js';
-import { chapterOf, nightLines, nightEndings, chart, restoreDraft } from './stars.js';
+import { nightLines, nightEndings, chart, restoreDraft } from './stars.js';
+import { sets,boothDraft,parseShot } from './booth.js';
+import { pierLines,pierEndings } from './pier.js';
 
 import { cafeEndings, flavors, cafeLines, counterDraft, unpackRecipe } from './cafe.js';
 
@@ -145,13 +147,19 @@ function script(who,look,path) {
   return beats;
 }
 
+const chapters=[keepsakes,seaEndings,nightEndings,cafeEndings];
+export const chapterOf=run=>run?.from ? chapters.findIndex(group=>Object.hasOwn(group,run.from))+2 : 1;
 export function continueDate(origin,look) {
-  if (!origin || chapterOf(origin)>=4) return null;
+  if (!origin || chapterOf(origin)>=5) return null;
   const from=line(origin).end;
   return from ? { ...beginDate(origin.who,look), from, previous:origin } : null;
 }
 
 export function line(run) {
+  if(chapterOf(run)===5){
+    const look=decode(run.outfit);
+    return pierLines(run,look,cast[run.who].name,garment(look))[run.path.length];
+  }
   if (chapterOf(run)===4) {
     const look=decode(run.outfit);
     return cafeLines(run,look,cast[run.who].name,garment(look))[run.path.length];
@@ -167,7 +175,9 @@ export function line(run) {
 export function advance(run,action) {
   const beat = line(run);
   if (beat.end || typeof action !== 'string') return run;
-  if (beat.mix) {
+  if(beat.booth){
+    if(!parseShot(action))return run;
+  } else if (beat.mix) {
     if (!unpackRecipe(action)) return run;
   } else if (beat.trace) {
     if (!chart(action)) return run;
@@ -177,7 +187,7 @@ export function advance(run,action) {
   return {...run, path:[...run.path,action]};
 }
 
-function replayDate(saved,maxChapter=4) {
+function replayDate(saved,maxChapter=5) {
   if (!Array.isArray(saved?.path) || saved.path.length>32 || typeof saved.who !== 'string') return null;
   const look = decode(saved.outfit);
   if (!look) return null;
@@ -185,7 +195,7 @@ function replayDate(saved,maxChapter=4) {
   if (!run) return null;
   if (saved.from!==undefined) {
     if (typeof saved.from!=='string' || chapterOf(saved)>maxChapter ||
-        !(Object.hasOwn(keepsakes,saved.from) || Object.hasOwn(seaEndings,saved.from) || Object.hasOwn(nightEndings,saved.from))) return null;
+        !chapters.some(group=>Object.hasOwn(group,saved.from))) return null;
     const previous=replayDate(saved.previous,chapterOf(saved)-1);
     run=continueDate(previous,look);
     if (!run || run.from!==saved.from || run.who!==saved.who) return null;
@@ -203,18 +213,18 @@ export function readJournal(raw) {
   try { data=JSON.parse(raw); } catch { data=null; }
   const run = replayDate(data?.run);
   const endings = {};
-  for (const key of Object.keys({...keepsakes,...seaEndings,...nightEndings,...cafeEndings})) {
+  for (const key of Object.keys({...keepsakes,...seaEndings,...nightEndings,...cafeEndings,...pierEndings})) {
     const entry = replayDate(data?.endings?.[key]);
     if (entry && line(entry).end === key) endings[key] = entry;
   }
   const valid = ['cover','dress','invite','memories'];
   if (run) valid.push('date');
-  const origin = replayDate(data?.ticket,3);
+  const origin = replayDate(data?.ticket,4);
   const ticket = origin && line(origin).end ? origin : null;
   if (ticket) valid.push('departure');
   const screen = valid.includes(data?.screen) ? data.screen : 'cover';
   const beat=screen==='date' && line(run);
-  const draft=beat.trace ? restoreDraft(data.draft) : beat.mix ? counterDraft(data.draft) : null;
+  const draft=beat.booth ? boothDraft(data.draft) : beat.trace ? restoreDraft(data.draft) : beat.mix ? counterDraft(data.draft) : null;
   return { screen, run, endings, ticket, draft };
 }
 
@@ -224,7 +234,8 @@ export function transcript(run) {
     const flowers=unpackPin(action);
     const sky=chart(action);
     const dish=unpackRecipe(action);
-    const reply=dish ? `${dish.name} · ${flavors(dish.parts).join(' · ')}` : sky ? sky.name : flowers ? flowers.map(id=>find('bows',id).label).join(' · ') : options?.[action];
+    const frame=parseShot(action);
+    const reply=frame ? frame.caption||'Our fourth picture' : dish ? `${dish.name} · ${flavors(dish.parts).join(' · ')}` : sky ? sky.name : flowers ? flowers.map(id=>find('bows',id).label).join(' · ') : options?.[action];
     return {speaker,place,text,reply};
   });
 }
@@ -232,14 +243,15 @@ export const lineKey = ({speaker,place,text}) => [speaker,place,text].join('|');
 export function skipRead(run,seen) {
   while (true) {
     const beat=line(run);
-    if (beat.end || beat.mix || beat.served || beat.trace || beat.projection || beat.craft || beat.options || !seen.has(lineKey(beat))) return run;
+    if (beat.end || beat.booth || beat.proof || beat.mix || beat.served || beat.trace || beat.projection || beat.craft || beat.options || !seen.has(lineKey(beat))) return run;
     run=advance(run,'next');
   }
 }
 
 // Album pages are replayable inputs, not bitmaps or alternate story flags.
 export const printLimit=24;
-export const printScenes=run=>chapterOf(run)===4
+export const printScenes=run=>chapterOf(run)===5
+  ? sets : chapterOf(run)===4
   ? {parlor:'Café',drizzle:'Tram',afterglow:'After rain',roof:'Roof',shore:'Sunset',river:'River'}
   : chapterOf(run)===3
   ? {roof:'Rooftop',hill:'Hill',dome:'Dome',river:'Lanterns',walk:'Bridge',shore:'Sunset'}

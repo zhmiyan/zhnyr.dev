@@ -1,6 +1,15 @@
-# Ribbon Room · v0.6.0
+# Ribbon Room · v0.7.0
 
 [Play the dress-up game](https://zhnyr.dev/ribbon-room/) · A single-player paper doll and a wardrobe of original illustrated pieces. No account, server process, or external asset requests required.
+
+## The Last Picture · v0.7.0
+
+**Pocket Booth** — choose an outfit, then press **Booth** at the bottom right of the mirror during free dress-up. If you have a travel ticket, use its **Other dates** option to get back to free dress-up. No endings required. Choose Rina, Lia or a second look saved in your own Lookbook. Each woman has five photo costumes, including her new yukata. Pick a backdrop and border, swap sides and write a caption (up to 24 characters). The outfits are just for the photo.
+
+- Add one to eight stickers. Drag a sticker, or tap one and then tap where you want it. Zoom enlarges the working area; Done restores the other controls. With the preview focused, Enter cycles stickers, arrows move the selection, and Delete removes it. Undo reverses sticker, swap, costume, border and scenery edits.
+- **Save PNG** downloads a 1080 × 1260 print. **Remix link** includes both outfits, the design and the caption in the URL fragment, never the rest of the book, look names or the date journal. Open a friend's link and make your own edition. Save or copy a free design before closing it; it isn't added to your album automatically.
+
+**Chapter V** — finish any café date, then press **Chapter V**. Returning players: **Go on a date → Chapters → IV · Café**, open your earned memory and continue to Jubilee Pier. **Pier clips** takes you straight to the six new charms. Dress, choose an arcade game, decorate the picture and ride the wheel. A sticker that matches your hair charm opens another reply. The story booth remembers the date, even if you change her photo costume. The draft resumes on reload while editing. Retake the proof before accepting or rewind through Log. Each route has four endings. **Photo → Keep** adds the date print to your album; **Turn over** shows her note.
 
 ## A Sunday Special · v0.6.0
 
@@ -67,14 +76,17 @@ npm run test:sea
 npm run test:stars
 npm run test:atelier
 npm run test:cafe
-# Both upgrade checks take the previous v0.5.0 packed HTML, not the candidate twice.
-PRIOR=/absolute/path/to/previous/index.html QUICK=1 npm run test:cafe
+npm run test:pier
+# Start the two upgrade checks with a real copy of v0.6.0, never the candidate twice.
+PRIOR=/absolute/path/to/previous/index.html WIDTH=390 npm run test:pier
 PRIOR=/absolute/path/to/previous/index.html npm run test:upgrade
 ```
 
 The first two commands require no npm dependencies. Open `dist/index.html` directly or serve the output on loopback. File URL storage depends on the browser. The browser tests use Playwright, take `BASE=https://zhnyr.dev/ribbon-room/` for the public route instead of the file, and accept `CHROMIUM_EXECUTABLE_PATH` for an existing executable and `QA_OUTPUT` for screenshots. Tests use fresh browser profiles.
 
 ## Editing
+
+- `core/booth.js` validates print actions, sticker moves and duo links. Keep each costume's two sprite indices and the 1080 × 1260 coordinate system stable. `client/booth.js` keeps free and story sessions separate. `core/pier.js` picks up the café ending, sundae, and previous constellation. The `chapterOf` resolver now lives with journal replay in `core/date.js`. `test:pier` takes `BASE` and `SHELF` for the public site or `PRIOR` for the v0.6.0 migration. Pick one `WIDTH` (1366, 390, 360 or 820) and optionally `BOOTH_ONLY=1` to focus on free use. A `PRIOR` run requires all four dates in the previous build.
 
 - `core/cafe.js` owns ingredient IDs, orders, looks, callbacks, recipe validation and the eight Sunday outcomes. Chapter IV requires a replayable Chapter III from the same partner. `client/counter.js` drives both the walk-in and story builders. `client/art.js` layers the 320px cells from `cups`, `scoops` and `treats` for preview, reveal and print. Reuse the uncolored sweets artwork for the topping even if the player dyes her clip. `client/cafe.css` owns the responsive order pad.
 - `test:cafe` uses actual controls to earn all three earlier chapters. With `PRIOR`, it earns a chart and postcard in v0.5.0, then serves the candidate on the same isolated URL. Without `PRIOR`, `BASE` and `SHELF` exercise the live game and its link. `WIDTH=390` selects one touch profile, `QUICK=1` the desktop profile. Do not run more than one browser at once on a shared host.
@@ -83,7 +95,7 @@ The first two commands require no npm dependencies. Open `dist/index.html` direc
 - The outfit URL remains byte-identical v1 for separates. A dress adds one required eighth field under v2 and retains the underlying separates so they can be restored. Keep slot order stable. Parallel indices in the top, bottom and shoe sheets define matched trios. `client/album.js` controls the lookbook and strip maker. Never insert a user caption as HTML.
 - `tailor`, `pleats`, `steps`, `gala` and `day` use the secondary `weave` mask, stacked in that order. Both 320 × 256 dress pages have the thigh registration built in; draw the shoes underneath and the hair above. The second scene page crops existing story backdrops. Preserve the original atlas and mask for saved looks.
 
-- `core/stars.js` defines the planetarium routes, celestial lights, safe chart tokens and notes. The action journal accepts at most four related dates. A Chapter III run must be backed by a completed Chapter II and I from the same woman. `client/observatory.js` shares one point layout between the interactive slide, projected map and printed cards. Night portraits use 4/5, with matching chibis. The archived run is the source of truth, not the current wardrobe.
+- `core/stars.js` defines the planetarium routes, celestial lights, safe chart tokens and notes. The action journal accepts at most five related dates. A Chapter III run must be backed by a completed Chapter II and I from the same woman. `client/observatory.js` shares one point layout between the interactive slide, projected map and printed cards. Night portraits use 4/5, with matching chibis. The archived run is the source of truth, not the current wardrobe.
 - For a local compatibility check set `BASE` to a loopback URL and pass `PRIOR` and `CANDIDATE` as absolute paths to the previous and new packed HTML files. `npm run test:stars` serves the builds via Playwright request interception on that origin, earns both earlier dates using the UI and checks their recorded data before entering the new one. `QUICK=1` runs the desktop path only. Omit the file overrides for actual HTTPS tests.
 
 - `core/coast.js`: train encounters, flower order, reactions, second endings and postcard text. `core/date.js` checks the original festival run before restoring a trip. Never recover a second chapter from a display name, outfit or ending label alone. `scripts/sea.mjs` tests this through actual play. The partner sprites are keyed by the original save IDs; alternate train looks are poses 2 and 3. `client/art.js` shares the flower compositor between the editing table, portrait and printed photo. Keep the Caveat OFL notice with the local handwriting font.

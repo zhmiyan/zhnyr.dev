@@ -1,6 +1,8 @@
 import { slots, first, find, catalog, tones, colors, wear, paint, shuffle, cards, checks, claim, encode, decode, saveLook, restore, serialize, covered, matchSet } from '../core/studio.js';
 import { loadArt, render, thumbnail } from './art.js';
 import { storyMode } from './story.js';
+import { openBooth } from './booth.js';
+import { readDuo } from '../core/booth.js';
 import { cafeCounter } from './counter.js';
 import { makeBook } from './album.js';
 
@@ -61,7 +63,7 @@ function showRack(key, page) {
   const number=page ?? Math.floor((worn?.index||0)/6);
   const switcher=$('rack-page');
   switcher.hidden=rack.items.length<=6;
-  const labels={bows:['Bows','Flowers','Stars','Sweets'],dresses:['Gala','Daywear'],
+  const labels={bows:['Bows','Flowers','Stars','Sweets','Pier'],dresses:['Gala','Daywear'],
     scenes:['Classic','Dates','Town']}[key] || ['Classic','New'];
   const next=(number+1)%Math.ceil(rack.items.length/6);
   switcher.textContent=labels[next]+' ›';
@@ -250,8 +252,18 @@ function openPhoto() {
   actions.append(download,copy);
   sheet('Outfit photo',image,actions,el('p','','Send this link to let a friend try on your look.'),input);
 }
+function mirrorBooth(card){
+  openBooth({el,button,sheet,looks:state.book,outfit:card?.outfit??encode(state.look),
+    partner:card?.partner,draft:card?.frame});
+}
 function sharedLook() {
   if (!location.hash) return;
+  const duo=readDuo(location.hash.slice(1));
+  if(duo){
+    mirrorBooth(duo);
+    try{history.replaceState(null,'',location.pathname+location.search);}catch{ /* file preview */ }
+    return;
+  }
   const look = decode(location.hash.slice(1));
   if (!look) { say('That outfit link is incomplete.'); return; }
   const wearIt = button('Try it on',() => tryOn(look),'pill primary','heart');
@@ -295,6 +307,7 @@ async function start() {
   const counter=cafeCounter({el,button,sheet,tryOn,current:()=>state.look,background:images.parlor});
   $('cafe').prepend(thumbnail('bows','cherries'));
   $('cafe').onclick=counter;
+  $('booth').onclick=()=>mirrorBooth();
   const openBook=makeBook({state,el,button,printLook,tryOn,write,sheet,chapter});
   $('book').onclick=()=>openBook();
   window.addEventListener('hashchange',() => {

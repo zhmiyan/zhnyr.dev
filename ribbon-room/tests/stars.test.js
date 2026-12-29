@@ -1,6 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import * as stars from '../core/stars.js';
+import {chapterOf} from '../core/date.js';
 import {advance,beginDate,continueDate,line,skipRead,readJournal,transcript,lineKey} from '../core/date.js';
 import {seaEndings,flowers} from '../core/coast.js';
 import {first,decode,encode,wear,paint} from '../core/studio.js';
@@ -61,7 +62,7 @@ test('all eight coast endings carry their relationship, pin and outfit to the hi
     const date=continueDate(trip,wear(first,'bows','saturn'));
     assert.equal(date?.from,id);
     assert.equal(date.who,trip.who);
-    assert.equal(stars.chapterOf(date),3);
+    assert.equal(chapterOf(date),3);
     openings.add(line(date).text);
     assert.equal(/girlfriend/i.test(line(date).text),['twice','double'].includes(id));
     assert.match(line(advance(date,'next')).text,/tea rose/i);
@@ -101,7 +102,7 @@ test('every coast origin reaches four different endings with a matching print an
       assert.equal(stars.nightEndings[beat.end][0],run.who);
       const sunday=continueDate(run,first);
       assert.equal(sunday?.from,beat.end);
-      assert.equal(stars.chapterOf(sunday),4);
+      assert.equal(chapterOf(sunday),4);
       assert.match(line(sunday).text,/Falling Tea/);
       assert.deepEqual(readJournal(JSON.stringify({ticket:run,screen:'departure'})).ticket,run);
       const got=readJournal(JSON.stringify({run,endings:{[beat.end]:run},screen:'date'}));
