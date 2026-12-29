@@ -1,3 +1,4 @@
+import { destination } from "../game/express.js";
 import { lines } from "../game/station.js";
 import { jobs, knownJob, actions } from "../game/club.js";
 // Rescue stamps still live in the original pass. Guests can earn a trail without acquiring the host’s cats.
@@ -100,9 +101,14 @@ export function jobReceipt($, s, mode, book, select) {
   const won = mode === "won",
     id = s?.job?.id;
   $("club-receipt").hidden = !(won && id);
-  $("club-next").hidden = !(won && s.rescue?.safe && !s.you);
+  $("club-next").hidden = !(
+    won &&
+    s.rescue?.safe &&
+    !s.you &&
+    (!s.trip || !destination(s))
+  );
   if (!won) return;
-  if (s.rescue?.safe && !s.you) {
+  if (!$("club-next").hidden) {
     const b = $("club-next");
     b.textContent = `Take ${lines[s.line].stray.name}’s job`;
     b.onclick = () => select(s.line);

@@ -126,7 +126,8 @@ export function receipt(s, mode, book, prior, updatePaint) {
         )
         .join(" ");
   $("stub-total").textContent =
-    `${pts(t.score)} · Trip total · ${seconds(t.ms)} / ${par}s`;
+    `${pts(t.score)} · Trip total · ${seconds(t.ms)} / ${par}s` +
+    (tour.festival ? ` · ${t.links}/3 links` : "");
   const rows = book.splits(s);
   fillSplits($("splits"), rows);
   $("splits").hidden = !rows.length;

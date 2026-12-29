@@ -1,6 +1,7 @@
 import * as T from "three";
 import { batch, palette as C, part, hoop, label, mat } from "./models.js";
 import { stationFor } from "../game/station.js";
+import { garden, plantGarden } from "./gardens.js";
 import { drawSkyTiles } from "./paper.js";
 export function station(scene, level = stationFor()) {
   const { route } = level;
@@ -8,7 +9,10 @@ export function station(scene, level = stationFor()) {
     a = B.add,
     box = (...q) => a("box", ...q);
   const night = level.scenery === "observatory",
-    skyStop = night || ["kites", "theatre", "airmail"].includes(level.scenery);
+    skyStop =
+      night ||
+      garden(level.scenery) ||
+      ["kites", "theatre", "airmail"].includes(level.scenery);
   box(night ? 0x10112f : 0x233f4d, 0, -2.0, -1, 120, 0.16, 95);
   for (let n = 0; !night && n < 93; n++) {
     const x = ((n * 37) % 105) - 52,
@@ -299,6 +303,7 @@ export function station(scene, level = stationFor()) {
     if (night) observatory(scene, a);
     else if (level.scenery === "theatre") theatre(a);
     else if (level.scenery === "airmail") cloudpost(a);
+    else if (garden(level.scenery)) plantGarden(a, level.scenery);
     else kiteMarket(a);
     // Print the illustrated inlay once, above the grout but below feet and rings.
     const canvas = document.createElement("canvas");

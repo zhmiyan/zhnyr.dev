@@ -1,6 +1,7 @@
 import { jobs, actions, currentClue } from "../game/club.js";
 import { clueHeight } from "./paws.js";
 import { jobReceipt } from "./club.js";
+import { lightHUD, lightSlip } from "./fireflies.js";
 import { mailHUD, mailReceipt } from "./postbag.js";
 import { mountSignals, charge } from "./signals.js";
 import { masks, guardian } from "../game/duel.js";
@@ -76,6 +77,7 @@ for (const l of Object.values(lines)) {
 }
 for (const [id, tour] of Object.entries(tours))
   $("tour").add(new Option(tour.name, id));
+$("tour").value = "firefly";
 const selectedTour = () => ($("tour").hidden ? "" : $("tour").value);
 let selectedJob = "";
 function service(id, job = "") {
@@ -96,7 +98,7 @@ function service(id, job = "") {
 }
 $("local").onclick = () => service("");
 $("service").onclick = () =>
-  service(tours[$("tour").value].duel ? "milk" : $("tour").value);
+  service(tours[$("tour").value].duel ? "firefly" : $("tour").value);
 $("rush").onclick = () => service("curtain");
 $("tour").onchange = () => service($("tour").value);
 for (const rule of Object.values(rules))
@@ -146,6 +148,20 @@ function lineLabel() {
 function serviceStory() {
   const tour = tours[selectedTour()];
   set("subtitle", tour ? tour.name : "The last tram");
+  if (tour?.festival) {
+    set(
+      "story",
+      "Touch A and B within 4s of leaving the first lantern, or split up. Board all three stops for Honeydew paint.",
+    );
+    return;
+  }
+  if (!tour && lines[$("line").value]?.lanterns) {
+    set(
+      "story",
+      "Dash through gold rings to carry notes to bells. For a shield, light both violet lanterns within 4s of leaving the first.",
+    );
+    return;
+  }
   if (tour?.duel) {
     set(
       "story",
@@ -278,7 +294,7 @@ const titleCopy = {
     "FIREFLY FESTIVAL · NIGHT LINE",
     "Afterbell",
     "The last tram",
-    "Dash through gold rings. Take notes to bells. After bell one, try delivering the blue letter.",
+    "Dash through gold rings and bring notes to bells. Try ★ Express for the Firefly Festival.",
   ],
   paused: [
     "OFF DUTY FOR A MOMENT",
@@ -369,6 +385,7 @@ function sheet(m) {
     );
   }
   receipt(s, m, book, priorTrip, updatePaint);
+  lightSlip(s, m, $);
   mailReceipt(s, m);
   jobReceipt($, s, m, book, (id) => {
     exitToMenu();
@@ -758,6 +775,7 @@ function paint() {
     returning = s.p.anchor && s.phase === "play";
   signals.draw(s, skill);
   mailHUD(s, view, pin, set);
+  lightHUD(s, view, pin, set, $);
   const clue = currentClue(s),
     marks = s.job?.marks.length;
   show("job-marker", !!clue && s.phase === "play");
@@ -772,6 +790,7 @@ function paint() {
   show("skill", s.phase === "play");
   $("skill").disabled = !s.p.hp || (!returning && left > 0);
   $("skill").classList.toggle("returning", !!returning);
+  $("skill").classList.toggle("glowing", !!s.p.fire && !!s.p.hp);
   $("skill").title = skill.detail;
   $("skill").classList.toggle("parry", s.p.riposte > 0);
   set("skill-name", returning ? "Return" : skill.name);
@@ -781,13 +800,15 @@ function paint() {
       ? "Down"
       : returning
         ? `${Math.max(0.1, Math.ceil((s.p.anchor.until - s.clock) * 10) / 10).toFixed(1)}s`
-        : s.p.riposte > 0
-          ? "Parrying"
-          : left
-            ? charge(left, skill.cooldown).text
-            : touch
-              ? "Ready"
-              : "E · Ready",
+        : s.p.fire && s.p.hp
+          ? `Lit · ${Math.ceil(Math.max(0, s.p.fire.until - s.clock))}s`
+          : s.p.riposte > 0
+            ? "Parrying"
+            : left
+              ? charge(left, skill.cooldown).text
+              : touch
+                ? "Ready"
+                : "E · Ready",
   );
   set(
     "line-label",

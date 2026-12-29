@@ -1,5 +1,6 @@
 import { partner, tracks, footprint } from "./paws.js";
 import { radius as clubRadius } from "../game/club.js";
+import { makeFestival } from "./lanterns.js";
 import { makePost } from "./dispatch.js";
 import { exposed } from "../game/duel.js";
 import * as T from "three";
@@ -46,6 +47,7 @@ export function makeStage(host) {
   let environment = null,
     place = null,
     levelId = null;
+  const festival = makeFestival(scene);
   const post = makePost(scene);
   const companion = makePassenger(),
     circle = hoop(C.mint, 0.082, clubRadius);
@@ -327,6 +329,7 @@ export function makeStage(host) {
       s.phase === "won" ||
       s.lit === stationFor(s.line).route.length;
     tram.position.set((1 - s.train) ** 2 * 20, 0.06, -6.37);
+    festival(s, reduced);
     post.draw(s, reduced);
     drawFriend(s);
     const pose = passengerPose(s);

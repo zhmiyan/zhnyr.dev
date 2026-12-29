@@ -1384,7 +1384,7 @@ h2 {
 #stub-stops {
   font-size: 1.2rem;
   letter-spacing: 0.16em;
-  color: var(--roof);
+  color: var(--ink);
 }
 #stub-bonus {
   border-top: 1px dashed #9e8b64;
@@ -1994,7 +1994,8 @@ h2 {
     margin-top: 0.3em;
   }
 }
-@media (max-height: 480px) and (min-width: 640px) {
+@media (max-height: 480px) and (min-width: 640px),
+  (max-height: 760px) and (min-width: 860px) {
   #sheet[data-mode="won"]:has(#stub:not([hidden])) .placard {
     display: grid;
     width: min(100%, 850px);
@@ -2440,5 +2441,62 @@ h2 {
   }
   #car-windows span {
     font-size: clamp(9px, 2.8vw, 12px);
+  }
+}
+
+/* Violet lantern tags, distinct from gold dash targets and mint job slips. */
+.lamp-tag {
+  font:
+    bold 11px/1.2 "Trebuchet MS",
+    sans-serif;
+  color: #ffedff;
+  background: #4a2757;
+  padding: 3px 6px;
+  border: 1px solid #f3bdff;
+  border-radius: 3px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 2px #24142c66;
+}
+.lamp-tag.kindled {
+  color: #28311f;
+  background: #f8f9a1;
+  border-color: #945218;
+}
+#marks[data-lights="racing"] .lamp-tag:not(.kindled) {
+  color: #32203b;
+  background: #f3c1ff;
+  border-color: #46263e;
+}
+#light-slip:not([hidden]) {
+  display: block;
+  color: #e8f99e;
+  font-weight: bold;
+  margin-top: 7px;
+  line-height: 1.35;
+}
+#skill.glowing {
+  background: #263e32;
+  border-color: #cafa84;
+  color: #e6ff9b;
+}
+#car-windows,
+#letter-list {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+@media (max-width: 445px) {
+  #car-windows,
+  #letter-list {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  #car-windows img {
+    max-width: 38px;
+  }
+  #car-windows span {
+    font-size: 0.69rem;
+  }
+  .lamp-tag {
+    font-size: 10px;
+    padding: 2px 4px;
   }
 }

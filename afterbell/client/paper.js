@@ -1,6 +1,8 @@
 // The same shift is playable without WebGL; only projection and paint change.
 import { partner, tracks, footprint } from "./paws.js";
 import { radius as clubRadius } from "../game/club.js";
+import { illustrateLights } from "./fireflies.js";
+import { garden, gardenTiles, drawGardens } from "./gardens.js";
 import { postPose } from "./post.js";
 import { passengerPose, drawPassenger } from "./passenger.js";
 import { trustRadius } from "../game/rescue.js";
@@ -64,7 +66,10 @@ export function paperStage(host) {
     ({ k, cx } = frameFor(w, h, s.p.x));
     const level = stationFor(s.line),
       route = level.route;
-    g.fillStyle = level.scenery === "observatory" ? hex(level.sky) : "#182f3d";
+    g.fillStyle =
+      garden(level.scenery) || level.scenery === "observatory"
+        ? hex(level.sky)
+        : "#182f3d";
     g.fillRect(0, 0, w, h);
     const a = project(-9.5, -5.4),
       b = project(9.5, 5.4);
@@ -80,6 +85,7 @@ export function paperStage(host) {
         g.fillRect(p.x, p.y, 2, 2);
       }
     if (
+      garden(level.scenery) ||
       ["kites", "observatory", "theatre", "airmail"].includes(level.scenery)
     ) {
       g.save();
@@ -89,6 +95,7 @@ export function paperStage(host) {
       if (level.scenery === "kites") drawMarket(g);
       else if (level.scenery === "theatre") drawCurtains(g);
       else if (level.scenery === "airmail") drawCloudpost(g);
+      else if (garden(level.scenery)) drawGardens(g, level.scenery);
       else drawObservatory(g);
       g.restore();
     }
@@ -140,6 +147,7 @@ export function paperStage(host) {
       oval(e.x, e.z, 0.68, "#e2ac61");
       text(e.x, e.z + 0.16, "♪", "#17333b", 0.64);
     }
+    illustrateLights(s, still, oval, text);
     for (const r of s.rings)
       oval(r.x ?? 0, r.z ?? 0, r.r, r.spent ? "#8baaa1" : "#ffd272", true);
     for (const d of s.drops)
@@ -324,15 +332,17 @@ export function paperStage(host) {
     text(
       s.p.x,
       s.p.z + 0.19,
-      s.p.role === "lumi"
-        ? "✦"
-        : s.p.role === "rook"
-          ? "⚙"
-          : s.p.role === "wren"
-            ? "✉"
-            : s.p.role === "vesper"
-              ? "◆"
-              : "▲",
+      s.p.role === "fern"
+        ? "✿"
+        : s.p.role === "lumi"
+          ? "✦"
+          : s.p.role === "rook"
+            ? "⚙"
+            : s.p.role === "wren"
+              ? "✉"
+              : s.p.role === "vesper"
+                ? "◆"
+                : "▲",
       "#173e49",
       0.6,
     );
@@ -409,7 +419,8 @@ function star(g, color, x, z, r) {
 // Shared with the 3D floor decal: no bright coins, closed rings or warning colors.
 export function drawSkyTiles(g, scenery) {
   g.save();
-  if (scenery === "airmail") drawPostTiles(g);
+  if (garden(scenery)) gardenTiles(g, scenery);
+  else if (scenery === "airmail") drawPostTiles(g);
   else if (scenery === "theatre") drawRoseglass(g);
   else if (scenery === "kites") {
     for (const [x, z, scale, tilt] of [
