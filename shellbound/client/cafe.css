@@ -1,0 +1,471 @@
+/* Operate: the counter fills the open space between a handwritten order and the ingredient tray. */
+#hud .journeys #cafe,
+.tea-rust {
+  background: #943e23;
+  border: 2px solid #ffe4a0;
+  color: #fffadd;
+}
+#cafe svg {
+  color: #ffe395;
+  fill: #b65131;
+}
+@media (max-width: 650px) {
+  #hud .journeys :is(#walk, #roam, #drift, #haven, #camp, #cafe) {
+    padding-inline: 6px;
+    gap: 3px;
+    flex: 1;
+  }
+  #hud .journeys {
+    gap: 5px;
+  }
+}
+@media (max-width: 520px) {
+  #hud .journeys button svg {
+    display: none;
+  }
+  #hud .journeys :is(#walk, #roam, #drift, #haven, #camp, #cafe) {
+    padding-inline: 3px;
+  }
+  #hud .journeys #walk:before {
+    margin: 0;
+  }
+}
+@media (max-width: 355px) {
+  #hud .journeys {
+    gap: 3px;
+  }
+  #hud .journeys :is(#walk, #roam, #drift, #haven, #camp, #cafe) {
+    padding-inline: 1px;
+  }
+  #hud .journeys #walk:before {
+    font-size: 12px;
+  }
+}
+dialog:is([data-page='cafe'], [data-page='guestbook']):not([data-focus]) #pages {
+  gap: 10px;
+}
+dialog:is([data-page='cafe'], [data-page='guestbook']) .line button {
+  font-size: 15px;
+  padding: 8px;
+  gap: 4px;
+}
+.tea-card {
+  position: relative;
+  isolation: isolate;
+  border-radius: 19px;
+  background: #1d422e;
+  color: #fff7d2;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 145px;
+  padding: 14px;
+  border: 2px solid #79451f;
+}
+.tea-card img,
+.tea-card:after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 72% 56%;
+  z-index: -2;
+}
+.tea-card:after {
+  content: '';
+  background: linear-gradient(90deg, #123627dc, transparent 72%);
+  z-index: -1;
+}
+.tea-card strong {
+  font: 850 28px/1.01 Fraunces;
+  letter-spacing: -0.03em;
+  max-width: 44%;
+  text-shadow: 0 2px #482a13;
+}
+.tea-card small {
+  margin-top: 8px;
+  font-size: 14px;
+  color: #ffde87;
+}
+.tea-select {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-weight: 900;
+}
+.tea-select select {
+  flex: 1;
+  min-width: 0;
+  padding-inline: 8px;
+  background: #fffff1;
+  font-size: 15px;
+  border-radius: 12px;
+  text-align: left;
+}
+.tea-cloth {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+}
+#pages .tea-fabric {
+  display: grid;
+  gap: 4px;
+  justify-content: stretch;
+  font-size: 13px;
+  padding: 6px 1px;
+  color: #553c23;
+  border-radius: 12px;
+}
+.tea-fabric i {
+  height: 20px;
+  border-radius: 8px;
+  background: repeating-linear-gradient(90deg, var(--fabric) 0 10px, #fff2cc 10px 20px);
+  margin-inline: 4px;
+}
+#pages .tea-fabric[aria-pressed='true'] {
+  background: #ffda82;
+  border-color: #8c531b;
+}
+.tea-house {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
+    max(16px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  gap: 10px;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  align-items: center;
+  justify-items: center;
+}
+.tea-ticket,
+.tea-controls {
+  background: #fff7dd;
+  color: #372d26;
+  border-radius: 22px;
+  border: 2px solid #834424;
+  box-shadow:
+    0 3px #673920,
+    0 6px 16px #4c281340;
+}
+.tea-ticket {
+  width: min(500px, calc(100% - 55px));
+  justify-self: start;
+  padding: 11px 17px;
+  line-height: 1.25;
+}
+.tea-ticket strong,
+.tea-receipt strong {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font: 840 22px/1.06 Fraunces;
+  letter-spacing: -0.025em;
+  color: #8d3b24;
+}
+.tea-ticket svg,
+.tea-receipt svg {
+  color: #ad422c;
+  fill: #ffcd66;
+  flex-shrink: 0;
+}
+.tea-ticket p {
+  margin-top: 4px;
+  font-size: 16px;
+}
+.tea-lens {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  min-height: 0;
+  min-width: 0;
+  pointer-events: none;
+}
+.tea-controls {
+  width: min(100%, 458px);
+  padding: 13px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+.tea-layer {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 60px repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+.tea-slot {
+  font-weight: 900;
+  font-size: 14px;
+  text-align: center;
+  line-height: 1.06;
+  color: #663d28;
+}
+.tea-slot svg,
+.tea-slot small {
+  display: block;
+  margin: auto;
+}
+.tea-slot small {
+  font-size: 12px;
+  color: #306477;
+}
+.tea-layer[data-mark='hit'] .tea-slot {
+  color: #146440;
+}
+.tea-layer[data-mark='miss'] .tea-slot {
+  color: #99280f;
+}
+#pages .tea-house button {
+  min-width: 44px;
+  min-height: 44px;
+  gap: 4px;
+  padding: 5px;
+  font-size: 15px;
+  border-radius: 13px;
+}
+#pages .tea-house .tea-choice {
+  background: #fffdf5;
+  border: 2px solid #c99a62;
+  color: #623216;
+  font-size: 14px;
+  padding: 6px 2px;
+  box-shadow: 0 2px #c18e58;
+}
+.tea-choice svg {
+  height: 17px;
+  width: 17px;
+  flex-shrink: 0;
+  color: #98401e;
+  fill: #f9bd61;
+}
+#pages .tea-house .tea-choice[aria-pressed='true'] {
+  background: #11594b;
+  color: #fff4d3;
+  box-shadow: 0 2px #092f29;
+  border-color: #103e2b;
+  opacity: 1;
+}
+#pages .tea-house .tea-choice[aria-pressed='true'] svg {
+  color: #fff2b3;
+  fill: #fda346;
+}
+#pages .tea-house .tea-layer[data-mark='miss'] .tea-choice[aria-pressed='true'] {
+  background: #963e29;
+  border-color: #70302a;
+}
+.tea-cue {
+  text-align: center;
+  line-height: 1.05;
+  min-height: 16px;
+  font-size: 14px;
+  font-weight: 825;
+  color: #6b4024;
+}
+#pages .tea-house .line button:last-child {
+  flex: 1.7;
+  border-radius: 17px;
+}
+#pages .tea-house .tea-receipt .line button {
+  flex: 1;
+}
+.tea-receipt {
+  padding: 16px;
+  gap: 11px;
+}
+.tea-pay,
+.tea-receipt strong {
+  text-align: center;
+  justify-content: center;
+}
+.tea-pay {
+  font-weight: 890;
+  color: #254f40;
+  line-height: 1.19;
+}
+@media (max-width: 479px) {
+  .tea-ticket {
+    padding: 10px 12px;
+  }
+  .tea-ticket strong {
+    font-size: 19px;
+  }
+  .tea-ticket p {
+    font-size: 15px;
+  }
+  .tea-controls {
+    padding: 10px 9px 12px;
+    gap: 7px;
+  }
+  .tea-layer {
+    grid-template-columns: 46px repeat(3, minmax(0, 1fr));
+    gap: 5px;
+  }
+  .tea-choice svg {
+    display: none;
+  }
+  .tea-slot {
+    font-size: 13px;
+  }
+  .tea-cue {
+    font-size: 13px;
+  }
+}
+@media (max-width: 366px) {
+  .tea-ticket strong {
+    font-size: 16px;
+  }
+  .tea-ticket p {
+    font-size: 14px;
+  }
+  .tea-ticket svg {
+    display: none;
+  }
+  #pages .tea-house .tea-choice,
+  .tea-cue {
+    font-size: 12px;
+  }
+  .tea-layer {
+    grid-template-columns: 40px repeat(3, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .tea-slot {
+    font-size: 12px;
+  }
+  .tea-house {
+    padding-inline: 8px;
+  }
+  .tea-cloth {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  dialog[data-page='cafe'] .line button {
+    font-size: 13px;
+    padding-inline: 5px;
+  }
+}
+@media (min-aspect-ratio: 6/5) and (min-width: 540px) {
+  .tea-house {
+    grid-template-columns: minmax(0, 1fr) clamp(290px, 40vw, 440px);
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 12px;
+    padding-inline: max(16px, env(safe-area-inset-left)) max(18px, env(safe-area-inset-right));
+  }
+  .tea-ticket {
+    grid-column: 1;
+    grid-row: 1;
+    width: min(100%, 540px);
+    justify-self: center;
+  }
+  .tea-lens {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .tea-controls {
+    grid-column: 2;
+    grid-row: 1/3;
+    max-width: 100%;
+    align-self: center;
+  }
+}
+@media (min-aspect-ratio: 6/5) and (min-width: 540px) and (max-width: 1120px) {
+  .tea-choice svg {
+    display: none;
+  }
+  .tea-layer {
+    grid-template-columns: 49px repeat(3, minmax(0, 1fr));
+    gap: 5px;
+  }
+  .tea-controls {
+    padding: 10px;
+    gap: 7px;
+  }
+  .tea-slot {
+    font-size: 13px;
+  }
+  .tea-cue {
+    font-size: 13px;
+  }
+}
+@media (max-height: 520px) and (min-width: 540px) {
+  .tea-house {
+    padding: 10px 9px 13px;
+    gap: 6px;
+    grid-template-columns: minmax(0, 1fr) clamp(275px, 44vw, 395px);
+  }
+  .tea-controls {
+    padding: 8px;
+    gap: 6px;
+    margin-top: 40px;
+  }
+  .tea-ticket {
+    padding: 7px 11px;
+  }
+  .tea-ticket p {
+    font-size: 14px;
+  }
+  .tea-ticket strong {
+    font-size: 17px;
+  }
+  .tea-layer {
+    grid-template-columns: 41px repeat(3, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .tea-slot,
+  .tea-cue,
+  #pages .tea-house .tea-choice {
+    font-size: 12px;
+  }
+  .tea-choice svg {
+    display: none;
+  }
+}
+@media (max-height: 360px) and (min-width: 540px) {
+  .tea-controls {
+    align-self: end;
+    margin-top: 0;
+  }
+  .tea-ticket p {
+    font-size: 13px;
+  }
+  .tea-slot svg {
+    height: 17px;
+  }
+  .tea-receipt {
+    align-self: center;
+  }
+}
+.tea-flat {
+  display: none;
+}
+body[data-focus='cafe'] #world.paper {
+  background: #294635 url('./honeybell.webp') 78% 49% / cover;
+}
+#world.paper ~ dialog .tea-flat {
+  position: absolute;
+  display: flex;
+  left: 50%;
+  translate: -50%;
+  bottom: 2%;
+  background: #3a2616cf;
+  padding: 6px 10px;
+  gap: 15px;
+  border: 2px solid #ffcd84;
+  border-radius: 40px;
+}
+.tea-flat span {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  background: #fff5cc;
+  color: #7b311f;
+  border-radius: 50%;
+  font-size: 23px;
+}
+.tea-flat svg {
+  width: 30px;
+  height: 30px;
+  fill: #ffae47;
+}

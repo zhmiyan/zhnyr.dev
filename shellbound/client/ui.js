@@ -1,5 +1,7 @@
 import {
   createElement,
+  Coffee,
+  ChefHat,
   Flag,
   ZoomIn,
   Trophy,
@@ -84,6 +86,8 @@ import {
 } from 'lucide';
 export const $ = (sel) => document.querySelector(sel);
 const icons = {
+  cafe: Coffee,
+  chef: ChefHat,
   flag: Flag,
   focus: ZoomIn,
   cup: Trophy,

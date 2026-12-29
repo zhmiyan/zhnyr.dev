@@ -69,8 +69,8 @@ Read this and [README](README.md) first. Keep this as the **one** progress file.
 **Later:** Repeat the shelf click and the full 3D walkthrough on public HTTPS when the shared machine has memory for another renderer. The 3D walkthrough used the matching local build and emulated touch, not a physical device. In-progress boats are session-only.
 
 ## Honeybell Café · v1.9.0
-- [x] S37 · Journal v10 preserves Moonlit Drift. Eighteen different tickets, six regulars, two cooks. Tested free samples, first-try stars, repeat rewards, crop boosts, chef hat, dual commit retry and departure.
-- [ ] S38 · Serve at a 3D café, customize the canopy and see Puddle’s hat. Verify solo harvest, co-op service, menu and reload.
+- [x] S37 · `d161405` Journal v10 preserves Moonlit Drift. Eighteen different tickets, six regulars, two cooks. Tested free samples, first-try stars, repeat rewards, crop boosts, chef hat, dual commit retry and departure.
+- [x] S38 · 3D pancakes, tarts and sundaes. A solo run earned a chef hat and green canopy, then restored both. Two illustrated profiles shared a ticket and finished a second after host departure. Checked all 18 plate models and both decks. The harvest message now uses the activity’s own status line.
 - [ ] S39 · Clean export, check journals, switch when empty, verify public game, shelf, trade and GitHub.
 
 ## Decisions

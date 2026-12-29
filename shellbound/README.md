@@ -1,6 +1,6 @@
 # Shellbound
 
-A small traveling village on a giant snail. **v1.8.0 · Moonlit Drift.** [Milestones and resume point](ROADMAP.md) · route `/shellbound/`.
+A small traveling village on a giant snail. **v1.9.0 · Honeybell Café.** [Milestones and resume point](ROADMAP.md) · route `/shellbound/`.
 
 ## Module boundaries
 
@@ -117,6 +117,16 @@ Open **Drift** on the village rail. All twelve lakes are free from the first day
 - **Play together → build a bridge → Drift → Invite**. Your neighbor opens Drift and chooses **Hop aboard**. The inviter paddles first and the oar changes hands every stroke. Only the current rower can undo or restart. Both players keep their own rewards. Closing the panel leaves the boat on the lake. Choosing Shore or disconnecting lets the remaining rower finish solo; a replacement cannot take the empty seat. Only completed best routes and your choice of spirit are saved.
 - `content/moon.js` owns the charts. `core/pond.js` simulates each push and finds hints. `core/atlas.js` validates the tapes on journal v9 restore; never edit an existing layout in place. `core/drift.js` owns ferry membership, turn checks and payouts. The client uses the same push trace for the wake and touch hints, not a separate scoring system.
 - Run `CHECK=moon` for solo controls, rotation, recovery and the first whirlpool; `CHECK=moon-motion` for normal glides. `FLAT=1 CHECK=moon-tour` follows visible hints around every lake, reads a story, tries both dyes and restores a crowned spirit. `FLAT=1 CHECK=moon-pair` uses two independent profiles and a mid-journey departure. Use the same browser setup as above. `scripts/version.mjs` supplies the expected title to all modes.
+
+## Honeybell Café · v1.9.0
+
+Tap **Café** on the village rail. No building required. Pick a request, then **Open counter**. Choose a base, sauce and finish in any order. Number keys 1–3 select the corresponding choice in the first empty row. **Taste** checks the plate for free. Keep the checks and change the crosses. **Serve** uses one named ingredient. Pick a ripe bed right at the counter or visit Garden or Honeywood and reopen Café. Closing the panel leaves the plate intact for this session.
+
+- First service of a ticket earns one pearl, two with the Tea shop (even packed). Match the whole order on the first taste for a star biscuit once per ticket, including a later improvement. Solo repeats are free. Finish a guest’s three dishes for an extra unit whenever you harvest their crop or gather their honey. This stacks with a companion bonus.
+- **Guestbook** holds regulars, four awnings and rewards. Stripes unlock at 0, 1, 6 and 12 distinct orders and apply to both the counter and your displayed Tea shop. Wear Puddle’s Honeybell toque after three orders. Collect all 18 stamps for Honeybell cream, all 18 first-taste stars for Berry truffle.
+- **Play together → Build bridge → Café → Invite**. The other cook opens Café and taps **Tie on apron**. Each must choose at least one final layer. Either can taste. Only the inviter can serve, spending one ingredient even on shared repeats. Tips and stars are personal and committed together. Leaving hands the remaining cook a private tray. They can serve from their own bag or discard it. A replacement does not inherit the ticket. Finished orders, hats, colors and dyes persist, not unfinished trays.
+
+`content/cafe.js` defines the menu. Keep ticket IDs and pantry groups stable. `core/cafe.js` checks seats, turns and payment. `core/guestbook.js` owns stamp upgrades, perks and journal v10 validation. Run `CHECK=cafe` for a fresh kitchen through tasting, harvest, three orders, hat, awning and reload; `FLAT=1 CHECK=cafe` also exercises nine viewport sizes. `FLAT=1 CHECK=cafe-pair` checks shared layers, host-only spending and both books after a host exit.
 
 ## Operations
 

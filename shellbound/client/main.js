@@ -20,7 +20,10 @@ import { dew } from './dew.js';
 import { derby, cups, derbyKey } from './derby.js';
 import { drift, atlas } from './moon.js';
 import { driftKey } from './paddle.js';
+import { cafe, guestbook, cafeKey } from './cafe.js';
 const pages = {
+  cafe,
+  guestbook,
   drift,
   atlas,
   derby,
@@ -56,6 +59,8 @@ const pages = {
   menu,
 };
 const titles = {
+  cafe: 'Honeybell Café',
+  guestbook: 'Café guestbook',
   drift: 'Moonlit Drift',
   atlas: 'Sky atlas',
   derby: 'Pocket Derby',
@@ -113,9 +118,11 @@ const act = command(send);
 function notify(text) {
   if (!text) return;
   clearTimeout(timer);
-  const node = dialog.open ? message : $('#notice');
+  // A full-screen activity may reserve a status line instead of covering the play area.
+  const inline = dialog.open && body.querySelector('[data-feedback]');
+  const node = inline || (dialog.open ? message : $('#notice'));
   node.textContent = text;
-  timer = setTimeout(() => (node.textContent = ''), 3200);
+  timer = setTimeout(() => (node.textContent = node.dataset.feedback ?? ''), 3200);
 }
 function stopRoam(push = true) {
   if (!ranger) return;
@@ -258,6 +265,7 @@ function paint() {
     'ping',
     h.rescues.some((k) => !h.haven[k]?.roof),
   );
+  $('#cafe').classList.toggle('ping', !!state.tray && !state.tray.prize);
   $('#drift').classList.toggle('ping', !!state.boat && !state.boat.prize);
   $('#derby').classList.toggle('ping', !!state.race && !state.race.prize);
   $('#roam').classList.toggle('ping', !!state.roam && !state.roam.end);
@@ -320,7 +328,8 @@ function update(next) {
   paint();
   renderPage();
   notify(withdrawn ? 'The trade was withdrawn.' : next.notice);
-  if (
+  if (current === 'cafe' && next.tray?.prize && !prior?.tray?.prize) chime([740, 990]);
+  else if (
     current === 'drift' &&
     next.boat?.path &&
     prior?.boat?.id === next.boat.id &&
@@ -434,6 +443,7 @@ setInterval(() => {
     renderPage();
   }
 }, 140);
+$('#cafe').prepend(icon('cafe'));
 $('#drift').prepend(icon('Moon'));
 $('#derby').prepend(icon('cup'));
 $('#haven').prepend(icon('home'));
@@ -468,6 +478,7 @@ document.addEventListener('click', (e) => {
   if (id && state) show(id);
 });
 document.addEventListener('keydown', (e) => {
+  if (current === 'cafe') cafeKey(e, body);
   if (current === 'drift') driftKey(e, body);
   if (current === 'derby') derbyKey(e, body);
   if (current === 'walk') walkKey(e, state.walk, body);

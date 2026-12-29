@@ -1,3 +1,4 @@
+import { awnings } from '../../content/cafe.js';
 import { lighthouse } from './coast.js';
 
 const wall = 0xffe9b6,
@@ -115,11 +116,11 @@ const models = {
     log(wall, 0, 0.76, 0, 0.38, 1.52, 0.38);
     cone(tile, 0, 1.85, 0, 0.54, 0.73, 0.54);
   },
-  tent({ box, orb }) {
+  tent({ box, orb }, tint) {
     box(wood, 0, 0.31, 0, 0.93, 0.6, 0.65);
     for (const x of [-0.39, 0.39]) box(beam, x, 0.89, -0.18, 0.062, 1.25, 0.069);
     for (let i = 0; i < 6; i++) {
-      const c = i % 2 ? wall : tile,
+      const c = i % 2 ? wall : tint,
         x = -0.49 + i * 0.196;
       box(c, x, 1.37, 0, 0.201, 0.1, 0.94, 0, 0.34);
       orb(c, x, 1.18, 0.44, 0.11, 0.12, 0.06);
@@ -178,9 +179,18 @@ const models = {
     orb(warm, 0, 2.13, 0, 0.108);
   },
 };
-export function addition(id, spot, deck, part) {
+export function addition(id, spot, deck, part, awning = 'poppy') {
   const [x, z] = pads[spot];
-  const piece = part(deck, 'arrange', models[id], x, 0.04, z);
+  const tint = awnings[awning].tint;
+  const piece = part(
+    deck,
+    'arrange',
+    id === 'tent' ? (g) => models.tent(g, tint) : models[id],
+    x,
+    0.04,
+    z,
+  );
+  if (id === 'tent') piece.userData.tint = tint;
   piece.name = 'piece:' + id;
   if (spot === 'east' || spot === 'bank') piece.scale.setScalar(0.78);
   if (id !== 'mill') return;

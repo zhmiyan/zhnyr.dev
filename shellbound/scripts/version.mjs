@@ -1,2 +1,2 @@
 import pkg from '../package.json' with { type: 'json' };
-export const version = `Moonlit Drift · v${pkg.version}`;
+export const version = `Honeybell Café · v${pkg.version}`;

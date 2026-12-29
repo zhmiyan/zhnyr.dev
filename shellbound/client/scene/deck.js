@@ -109,7 +109,8 @@ export function village(parent, part, h, other, x, now) {
   cottage(deck, part);
   garden(deck, part, h, now);
   let wheel;
-  for (const id of h.shown) wheel = addition(id, h.positions[id], deck, part) || wheel;
+  for (const id of h.shown)
+    wheel = addition(id, h.positions[id], deck, part, h.cafe?.awning ?? h.awning) || wheel;
   let pet;
   if (h.pet) {
     pet = critter(deck, part, h.pet);

@@ -4,7 +4,16 @@ const green = 0x99d789,
   cream = 0xffe7a5,
   ink = 0x351f29,
   blush = 0xfa9285;
+export function toque({ log, orb, box }) {
+  log(0xfff7dc, 0, 0.174, 0, 0.453, 0.365);
+  log(0xdd512e, 0, 0.056, 0, 0.461, 0.107);
+  for (let i = -1; i <= 1; i++)
+    orb(0xfffbea, i * 0.33, 0.448 - 0.081 * Math.abs(i), 0, 0.318, 0.319, 0.419);
+  for (const s of [-1, 1]) orb(0xfff1d2, s * 0.139, 0.41, 0.269, 0.218, 0.241, 0.223);
+  box(0xffb727, 0, 0.065, 0.465, 0.139, 0.139, 0.031, 0.785);
+}
 const hats = {
+  chef: toque,
   sailor({ log, orb, rod }) {
     const navy = 0x203e65,
       gold = 0xffbd39;

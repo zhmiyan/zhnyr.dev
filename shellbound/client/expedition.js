@@ -94,6 +94,7 @@ export function crew({ state: s, h, act, send, draft }) {
       'haven',
       'home',
     ),
+    link('Cook a café order together', 'cafe', 'cafe'),
     line(link('Roam together', 'roam', 'roam'), link('Bake together', 'oven', 'camp')),
     line(link('Mail', 'mail', 'tide'), link('Sandbar', 'sandbar', 'sandbar')),
     line(link('Walk together', 'walk', 'pet'), link('Lantern flight', 'flight', 'flight')),

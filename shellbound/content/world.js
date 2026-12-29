@@ -85,7 +85,12 @@ export const plans = {
     cost: { wood: 3, reed: 3 },
     effect: 'Crops grow twice as fast.',
   },
-  tent: { spot: 'west', name: 'Tea shop', cost: { berry: 2, honey: 3, reed: 2 } },
+  tent: {
+    spot: 'west',
+    name: 'Tea shop',
+    effect: 'One extra pearl on each new café order.',
+    cost: { berry: 2, honey: 3, reed: 2 },
+  },
   tower: {
     spot: 'sky',
     name: 'Star beacon',

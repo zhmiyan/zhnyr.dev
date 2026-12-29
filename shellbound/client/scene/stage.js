@@ -9,6 +9,7 @@ import {
   Vector2,
   MathUtils,
 } from 'three';
+import { tearoom } from './tearoom.js';
 import { moonpond } from './moonpond.js';
 import { skyGuest } from '../../core/atlas.js';
 import { speedway } from './speedway.js';
@@ -104,17 +105,20 @@ export function mount(world, open) {
     const garden = lens?.dataset.lens === 'haven';
     const race = lens?.sprint;
     const boat = lens?.boat;
-    const next = boat
-      ? `drift:${boat.id}`
-      : race
-        ? `derby:${race.id}`
-        : garden
-          ? 'haven'
-          : roam
-            ? 'roam'
-            : camp
-              ? 'camp'
-              : walk?.id;
+    const tray = lens?.tray;
+    const next = tray
+      ? 'cafe'
+      : boat
+        ? `drift:${boat.id}`
+        : race
+          ? `derby:${race.id}`
+          : garden
+            ? 'haven'
+            : roam
+              ? 'roam'
+              : camp
+                ? 'camp'
+                : walk?.id;
     if (next !== fieldId) {
       field?.dispose();
       field = null;
@@ -127,14 +131,16 @@ export function mount(world, open) {
       delete canvas.dataset.sprint;
       delete canvas.dataset.pond;
       delete canvas.dataset.drift;
-      if (boat) field = moonpond(kit.part, boat.lake);
+      delete canvas.dataset.dish;
+      if (tray) field = tearoom(kit.part);
+      else if (boat) field = moonpond(kit.part, boat.lake);
       else if (race) field = speedway(kit.part, race.course);
       else if (garden) field = planter(kit.part);
       else if (roam) field = habitat(kit.part, current.roam.place);
       else if (camp) field = campfire(kit.part);
       else if (walk) field = clearing(kit.part, walk);
     }
-    field?.sync?.(boat ?? race ?? (garden ? lens.garden : camp ? current : walk));
+    field?.sync?.(tray ?? boat ?? race ?? (garden ? lens.garden : camp ? current : walk));
     if (node) lensObserver.observe(node);
   }
   const observer = new ResizeObserver(resize);
@@ -164,6 +170,7 @@ export function mount(world, open) {
       h.pet,
       h.rider,
       h.derby?.flag ?? h.pennant,
+      h.cafe?.awning ?? h.awning,
       h.moon ? skyGuest(h) : h.sky,
       wearsCharm(h),
       h.beds.map((b) => b && [b.id, b.ready <= now]),
@@ -212,7 +219,7 @@ export function mount(world, open) {
     if (!dirty && reading && !lens && Date.now() + offset < at) return;
     if (!dirty && lens && !drag && elapsed < 46) return;
     if (
-      (!reading || roaming || fieldId === 'haven' || lens?.sprint || lens?.boat) &&
+      (!reading || roaming || fieldId === 'haven' || lens?.sprint || lens?.boat || lens?.tray) &&
       !still &&
       elapsed > 57 &&
       !document.hidden &&
@@ -244,7 +251,10 @@ export function mount(world, open) {
         still ? 1 : dt,
       );
       renderer.render(field.scene, field.camera);
-      if (lens.boat) {
+      if (lens.tray) {
+        const dish = field.scene.userData.dish;
+        if (canvas.dataset.dish !== dish) canvas.dataset.dish = dish;
+      } else if (lens.boat) {
         const { pond, drift } = field.scene.userData;
         if (canvas.dataset.pond !== pond) canvas.dataset.pond = pond;
         if (canvas.dataset.drift !== drift) canvas.dataset.drift = drift;

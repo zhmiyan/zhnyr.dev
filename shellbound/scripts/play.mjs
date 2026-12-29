@@ -1,3 +1,4 @@
+import { cafeCheck } from './cafe.mjs';
 import { moonCheck } from './moon.mjs';
 import { version } from './version.mjs';
 import { derbyCheck } from './derby.mjs';
@@ -118,6 +119,8 @@ async function solo() {
 }
 try {
   const mode = process.env.CHECK || 'all';
+  if (['cafe', 'cafe-pair'].includes(mode))
+    await cafeCheck({ open, ready, shot, close, fit, fieldFit }, mode);
   if (['moon', 'moon-pair', 'moon-tour', 'moon-motion'].includes(mode))
     await moonCheck({ open, ready, shot, fit, fieldFit, close }, mode);
   if (mode === 'all' || mode === 'solo') await solo();
@@ -169,6 +172,8 @@ try {
       'moon',
       'moon-tour',
       'moon-pair',
+      'cafe',
+      'cafe-pair',
       'moon-motion',
       'haven',
       'haven-pair',
@@ -875,7 +880,14 @@ async function smallFit() {
   ]) {
     await p.setViewportSize({ width, height });
     await fit(p);
-    for (const selector of ['#dock [data-panel=garden]', '#walk', '#camp', '#roam', '#drift']) {
+    for (const selector of [
+      '#dock [data-panel=garden]',
+      '#walk',
+      '#camp',
+      '#roam',
+      '#drift',
+      '#cafe',
+    ]) {
       await p.tap(selector);
       await p.waitForSelector('[data-lens]');
       if (selector === '#roam') {

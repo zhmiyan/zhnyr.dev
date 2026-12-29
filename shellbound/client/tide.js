@@ -141,17 +141,18 @@ export function wardrobe({ h, act }) {
     ...entries(hats).map(([id, hat]) => {
       const owned = h.hats.includes(id),
         wearing = h.hat === id,
-        earned = h.stamps.length >= hat.stamps;
+        earned = !hat.unlock && h.stamps.length >= hat.stamps;
       return row(
         icon(hat.icon),
         detail(
           hat.name,
           owned
             ? 'Yours'
-            : `${hat.price} pearls · ${hat.stamps} postmark${hat.stamps === 1 ? '' : 's'}`,
+            : (hat.unlock ??
+                `${hat.price} pearls · ${hat.stamps} postmark${hat.stamps === 1 ? '' : 's'}`),
         ),
         act(
-          wearing ? 'Wearing' : owned ? 'Wear' : 'Buy & wear',
+          wearing ? 'Wearing' : owned ? 'Wear' : hat.unlock ? 'Locked' : 'Buy & wear',
           'wear',
           { id },
           !wearing && (owned || (earned && h.bag.pearl >= hat.price)),
