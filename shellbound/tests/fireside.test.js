@@ -64,7 +64,8 @@ test('a Wildflower journal opens in Fireside with Pip, press, and balances intac
   const h = restore(old);
   assert.deepEqual(h, {
     ...old,
-    version: 10,
+    version: 11,
+    air: { rings: [], lit: {}, dragon: null, wing: 'dawn', gifts: {}, dock: 'spire' },
     cafe: { book: {}, awning: 'poppy' },
     moon: { routes: {}, spirit: null },
     derby: { records: {}, flag: null },

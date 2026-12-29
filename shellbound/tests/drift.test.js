@@ -73,7 +73,8 @@ test('v8 winners keep the earned flag, record and biscuit, with a blank star atl
   const h = restore(previous);
   assert.deepEqual(h, {
     ...previous,
-    version: 10,
+    version: 11,
+    air: { rings: [], lit: {}, dragon: null, wing: 'dawn', gifts: {}, dock: 'spire' },
     cafe: { book: {}, awning: 'poppy' },
     moon: empty,
   });

@@ -64,7 +64,8 @@ test('a real Tidepost home keeps its entire village while getting an empty flowe
   const home = restore(previous);
   assert.deepEqual(home, {
     ...previous,
-    version: 10,
+    version: 11,
+    air: { rings: [], lit: {}, dragon: null, wing: 'dawn', gifts: {}, dock: 'spire' },
     cafe: { book: {}, awning: 'poppy' },
     moon: { routes: {}, spirit: null },
     derby: { records: {}, flag: null },

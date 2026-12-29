@@ -18,9 +18,9 @@ test(
       app.close();
     });
     const health = await (await fetch(base + 'health')).json();
-    assert.equal(health.version, '1.9.0');
+    assert.equal(health.version, '2.0.0');
     const rooms = async () => (await fetch(base + 'rooms')).json();
-    async function join(id, cookie, version = 10) {
+    async function join(id, cookie, version = 11) {
       cookie ??= (
         await fetch(base + 'session', { method: 'POST', headers: { Origin: origin } })
       ).headers
@@ -41,7 +41,7 @@ test(
       const state = await act('start', { id, version });
       return { w, read, act, state, cookie };
     }
-    const outdated = await join(undefined, undefined, 9);
+    const outdated = await join(undefined, undefined, 10);
     assert.equal(outdated.state.kind, 'error');
     assert.match(outdated.state.notice, /Refresh/);
     outdated.w.close();

@@ -9,7 +9,8 @@ import { validHaven } from './haven.js';
 import { emptyDerby, validDerby } from './derby.js';
 import { emptyMoon, validMoon } from './atlas.js';
 import { newCafe, validCafe } from './guestbook.js';
-export const journalVersion = 10;
+import { emptyAir, validAir } from './roost.js';
+export const journalVersion = 11;
 function validPress(press) {
   return (
     !!press &&
@@ -77,6 +78,7 @@ export function fresh(now) {
     derby: emptyDerby(),
     moon: emptyMoon(),
     cafe: newCafe(),
+    air: emptyAir(),
     haven: {},
     rescues: [],
     rider: null,
@@ -113,6 +115,7 @@ export function restore(record) {
   if (record?.version === 7) record = { ...record, version: 8, derby: emptyDerby() };
   if (record?.version === 8) record = { ...record, version: 9, moon: emptyMoon() };
   if (record?.version === 9) record = { ...record, version: 10, cafe: newCafe() };
+  if (record?.version === 10) record = { ...record, version: 11, air: emptyAir() };
   const count = (n) => Number.isSafeInteger(n) && n >= 0;
   const list = (arr, table) =>
     Array.isArray(arr) && arr.every((x) => typeof x === 'string' && Object.hasOwn(table, x));
@@ -124,6 +127,7 @@ export function restore(record) {
       validDerby(record) &&
       validMoon(record) &&
       validCafe(record) &&
+      validAir(record) &&
       new Set(record.rescues).size === record.rescues.length &&
       (record.rider === null ||
         (typeof record.rider === 'string' &&

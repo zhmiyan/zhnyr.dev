@@ -26,7 +26,7 @@ export function stride(place, p, x, z, ms) {
     if (canStand(place, p.x, v)) p.z = v;
   }
 }
-export function pace(w, p, { seq, steps }, now) {
+export function pace(w, p, { seq, steps }, now, advance = stride) {
   check(
     seq === p.seq + 1 &&
       Number.isSafeInteger(seq) &&
@@ -52,7 +52,7 @@ export function pace(w, p, { seq, steps }, now) {
   let credit = Math.min(320, p.credit + Math.max(0, now - p.clock));
   for (const [x, z, ms] of steps) {
     const dt = Math.min(credit, ms);
-    if (dt > 0) stride(w.place, p, x, z, dt);
+    if (dt > 0) advance(w.place, p, x, z, dt);
     credit -= dt;
   }
   p.clock = Math.max(now, p.clock);

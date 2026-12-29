@@ -75,6 +75,12 @@ Read this and [README](README.md) first. Keep this as the **one** progress file.
 
 **Later:** Check two simultaneous WebGL clients and physical phones off the shared host. Solo WebGL and emulated touch were checked locally; the public browser checks used illustrated mode.
 
+## The Skywilds · v2.0.0
+- [x] S40 · Tested v10 → v11, a first flight through every ring and all seven beacons, six bonded dragons, five wing styles, both dyes and the Bellspire ending. The v10 Matcha counter and supplies survive migration.
+- [ ] S41 · Two villages in flight. Verify movement prediction, co-op beacons, private projections, stale inputs, atomic rewards and departure.
+- [ ] S42 · The 3D archipelago, control deck, navigator, roost and ending. Check phone, keyboard, full route, both pilots and old journeys.
+- [ ] S43 · Clean export, private migration, quiet launch, HTTPS assets, shelf, gameplay and GitHub.
+
 ## Decisions
 - Shared simulation, separate solo and online journals. Online clients send intent, never inventory. No account required. Never discard an unreadable save to start fresh.
 - Keep identifiers stable. Add examples and checks before abstracting a new system. No new TODO files; operational instructions belong in the README.

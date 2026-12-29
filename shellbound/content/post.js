@@ -38,6 +38,7 @@ export const routes = {
   },
 };
 export const hats = {
+  aviator: { name: 'Cloud pilot', unlock: 'Wake three sky dragons', icon: 'wind' },
   chef: { name: 'Honeybell toque', unlock: 'Serve three different café orders', icon: 'kitchen' },
   none: { name: 'Bare head', stamps: 0, price: 0, icon: 'snail' },
   sailor: { name: 'Skipper cap', stamps: 1, price: 2, icon: 'cove' },

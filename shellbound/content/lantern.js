@@ -40,6 +40,22 @@ export const spots = {
   ridge: 'Ridge',
 };
 export const dyes = {
+  horizon: {
+    name: 'First horizon',
+    unlock: 'Awaken the whale at Bellspire',
+    shell: 0x164e82,
+    stripe: 0xffd36a,
+    skin: 0x65ead5,
+    cost: {},
+  },
+  opalwing: {
+    name: 'Dragon opal',
+    unlock: 'Finish every dragon bond',
+    shell: 0x833acd,
+    stripe: 0x64fce3,
+    skin: 0xffb9be,
+    cost: {},
+  },
   honeybell: {
     name: 'Honeybell cream',
     unlock: 'Serve all eighteen café orders',

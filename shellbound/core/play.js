@@ -17,7 +17,10 @@ import { racing, raceView, ribbons } from './derby.js';
 import { skyGuest } from './atlas.js';
 import { drifting, stargazing, boatView } from './drift.js';
 import { service, trayView, decor } from './cafe.js';
+import { airView, sailing } from './sky.js';
+import { roost, costume } from './roost.js';
 const personal = {
+  ...roost,
   ...stargazing,
   ...decor,
   ...ribbons,
@@ -31,6 +34,7 @@ const personal = {
   ...shoals,
 };
 const shared = {
+  ...sailing,
   ...service,
   ...drifting,
   ...racing,
@@ -47,6 +51,8 @@ const shared = {
 export function room(homes) {
   return {
     homes,
+    pilots: [null, null],
+    beacons: [],
     boats: [null, null],
     trays: [null, null],
     counter: null,
@@ -70,6 +76,7 @@ export function view(state, seat) {
   return {
     home: state.homes[seat],
     seat,
+    airship: airView(state, seat),
     race: raceView(state, seat),
     boat: boatView(state, seat),
     tray: trayView(state, seat),
@@ -87,6 +94,7 @@ export function view(state, seat) {
           pennant: peer.derby.flag,
           sky: skyGuest(peer),
           awning: peer.cafe.awning,
+          flightKit: costume(peer.air),
           charm: hearts(peer) >= 2,
           beds: peer.beds,
           place: peer.place,

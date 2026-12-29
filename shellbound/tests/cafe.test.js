@@ -69,7 +69,12 @@ const previous = {
 const blank = { book: {}, awning: 'poppy' };
 test('new café leaf preserves a v9 par course and a ready pantry, never silently wipes a broken ledger', () => {
   const h = restore(previous);
-  assert.deepEqual(h, { ...previous, version: 10, cafe: blank });
+  assert.deepEqual(h, {
+    ...previous,
+    version: 11,
+    air: { rings: [], lit: {}, dragon: null, wing: 'dawn', gifts: {}, dock: 'spire' },
+    cafe: blank,
+  });
   assert.deepEqual(fresh(0).cafe, blank);
   assert.deepEqual(restore(h), h);
   for (const cafe of [
