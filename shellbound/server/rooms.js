@@ -1,3 +1,4 @@
+import { departDive } from '../core/diving.js';
 import { airView, departSky } from '../core/sky.js';
 import { departCafe } from '../core/cafe.js';
 import { departDrift } from '../core/drift.js';
@@ -91,6 +92,7 @@ export function directory(store, draw) {
           (cmd.type === 'takeTicket' && cmd.team) ||
           (cmd.type === 'driftOut' && cmd.pair) ||
           (cmd.type === 'lineUp' && cmd.mode === 'duel') ||
+          (cmd.type === 'submerge' && cmd.pair) ||
           cmd.type === 'mantel' ||
           (cmd.type === 'wish' && r.state.visiting[seat]);
         publish(r, shared ? null : seat, next.notice);
@@ -105,6 +107,7 @@ export function directory(store, draw) {
           return;
         }
         r.state.poses = [r.state.poses[1 - seat], 'sit'];
+        departDive(r.state, seat);
         departSky(r.state, seat);
         departCafe(r.state, seat);
         departDrift(r.state, seat);

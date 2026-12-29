@@ -20,7 +20,10 @@ import { service, trayView, decor } from './cafe.js';
 import { airView, sailing } from './sky.js';
 import { roost, costume } from './roost.js';
 import { homemaking, interior } from './nook.js';
+import { diving, diveView } from './diving.js';
+import { aquarist } from './reef.js';
 const personal = {
+  ...aquarist,
   ...roost,
   ...stargazing,
   ...decor,
@@ -35,6 +38,7 @@ const personal = {
   ...shoals,
 };
 const shared = {
+  ...diving,
   ...homemaking,
   ...sailing,
   ...service,
@@ -53,6 +57,8 @@ const shared = {
 export function room(homes) {
   return {
     homes,
+    dives: [null, null],
+    sub: null,
     poses: ['sit', 'sit'],
     pilots: [null, null],
     beacons: [],
@@ -80,6 +86,7 @@ export function view(state, seat) {
     home: state.homes[seat],
     seat,
     inside: interior(state, seat),
+    dive: diveView(state, seat),
     airship: airView(state, seat),
     race: raceView(state, seat),
     boat: boatView(state, seat),

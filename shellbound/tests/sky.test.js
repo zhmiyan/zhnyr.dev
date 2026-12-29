@@ -78,7 +78,13 @@ const blank = {
 };
 test('the v10 café and supplies survive takeoff; forged routes, equipment and missing fields fail closed', () => {
   const h = restore(previous);
-  assert.deepEqual(h, { ...previous, version: 12, nook: fresh(0).nook, air: blank });
+  assert.deepEqual(h, {
+    ...previous,
+    version: 13,
+    reef: fresh(0).reef,
+    nook: fresh(0).nook,
+    air: blank,
+  });
   assert.deepEqual(fresh(0).air, blank);
   assert.deepEqual(restore(h), h);
   for (const air of [

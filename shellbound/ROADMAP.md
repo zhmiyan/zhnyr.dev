@@ -90,6 +90,11 @@ Read this and [README](README.md) first. Keep this as the **one** progress file.
 
 **Later:** Test two simultaneous 3D devices on physical touch. In illustrated mode the poses and toys have a live caption, not a rendered photo. Downloaded photos stay on the device, not in the journal.
 
+## Bubble Reef · v2.2.0
+- [x] S47 · Six solvable dive charts, mobile rescues, oxygen vents, relics and two-seat helm. Sonar returns a complete route for each chart. Tested v12 furniture, stale turns, dual write failure, rewards, disconnect and rejoin. 157 tests passed.
+- [ ] S48 · 3D submarine, underwater nursery, cottage link, album and phone controls. Verify all species, first rescue, co-op handoff, downloads and older journeys.
+- [ ] S49 · Clean export, back up and verify every journal, quiet switch, public play and push verification.
+
 ## Decisions
 - Shared simulation, separate solo and online journals. Online clients send intent, never inventory. No account required. Never discard an unreadable save to start fresh.
 - Keep identifiers stable. Add examples and checks before abstracting a new system. No new TODO files; operational instructions belong in the README.

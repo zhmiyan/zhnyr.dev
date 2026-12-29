@@ -40,6 +40,22 @@ export const spots = {
   ridge: 'Ridge',
 };
 export const dyes = {
+  reef: {
+    name: 'Coral sunrise',
+    unlock: 'Rescue all 18 reef friends',
+    shell: 0xff6754,
+    stripe: 0xffce50,
+    skin: 0x8dd6bf,
+    cost: {},
+  },
+  abyss: {
+    name: 'Deep starlight',
+    unlock: 'Bring home six underwater relics',
+    shell: 0x253c87,
+    stripe: 0x4df4ed,
+    skin: 0xc386f7,
+    cost: {},
+  },
   patchwork: {
     name: 'Patchwork quilt',
     unlock: 'Save all eight cottage memories',

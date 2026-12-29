@@ -88,7 +88,7 @@ const blank = {
 const act = (s, type, data = {}, i = 0) => play(s, i, { type, ...data }, 200, () => 0);
 test('v11 pilot keeps their dragon, checkpoint, rings and wings; reject bad objects, ghost furniture and locked paints', () => {
   const h = restore(previous);
-  assert.deepEqual(h, { ...previous, version: 12, nook: blank });
+  assert.deepEqual(h, { ...previous, version: 13, reef: fresh(0).reef, nook: blank });
   assert.deepEqual(fresh(0).nook, blank);
   assert.deepEqual(restore(h), h);
   for (const n of [
