@@ -148,6 +148,7 @@ export function makeKeeper() {
     "star",
     "wrench",
     "plume",
+    "postcap",
   ]) {
     const accessory = new T.Group();
     body.add(accessory);
@@ -227,6 +228,15 @@ export function makeKeeper() {
       0.16,
     ).rotation.z = -0.61;
   }
+  const cap = hats.postcap;
+  part(cap, "drum", 0x143953, 0, 1.53, 0, 0.96, 0.24, 0.88);
+  part(cap, "drum", 0x6ad8ee, 0, 1.68, 0, 1.04, 0.12, 0.92);
+  part(cap, "box", 0x21547c, 0, 1.45, 0.39, 0.74, 0.075, 0.43);
+  part(cap, "box", C.cream, 0, 1.58, 0.454, 0.29, 0.17, 0.025, true);
+  part(cap, "gem", 0xd8425a, 0, 1.58, 0.48, 0.085, 0.085, 0.06, true);
+  part(cap, "box", 0x874130, -0.29, 0.64, -0.29, 0.5, 0.46, 0.26);
+  part(cap, "box", C.amber, -0.29, 0.77, -0.43, 0.53, 0.22, 0.09);
+  part(cap, "box", C.gold, -0.29, 0.65, -0.48, 0.08, 0.12, 0.04, true);
   const plume = hats.plume;
   part(plume, "drum", 0x4f2038, 0, 1.47, -0.02, 1.1, 0.1, 0.92);
   part(plume, "drum", 0x87274b, 0, 1.59, -0.04, 0.76, 0.22, 0.72);

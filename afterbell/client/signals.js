@@ -86,7 +86,12 @@ export function mountSignals($, set) {
         cast = charge(p.skillCool, skill.cooldown * p.stats.skillRate);
       fill(dash, dodge.fill);
       fill(thumb, dodge.fill);
-      fill(skillFill, cast.fill);
+      fill(
+        skillFill,
+        p.anchor
+          ? limit((p.anchor.until - s.clock) / skill.duration, 0, 1)
+          : cast.fill,
+      );
       set("dash-time", p.hp ? dodge.text : "Down");
       set("dash-thumb", p.hp ? dodge.text : "Down");
       const alert = threat(s);

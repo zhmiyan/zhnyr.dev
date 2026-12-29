@@ -3,6 +3,14 @@ import { dist, edge, limit } from "./station.js";
 import { hit } from "./combat.js";
 
 export const skills = {
+  address: {
+    name: "Mark",
+    detail: "Mark your spot. Use again within 8s to return with your cargo.",
+    cooldown: 12,
+    radius: 1.04,
+    effect: "address",
+    duration: 8,
+  },
   riposte: {
     name: "Riposte",
     detail: "Parry the next hit within 1.5s and strike back twice.",
@@ -67,6 +75,9 @@ export const skills = {
 };
 export const skillFor = (role) => skills[classes[role].skill];
 export const effects = {
+  address(s, p, allies, skill) {
+    p.anchor = { x: p.x, z: p.z, until: s.clock + skill.duration };
+  },
   parry(s, p, allies, skill) {
     p.riposte = skill.duration;
   },
@@ -128,7 +139,29 @@ export function stepSkill(s, p, players, pressed, dt) {
   if (p.riposte) p.riposte = Math.max(0, p.riposte - dt);
   p.haste = Math.max(0, p.haste - dt);
   p.skillCool = Math.max(0, p.skillCool - dt);
-  if (!pressed || s.phase !== "play" || p.skillCool > 0 || !p.hp) return;
+  if (p.anchor && (s.phase !== "play" || s.clock + 1e-9 >= p.anchor.until))
+    delete p.anchor;
+  if (!pressed || s.phase !== "play" || !p.hp) return;
+  // A return finishes the original cast. Relics, boosts and cooldown costs trigger only on marking.
+  if (p.anchor) {
+    for (const { x, z } of [p, p.anchor])
+      s.effects.push({
+        id: ++s.serial,
+        x,
+        z,
+        duration: 0.42,
+        life: 0.42,
+        color: 0x75e3ff,
+        radius: 1.4,
+      });
+    p.x = p.anchor.x;
+    p.z = p.anchor.z;
+    p.dash = 0;
+    delete p.anchor;
+    s.events.push("return");
+    return;
+  }
+  if (p.skillCool > 0) return;
   const skill = skillFor(p.role);
   if (!skill) return;
   // Check relics before Mend changes hearts or Express refills dash.

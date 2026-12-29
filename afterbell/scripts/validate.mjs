@@ -84,7 +84,7 @@ export function validate({
   for (const [id, skill] of Object.entries(skills)) {
     link(effects, skill.effect, id);
     assert.ok(positive(skill.cooldown) && positive(skill.radius), id);
-    if (["stun", "shield", "sprint", "parry"].includes(skill.effect))
+    if (["stun", "shield", "sprint", "parry", "address"].includes(skill.effect))
       assert.ok(positive(skill.duration), id);
     if (skill.effect === "heal")
       assert.ok(positive(skill.amount) && Number.isInteger(skill.amount), id);

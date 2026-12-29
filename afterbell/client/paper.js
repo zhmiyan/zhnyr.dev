@@ -260,9 +260,11 @@ export function paperStage(host) {
         ? "✦"
         : s.p.role === "rook"
           ? "⚙"
-          : s.p.role === "vesper"
-            ? "◆"
-            : "▲",
+          : s.p.role === "wren"
+            ? "✉"
+            : s.p.role === "vesper"
+              ? "◆"
+              : "▲",
       "#173e49",
       0.6,
     );

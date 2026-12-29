@@ -2022,3 +2022,12 @@ h2 {
     font-size: 0.73rem;
   }
 }
+#skill.returning {
+  background: #a6e7ff;
+  color: #112d49;
+  border-color: #f5ffff;
+  box-shadow: 0 3px #185778;
+}
+#skill.returning .fuel {
+  background: #69b6d9;
+}

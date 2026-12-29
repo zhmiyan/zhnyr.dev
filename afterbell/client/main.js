@@ -257,7 +257,7 @@ const titleCopy = {
     "MIDNIGHT POST · NIGHT LINE",
     "Afterbell",
     "The last tram",
-    "Dash through gold rings. Take each note to the marked bell to call the last tram.",
+    "Dash through gold rings. Take notes to bells. After bell one, try delivering the blue letter.",
   ],
   paused: [
     "OFF DUTY FOR A MOMENT",
@@ -711,24 +711,28 @@ function paint() {
   const g = guide(s),
     b = stationFor(s.line).route[s.lit];
   const skill = skillFor(s.p.role),
-    left = s.p.skillCool;
+    left = s.p.skillCool,
+    returning = s.p.anchor && s.phase === "play";
   signals.draw(s, skill);
   show("skill", s.phase === "play");
-  $("skill").disabled = !s.p.hp || left > 0;
+  $("skill").disabled = !s.p.hp || (!returning && left > 0);
+  $("skill").classList.toggle("returning", !!returning);
   $("skill").title = skill.detail;
   $("skill").classList.toggle("parry", s.p.riposte > 0);
-  set("skill-name", skill.name);
+  set("skill-name", returning ? "Return" : skill.name);
   set(
     "skill-state",
     !s.p.hp
       ? "Down"
-      : s.p.riposte > 0
-        ? "Parrying"
-        : left
-          ? charge(left, skill.cooldown).text
-          : touch
-            ? "Ready"
-            : "E · Ready",
+      : returning
+        ? `${Math.max(0.1, Math.ceil((s.p.anchor.until - s.clock) * 10) / 10).toFixed(1)}s`
+        : s.p.riposte > 0
+          ? "Parrying"
+          : left
+            ? charge(left, skill.cooldown).text
+            : touch
+              ? "Ready"
+              : "E · Ready",
   );
   set(
     "line-label",

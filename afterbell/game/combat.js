@@ -35,6 +35,7 @@ export function hurt(s, p, foe) {
     p.savedAt = s.clock;
     s.events.push("nine");
   }
+  if (!p.hp) delete p.anchor;
   p.hitAt = s.clock;
   const slot = s.crew ? s.crew.find((a) => a.p === p)?.slot : 0;
   loseEscort(s, slot);
