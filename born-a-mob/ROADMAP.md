@@ -2,9 +2,20 @@
 
 **Promise.** You are the slime in a beginner quest. Six incursions later, your own health bar hangs over a raid. This is a solo browser action RPG. A run is local to one browser, not a room, login or shared server.
 
-**First minute.** Wake up on the moss ring. Read the warning before a sword lands, slip through it, turn a group into a single Slam target and recruit the first member of your brood. Teach by showing the attack path, the cooldown and the immediate result. Auto-spit frees the second thumb. Let the player keep the checkpoint to think about the next choice.
+**First minute in the optional raid.** Wake up on the moss ring. Read the warning before a sword lands, slip through it, turn a group into a single Slam target and recruit the first member of your brood. Teach by showing the attack path, the cooldown and the immediate result. Auto-spit frees the second thumb. Let the player keep the checkpoint to think about the next choice.
 
 **Direction.** An illustrated opening gives way to a full-screen toy diorama. The slime, permanent buttons, hostile warnings and loot have separate silhouettes. Hit feedback scales with the encounter; a reduced motion switch keeps the timing readable. Each prestige step must affect play, not just the nameplate.
+
+## v0.2.0 · The Other Side
+
+Mosswild is now the main adventure. The original six-wave campaign is a repeatable dungeon, not a gate to exploration. Keep the overworld save isolated from both new and previously open raid tabs. Farlands is a design reference for exploration and classless life, not a shared account, backend, or map.
+
+- [x] Walk freely through distinct zones. Switch POV in 3D and open a position-aware trail chart. Bound the scenery cache and keep the town safe.
+- [x] Gather ingredients, cook, trade, pay for a burrow, recall, rest and reload. No dungeon victory needed.
+- [x] Face the hunters at their posts, free three friends, equip their elements, confront the guild and tear up the bounty.
+- [x] Resume the existing raid through Mossgate, return to the world and verify both checkpoints. Keep the title shortcut.
+
+The release is one bounded solo region, not all of the planned Farlands systems. A controlled journey cleared the overworld in the illustrated renderer with a v0.1.0 checkpoint. The 3D run tested camera, village interactions and a dungeon round trip independently. Physical phones are unverified.
 
 ## v0.1.0 · First crown
 

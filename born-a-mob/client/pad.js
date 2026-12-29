@@ -13,7 +13,7 @@ export function controller(){
   reset(){keys.clear();u=v=0;id=null;dash=slam=false}
  };
 }
-export function wire(playing,escape){
+export function wire(playing,escape,wild=()=>false){
  const pad=controller(),$=id=>document.getElementById(id),stick=$('stick'),field=$('field');let anchor;
  const keyAction={Space:'dash',ShiftLeft:'dash',ShiftRight:'dash',KeyE:'slam',KeyJ:'slam'};
  function show(){const [x,y]=pad.thumb;stick.firstElementChild.style.transform=`translate(${x*31}px,${y*31}px)`}
@@ -22,6 +22,7 @@ export function wire(playing,escape){
   pad.drag(e.pointerId,e.clientX-anchor.x,e.clientY-anchor.y);show()}
  field.addEventListener('pointerdown',e=>{
   if(!playing()||e.target.closest('button')||pad.pointer!==null||e.button!==0)return;
+  if(wild()&&field.dataset.mode!=='paper'&&!e.target.closest('#stick')&&(e.pointerType==='mouse'||e.clientX>innerWidth*.42))return;
   e.preventDefault();const b=stick.getBoundingClientRect();
   anchor=e.target.closest('#stick')?{x:b.x+b.width/2,y:b.y+b.height/2}:{x:e.clientX,y:e.clientY};
   field.setPointerCapture(e.pointerId);pad.drag(e.pointerId,0,0);move(e);
@@ -37,6 +38,7 @@ export function wire(playing,escape){
   if(e.altKey||e.ctrlKey||e.metaKey)return;
   if(e.code==='Escape'||(playing()&&e.code==='KeyP')){if(!e.repeat)escape();e.preventDefault();return}
   if(!playing())return;
+  if(wild()&&e.code==='KeyE')return;
   if(keyAction[e.code]){e.preventDefault();if(!e.repeat)pad.press(keyAction[e.code])}
   else if(/^(Arrow(Left|Right|Up|Down)|Key[WASD])$/.test(e.code)){e.preventDefault();pad.keys.add(e.code)}
  });

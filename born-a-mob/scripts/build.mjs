@@ -3,6 +3,7 @@ import {copyFile,readFile,writeFile,mkdir,rm,stat} from 'node:fs/promises';
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 process.chdir(fileURLToPath(new URL('..',import.meta.url)));
+const tag=JSON.parse(await readFile('package.json','utf8')).version.replaceAll('.','-');
 const assets='mossgate ring bud ember frost thorn crown bat mushroom wisp squire archer mage champion dash slam gem royal'.split(' ');
 const knight='.open-game/knight.glb';
 execFileSync(process.execPath,['scripts/knight.mjs'],{stdio:'inherit'});
@@ -10,7 +11,7 @@ if((await readFile(knight)).toString('utf8',0,4)!=='glTF')throw Error('Knight is
 await rm('dist',{force:true,recursive:true});await mkdir('dist/assets',{recursive:true});
 const put=(path,dest)=>copyFile(path,`dist/${dest}`);
 await Promise.all(assets.map(n=>put(`assets/${n}.webp`,`assets/${n}.webp`)));
-await put('assets/card.jpg','assets/card.jpg');await put('client/index.html','index.html');await put('client/game.css','game.css');
+await put('assets/card.jpg','assets/card.jpg');await put('client/index.html','index.html');await put('client/game.css',`game-${tag}.css`);
 await put(knight,'knight.glb');
 await put('node_modules/@fontsource/lilita-one/files/lilita-one-latin-400-normal.woff2','assets/lilita.woff2');
 await put('node_modules/@fontsource-variable/nunito/files/nunito-latin-wght-normal.woff2','assets/nunito.woff2');
@@ -18,5 +19,5 @@ const third=['three/LICENSE','three.quarks/LICENSE','quarks.core/LICENSE','postp
 let notes='Born a Mob • Third-party notices\nOpenGame Game Character Database, used under the game license. Get the original character at https://opengame.io/gcd.\n';
 for(const p of third)notes+=`\n---- ${p} ----\n`+await readFile('node_modules/'+p,'utf8');
 await writeFile('dist/notices.txt',notes);
-await build({entryPoints:['client/main.js'],outfile:'dist/game.js',format:'esm',charset:'utf8',bundle:true,minify:true,target:'es2022',legalComments:'inline'});
-console.log('Game JS:',(await stat('dist/game.js')).size,'bytes; game-ready character:',(await stat(knight)).size,'bytes');
+await build({entryPoints:['client/main.js'],outfile:`dist/game-${tag}.js`,format:'esm',charset:'utf8',bundle:true,minify:true,target:'es2022',legalComments:'inline'});
+console.log('Game JS:',(await stat(`dist/game-${tag}.js`)).size,'bytes; game-ready character:',(await stat(knight)).size,'bytes');

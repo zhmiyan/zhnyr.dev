@@ -2,6 +2,8 @@ import {createRun,step,choose,waves} from '../core/run.js';
 import {makeStage} from './stage.js';
 import {wire} from './pad.js';
 import {makeSound} from './sound.js';
+import {trail} from './wild/trail.js';
+import {hatch} from '../core/wild.js';
 import {openBook} from './journal.js';
 import {impact,clamp} from './feel.js';
 
@@ -25,10 +27,15 @@ const crownList=['bat','mushroom','wisp','ember','frost','thorn','crown'];
 const simStep=1/60;
 let s=null,stage,screen='home',overlay='',backTo='home',frameId=0,last=0,lag=0,hitStop=0,red=0,banner=0,busy=false,saving=0;
 const playing=()=>screen==='fight'&&!overlay&&!busy;
-const controls=wire(playing,back);
+const outside=()=>playing()&&!!s?.land;
+const controls=wire(playing,back,outside);
+const wild=trail({$,field,get:()=>s,active:outside,modal:()=>overlay,dialog,announce,resume,book,
+ raid:()=>launch(false,book.resume()),copy,show,sound,image,button});
+const remember=()=>s?.land?book.keep(s):book.checkpoint(s);
+const valleyButton=()=>data.valley?button('valley','Return to wilds'):'';
 const userGesture=()=>{sound.unlock();sound.wake()};
 function dialog(kind,kicker,head,body,wide=false){
- overlay=kind;controls.reset();cancelAnimationFrame(frameId);field.inert=true;$('home').inert=true;
+ overlay=kind;wild.stop();controls.reset();cancelAnimationFrame(frameId);field.inert=true;$('home').inert=true;
  panel.className=wide?'wide':'';panel.innerHTML=`<p class="kicker">${esc(kicker)}</p><h2 id="heading">${esc(head)}</h2>`+body;
  show('veil',true);$('veil').scrollTop=0;focus(panel);
 }
@@ -37,8 +44,8 @@ function announce(text,duration=2.1){copy('toast',text);banner=duration;show('to
 function home(){
  cancelAnimationFrame(frameId);controls.reset();dismiss();screen='home';busy=false;field.dataset.ready='no';
  sound.quiet();show('loading',false);show('field',false);show('home',true);
- show('continue',!!data.active);$('start').disabled=false;$('start').className=data.active?'':'gold';
- copy('start',data.active?'New run':'Start run');copy('continue',`Continue · Wave ${data.active?.wave||1}`);
+ show('continue',!!data.active);$('start').disabled=false;$('wilds').disabled=false;copy('wilds',data.valley?'Return to Mosswild':'Enter Mosswild');
+ copy('start',data.active?'New raid':'Mossgate raid');copy('continue',`Raid · Wave ${data.active?.wave||1}`);
  copy('record',!book.local?'Session only':data.runs?`Best ${fmt(data.record)}  ·  ${data.wins} crown${data.wins===1?'':'s'}`:'');
  document.body.classList.toggle('calm',!!opt.calm);s=null;
 }
@@ -47,17 +54,17 @@ function guide(){
  const topic=(id,text)=>`<div class="tip">${image(id)}<div>${text}</div></div>`;
  const collected=crownList.map(k=>image(k,data.seen.includes(k)?'':'unknown',data.seen.includes(k)?k:'Undiscovered')).join('');
  dialog('guide','Mossgate · Field notes','Stay off the loot table',
-  topic('bud','<strong>Survive six waves.</strong> Move with WASD, arrows, or drag. You spit at nearby heroes automatically. Dodge the red warnings.')+
+  topic('bud','<strong>Spawn in Mosswild.</strong> Walk with WASD or the stick. E interacts. M opens trails. Click or swipe to look. Wheel or V changes view.')+
   topic('dash','<strong>Dash · Space</strong> or tap the wing. Steer through a hero to hurt them. Dash through an arrow or out of a closing circle for a charged Slam.')+
-  topic('slam','<strong>Slam · E</strong> or tap the fist. Blast nearby heroes and erase shots. Gems refresh skills. Hearts heal you.')+
-  topic('royal','<strong>Build a brood.</strong> Recruit a monster, evolve, then defend Moonkeep as the raid boss.')+
+  topic('slam','<strong>Slam · J</strong> (E in the raid) or tap the fist. Blast nearby heroes and erase shots. Gems refresh skills. Hearts heal you.')+
+  topic('royal','<strong>Break the bounty.</strong> Rescue three mobs, then raid the watchtower. Mossgate is a separate six-wave dungeon.')+
   `<div class="trophies">${collected}</div><small>Discovered ${crownList.filter(k=>data.seen.includes(k)).length} of ${crownList.length} · ${data.wins} crown${data.wins===1?'':'s'} · ${data.runs} runs</small>
   <div class="buttons">${button('back','Back','gold')}</div>`);
 }
 function settings(){
  backTo=screen==='fight'?'pause':'home';
  const line=(id,label)=>`<div class="line">${label}${button(id,'')}</div>`;
- dialog('settings','Born a Mob · v0.1.0','Settings',`<div class="stack">${line('view','Graphics')}${line('audio','Sound effects')}${line('music','Music')}${line('calm','Reduced motion')}${document.fullscreenEnabled?line('full','Display'):''}</div>
+ dialog('settings','Born a Mob · v0.2.0','Settings',`<div class="stack">${line('view','Graphics')}${line('audio','Sound effects')}${line('music','Music')}${line('calm','Reduced motion')}${document.fullscreenEnabled?line('full','Display'):''}</div>
  <small>Auto adjusts 3D detail. Painted uses illustrated sprites. Reduced motion softens impacts and steadies the camera.</small>
  <small>${book.local?'Progress saves in this browser.':'Saving is unavailable outside this session.'}</small>
  <div class="buttons">${button('back','Back','gold')}</div>`);refreshOptions();
@@ -72,14 +79,19 @@ function refreshOptions(){
 }
 function pause(){
  if(screen!=='fight'||busy||s.phase!=='fight')return;
- book.checkpoint(s);sound.quiet();
+ remember();sound.quiet();
+ if(s.land){
+  dialog('pause','Mosswild · v0.2.0','Under the leaves',`<p>Saved ${book.local?'on this browser':'for this session'} · ${views[field.dataset.mode]}</p>
+  <div class="stack">${button('resume','Resume','gold')}<div class="pair">${button('guide','Field guide')}${button('settings','Settings')}</div>
+  ${button('home','Save & return to title')}</div>`);return;
+ }
  dialog('pause',`Wave ${s.wave} · ${zone(s.wave)}`,'Taking cover',`<p>${esc(waves[s.wave-1].name)} · ${s.remaining} left</p>
- <div class="stack">${button('resume','Resume','gold')}<div class="pair">${button('guide','Field guide')}${button('settings','Settings')}</div>${button('home','Save & return to title')}</div>
- <small>${views[field.dataset.mode]} · ${book.local?'Saved locally':'Session only'} · v0.1.0</small>`);
+ <div class="stack">${button('resume','Resume','gold')}<div class="pair">${button('guide','Field guide')}${button('settings','Settings')}</div>${valleyButton()}${button('home','Save & return to title')}</div>
+ <small>${views[field.dataset.mode]} · ${book.local?'Saved locally':'Session only'} · v0.2.0</small>`);
 }
 function back(){
  if(playing()){pause();return}
- if(overlay==='pause'){resume();return}
+ if(overlay==='pause'||overlay==='wild'){resume();return}
  if(['guide','settings'].includes(overlay)&&backTo==='pause'){pause();return}
  if(['guide','settings','replace','difficulty'].includes(overlay)){const dest=overlay==='guide'?'guide':overlay==='settings'?'settings':'start';home();focus($(dest))}
 }
@@ -97,18 +109,19 @@ function choice(){
  const cards=s.choices.map((o,i)=>`<button data-pick="${i}"><kbd>${i+1}</kbd>${image(icon(o,i))}<span><b>${esc(o.title)}</b>${esc(o.desc)}</span></button>`).join('');
  dialog('choice',`Wave ${s.wave} cleared · ${fmt(s.score)} pts`,labels[s.wave]||'Choose a gift',
   `<p>Next: ${esc(zone(s.wave+1))} · ${esc(waves[s.wave].name)}</p><div id="picks">${cards}</div>
-   <div class="buttons">${button('home','Save & return to title')}</div>`,true);
+   <div class="buttons">${valleyButton()}${button('home','Save & return to title')}</div>`,true);
 }
 function result(){
- const win=s.phase==='won';const record=s.score>data.record;book.finish(s);
+ const win=s.phase==='won';const record=s.score>data.record;
+ if(win&&data.valley){data.valley.land.shells+=10;book.keep(data.valley)}book.finish(s);
  const speech=win?'The guild crossed out “Slay one slime” and posted a raid notice with your name on it.':'The adventurers turned in their quest. Your next little sprout is already awake.';
  dialog('end',win?'Guild quest failed':`Wave ${s.wave} · ${zone(s.wave)}`,win?'Long live the mob!':'You dropped loot.',
   `${image(win?'crown':'bud','hero-icon')}<p>${speech}</p>
    <p><b>${fmt(s.score)} points${record?' · New best!':''}</b><br>${s.kills} heroes down · Best chain ${s.bestCombo}</p>
-   <div class="buttons">${button('home','Title')}${button('again','Play again','gold')}</div>${win?'<small>Heroic mode unlocked at the title.</small>':''}`);
+   <div class="buttons">${valleyButton()}${button('home','Title')}${button('again','Play again','gold')}</div>${win?'<small>Heroic mode unlocked at the title.</small>':''}`);
 }
 function hud(dt){
- const p=s.player;const boss=p.form==='crown';$('vitals').classList.toggle('boss',boss);field.classList.toggle('raid',boss);
+ const p=s.player;const boss=p.form==='crown'&&!s.land;$('vitals').classList.toggle('boss',boss);field.classList.toggle('raid',boss);
  if($('face').dataset.form!==p.form){$('face').src=`./assets/${slug(p.form)}.webp`;$('face').dataset.form=p.form}
  copy('form',boss?(innerWidth<641?'Boss · You':'Raid boss · You'):forms[p.form]);copy('level','Lv. '+p.level);
  $('hp').style.transform=`scaleX(${clamp(p.hp/p.maxHp,0,1)})`;copy('health',`${Math.ceil(Math.max(0,p.hp))} / ${Math.ceil(p.maxHp)}`);
@@ -119,6 +132,7 @@ function hud(dt){
   const el=$(key),cd=Math.max(0,p[key+'Cd']);el.classList.toggle('cool',cd>0);
   el.style.setProperty('--cd',Math.round(100*cd/p[key+'Max'])+'%');el.querySelector('i').textContent=cd>0?cd.toFixed(1):'';
  }
+ if(s.land)wild.status(s);
  field.dataset.pos=`${p.x.toFixed(2)},${p.z.toFixed(2)}`;field.dataset.wave=s.wave;
  $('hurt').style.opacity=opt.calm?'0':String(red);red=Math.max(0,red-dt*3.7);
  if(banner>0){banner-=dt;if(banner<=0)show('toast',false)}
@@ -137,13 +151,13 @@ function tick(now){
  const skip=Math.min(hitStop,dt);hitStop-=skip;lag+=dt-skip;
  const events=[];
  while(lag+1e-9>=simStep&&s.phase==='fight'){
-  step(s,controls.sample(),simStep);events.push(...s.events);lag-=simStep;
+  if(s.land)wild.tick(s,controls.sample(),simStep);else step(s,controls.sample(),simStep);events.push(...s.events);lag-=simStep;
  }
  s.events=events;draw(dt,raw);
  if(s.phase!=='fight'){
   screen=s.phase;controls.reset();if(screen==='choice'){book.checkpoint(s);choice()}else result();return;
  }
- sound.tick(s);saving+=dt;if(saving>4){book.checkpoint(s);saving=0}
+ sound.tick(s);saving+=dt;if(saving>4){remember();saving=0}
  frameId=requestAnimationFrame(tick);
 }
 function resume(){
@@ -157,22 +171,28 @@ function beginWave(){
  draw(0);resume();
 }
 function pick(i){if(overlay!=='choice'||!s.choices[i])return;const id=s.choices[i].id;userGesture();sound.cue({type:'pick'});choose(s,id);beginWave()}
-async function launch(hard=false,save=null){
- if(busy)return;userGesture();busy=true;dismiss();show('loading',true);field.dataset.ready='no';
+async function launch(hard=false,save=null,valley=false){
+ if(busy)return;userGesture();busy=true;wild.stop();dismiss();show('loading',true);field.dataset.ready='no';
  try{
   stage??=await makeStage($('world'),$('paint'),field,opt);
-  s=save||createRun({hard,seed:Math.floor(Math.random()*2147483646)+1});
+  s=valley?(book.wild()||hatch()):save||createRun({hard,seed:Math.floor(Math.random()*2147483646)+1});
+  field.classList.toggle('wild',valley);show('over',valley);$('slam').querySelector('kbd').textContent=valley?'J':'E';
   show('home',false);show('field',true);stage.reset();controls.reset();busy=false;
-  if(s.phase==='choice'){screen='choice';draw(0);choice()}else beginWave();
+  if(valley){
+   screen='fight';remember();red=saving=0;
+   banner=0;show('toast',false);
+   draw(0);resume();
+  }else if(s.phase==='choice'){screen='choice';draw(0);choice()}else beginWave();
   show('loading',false);field.dataset.ready='yes';
  }catch(e){console.error(e);home();dialog('error','The gate jammed','Could not start',`<p>${esc(e.message)}</p>${button('home','Back to title')}`)}
 }
 for(let i=0;i<19;i++){
  const dot=document.createElement('i');dot.style.cssText=`left:${Math.random()*98}%;top:${Math.random()*95}%;animation-delay:${-Math.random()*5}s;animation-duration:${4+Math.random()*4}s`;$('sprigs').append(dot);
 }
+const enterWorld=()=>launch(false,null,true);$('wilds').onclick=enterWorld;
 $('start').onclick=fresh;$('guide').onclick=guide;$('settings').onclick=settings;$('pause').onclick=pause;
 $('continue').onclick=()=>launch(false,book.resume());
-const actions={back,home,settings,guide,resume,confirm:difficulty,normal:()=>launch(),hard:()=>launch(true),again:()=>launch(!!s.hard),
+const actions={back,home,settings,guide,valley:enterWorld,resume,confirm:difficulty,normal:()=>launch(),hard:()=>launch(true),again:()=>launch(!!s.hard),
  full:async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{}}};
 panel.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;

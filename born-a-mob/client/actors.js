@@ -66,5 +66,5 @@ export function createActors(scene) {
     stage.removeFromParent();
     kit.dispose();
   }
-  return { update, dispose };
+  return { update, dispose, player:player.root, actor:id=>live.get(id)?.root };
 }

@@ -74,7 +74,7 @@ function closest(s, from) {
   let best = Infinity;
   for (const e of s.enemies) {
     const d = distance(e, from);
-    if (e.hp > 0 && d < best) {
+    if (e.hp > 0 && d < best && (!s.land || (e.alert && d < 13))) {
       best = d;
       target = e;
     }
@@ -86,6 +86,7 @@ const tick = (t, dt) => Math.max(0, t - dt);
 const bearing = (from, to) => Math.atan2(to.z - from.z, to.x - from.x);
 
 function confine(a) {
+  if (a.outside) return; // The valley resolves its own edges after movement.
   const d = Math.hypot(a.x, a.z);
   if (d > 10 - a.r) {
     const scale = (10 - a.r) / d;
@@ -233,7 +234,7 @@ function invade(s, e, dt) {
   const d = distance(p, e);
   if (d <= spec.reach && !e.cool) {
     const lead = p.dashing ? 0 : spec.lead || 0;
-    const aim = { x: p.x + p.vx * lead, z: p.z + p.vz * lead, r: 0 };
+    const aim = { x: p.x + p.vx * lead, z: p.z + p.vz * lead, r: 0, outside: !!s.land };
     confine(aim);
     e.tx = aim.x;
     e.tz = aim.z;
@@ -403,7 +404,7 @@ function projectiles(s, dt) {
     b.x += b.vx * dt;
     b.z += b.vz * dt;
     b.life -= dt;
-    if (b.life <= 0 || Math.hypot(b.x, b.z) > 10.4) return false;
+    if (b.life <= 0 || (!s.land && Math.hypot(b.x, b.z) > 10.4)) return false;
     if (b.bad) {
       if (s.allies.some(a => a.kind === 'wisp' && distance(b, a) <= b.r + a.r)) return false;
       if (distance(b, s.player) > b.r + s.player.r) return true;
@@ -433,7 +434,7 @@ function projectiles(s, dt) {
   });
 }
 
-export function step(s, input = {}, dt = 1 / 60) {
+export function fightTick(s, input = {}, dt = 1 / 60) {
   s.events = [];
   if (s.phase !== 'fight') return;
   s.time += dt;
@@ -444,7 +445,7 @@ export function step(s, input = {}, dt = 1 / 60) {
   spit(s, dt);
   for (const a of s.allies) assist(s, a, dt);
   projectiles(s, dt);
-  for (const e of s.enemies) if (e.hp > 0) invade(s, e, dt);
+  for (const e of s.enemies) if (e.hp > 0 && (!s.land || e.alert)) invade(s, e, dt);
   s.enemies = s.enemies.filter(e => e.hp > 0);
   separate(s.enemies);
   if (!s.player.hp) {
@@ -453,6 +454,11 @@ export function step(s, input = {}, dt = 1 / 60) {
     return;
   }
   collect(s, dt);
+}
+
+export function step(s, input = {}, dt = 1 / 60) {
+  fightTick(s, input, dt);
+  if (s.phase !== 'fight') return;
   if (!s.remaining && s.wave === waves.length) {
     s.phase = 'won';
     emit(s, 'win', s.player, 2);

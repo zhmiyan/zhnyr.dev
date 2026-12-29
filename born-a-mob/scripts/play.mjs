@@ -5,16 +5,17 @@ import {once} from 'node:events';
 import {readFile,mkdir} from 'node:fs/promises';
 import {extname,resolve} from 'node:path';
 const {BASE,SHELF,QA_OUTPUT='shots',QA_DPR,TOUCH,CHECK='smoke',MODE='paper'}=process.env;
-const touch=!!TOUCH,manual=CHECK==='run';
+const touch=!!TOUCH,manual=CHECK==='run'||CHECK==='journey';
+let baseDir=process.env.PRIOR||'dist';
 const types={'.html':'text/html','.css':'text/css','.js':'text/javascript','.woff2':'font/woff2','.jpg':'image/jpeg','.webp':'image/webp','.glb':'model/gltf-binary'};
 const server=createServer(async(req,res)=>{
  const url=new URL(req.url,'http://localhost').pathname;
  if(!url.startsWith('/born-a-mob/'))return res.writeHead(404).end();
  const file=url.slice('/born-a-mob/'.length)||'index.html';
  if(!/^(assets\/)?[A-Za-z0-9-]+\.[A-Za-z0-9]+$/.test(file))return res.writeHead(404).end();
- try {const data=await readFile(resolve('dist',file));res.writeHead(200,{'Content-Type':types[extname(file)]}).end(data)}catch{res.writeHead(404).end()}
+ try {const data=await readFile(resolve(baseDir,file));res.writeHead(200,{'Content-Type':types[extname(file)]}).end(data)}catch{res.writeHead(404).end()}
 });
-if(!BASE){await readFile('dist/game.js');server.listen(0,'127.0.0.1');await once(server,'listening')}
+if(!BASE){await readFile('dist/index.html');server.listen(0,'127.0.0.1');await once(server,'listening')}
 const url=BASE||`http://127.0.0.1:${server.address().port}/born-a-mob/`;
 const err=[],got=new Set();let browser;
 try{
@@ -35,12 +36,21 @@ try{
   window.advance=count=>{for(let j=0;j<count;j++){const jobs=queue;queue=[];stamp+=80;for(const f of jobs)f(stamp)}};
  });
  if(SHELF){await page.goto(SHELF,{waitUntil:'domcontentloaded'});const link=$('nav[aria-labelledby=play-label] a[href="/born-a-mob/"]');assert.equal(await link.count(),1);assert.equal(await link.innerText(),'Born a Mob');await link.click();await page.waitForURL(url)}else await page.goto(url,{waitUntil:'domcontentloaded'});
- await visible('#start:enabled');await page.evaluate(()=>document.fonts.ready);assert.match(await $('#by').innerText(),/v0.1.0/);await fit('#start');
+ if(process.env.PRIOR){
+  assert(!BASE);await visible('#start:enabled');assert.match(await $('#by').innerText(),/v0.1.0/);
+  await click('#start');await visible('#field[data-ready="yes"]');await page.keyboard.press('Space');
+  await page.evaluate(()=>window.advance(5));await click('#pause');await click('[data-do="home"]');await visible('#continue');
+  baseDir='dist';await page.reload({waitUntil:'domcontentloaded'});await visible('#continue');console.log('v0.1.0 dungeon preserved');
+ }
+ await visible('#start:enabled');await page.evaluate(()=>document.fonts.ready);assert.match(await $('#by').innerText(),/v0.2.0/);await fit('#start');
  if(!manual){await shot('title');await click('#guide');await visible('#heading');await click('[data-do="back"]')}
  if(MODE!=='auto'){
   await click('#settings');for(let n=0;n<4&&await $('[data-do="view"]').getAttribute('data-view')!==MODE;n++)await click('[data-do="view"]');
   assert.equal(await $('[data-do="view"]').getAttribute('data-view'),MODE);await click('[data-do="back"]');
  }
+ if(CHECK==='wild'||CHECK==='journey'){
+  const {visit}=await import('./valley.mjs');await visit({page,visible,click,$,fit,manual,shot,touch,MODE});
+ }else{
  await click('#start');await visible('#field[data-ready="yes"]');
  if(!manual){
   await page.waitForFunction(()=>+document.querySelector('#field').dataset.frames>=3,undefined,{timeout:65000});
@@ -98,6 +108,7 @@ try{
   assert.equal(await $('#continue').isVisible(),false);assert.match(await $('#record').innerText(),/1 crowns?/);
   await click('#start');await visible('[data-do="hard"]');await click('[data-do="hard"]');await visible('#field[data-ready="yes"]');
   console.log('Victory, replay, defeat, reload, heroic access verified.',err.length);
+ }
  }
  assert.deepEqual(err,[]);
 }finally{if(err.length)console.error(err);await browser?.close();if(!BASE)server.close()}

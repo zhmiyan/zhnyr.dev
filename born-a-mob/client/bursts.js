@@ -17,7 +17,7 @@ export function bursts(scene){
     const {sparks,color}=impact(e,calm);if(!sparks||!Number.isFinite(e.x+e.z)||ps.particleNum>=320)continue;
     const before=ps.particleNum;
     ps.emissionState.waitEmiting=Math.min(sparks,320-before);
-    ps.emit(0,ps.emissionState,m.makeTranslation(e.x,.53,e.z));
+    ps.emit(0,ps.emissionState,m.makeTranslation(e.x,.53+(e.y||0),e.z));
     for(let n=before;n<ps.particleNum;n++){
      const p=ps.particles[n];p.velocity.y=Math.abs(p.velocity.y)+1.2;
      p.velocity.multiplyScalar(Math.min(1.55,.65+.35*(e.power||1)));

@@ -7,6 +7,8 @@ import {bursts} from './bursts.js';
 import {lens} from './lens.js';
 import {createInk,loadArt} from './ink.js';
 import {impact} from './feel.js';
+import {createField} from './wild/view.js';
+import {markers} from './wild/markers.js';
 
 function shadows(scene){
  const g=new T.CircleGeometry(1,18);g.rotateX(-Math.PI/2);
@@ -25,9 +27,14 @@ function make3D(canvas,cam){
  const sun=new T.DirectionalLight(0xffedd1,2.02);sun.position.set(-8,14,5);
  const rim=new T.DirectionalLight(0xaaffef,1.15);rim.position.set(2,5,-9);scene.add(ambient,sun,rim);
  const garden=createGarden(scene),cast=createActors(scene),shade=shadows(scene),q=bursts(scene);
- let composer,post,zone=-1;
+ let composer,post,zone=-1,outdoors;
  return {resize(w,h){renderer.setSize(w,h,false);composer?.setSize(w,h)},
   draw(s,dt,f,steady,rich){
+   if(s.land){
+    outdoors??=createField();
+    const frame=outdoors.update(s,dt,f.aspect,steady);renderer.setRenderTarget(null);
+    renderer.render(outdoors.scene,outdoors.cam);return frame;
+   }
    const z=Math.floor((s.wave-1)/2);
    if(zone!==z){zone=z;
     scene.fog.color.setHex([0x8bc7b2,0xce745b,0x7773b3][z]);scene.background.copy(scene.fog.color);
@@ -43,7 +50,7 @@ function make3D(canvas,cam){
   },get cast(){return cast}};
 }
 export async function makeStage(canvas,paint,field,user){
- const ink=createInk(paint,await loadArt()),follow=rig();let gfx=null,failed=false,stamp='',mode='paper',ratio=1,slow=0,samples=0,frames=0;
+ const art=await loadArt(),ink=createInk(paint,art),survey=markers(paint,art),follow=rig();let gfx=null,failed=false,stamp='',mode='paper',ratio=1,slow=0,samples=0,frames=0;
  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();failed=true;canvas.hidden=true;stamp=''});
  function resize(){
   const w=field.clientWidth,h=field.clientHeight;if(!w||!h)return;
@@ -62,13 +69,18 @@ export async function makeStage(canvas,paint,field,user){
   if(user.view!=='auto')ratio=1;
   resize();
  }
- return {prepare,reset(){frames=0;ink.reset();stamp='';prepare()},
+ return {prepare,reset(){frames=0;survey.reset();ink.reset();stamp='';prepare()},
   draw(s,dt,raw){
    if(user.view==='auto'&&mode!=='paper'&&frames>8&&raw>0){
     slow=slow*.9+.1*Math.min(.12,raw);samples++;
     if(samples>=45&&slow>.034&&ratio>.62){ratio=Math.max(.6,ratio*.75);samples=0}
    }
    resize();const steady=user.calm;
+   if(s.land){
+    let frame;
+    if(mode!=='paper')try{frame=gfx.draw(s,dt,{aspect:field.clientWidth/field.clientHeight},steady,false)}catch(e){console.warn('Valley fallback:',e.message);failed=true;resize()}
+    survey.draw(s,dt,field,frame);field.dataset.frames=String(++frames);return;
+   }
    const kick=s.events.reduce((v,e)=>Math.max(v,impact(e,steady).shake),0);
    const f=follow.step(s.player,field.clientWidth,field.clientHeight,dt,steady,kick);
    if(mode!=='paper'){
