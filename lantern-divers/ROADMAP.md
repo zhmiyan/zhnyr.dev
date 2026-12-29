@@ -1,5 +1,11 @@
 # Lantern Divers
 
+## v1.8.0 · Foxfire
+
+- Call Nori in the cove, then escort her to three shrines in 3D. Let gold timing improve a score, never block progress.
+- Check that the scout can’t advance without the guide. Let either diver take over at a shrine. Keep the last refuge after a recall, a lost leader or a request.
+- Save the illustrated print and let Nori swim in Pocket Reef. Preserve older visit links, all decor and local scores. No room protocol or journal migration.
+
 ## v1.7.0 · Pocket Reef
 
 - Open the illustrated lagoon from shore, starting with two residents. Read earlier voyage records and the first returned bell for cosmetic visitors. Show how to earn each missing friend.

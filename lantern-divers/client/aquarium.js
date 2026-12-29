@@ -116,17 +116,28 @@ function water(img, w, h, light) {
   }
   return layer;
 }
-function sprite(ctx, atlas, id, x, y, size, flip = 1, angle = 0, squish = 1) {
+function sprite(
+  ctx,
+  atlas,
+  id,
+  x,
+  y,
+  size,
+  flip = 1,
+  angle = 0,
+  squish = 1,
+  cell = 256,
+) {
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(angle);
   ctx.scale(flip, squish);
   ctx.drawImage(
     atlas,
-    (id % 4) * 256,
-    Math.floor(id / 4) * 256,
-    256,
-    256,
+    (id % 4) * cell,
+    Math.floor(id / 4) * cell,
+    cell,
+    cell,
     -size / 2,
     -size / 2,
     size,
@@ -157,7 +168,7 @@ function guestTag(ctx, x, y, size) {
 }
 function scene(
   ctx,
-  atlas,
+  [, atlas, fox],
   v,
   t,
   { target = null, blink = null, edit = null } = {},
@@ -255,14 +266,15 @@ function scene(
     }
     sprite(
       ctx,
-      atlas,
-      id,
+      id === 12 ? fox : atlas,
+      id === 12 ? (pull > 0.65 ? 1 : 0) : id,
       x,
       y,
-      size,
+      id === 12 ? size * 1.13 : size,
       flip,
       0.076 * Math.sin(phase * 2.1),
       1 + (id === 8 ? 0.12 : 0.029) * Math.cos(phase * 4.5),
+      id === 12 ? 512 : 256,
     );
     if (guest) guestTag(ctx, x, y + size * 0.48, Math.max(10, scale * 0.022));
     if (
@@ -323,7 +335,7 @@ export function aquarium(canvas, { select, place, call, failed }) {
       background = water(art[0], w, h, light);
     }
     ctx.drawImage(background, 0, 0);
-    scene(ctx, art[1], view, reduce.matches ? 0 : time, {
+    scene(ctx, art, view, reduce.matches ? 0 : time, {
       target: reduce.matches ? null : target,
       edit,
       blink: reduce.matches ? null : blink,
@@ -436,6 +448,7 @@ export function aquarium(canvas, { select, place, call, failed }) {
         loading ??= Promise.all([
           image("./lagoon.webp"),
           image("./residents.webp"),
+          image("./nori.webp"),
         ]);
         art = await loading;
       } catch {
@@ -475,7 +488,7 @@ export function aquarium(canvas, { select, place, call, failed }) {
       c.fillStyle = "#faf0da";
       c.fillRect(0, 0, card.width, card.height);
       const picture = water(art[0], w, h, view.light);
-      scene(picture.getContext("2d"), art[1], view, 0);
+      scene(picture.getContext("2d"), art, view, 0);
       c.drawImage(picture, 24, 24);
       c.fillStyle = "#113c43";
       c.font = "italic bold 56px Georgia,serif";

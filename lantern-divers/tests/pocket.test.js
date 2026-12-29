@@ -38,7 +38,7 @@ function veteran(g) {
 }
 test("fresh waters need no dive; portraits, stories and prior local voyages invite residents, never grant currency", () => {
   const { g, p, files } = kit();
-  assert.equal(residents.length, 12);
+  assert.equal(residents.length, 13);
   assert.deepEqual(p.owned, [0, 1]);
   assert.equal(files.size, 0);
   assert.equal(p.toggle(11), false);

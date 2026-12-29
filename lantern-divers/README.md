@@ -1,6 +1,17 @@
 # Lantern Divers · Tideglass Harbor
 
-**v1.7.0 · Pocket Reef** (browser release)
+**v1.8.0 · Foxfire** (browser release)
+
+## Foxfire · guide Nori home
+
+Choose **Foxfire** on shore for a solo dive. With friends, create and launch a crew first. Between requests each player chooses **Map → Foxfire → Follow Nori**. The tidefox is waiting east of the pier. Hold **G** or the compass to swim. Release to stop. You can also steer yourself.
+
+1. At Nori’s cove, press **F** or tap **Call**. Nori follows the person who called her.
+2. Swim to Cinder, Rainbell and First Moon. When Nori and her guide reach the ring, anyone inside can press **F** or tap **Light**. Every pulse in reach lights the shrine. Aim for the gold window for a star. You can wait for the next window without losing the light.
+3. For a relay, let a different diver light the shrine. Nori goes with that diver next. If the leader recalls or leaves, call Nori at the last light. A request takes priority. You can still get her back after handing it in.
+4. Open **Keepsake** or **Map → Foxfire** to save a print of the trip. Once ashore, choose **Pocket Reef → Friends → Nori → Add to reef**. She can visit a friend too. The print and resident are local to your browser. A visit doesn't unlock Nori.
+
+The room supplies positions and accepted beacon times. Clients use those observations to track the escort, not new room commands or changes to pearls. The latest completed print and best gold result persist; an unfinished escort belongs to its boat. `npm run test:fox` checks solo recovery and the real print and `npm run test:fox-crew` checks two independent divers trading the lead.
 
 ## Pocket Reef · a little cove on shore
 

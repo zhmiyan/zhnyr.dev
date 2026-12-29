@@ -6,6 +6,8 @@ import { diver, piece } from "./models.js";
 import { kites } from "./kites.js";
 import { skiff } from "./skiff.js";
 import { viewGarden } from "./shared/bloom.js";
+import { foxFrame } from "./shared/foxfire.js";
+import { foxShrines } from "./shrine.js";
 import { skyloom } from "./skyloom.js";
 import { gardens as coralGardens } from "./gardens.js";
 import { harbor } from "./harbor.js";
@@ -66,6 +68,7 @@ export function ocean(stage, { input, move, failure, guide, finder, skiffUI }) {
     animals = flashfin(scene, subjects),
     gardens = nightReef(scene, subjects),
     corals = coralGardens(scene, d, guide.bloom),
+    shrines = foxShrines(scene, guide.fox),
     stars = skyloom(scene, guide.twins),
     home = harbor(scene, d),
     rays = kites(scene, d, guide.nets),
@@ -336,17 +339,29 @@ export function ocean(stage, { input, move, failure, guide, finder, skiffUI }) {
             : 0;
         const besideGarden =
           !s.quest &&
-          (guide.twins.pinned ||
+          (guide.fox.pinned ||
+            guide.twins.pinned ||
             guide.bloom.pin ||
             (guide.bloom.latest && dist(pred, guide.bloom.latest.at) < 4));
-        const shoulder = besideGarden
-          ? Math.min(camera.aspect * 1.79, 1.67)
-          : guide.ferry.current || (!s.quest && guide.nets.pin)
-            ? Math.min(camera.aspect * 1.55, 1.32)
-            : subject
-              ? Math.min(camera.aspect * 0.93, 1) *
-                (1.06 - Math.min(1, dist(pred, subject.at) / 8) * 0.6)
-              : 0.34;
+        const escort =
+          guide.fox.pinned && !s.quest
+            ? foxFrame(
+                camera.aspect,
+                guide.fox.leader != null,
+                guide.fox.done,
+                dist(pred, guide.fox.current.at),
+              )
+            : null;
+        const shoulder = escort
+          ? escort.shoulder
+          : besideGarden
+            ? Math.min(camera.aspect * 1.79, 1.67)
+            : guide.ferry.current || (!s.quest && guide.nets.pin)
+              ? Math.min(camera.aspect * 1.55, 1.32)
+              : subject
+                ? Math.min(camera.aspect * 0.93, 1) *
+                  (1.06 - Math.min(1, dist(pred, subject.at) / 8) * 0.6)
+                : 0.34;
         target
           .copy(local)
           .addScaledVector(dir, 2.3)
@@ -356,7 +371,9 @@ export function ocean(stage, { input, move, failure, guide, finder, skiffUI }) {
           .copy(local)
           .addScaledVector(
             dir,
-            -3.95 - 0.42 * marvel - (besideGarden ? 0.56 : 0),
+            escort
+              ? -escort.back
+              : -3.95 - 0.42 * marvel - (besideGarden ? 0.56 : 0),
           )
           .addScaledVector(
             right,
@@ -509,13 +526,23 @@ export function ocean(stage, { input, move, failure, guide, finder, skiffUI }) {
       night || concert,
       reduced,
     );
-    stars(
+    shrines(
       s,
       local,
       right,
       camera,
       reduced ? 0 : time,
       night || concert,
+      reduced,
+      dt,
+    );
+    stars(
+      s,
+      local,
+      right,
+      camera,
+      reduced ? 0 : time,
+      night || concert || (guide.fox.pinned && !s.quest),
       reduced,
       dt,
     );

@@ -1,3 +1,4 @@
+import { foxSheet, foxMap } from "./fox-ui.js";
 import { twinSheet, twinMap } from "./twin-ui.js";
 import { tasks } from "./shared/pilot.js";
 import { mapTools, reefMap } from "./bloom-ui.js";
@@ -11,7 +12,16 @@ const ink = "#0a3142",
   mint = "#9affdd";
 // One world-space projection for obstacles, the course line, divers and selectable pins.
 const point = ([x, , z]) => [160 + x * 9, 34 + (z - d.bounds[0][2]) * 8.4];
-function draw(s, guide, showNets, showGarden, bearing, courseLabel, showTwin) {
+function draw(
+  s,
+  guide,
+  showNets,
+  showGarden,
+  bearing,
+  courseLabel,
+  showTwin,
+  showFox,
+) {
   const c = $("bathymetry").getContext("2d");
   c.setTransform(2, 0, 0, 2, 0, 0);
   c.fillStyle = ink;
@@ -99,7 +109,8 @@ function draw(s, guide, showNets, showGarden, bearing, courseLabel, showTwin) {
   c.fillStyle = gold;
   c.fillRect(-5, -5, 10, 10);
   c.restore();
-  if (showTwin) twinMap(guide.twins, c, point, circle, label);
+  if (showFox) foxMap(guide.fox, c, point, circle, label);
+  else if (showTwin) twinMap(guide.twins, c, point, circle, label);
   else if (courseLabel) {
     if (
       s.quest &&
@@ -187,6 +198,7 @@ export function chart(guide, route, rescue, garden, meet, current, align) {
       (!s.next && !s.quest) ||
       !(
         guide.buddy != null ||
+        guide.fox.pinned ||
         guide.twins.pinned ||
         guide.lead ||
         guide.nets.pin ||
@@ -216,11 +228,13 @@ export function chart(guide, route, rescue, garden, meet, current, align) {
     );
     put(
       "course-team",
-      tar.twin
-        ? "One light each earns a duet. A solo diver can light both. Open Twin Lights for the flight record."
-        : s.mode === "crew"
-          ? "Select a numbered diver or Meet to regroup. Only the carrier hands in. Everyone eligible earns pearls once."
-          : "Mint rings refill your air. Tap your air gauge to take a detour.",
+      tar.fox
+        ? "Light the next shrine together. Switch leaders with a pulse when Nori arrives."
+        : tar.twin
+          ? "One light each earns a duet. A solo diver can light both. Open Twin Lights for the flight record."
+          : s.mode === "crew"
+            ? "Select a numbered diver or Meet to regroup. Only the carrier hands in. Everyone eligible earns pearls once."
+            : "Mint rings refill your air. Tap your air gauge to take a detour.",
     );
     $("chapter-steps").hidden = !leg?.step;
     if (leg?.step)
@@ -238,11 +252,13 @@ export function chart(guide, route, rescue, garden, meet, current, align) {
   const tools = mapTools(guide, garden, meet);
   const layer = rescueLayer(guide.nets, rescue);
   const updateTwins = twinSheet(guide.twins);
+  const updateFox = foxSheet(guide.fox);
   const layers = {
     course: ["course-sheet", "▲ You · ○ Air · ◆ Next marker"],
     song: ["call-sheet", "▲ You · ○ Air · ◆ Bearing"],
     net: ["net-sheet", "▲ You · A–C Rescue sites · ◆ Bearing"],
     bloom: ["garden-sheet", "✦ Sun Cup · 1–3 Gardens · ◆ Bearing"],
+    fox: ["fox-sheet", "N Nori · 1–3 Shrines · ○ Air"],
     twin: ["twin-sheet", "S Sun · M Moon · ◇ Arch · ○ Air"],
   };
   let selected = "course",
@@ -295,7 +311,7 @@ export function chart(guide, route, rescue, garden, meet, current, align) {
       meet(friend.slot);
       return;
     }
-    if (selected === "course" || selected === "twin") return;
+    if (["course", "twin", "fox"].includes(selected)) return;
     if (selected === "bloom") {
       const hit = tools.choices.find(({ bed }) => {
         const [u, v] = point(bed.at);
@@ -351,6 +367,7 @@ export function chart(guide, route, rescue, garden, meet, current, align) {
     const showNets = selected === "net",
       showGarden = selected === "bloom",
       showCourse = selected === "course",
+      showFox = selected === "fox",
       showTwin = selected === "twin";
     const tookRequest = s.quest && latest && latest.quest !== s.quest;
     latest = s;
@@ -386,6 +403,7 @@ export function chart(guide, route, rescue, garden, meet, current, align) {
     $("clear-route").hidden = !song.pin;
     tools.party(s);
     if (showGarden) tools.update(s, blocked);
+    if (showFox) updateFox(s, blocked);
     if (showTwin) updateTwins(s, blocked);
     refreshCoats();
     if (showNets) layer.update(blocked);
@@ -402,6 +420,7 @@ export function chart(guide, route, rescue, garden, meet, current, align) {
     const paint = JSON.stringify([
       showNets,
       showGarden,
+      showFox ? [guide.fox.step, guide.fox.leader] : null,
       showTwin ? [guide.twins.step, guide.twins.lit] : null,
       caption,
       bearing,
@@ -425,7 +444,7 @@ export function chart(guide, route, rescue, garden, meet, current, align) {
       [...guide.bloom.opened],
     ]);
     if (paint !== lastPaint) {
-      draw(s, guide, showNets, showGarden, bearing, caption, showTwin);
+      draw(s, guide, showNets, showGarden, bearing, caption, showTwin, showFox);
       lastPaint = paint;
     }
   }
@@ -442,6 +461,7 @@ export function chart(guide, route, rescue, garden, meet, current, align) {
         guide.target(s).air
       )
         return switchSheet("course");
+      if (guide.fox.pinned) return switchSheet("fox");
       if (guide.twins.pinned) return switchSheet("twin");
       if (guide.bloom.pin) return switchSheet("bloom");
       if (guide.nets.pin) return switchSheet("net");

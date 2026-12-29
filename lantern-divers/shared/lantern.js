@@ -4,6 +4,7 @@ import { dist, lineOpen, airSource, atDock } from "./world.js";
 import { darkroom, subjects, rare } from "./afterglow.js";
 import { whalesong } from "./whalesong.js";
 import { starfall, canSail } from "./starfall.js";
+import { foxfire } from "./foxfire.js";
 import { twinLights } from "./twins.js";
 import { garden } from "./bloom.js";
 import { nursery } from "./nets.js";
@@ -54,6 +55,7 @@ export function lantern(d, store, clock = () => performance.now()) {
   const nets = nursery(d, store);
   const bloom = garden(d, store);
   const twins = twinLights(d, store);
+  const fox = foxfire(d, store);
   const sky = starfall(store);
   const ferry = crossing(d, store);
   let photo = null,
@@ -63,6 +65,7 @@ export function lantern(d, store, clock = () => performance.now()) {
     airPin = false;
     buddy = null;
     twins.follow(false);
+    fox.follow(false);
   };
   function partner(s) {
     return buddy === null ? null : s.crew.find((p) => p.slot === buddy);
@@ -85,6 +88,7 @@ export function lantern(d, store, clock = () => performance.now()) {
     sky.refresh();
     bloom.refresh();
     twins.refresh();
+    fox.refresh();
     nets.refresh();
     film.refresh();
     atlas.refresh();
@@ -101,6 +105,7 @@ export function lantern(d, store, clock = () => performance.now()) {
       sky.close();
       bloom.reset();
       twins.reset();
+      fox.reset();
       nets.resetDive();
       room = s?.id;
       photo = null;
@@ -139,6 +144,8 @@ export function lantern(d, store, clock = () => performance.now()) {
         !nets.pin &&
         !bloom.pin &&
         !twins.pinned &&
+        !fox.pinned &&
+        !(s.mode === "crew" && fox.action(s)) &&
         !(s.mode === "crew" && bloom.action(s)) &&
         !run &&
         !song.pin &&
@@ -152,7 +159,10 @@ export function lantern(d, store, clock = () => performance.now()) {
       }
     }
     if (!run) bloom.observe(s, result);
-    if (!run || s.mode === "crew") twins.observe(s, result);
+    if (!run || s.mode === "crew") {
+      twins.observe(s, result);
+      fox.observe(s, result);
+    }
     if (
       (result.seed || result.handoff != null) &&
       bloom.courier === s.you &&
@@ -162,6 +172,7 @@ export function lantern(d, store, clock = () => performance.now()) {
       !photo &&
       !bloom.pin &&
       !twins.pinned &&
+      !fox.pinned &&
       !ferry.active &&
       !sky.openNow
     )
@@ -264,6 +275,7 @@ export function lantern(d, store, clock = () => performance.now()) {
           : { at: d.dock, label: "Ferry bell" },
       );
     }
+    if (fox.pinned && !s.quest) return fox.target(s, p);
     if (twins.pinned && !s.quest) return twins.target(s, p);
     if (bloom.pin && !s.quest) return bloom.target(s, p);
     if (nets.pin && !s.quest)
@@ -315,6 +327,25 @@ export function lantern(d, store, clock = () => performance.now()) {
       song.plot(null);
       nets.plot(null);
       bloom.plot(null);
+      return true;
+    },
+    fox,
+    escort(s) {
+      if (
+        s?.phase !== "dive" ||
+        s.quest ||
+        run ||
+        ferry.active ||
+        sky.openNow ||
+        fox.done
+      )
+        return false;
+      resetBearings();
+      lead = photo = null;
+      song.plot(null);
+      nets.plot(null);
+      bloom.plot(null);
+      fox.follow(true);
       return true;
     },
     twins,

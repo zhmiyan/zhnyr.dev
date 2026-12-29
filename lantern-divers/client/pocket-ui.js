@@ -17,9 +17,13 @@ const $ = (id) => document.getElementById(id),
   },
   press = (button, on) => button.setAttribute("aria-pressed", String(on)),
   focus = (id) => $(id).focus({ preventScroll: true });
-function icon(node, i) {
+function icon(node, i, decor = false) {
+  const fox = !decor && i === 12;
+  node.classList.toggle("nori-icon", fox);
   node.classList.add("reef-icon");
-  node.style.backgroundPosition = `${((i % 4) * 100) / 3}% ${(Math.floor(i / 4) * 100) / 3}%`;
+  node.style.backgroundPosition = fox
+    ? "0% 0%"
+    : `${((i % 4) * 100) / 3}% ${(Math.floor(i / 4) * 100) / 3}%`;
 }
 function button(parent, key, id, name, action, pic) {
   const b = document.createElement("button");
@@ -29,7 +33,7 @@ function button(parent, key, id, name, action, pic) {
   if (pic !== undefined) {
     const img = document.createElement("span");
     img.setAttribute("aria-hidden", "true");
-    icon(img, pic);
+    icon(img, pic, key === "prop");
     b.append(img);
   }
   b.append(document.createTextNode(name));

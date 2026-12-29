@@ -2,10 +2,11 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 const read = (p) => readFileSync(p, "utf8");
-test("Pocket Reef has one visible browser release across the client, ledger and package", () => {
+test("Foxfire has one visible browser release across the client, ledger and package", () => {
   const v = JSON.parse(read("package.json")).version,
     lock = JSON.parse(read("package-lock.json"));
-  assert.equal(v, "1.7.0");
+  assert.equal(v, "1.8.0");
+  assert.ok(read("ROADMAP.md").includes("## v1.7.0"));
   assert.ok(read("ROADMAP.md").includes("## v1.6.0"));
   assert.ok(read("ROADMAP.md").includes("## v1.5.0"));
   assert.ok(read("ROADMAP.md").includes("## v1.4.1"));
@@ -20,6 +21,13 @@ test("Pocket Reef has one visible browser release across the client, ledger and 
   const html = read("client/index.html");
   assert.ok(html.includes(`id="revision">v${v}`));
   for (const id of [
+    "foxfire",
+    "fox-track",
+    "fox-tab",
+    "fox-sheet",
+    "fox-follow",
+    "fox-print",
+    "fox-save",
     "pocket",
     "reef-open",
     "reef-tank",

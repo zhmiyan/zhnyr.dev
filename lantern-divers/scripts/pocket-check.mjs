@@ -116,7 +116,7 @@ try {
   await a.keyboard.press("Enter");
   await check(a);
   await shoot(a, "fresh");
-  assert.equal(await a.locator("[data-pet]").count(), 12);
+  assert.equal(await a.locator("[data-pet]").count(), 13);
   assert.equal(await a.locator("[data-pet][data-earned=yes]").count(), 2);
   await a.click('[data-pet="8"]');
   assert.match(await a.innerText("#reef-hint"), /Twin Lights/);

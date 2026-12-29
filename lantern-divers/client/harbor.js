@@ -376,6 +376,7 @@ export function harbor(scene, d) {
       !tar.air &&
       tar.meet == null &&
       !guide.bloom.pin &&
+      !guide.fox.pinned &&
       !guide.twins.pinned &&
       !s.quest &&
       !boat.active &&
@@ -395,18 +396,20 @@ export function harbor(scene, d) {
         ? "#70fff4"
         : tar.meet != null
           ? "#91dfff"
-          : tar.twin
-            ? tar.twin.endsWith("Moon")
-              ? "#88edff"
-              : tar.twin.endsWith("Sun")
-                ? "#ffd485"
-                : guide.twins.current?.tint || "#fff0b6"
-            : boat.current?.color ||
-              (!s.quest && guide.bloom.pin?.color) ||
-              (!s.quest && guide.nets.pin?.color) ||
-              (!s.quest && guide.song.pin?.color) ||
-              guide.sky.tint ||
-              "#ffde80",
+          : tar.fox
+            ? guide.fox.current.color
+            : tar.twin
+              ? tar.twin.endsWith("Moon")
+                ? "#88edff"
+                : tar.twin.endsWith("Sun")
+                  ? "#ffd485"
+                  : guide.twins.current?.tint || "#fff0b6"
+              : boat.current?.color ||
+                (!s.quest && guide.bloom.pin?.color) ||
+                (!s.quest && guide.nets.pin?.color) ||
+                (!s.quest && guide.song.pin?.color) ||
+                guide.sky.tint ||
+                "#ffde80",
     );
     const span = Math.min(10, gap - 0.88),
       count = Math.min(16, Math.ceil(span / 0.56));

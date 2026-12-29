@@ -72,6 +72,12 @@ export const residents = [
     hint: "Finish all three supper orders. Peeking is fine!",
     when: (_, s) => s.wins > 0,
   },
+  {
+    name: "Nori",
+    hint: "Guide the tidefox through all three Foxfire shrines.",
+    trip: "foxfire",
+    when: (g) => g.fox.total > 0,
+  },
 ];
 export const decorNames = ["Fan coral", "Pearl", "Wreck", "Lantern"],
   lights = ["Daylight", "Moonrise", "Aurora"];
@@ -109,7 +115,7 @@ export function stamp(v) {
     !(v.guest === null || pet(v.guest))
   )
     return null;
-  const rune = (i) => i.toString(12);
+  const rune = (i) => i.toString(13);
   return [
     "#reef=1",
     v.light,
@@ -122,11 +128,11 @@ export function visit(code) {
   if (
     typeof code !== "string" ||
     code.length > 64 ||
-    !/^#reef=1\.[0-2]\.[0-9ab]{1,6}\.[0-9ab-](?:\.(?:-|\d{4})){4}$/.test(code)
+    !/^#reef=1\.[0-2]\.[0-9abc]{1,6}\.[0-9abc-](?:\.(?:-|\d{4})){4}$/.test(code)
   )
     return null;
   const [, light, fish, guest, ...props] = code.split("."),
-    id = (x) => parseInt(x, 12);
+    id = (x) => parseInt(x, 13);
   const v = {
     fish: Array.from(fish, id),
     light: Number(light),

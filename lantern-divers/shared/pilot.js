@@ -105,6 +105,36 @@ export function lesson(s, guide, tar, { touch = false, follow = true } = {}) {
       true,
     );
   if (guide.run || guide.ferry.active) return null;
+  if (tar.fox) {
+    const f = guide.fox,
+      act = f.action(s),
+      detail = f.describe(s);
+    if (f.done)
+      return pack(
+        "fox-done",
+        0,
+        "Nori is home",
+        touch ? "Tap Keepsake" : "E · Keepsake",
+        detail,
+      );
+    const title =
+      f.leader == null ? "Find Nori" : `${f.step + 1}/3 · ${f.current.name}`;
+    const hint =
+      act === "Wait"
+        ? `Wait for D${f.leader + 1}`
+        : act
+          ? `${touch ? "Tap" : "F ·"} ${act}${act === "Call" ? " Nori" : " shrine"}`
+          : move;
+    return pack(
+      `fox-${tar.fox}`,
+      0,
+      title,
+      hint,
+      detail,
+      act ? detail : `Reach ${f.current.name}, then pulse.`,
+      !act,
+    );
+  }
   if (tar.twin) {
     const t = guide.twins,
       near = t.near(s),
@@ -306,6 +336,16 @@ export function tripLog(db) {
           ? `${q.item} is back at its marker`
           : `${s.carrier === s.you ? "You" : `Diver ${s.carrier + 1}`} recovered the ${q.item.toLowerCase()}`,
       );
+    if (event.fox) {
+      const a = event.fox;
+      add(
+        a.kind === "safe"
+          ? `Nori waits at ${a.at.name}`
+          : a.kind === "call"
+            ? `D${a.by + 1} called Nori`
+            : `${a.at.name} · D${a.by + 1} ${a.relay ? "took the lead" : "lit the shrine"}${a.gold ? " · Gold" : ""}`,
+      );
+    }
     if (event.twin) {
       const { kind, by, bridge, side } = event.twin,
         actor = by === s.you ? "You" : `Diver ${by + 1}`;

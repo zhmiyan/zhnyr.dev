@@ -132,6 +132,32 @@ export function songUI({
     face();
     announce(hud.leg?.detail || "Story route restored.");
   };
+  function fox() {
+    const s = state();
+    if (!guide.escort(s)) return;
+    dismiss();
+    hud.update(s);
+    face();
+    announce(
+      guide.fox.leader == null
+        ? "Hold G or the compass. Pulse beside Nori to call her."
+        : guide.fox.describe(s),
+    );
+  }
+  $("fox-follow").onclick = fox;
+  $("fox-stop").onclick = () => {
+    const s = state();
+    if (!s || !guide.fox.pinned) return;
+    guide.fox.follow(false);
+    dismiss();
+    hud.update(s);
+    face();
+    announce(
+      guide.fox.done
+        ? "Nori is in Pocket Reef on shore."
+        : "Left the route. Reopen Foxfire on this dive to resume.",
+    );
+  };
   function twins() {
     const s = state();
     if (!guide.link(s)) return;
@@ -323,6 +349,7 @@ export function songUI({
   }
   return {
     openChart,
+    fox,
     twins,
     refresh,
     sing,

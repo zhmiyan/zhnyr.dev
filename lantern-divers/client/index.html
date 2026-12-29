@@ -24,6 +24,7 @@
     <link rel="stylesheet" href="./pilot.css" />
     <link rel="stylesheet" href="./twins.css" />
     <link rel="stylesheet" href="./pocket.css" />
+    <link rel="stylesheet" href="./foxfire.css" />
     <script type="module" src="./main.js"></script>
   </head>
   <body>
@@ -66,6 +67,11 @@
             <p id="loading" role="status" hidden>Lighting the harbor…</p>
             <span id="relic-tag" aria-hidden="true" hidden></span>
             <div id="play-ui" hidden>
+              <div id="fox-track" hidden>
+                <span id="fox-who"></span>
+                <span id="fox-meter" aria-hidden="true"><i></i><b></b></span>
+                <span id="fox-cue"></span>
+              </div>
               <div id="twin-track" hidden aria-label="Lantern pair progress">
                 <span id="sun-status"></span><span id="arch-status"></span
                 ><span id="moon-status"></span>
@@ -210,7 +216,7 @@
           <div class="notes">
             <section id="lobby">
               <p class="over">
-                TIDEGLASS HARBOR <span id="revision">v1.7.0</span>
+                TIDEGLASS HARBOR <span id="revision">v1.8.0</span>
               </p>
               <h1>Lantern<br /><em>Divers</em></h1>
               <p class="lede" id="story-line">
@@ -261,6 +267,11 @@
               <p class="routes-label">
                 Solo side trips <span>crew: launch, then use Map</span>
               </p>
+              <button id="foxfire" type="button">
+                <span class="reef-icon nori-icon" aria-hidden="true"></span>
+                <span>Foxfire<small id="fox-tease">Guide a lost tidefox home</small></span>
+                <b id="fox-mark">NEW</b>
+              </button>
               <button id="twin-launch" type="button">
                 <span class="twin-emblem" aria-hidden="true">☀ · ☾</span>
                 <span
@@ -555,6 +566,12 @@
             Everyone eligible gets the reward once. A stronger lantern helps the
             whole boat.
           </p>
+          <h3>Guide a tidefox home</h3>
+          <p>Between requests, choose <b>Map → Foxfire → Follow Nori</b> together.
+          Hold G or the compass. Pulse near Nori to lead her to the first shrine.
+          Meet there. Either diver can pulse to light it and take the lead.
+          Aim for gold for an extra star, or take your time. If you lose her,
+          call again at the last light.</p>
           <h3>Make a bridge of light</h3>
           <p>
             After launching, both open <b>Map → Twin Lights</b> between
@@ -851,6 +868,7 @@
             >
               Twin Lights
             </button>
+            <button id="fox-tab" aria-pressed="false" aria-controls="fox-sheet">Foxfire</button>
           </div>
           <p id="map-last" role="status" hidden></p>
           <div id="course-sheet" hidden>
@@ -862,6 +880,23 @@
             <p id="course-hint"></p>
             <ol id="chapter-steps" aria-label="Request progress"></ol>
             <p id="course-team"></p>
+          </div>
+          <div id="fox-sheet" hidden>
+            <p class="over" id="fox-count"></p>
+            <h3 id="fox-name">Foxfire</h3>
+            <p id="fox-tip"></p>
+            <button id="fox-follow">Follow Nori</button>
+            <button id="fox-stop" hidden>Leave route</button>
+            <div id="fox-memory" hidden>
+              <canvas id="fox-print" width="1600" height="1000" role="img" aria-label="Nori’s journey home"></canvas>
+              <p id="fox-record"></p>
+              <button id="fox-save" disabled>Save print · PNG</button>
+              <p id="fox-export" role="status"></p>
+            </div>
+            <ol id="fox-route" aria-label="Foxfire route"></ol>
+            <p class="chart-foot">Hold G or the compass to swim. Use F or the named pulse button.
+            The gold window gives a star. Any timing works. Switch leaders at a shrine to earn a relay.</p>
+            <p class="chart-foot">If the leader leaves or recalls, Nori waits at the last lit shrine. Call her there. Start another dive to play again.</p>
           </div>
           <div id="twin-sheet" hidden>
             <p class="over" id="twin-count"></p>

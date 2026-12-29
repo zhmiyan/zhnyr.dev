@@ -123,6 +123,8 @@ export function makeHud(guide) {
         lightable = ferry && boat.inRange(me.pos),
         charged = ferry && boat.until > s.now,
         remaining = charged ? Math.ceil((boat.until - s.now) / 1000) : 0;
+      const fox =
+        guide.fox.pinned && !s.quest && !guide.run && !ferry ? guide.fox : null;
       const twin =
         guide.twins.pinned && !s.quest && !guide.run && !ferry
           ? guide.twins
@@ -144,6 +146,7 @@ export function makeHud(guide) {
           !net &&
           !plot &&
           !twin &&
+          !fox &&
           song.canPlay(s);
       const near = within(d, me.pos),
         run = guide.run,
@@ -156,8 +159,11 @@ export function makeHud(guide) {
       if (!cameraOut)
         leg = lesson(s, guide, tar, { touch: coarse.matches, follow });
       const readyLight = !!(twin && !cameraOut && twin.near(s) != null);
+      const foxAction = fox && !cameraOut && tar.fox ? fox.action(s) : null;
+      const foxReady = foxAction === "Call" || foxAction === "Light";
       const bloomAction =
         !twin &&
+        !fox &&
         !cameraOut &&
         !ferry &&
         !run &&
@@ -165,38 +171,44 @@ export function makeHud(guide) {
         nearby;
       text(
         "pulse-label",
-        twin && !cameraOut
-          ? readyLight
-            ? "Light"
+        fox && !cameraOut
+          ? foxReady
+            ? foxAction
             : "Pulse"
-          : bloomAction
-            ? bloomAction
-            : ferry
-              ? lightable && !charged
-                ? "Light"
-                : "Pulse"
-              : cameraOut
-                ? "Pulse"
-                : recording
-                  ? "Record"
-                  : near && !guide.found.has(near.id)
-                    ? "Chart"
-                    : "Pulse",
+          : twin && !cameraOut
+            ? readyLight
+              ? "Light"
+              : "Pulse"
+            : bloomAction
+              ? bloomAction
+              : ferry
+                ? lightable && !charged
+                  ? "Light"
+                  : "Pulse"
+                : cameraOut
+                  ? "Pulse"
+                  : recording
+                    ? "Record"
+                    : near && !guide.found.has(near.id)
+                      ? "Chart"
+                      : "Pulse",
       );
       $("pulse").dataset.near = String(
-        twin && !cameraOut
-          ? readyLight
-          : bloomAction
-            ? true
-            : ferry
-              ? lightable && !charged
-              : cameraOut
-                ? !!(
-                    guide.photo &&
-                    dist(me.pos, guide.photo.at) <= 6 &&
-                    lineOpen(d, me.pos, guide.photo.at)
-                  )
-                : !!recording || (!!near && !guide.found.has(near.id)),
+        fox && !cameraOut
+          ? foxReady
+          : twin && !cameraOut
+            ? readyLight
+            : bloomAction
+              ? true
+              : ferry
+                ? lightable && !charged
+                : cameraOut
+                  ? !!(
+                      guide.photo &&
+                      dist(me.pos, guide.photo.at) <= 6 &&
+                      lineOpen(d, me.pos, guide.photo.at)
+                    )
+                  : !!recording || (!!near && !guide.found.has(near.id)),
       );
       $("face").dataset.danger = String(!!tar.urgent);
       $("air-route").setAttribute("aria-pressed", String(!!tar.air));
@@ -351,7 +363,7 @@ export function makeHud(guide) {
         dy = tar.at[1] - me.pos[1];
       const stationed = dock && tar.at === d.dock && !tar.air;
       $("face").dataset.here = String(
-        stationed || lightable || readyLight || !!bloomAction,
+        stationed || lightable || readyLight || foxReady || !!bloomAction,
       );
       text(
         "waypoint",
@@ -510,6 +522,7 @@ export function makeHud(guide) {
         !net &&
         !plot &&
         !twin &&
+        !fox &&
         !guide.photo &&
         !q &&
         !ferry;
@@ -543,21 +556,30 @@ export function makeHud(guide) {
         text("issuer", "TWIN LIGHTS / THE SKYLOOM");
         text("quest-title", twin.current?.name || "Moonrise");
       }
-      $("interact").dataset.action = twin
-        ? "flight"
-        : net
-          ? "net"
-          : ferry
-            ? "arrive"
-            : launch
-              ? "crossing"
-              : canSing
-                ? "sing"
-                : start
-                  ? "trial"
-                  : workshop
-                    ? "workshop"
-                    : "interact";
+      if (fox) {
+        actionable = fox.done && !!tar.fox && !cameraOut;
+        call = "Keepsake";
+        description = fox.describe(s);
+        text("issuer", "FOXFIRE / NORI’S JOURNEY");
+        text("quest-title", fox.done ? "Lantern Bay" : fox.current.name);
+      }
+      $("interact").dataset.action = fox
+        ? "foxfire"
+        : twin
+          ? "flight"
+          : net
+            ? "net"
+            : ferry
+              ? "arrive"
+              : launch
+                ? "crossing"
+                : canSing
+                  ? "sing"
+                  : start
+                    ? "trial"
+                    : workshop
+                      ? "workshop"
+                      : "interact";
       show("interact", actionable);
       text("objective", description);
       text("interact", call);
