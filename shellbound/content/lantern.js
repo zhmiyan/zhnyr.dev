@@ -40,6 +40,14 @@ export const spots = {
   ridge: 'Ridge',
 };
 export const dyes = {
+  patchwork: {
+    name: 'Patchwork quilt',
+    unlock: 'Save all eight cottage memories',
+    shell: 0x188475,
+    stripe: 0xffaf46,
+    skin: 0xf995a5,
+    cost: {},
+  },
   horizon: {
     name: 'First horizon',
     unlock: 'Awaken the whale at Bellspire',

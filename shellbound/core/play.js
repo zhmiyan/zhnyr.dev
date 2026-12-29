@@ -19,6 +19,7 @@ import { drifting, stargazing, boatView } from './drift.js';
 import { service, trayView, decor } from './cafe.js';
 import { airView, sailing } from './sky.js';
 import { roost, costume } from './roost.js';
+import { homemaking, interior } from './nook.js';
 const personal = {
   ...roost,
   ...stargazing,
@@ -34,6 +35,7 @@ const personal = {
   ...shoals,
 };
 const shared = {
+  ...homemaking,
   ...sailing,
   ...service,
   ...drifting,
@@ -51,6 +53,7 @@ const shared = {
 export function room(homes) {
   return {
     homes,
+    poses: ['sit', 'sit'],
     pilots: [null, null],
     beacons: [],
     boats: [null, null],
@@ -76,6 +79,7 @@ export function view(state, seat) {
   return {
     home: state.homes[seat],
     seat,
+    inside: interior(state, seat),
     airship: airView(state, seat),
     race: raceView(state, seat),
     boat: boatView(state, seat),

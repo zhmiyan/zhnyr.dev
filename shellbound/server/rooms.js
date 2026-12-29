@@ -91,6 +91,7 @@ export function directory(store, draw) {
           (cmd.type === 'takeTicket' && cmd.team) ||
           (cmd.type === 'driftOut' && cmd.pair) ||
           (cmd.type === 'lineUp' && cmd.mode === 'duel') ||
+          cmd.type === 'mantel' ||
           (cmd.type === 'wish' && r.state.visiting[seat]);
         publish(r, shared ? null : seat, next.notice);
       },
@@ -103,6 +104,7 @@ export function directory(store, draw) {
           rooms.delete(r.id);
           return;
         }
+        r.state.poses = [r.state.poses[1 - seat], 'sit'];
         departSky(r.state, seat);
         departCafe(r.state, seat);
         departDrift(r.state, seat);

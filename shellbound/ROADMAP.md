@@ -83,6 +83,11 @@ Read this and [README](README.md) first. Keep this as the **one** progress file.
 
 **Later:** Check two simultaneous WebGL devices and physical touch. Full campaign through the ending ran locally in illustrated mode. The latest lit island is a checkpoint; unfinished puzzles and precise flight positions are session-only.
 
+## Cottage Lights · v2.1.0
+- [x] S44 · Journal v12 retains a v11 pilot’s earned dragon and wings. Tested furniture placement, stale edits, eight stories, owner-only decisions, gift spending, dual save retry and bridge replacement.
+- [ ] S45 · Play the 3D cutaway and illustrated room, take a souvenir photo, redecorate, host a visitor, verify old journeys and reload.
+- [ ] S46 · Clean export, snapshot journals, quiet launch, verify public assets, play, shelf and GitHub.
+
 ## Decisions
 - Shared simulation, separate solo and online journals. Online clients send intent, never inventory. No account required. Never discard an unreadable save to start fresh.
 - Keep identifiers stable. Add examples and checks before abstracting a new system. No new TODO files; operational instructions belong in the README.

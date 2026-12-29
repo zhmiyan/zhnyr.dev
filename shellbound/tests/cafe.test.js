@@ -71,7 +71,8 @@ test('new café leaf preserves a v9 par course and a ready pantry, never silentl
   const h = restore(previous);
   assert.deepEqual(h, {
     ...previous,
-    version: 11,
+    version: 12,
+    nook: fresh(0).nook,
     air: { rings: [], letters: [], lit: {}, dragon: null, wing: 'dawn', gifts: {}, dock: 'spire' },
     cafe: blank,
   });
