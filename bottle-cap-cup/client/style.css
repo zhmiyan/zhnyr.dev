@@ -933,3 +933,379 @@ button {
     gap: 4px;
   }
 }
+
+/* Soda Sea · ticket counter and crew instruments. */
+.sea {
+  background-color: #083541;
+  --gold: #ffda8d;
+  --tomato: #ac3621;
+}
+.sea .stripe {
+  background: repeating-linear-gradient(
+    120deg,
+    #08706c 0 12px,
+    #fff2d2 12px 24px,
+    #cf4833 24px 36px,
+    #ffe0a0 36px 48px
+  );
+}
+.sea #board {
+  box-shadow:
+    0 5px 0 #061a26,
+    0 0 0 2px #f0b35e;
+}
+#hunt {
+  grid-column: 1/-1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 16px;
+  font:
+    italic bold 1.55rem Georgia,
+    serif;
+}
+#hunt small {
+  margin-left: auto;
+  font: bold 0.77rem var(--mono);
+  color: var(--cream);
+  letter-spacing: 0.02em;
+}
+#star-run {
+  font-size: 1.16rem;
+  background: #123e4a;
+  color: var(--cream);
+  padding-block: 7px;
+}
+#lobby .menu {
+  gap: 6px;
+}
+#lobby .twins {
+  margin-bottom: 10px;
+}
+#monsters {
+  border-bottom: 1px dashed var(--line);
+  margin-block: 8px 12px;
+}
+#monsters button {
+  display: grid;
+  width: 100%;
+  grid-template-columns: 54px 1fr auto;
+  gap: 10px;
+  align-items: center;
+  padding: 6px 9px;
+  color: var(--ink);
+  border: 0;
+  border-top: 1px dashed var(--line);
+  text-align: left;
+  background: none;
+}
+#monsters button[aria-pressed="true"] {
+  background: var(--forest);
+  color: var(--cream);
+  border-color: var(--forest);
+}
+#monsters button span {
+  font:
+    bold 1.18rem Georgia,
+    serif;
+  letter-spacing: -0.02em;
+}
+#monsters button small {
+  font: bold 0.76rem var(--mono);
+  color: var(--tomato);
+}
+#monsters button[aria-pressed="true"] small {
+  color: var(--gold);
+}
+#monsters img {
+  width: 100%;
+  height: auto;
+}
+#brief {
+  font-size: 0.92rem;
+  min-height: 4.2em;
+}
+#dock .buttons button {
+  flex: auto;
+}
+#rewards {
+  margin-top: 14px;
+}
+#raid-hud {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  justify-content: space-between;
+  min-height: 39px;
+  padding-top: 7px;
+  color: var(--cream);
+  font: 700 0.88rem var(--mono);
+  white-space: nowrap;
+}
+#hp {
+  appearance: none;
+  flex: 1;
+  min-width: 20px;
+  width: 0;
+  height: 15px;
+  border: none;
+  background: none;
+}
+#hp::-webkit-meter-bar {
+  background: #011a28;
+  border: 0;
+  border-radius: 5px;
+  height: 12px;
+}
+#hp::-webkit-meter-optimum-value {
+  background: #ff8366;
+  border-radius: 5px;
+}
+#hp::-moz-meter-bar {
+  background: #ff8366;
+  border-radius: 5px;
+}
+#life {
+  font:
+    1.24rem Georgia,
+    serif;
+  letter-spacing: 0.11em;
+  color: #ff9b7e;
+}
+#fizz {
+  color: #b9fded;
+}
+#powers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-top: 7px;
+  grid-column: 1/-1;
+}
+#powers button {
+  font: 700 0.86rem var(--mono);
+  background: none;
+  border-color: #b6a889;
+  padding: 4px;
+}
+#powers button[aria-pressed="true"] {
+  background: #115d5b;
+  color: #fff8d9;
+  border-color: #115d5b;
+}
+#burst:before {
+  content: "✦ ";
+}
+#mend:before {
+  content: "♥ ";
+}
+#turn-tools:has(#powers:not([hidden])) .primary {
+  font-size: 0.94rem;
+}
+#catch {
+  display: block;
+  margin: 6px 0 14px;
+  object-fit: contain;
+}
+.sea #tip {
+  line-height: 1.45;
+}
+.sea #game .rows li {
+  padding: 5px 0;
+}
+@media (max-width: 950px) {
+  #raid-hud {
+    font-size: 0.74rem;
+    gap: 8px;
+  }
+  #monsters button {
+    gap: 7px;
+    grid-template-columns: 45px 1fr auto;
+  }
+  #monsters button span {
+    font-size: 1.02rem;
+  }
+  #monsters button small {
+    font-size: 0.71rem;
+  }
+  #hunt {
+    font-size: 1.28rem;
+    gap: 6px;
+    padding-inline: 11px;
+  }
+  #hunt small {
+    font-size: 0.69rem;
+  }
+}
+@media (max-width: 670px) and (orientation: portrait) {
+  .turn.sea .playarea {
+    width: min(100%, calc(80svh - 328px));
+  }
+  #raid-hud {
+    min-height: 31px;
+  }
+  #life {
+    font-size: 1.02rem;
+  }
+  #catch {
+    width: 65px;
+    height: 65px;
+    float: right;
+    margin-left: 8px;
+  }
+  #powers {
+    grid-row: 4;
+  }
+  .sea #instruction {
+    font-size: 0.8rem;
+  }
+  .sea #turn-tools .buttons button {
+    padding: 5px;
+  }
+}
+@media (max-width: 670px) and (orientation: portrait) and (max-height: 755px) {
+  .turn.sea .playarea {
+    width: min(100%, max(210px, calc(80svh - 249px)));
+  }
+  #powers {
+    margin-top: 4px;
+  }
+  .turn.sea .board-head b {
+    font-size: 0.78rem;
+  }
+  .turn.sea #board-mode {
+    font-size: 0.54rem;
+  }
+  .turn.sea #raid-hud {
+    font-size: 0.66rem;
+    gap: 4px;
+  }
+  .turn.sea #turn-tools input[type="range"] {
+    height: 32px;
+  }
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  #raid-hud {
+    font-size: 0.6rem;
+    gap: 5px;
+    min-height: 24px;
+  }
+  #life {
+    font-size: 0.74rem;
+  }
+  #catch {
+    float: right;
+    width: 60px;
+    height: 60px;
+  }
+  .sea .board-head {
+    gap: 3px;
+  }
+  .sea #board-mode {
+    font-size: 0.52rem;
+    letter-spacing: 0;
+  }
+  .sea #turn-tools {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3px 10px;
+    align-items: center;
+  }
+  .sea label[for="angle"],
+  .sea label[for="power"] {
+    grid-row: 1;
+  }
+  .sea input[type="range"] {
+    grid-row: 2;
+    min-width: 0;
+  }
+  .sea .assist {
+    margin: 0;
+    font-size: 0.69rem;
+  }
+  .sea #powers {
+    margin: 0;
+  }
+  .sea #dock .buttons {
+    position: static;
+  }
+}
+
+#powers button:disabled {
+  opacity: 1;
+  color: #655945;
+  background: #f1dfbf;
+  border-style: dashed;
+}
+#spot-message {
+  font-weight: bold;
+  color: #074d54;
+  margin-top: 6px;
+}
+.sea #board[data-ready="yes"] {
+  cursor: crosshair;
+}
+.sea #board-mode {
+  font-weight: 700;
+}
+@media (max-width: 670px) and (orientation: portrait) {
+  .turn.sea #tip {
+    font-size: 0.74rem;
+    line-height: 1.28;
+  }
+  .turn.sea #board-mode {
+    font-size: 0.71rem;
+  }
+  .turn.sea #raid-hud {
+    font-size: 0.8rem;
+  }
+  .turn.sea #turn-tools {
+    margin-bottom: 4px;
+    padding-bottom: 4px;
+  }
+  .turn.sea #powers {
+    margin-top: 4px;
+  }
+}
+@media (max-width: 670px) and (orientation: portrait) and (max-height: 755px) {
+  .turn.sea #board-mode {
+    font-size: 0.61rem;
+  }
+  .turn.sea #raid-hud {
+    font-size: 0.7rem;
+  }
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  .sea #raid-hud {
+    font-size: 0.68rem;
+  }
+  .sea #board-mode {
+    font-size: 0.6rem;
+  }
+  .sea .board-head b {
+    font-size: 0.79rem;
+  }
+}
+
+@media (min-width: 951px) {
+  .turn.sea .paper-in {
+    padding-block: 16px 12px;
+  }
+  .turn.sea #instruction,
+  .turn.sea #clock,
+  .turn.sea #tip,
+  .turn.sea #spot-message {
+    margin-bottom: 5px;
+  }
+  .turn.sea #scores-name {
+    margin-top: 10px;
+  }
+  .turn.sea #turn-tools {
+    margin-block: 8px;
+    padding-bottom: 8px;
+  }
+  .turn.sea #scores {
+    margin-block: 4px;
+  }
+}

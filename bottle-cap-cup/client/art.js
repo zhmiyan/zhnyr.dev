@@ -9,6 +9,7 @@ import {
   STAR_R,
   starsFor,
 } from "./table.js";
+import { seaLayer } from "./ocean.js";
 const TAU = Math.PI * 2;
 function disk(g, x, y, r, fill, stroke = null, lw = 0.02) {
   g.beginPath();
@@ -310,7 +311,7 @@ function range(g, caps, active, target, night) {
       g,
       x + (dx * d) / length,
       y + (dy * d) / length,
-      0.036,
+      0.044,
       c,
       "#082c38",
       0.01,
@@ -323,11 +324,20 @@ function range(g, caps, active, target, night) {
     target.y,
     R,
     "transparent",
-    target.blocked ? "#ff895f" : c,
+    target.contact === "boss" ? "#ffd960" : target.blocked ? "#ff895f" : c,
     0.044,
   );
-  if (target.blocked)
-    label(g, "×", target.x, target.y + 0.015, 0.34, "#fff4cd");
+  if (target.blocked) {
+    disk(g, target.x, target.y, R - 0.024, "#0c2a34");
+    label(
+      g,
+      target.contact === "boss" ? "✦" : "×",
+      target.x,
+      target.y + 0.015,
+      0.3,
+      target.contact === "boss" ? "#ffdc74" : "#fff4cd",
+    );
+  }
   g.restore();
 }
 export function overlay(
@@ -344,6 +354,7 @@ export function overlay(
     spin,
     trail,
     rollingSeat,
+    ocean,
     party,
     layout,
     owners,
@@ -358,9 +369,12 @@ export function overlay(
   g.clearRect(0, 0, W, H);
   if (t.stars)
     sky(g, starsFor(layout, party), owners, pickups, elapsed, reduced);
-  if (target) range(g, caps, active, target, t.stars);
+  if (ocean)
+    seaLayer(g, { ...ocean, table: t, elapsed, reduced }, clutter, label);
+  if (target) range(g, caps, active, target, t.stars || t.boss);
   if (trail?.length > 1) {
-    const ink = FOILS[foils[rollingSeat]]?.ink;
+    const finish = FOILS[foils[rollingSeat]];
+    const ink = ocean?.skill === "burst" ? "#ffe673" : finish?.ink;
     g.save();
     if (ink) {
       g.shadowColor = ink;
@@ -370,7 +384,10 @@ export function overlay(
     for (let i = 1; i < trail.length; i++) {
       const k = i / trail.length;
       g.globalAlpha = k;
-      g.strokeStyle = ink || "#fff3bd";
+      g.strokeStyle =
+        finish?.sea && ocean?.skill !== "burst"
+          ? ["#ffe7ff", "#7beafa", "#ffc5ee"][i % 3]
+          : ink || "#fff3bd";
       g.lineWidth = (ink ? 0.19 : 0.095) * k;
       g.beginPath();
       g.moveTo(...trail[i - 1]);
@@ -380,12 +397,23 @@ export function overlay(
     g.restore();
   }
   for (const [i, point] of caps.entries()) {
-    const f = FOILS[foils[i]];
+    const f = FOILS[foils[ocean ? rollingSeat : i]];
     if (!f?.ink) continue;
     g.save();
     g.shadowColor = f.ink;
     g.shadowBlur = 15;
-    disk(g, ...point, R + 0.018, "transparent", f.ink, 0.049);
+    if (f.sea) {
+      const grad = g.createLinearGradient(
+        point[0] - R,
+        point[1],
+        point[0] + R,
+        point[1],
+      );
+      grad.addColorStop(0, "#70f3f5");
+      grad.addColorStop(0.55, "#fffbd7");
+      grad.addColorStop(1, "#ff91dd");
+      disk(g, ...point, R + 0.022, "transparent", grad, 0.065);
+    } else disk(g, ...point, R + 0.018, "transparent", f.ink, 0.049);
     g.shadowBlur = 0;
     for (let j = 0; j < 4; j++) {
       const angle = (spin[i] || 0) + (TAU * j) / 4;
@@ -401,17 +429,23 @@ export function overlay(
   }
   if (drawCaps) {
     shadows(g, caps);
-    caps.forEach(([x, y], i) => cap2d(g, x, y, i, spin[i] || 0));
+    caps.forEach(([x, y], i) =>
+      cap2d(g, x, y, ocean ? rollingSeat : i, spin[i] || 0),
+    );
   }
   if (active < 0 || !caps[active]) return;
   const [x, y] = caps[active];
   g.beginPath();
   g.arc(x, y, R + 0.074, 0, TAU);
-  g.strokeStyle = mine ? (t.stars ? "#8cf5e0" : "#104f49") : "#fff3cc";
+  g.strokeStyle = mine
+    ? t.stars || t.boss
+      ? "#8cf5e0"
+      : "#104f49"
+    : "#fff3cc";
   g.lineWidth = 0.041;
   g.stroke();
   if (!mine) return;
-  if (firstAim && !drag) {
+  if (firstAim && !drag && !ocean) {
     const bx = Math.max(0.68, Math.min(W - 0.68, x)),
       by = Math.min(H - 0.42, y + 0.52);
     g.fillStyle = "#20443c";
@@ -424,7 +458,7 @@ export function overlay(
       length = 0.48 + power * 1.33,
       ex = x + dx * length,
       ey = y + dy * length;
-    g.strokeStyle = t.stars ? "#abfce9" : "#163d38";
+    g.strokeStyle = t.stars || t.boss ? "#abfce9" : "#163d38";
     g.lineWidth = 0.051;
     g.setLineDash([0.085, 0.085]);
     g.beginPath();
@@ -432,7 +466,7 @@ export function overlay(
     g.lineTo(ex, ey);
     g.stroke();
     g.setLineDash([]);
-    g.fillStyle = t.stars ? "#abfce9" : "#163d38";
+    g.fillStyle = t.stars || t.boss ? "#abfce9" : "#163d38";
     g.beginPath();
     g.moveTo(ex + dx * 0.12, ey + dy * 0.12);
     g.lineTo(ex - dx * 0.07 + dy * 0.115, ey - dy * 0.07 - dx * 0.115);
@@ -442,7 +476,7 @@ export function overlay(
   }
   if (drag) {
     g.lineWidth = 0.06;
-    g.strokeStyle = t.stars ? "#ffd877" : "#a3432d";
+    g.strokeStyle = t.stars || t.boss ? "#ffd877" : "#a3432d";
     g.beginPath();
     g.arc(x, y, R + 0.15, -Math.PI / 2, -Math.PI / 2 + power * TAU);
     g.stroke();

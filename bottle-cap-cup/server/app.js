@@ -19,6 +19,14 @@ const root = new URL("../", import.meta.url),
       "/twins.webp": "client/twins.webp",
       "/metal.js": "client/metal.js",
       "/table.js": "core/table.js",
+      "/sea.js": "core/sea.js",
+      "/ocean.js": "client/ocean.js",
+      "/hunt.js": "client/hunt.js",
+      "/claw.webp": "client/claw.webp",
+      "/boba.webp": "client/boba.webp",
+      "/zest.webp": "client/zest.webp",
+      "/sail.webp": "client/sail.webp",
+      "/sea.webp": "client/sea.webp",
       "/vendor/three.module.js": "node_modules/three/build/three.module.js",
       "/vendor/three.core.js": "node_modules/three/build/three.core.js",
     }),
@@ -190,12 +198,18 @@ export async function makeServer({ origin }) {
         if (m.type !== "solo" && m.version !== manifest.version)
           return warn(w, "A new train has arrived. Please reload to play.");
         s.foil = Number.isInteger(m.foil) && FOILS[m.foil] ? m.foil : 0;
-        if (["create", "solo", "run"].includes(m.type)) {
+        if (["create", "solo", "run", "boss"].includes(m.type)) {
+          if (
+            (m.type === "boss" ||
+              (m.type === "create" && m.layout !== undefined)) &&
+            (!Number.isInteger(m.layout) || !TABLES[m.layout]?.boss)
+          )
+            return warn(w, "Choose a Soda Sea boss.");
           if (
             m.type === "run" &&
             (!Number.isInteger(m.layout) ||
               m.layout < CLASSIC.length ||
-              m.layout >= TABLES.length)
+              !TABLES[m.layout]?.stars)
           )
             return warn(w, "Pick a Star Run stop.");
           if (tables.size >= 64)
@@ -204,13 +218,15 @@ export async function makeServer({ origin }) {
           t = {
             id: randomUUID(),
             mode,
-            layout: mode === "run" ? m.layout : 0,
+            layout: mode === "solo" ? 0 : (m.layout ?? 0),
             name:
-              mode === "run"
-                ? "Star Run"
-                : mode === "solo"
-                  ? "Solo practice"
-                  : `Café table ${String(next++).padStart(2, "0")}`,
+              mode === "boss"
+                ? "Soda Sea"
+                : mode === "run"
+                  ? "Star Run"
+                  : mode === "solo"
+                    ? "Solo practice"
+                    : `Café table ${String(next++).padStart(2, "0")}`,
             seats: [],
             round: 0,
             votes: new Set(),
@@ -233,7 +249,18 @@ export async function makeServer({ origin }) {
         return;
       }
       let dirty = t.game?.advance(now) || false;
-      if (m.type === "pick" && !t.game) {
+      if (m.type === "spot" && t.game) {
+        // Out-of-band: never reset an in-progress drag, selected skill or clock.
+        const spot = t.game.spot(t.seats.indexOf(w), m);
+        if (spot)
+          for (const peer of t.seats) {
+            if (
+              peer.readyState === WebSocket.OPEN &&
+              peer.bufferedAmount <= 65536
+            )
+              peer.send(JSON.stringify({ spot }));
+          }
+      } else if (m.type === "pick" && !t.game) {
         if (
           t.seats[0] !== w ||
           !Number.isInteger(m.layout) ||
@@ -249,7 +276,8 @@ export async function makeServer({ origin }) {
         dirty = true;
       } else if (m.type === "again" && t.game?.phase === "result") {
         if (!t.votes.has(w)) {
-          if (t.mode !== "party" && m.retry === true) t.layout = t.game.layout;
+          if ((t.mode !== "party" && m.retry === true) || t.game.raid?.hp > 0)
+            t.layout = t.game.layout;
           t.votes.add(w);
           if (t.votes.size === t.seats.length) begin(t, now);
           dirty = true;

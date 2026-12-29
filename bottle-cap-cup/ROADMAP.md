@@ -1,5 +1,12 @@
 # Bottle Cap Cup · resume point
 
+## v1.2.0 — Soda Sea Showdown
+
+- Exercise a direct hit, a real bank, a blocked lane and a Burst through it. Check armor, canceled powers, three misses, ammunition exhaustion, timeouts and restoration via Mend.
+- Beat every hunt, save a card and reprint the exact best card after reload. Confirm Pearl Current on the active cap and preservation of a v1.1.0 player’s classic and Star Run records.
+- Spot a shot from another browser, check that the shooter's settings are unchanged, defeat a boss together and check both collections. Verify new opener, host departure, reopened seats, touch rotation and Three.js separately.
+- Keep `BOSSES` after the six rail stops. A new monster needs a stable ID, original sticker, turn pattern, shot and health balance, allowlisted asset and replayable shot fixture. The crew always shares a single projectile; map its color to the active seat, not the physical cap index. Continue only from new player feedback.
+
 ## v1.1.0 — Star Soda Express
 
 Release checks:

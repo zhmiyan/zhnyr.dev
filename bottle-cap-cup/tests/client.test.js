@@ -17,7 +17,7 @@ test("the café ships both modes, accessible controls, no CDN and its complete b
         await import("node:fs/promises")
       ).readFile(new URL("../package.json", import.meta.url)),
     ).version;
-    assert.equal(version, "1.1.0");
+    assert.equal(version, "1.2.0");
     assert.ok(html.includes("v" + version));
     assert.equal(
       await (await fetch(base + "health")).text(),
@@ -28,7 +28,15 @@ test("the café ships both modes, accessible controls, no CDN and its complete b
       assert.ok(html.includes(`"./${dir}${name}"`), `versioned ${name}`);
     assert.equal((await fetch(base + dir + "server/app.js")).status, 404);
     assert.equal((await fetch(base + dir + "tables")).status, 404);
-    for (const image of ["bay.webp", "twins.webp"]) {
+    for (const image of [
+      "bay.webp",
+      "twins.webp",
+      "claw.webp",
+      "boba.webp",
+      "zest.webp",
+      "sail.webp",
+      "sea.webp",
+    ]) {
       const res = await fetch(base + dir + image);
       assert.equal(res.headers.get("content-type"), "image/webp");
       const bytes = Buffer.from(await res.arrayBuffer());
@@ -36,6 +44,15 @@ test("the café ships both modes, accessible controls, no CDN and its complete b
     }
     assert.equal((await fetch(base + "server/app.js")).status, 404);
     for (const id of [
+      "hunt",
+      "dock",
+      "monsters",
+      "hunt-solo",
+      "hunt-party",
+      "burst",
+      "mend",
+      "trophy",
+      "raid-hud",
       "star-run",
       "map",
       "stops",

@@ -1,3 +1,4 @@
+import { BOSSES } from "./sea.js";
 // Tabletop coordinates: x goes right, y goes down. Physics, art and touch share these units.
 export const W = 7.2,
   H = 9,
@@ -165,14 +166,18 @@ export const STOPS = [
     ],
   },
 ];
-export const TABLES = [...CLASSIC, ...STOPS];
+export const FIRST_BOSS = CLASSIC.length + STOPS.length;
+export const TABLES = [...CLASSIC, ...STOPS, ...BOSSES];
 export const FOILS = [
   { name: "Classic", needs: 0 },
   { name: "Sapphire", needs: 1, ink: "#79eaff", mark: "◆" },
   { name: "Clementine", needs: 3, ink: "#ff9965", mark: "✦" },
   { name: "Moon gold", needs: 6, ink: "#ffe486", mark: "★" },
+  { name: "Pearl Current", sea: true, ink: "#ffb4e5", mark: "◉" },
 ];
 export function nextLayout(i) {
+  if (TABLES[i].boss)
+    return FIRST_BOSS + ((i + 1 - FIRST_BOSS) % BOSSES.length);
   return i < CLASSIC.length
     ? (i + 1) % CLASSIC.length
     : CLASSIC.length + ((i + 1 - CLASSIC.length) % STOPS.length);
@@ -219,7 +224,14 @@ export function sample(tape, ms) {
 export const DT = 1 / 60,
   DRAG = 8,
   MAX_SPEED = 13;
-export function guide(caps, seat, layout, angle, power) {
+export function guide(
+  caps,
+  seat,
+  layout,
+  angle,
+  power,
+  obstacles = TABLES[layout].obstacles,
+) {
   const [x0, y0] = caps[seat],
     dx = Math.sin(angle),
     dy = -Math.cos(angle);
@@ -229,6 +241,7 @@ export function guide(caps, seat, layout, angle, power) {
   for (let step = 1; step <= steps; step++) {
     const x = x0 + (dx * range * step) / steps,
       y = y0 + (dy * range * step) / steps;
+    let contact = null;
     const blocked =
       x < R ||
       x > W - R ||
@@ -237,10 +250,14 @@ export function guide(caps, seat, layout, angle, power) {
       caps.some(
         ([cx, cy], i) => i !== seat && Math.hypot(x - cx, y - cy) < 2 * R,
       ) ||
-      TABLES[layout].obstacles.some((o) => {
+      obstacles.some((o) => {
         const u = x - o.x,
           w = y - o.y;
-        if (o.r) return Math.hypot(u, w) < R + o.r;
+        if (o.r) {
+          const hit = Math.hypot(u, w) < R + o.r;
+          if (hit) contact = o.kind;
+          return hit;
+        }
         const c = Math.cos(o.angle),
           s = Math.sin(o.angle);
         return (
@@ -250,7 +267,13 @@ export function guide(caps, seat, layout, angle, power) {
           ) < R
         );
       });
-    if (blocked || step === steps) return { x, y, blocked };
+    if (blocked || step === steps)
+      return {
+        x: Math.max(R, Math.min(W - R, x)),
+        y: Math.max(R, Math.min(H - R, y)),
+        blocked,
+        contact,
+      };
   }
   return { x: x0, y: y0, blocked: false };
 }
@@ -258,7 +281,7 @@ export function guide(caps, seat, layout, angle, power) {
 export function stamps(card) {
   return STOPS.filter((t) => card.best[t.id]).length;
 }
-export function restore(raw) {
+export function restore(raw, pearl = false) {
   const card = { best: {}, foil: 0 };
   let saved;
   try {
@@ -277,7 +300,10 @@ export function restore(raw) {
     )
       card.best[id] = { score: mark.score, shots: mark.shots };
   }
-  if (Number.isInteger(saved?.foil) && FOILS[saved.foil]?.needs <= stamps(card))
+  if (
+    Number.isInteger(saved?.foil) &&
+    (FOILS[saved.foil]?.sea ? pearl : FOILS[saved.foil]?.needs <= stamps(card))
+  )
     card.foil = saved.foil;
   return card;
 }

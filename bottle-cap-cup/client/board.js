@@ -1,8 +1,10 @@
-import { W, H, TABLES, sample, spawn, guide } from "./table.js";
+import { water, loadArt, mark } from "./ocean.js";
+import { field, ready } from "./sea.js";
+import { W, H, TABLES, FLAVORS, sample, spawn, guide } from "./table.js";
 import { fitCanvas, paintTable, overlay } from "./art.js";
 const DEG = Math.PI / 180,
   clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-export function board(el, { onAim, onFlick, onPick }) {
+export function board(el, { onAim, onFlick, onPick, onImpact, onSpot }) {
   const wood = el.querySelector("#wood"),
     glass = el.querySelector("#metal"),
     marks = el.querySelector("#marks");
@@ -21,6 +23,13 @@ export function board(el, { onAim, onFlick, onPick }) {
     previous = null;
   let showGuide = true,
     seen = 0;
+  let selected = "plain",
+    rang = false,
+    spots = [];
+  const art = loadArt(() => {
+    lastLayout = -1;
+    schedule();
+  });
   const bay = new Image();
   bay.onload = () => {
     lastLayout = -1;
@@ -48,9 +57,13 @@ export function board(el, { onAim, onFlick, onPick }) {
     if (!g) return;
     const layout = s?.layout || 0;
     if (layout !== lastLayout) {
-      paintTable(woodCtx, layout, bay);
+      if (TABLES[layout].boss) water(woodCtx, art.sea);
+      else paintTable(woodCtx, layout, bay);
       lastLayout = layout;
     }
+    const raid = s?.raid,
+      seat = raid ? 0 : s?.active;
+    const skill = s?.trace?.skill || selected;
     const rolling = s?.phase === "rolling",
       elapsed = rolling ? Math.max(0, s.now - s.started + now - received) : 0;
     const caps = rolling ? sample(s.trace, elapsed) : s?.caps || defaultCaps,
@@ -61,7 +74,7 @@ export function board(el, { onAim, onFlick, onPick }) {
         t < Math.min(elapsed, s.trace.duration);
         t += 25
       )
-        trail.push(sample(s.trace, t)[s.active]);
+        trail.push(sample(s.trace, t)[seat]);
     }
     if (previous && previous.length === caps.length && rolling) {
       caps.forEach(([x, y], i) => {
@@ -73,8 +86,15 @@ export function board(el, { onAim, onFlick, onPick }) {
     const pickups = rolling ? s.trace.pickups : [];
     while (seen < pickups.length && pickups[seen].at <= elapsed)
       onPick(pickups[seen++]);
-    if (metal) metal.draw(caps, spin);
+    if (rolling && raid && s.trace.hit && !rang && elapsed >= s.trace.hit.at) {
+      rang = true;
+      onImpact(s.trace.hit);
+    }
+    if (metal) metal.draw(caps, spin, raid ? s.active : null);
     overlay(g, {
+      ocean: raid
+        ? { art, raid, hit: s.trace?.hit, skill, done: s.phase === "result" }
+        : null,
       party: s?.mode === "party",
       rollingSeat: s?.active,
       layout,
@@ -85,10 +105,17 @@ export function board(el, { onAim, onFlick, onPick }) {
       reduced,
       target:
         mine() && showGuide
-          ? guide(caps, s.active, layout, angle, power)
+          ? guide(
+              caps,
+              seat,
+              layout,
+              angle,
+              power,
+              raid ? field(TABLES[layout], raid.shots, skill) : undefined,
+            )
           : null,
       caps,
-      active: s?.phase === "aim" ? s.active : -1,
+      active: s?.phase === "aim" ? seat : -1,
       mine: mine(),
       angle,
       power,
@@ -98,6 +125,7 @@ export function board(el, { onAim, onFlick, onPick }) {
       spin,
       trail,
     });
+    for (const spot of spots) mark(g, spot, FLAVORS[spot.seat].ink);
     if (rolling && elapsed < s.trace.duration) schedule();
   }
   function size() {
@@ -158,6 +186,14 @@ export function board(el, { onAim, onFlick, onPick }) {
     return { deg: Math.atan2(x, -y) / DEG, power: clamp(n / 1.75, 0.05, 1) };
   }
   el.addEventListener("pointerdown", (e) => {
+    if (
+      s?.phase === "aim" &&
+      s.raid &&
+      !mine() &&
+      e.button === 0 &&
+      e.isPrimary
+    )
+      onSpot(point(e));
     if (!mine() || drag || e.button !== 0) return;
     el.focus({ preventScroll: true });
     drag = {
@@ -189,7 +225,7 @@ export function board(el, { onAim, onFlick, onPick }) {
       fire();
     } else {
       const xy = point(e),
-        cap = s.caps[s.you];
+        cap = s.caps[s.raid ? 0 : s.you];
       aim(Math.atan2(xy.x - cap[0], -(xy.y - cap[1])) / DEG, power);
     }
     schedule();
@@ -210,6 +246,19 @@ export function board(el, { onAim, onFlick, onPick }) {
       onFlick({ x: Math.sin(angle) * power, y: -Math.cos(angle) * power });
   }
   el.addEventListener("keydown", (e) => {
+    if (
+      s?.phase === "aim" &&
+      s.raid &&
+      !mine() &&
+      e.key.toLowerCase() === "b" &&
+      !e.ctrlKey &&
+      !e.metaKey &&
+      !e.altKey &&
+      !e.repeat
+    ) {
+      const { x, y } = field(TABLES[s.layout], s.raid.shots)[0];
+      onSpot({ x, y });
+    }
     if (!mine() || e.ctrlKey || e.metaKey || e.altKey) return;
     switch (e.key) {
       case "ArrowLeft":
@@ -235,20 +284,33 @@ export function board(el, { onAim, onFlick, onPick }) {
   });
   return {
     set(next) {
+      spots = [];
       const old = s;
       s =
         next?.phase === "waiting"
           ? { ...next, caps: spawn(next.players) }
           : next;
+      if (next && TABLES[next.layout].boss && !next.raid)
+        s = {
+          ...s,
+          active: 0,
+          caps: spawn(1),
+          raid: ready(TABLES[next.layout]),
+        };
+      selected = "plain";
+      rang = false;
       seen = 0;
       el.dataset.ready = mine() ? "yes" : "no";
       received = performance.now();
       if (!next || next.turn !== old?.turn || next.phase !== old?.phase) {
         drag = null;
         if (next?.phase === "aim" && next.you === next.active) {
-          const [x, y] = next.caps[next.you],
-            goal = TABLES[next.layout].goal;
-          aim(Math.atan2(goal[0] - x, -(goal[1] - y)) / DEG, 0.65);
+          if (next.raid) aim(0, 0.86);
+          else {
+            const [x, y] = next.caps[next.you],
+              goal = TABLES[next.layout].goal;
+            aim(Math.atan2(goal[0] - x, -(goal[1] - y)) / DEG, 0.65);
+          }
         }
         if (!next || next.id !== old?.id || next.phase === "waiting") {
           spin = [];
@@ -256,6 +318,14 @@ export function board(el, { onAim, onFlick, onPick }) {
         }
       }
       if (next && next.phase !== "preview") upgrade();
+      schedule();
+    },
+    skill(value) {
+      selected = value;
+      schedule();
+    },
+    spot(value) {
+      spots.push(value);
       schedule();
     },
     guide(yes) {

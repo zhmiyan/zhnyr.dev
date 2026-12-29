@@ -5,8 +5,8 @@ import { setTimeout as sleep } from "node:timers/promises";
 import WS from "ws";
 import { makeServer } from "../server/app.js";
 test(
-  "solo stays unlisted; a public four-seat party starts, plays, rematches, reopens and is cleaned up",
-  { timeout: 32000 },
+  "solo stays unlisted; four seats play classic, reopen, beat Captain Boba and rematch",
+  { timeout: 52000 },
   async () => {
     assert.equal(typeof makeServer, "function");
     const origin = "http://cap.test";
@@ -28,7 +28,7 @@ test(
       await once(w, "open");
       return {
         w,
-        send: (m) => w.send(JSON.stringify({ version: "1.1.0", ...m })),
+        send: (m) => w.send(JSON.stringify({ version: "1.2.0", ...m })),
         get s() {
           return last;
         },
@@ -43,6 +43,23 @@ test(
     }
     try {
       assert.equal((await fetch(base + "/health")).status, 200);
+      const bad = await seat();
+      bad.send({ type: "run", layout: 9 });
+      await bad.wait((s) => s.error || s.phase);
+      assert.match(bad.s.error || "", /Star Run/);
+      const hunt = await seat();
+      hunt.send({ type: "boss", layout: 9 });
+      await hunt.wait((s) => s.phase === "aim");
+      assert.equal(hunt.s.raid.hp, 7);
+      assert.deepEqual(await directory(), []);
+      hunt.w.close();
+      const co = await seat();
+      co.send({ type: "create", layout: 10 });
+      await co.wait((s) => s.phase === "waiting");
+      assert.equal((await directory())[0].layout, 10);
+      co.w.close();
+      for (let i = 0; i < 50 && (await directory()).length; i++)
+        await sleep(15);
       const solo = await seat();
       solo.send({ type: "solo" });
       await solo.wait((s) => s.phase === "aim");
@@ -129,7 +146,39 @@ test(
       seats[3].w.close();
       await a.wait((s) => s.phase === "waiting" && s.players === 3);
       assert.equal((await directory())[0].open, 1);
-      for (const p of seats.slice(0, 3)) p.w.close();
+      // Refill the same reopened table and switch the host from classic to a
+      // hunt. The next opener is P3 after the two classic starts above.
+      const fourth = await seat();
+      seats[3] = fourth;
+      fourth.send({ type: "join", id: listing.id });
+      await fourth.wait((s) => s.phase === "waiting");
+      a.send({ type: "pick", layout: 10 });
+      await fourth.wait((s) => s.layout === 10);
+      a.send({ type: "start" });
+      for (const [i, angle] of [18, -18, 0, 19, -19].entries()) {
+        const n = (i + 2) % 4,
+          p = seats[n];
+        const s = await p.wait((s) => s.phase === "aim" && s.raid?.shots === i);
+        assert.equal(s.active, n);
+        const rad = (angle * Math.PI) / 180;
+        p.send({
+          type: "flick",
+          turn: s.turn,
+          skill: i === 2 ? "burst" : "plain",
+          x: Math.sin(rad) * 0.86,
+          y: -Math.cos(rad) * 0.86,
+        });
+      }
+      for (const p of seats) {
+        const v = await p.wait((s) => s.phase === "result");
+        assert.deepEqual(v.winners, [0, 1, 2, 3]);
+        assert.equal(v.raid.hp, 0);
+        assert.deepEqual(v.scores, [4, 2, 3, 2]);
+      }
+      for (const p of seats) p.send({ type: "again" });
+      await fourth.wait((s) => s.phase === "aim" && s.layout === 11);
+      assert.equal(fourth.s.active, 3);
+      for (const p of seats) p.w.close();
       for (let i = 0; i < 40 && (await directory()).length; i++)
         await sleep(15);
       assert.deepEqual(await directory(), []);
