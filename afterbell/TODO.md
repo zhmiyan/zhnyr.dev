@@ -15,9 +15,11 @@
 - [x] **Two keepers.** Mica's wind-up sentry hits nearby moths; Echo's double attracts ordinary moths without distracting guardians. One device per owner. Obey masks, loot limits, timeouts, knockouts and crew departure.
 - [x] **Six gear pairs.** Earn both pieces normally in either order, activate the bonus across the crew, and reconstruct it when gear travels. No extra fare cost.
 - [x] **Workshop.** Pin both pieces from Plan kit, identify completing purchases and track boarded pairs in separate solo and crew collections. Draw both devices in 3D and illustrated mode.
-- [ ] **Ship.** Verify both keepers in play, mobile, co-op, old saves, clean package, idle protocol 11 switch and live release.
+- [x] **Ship.** Verify both keepers in play, mobile, co-op, old saves, clean package, idle protocol 11 switch and live release.
 
 **Local evidence:** A real v1.6.0 save kept 2,534 points, its time, four stamps, Biscuit and two pins with zero unearned blueprints. Mica boarded in 3D (2,488 pts at reduced render density). Echo deployed while steering in touch emulation and bought Gyro in landscape. Two illustrated clients shared Orbit and scored 2,409 each. An illustrated Overtime run carried the bonus to its next stop. Five planner sizes checked, including 320px portrait and 844×390 landscape. No physical device or sustained load test.
+
+**Live evidence:** [Clockwork Workshop v1.7.0](https://github.com/zhmiyan/zhnyr.dev/commit/8b289b3c583d0f441b8a63ae73110c2cda0e7c62), bundle `v-6b468f7ad4375941`, protocol 11. All 187 tests passed on a clean package. No waiting crews or established gameplay sockets at switchover. All 58 assets and the entry matched over HTTPS. Opened the public shelf, pinned a pair and cast Sentry on desktop and Double on emulated touch. Two independent illustrated clients deployed both devices, shared a host purchase, boarded for 2,475 points each and restored their Crew Orbit seals without Solo credit.
 
 ## v1.6.0 · One More Stop
 
