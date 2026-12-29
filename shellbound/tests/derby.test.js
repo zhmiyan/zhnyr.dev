@@ -92,7 +92,8 @@ test('the Derby keeps v7 gifts, passenger and dye intact; unreadable records nev
   const h = restore(previous);
   assert.deepEqual(h, {
     ...previous,
-    version: 9,
+    version: 10,
+    cafe: { book: {}, awning: 'poppy' },
     moon: { routes: {}, spirit: null },
     derby: empty,
   });

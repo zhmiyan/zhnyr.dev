@@ -27,6 +27,7 @@ export const post = {
     const hat = lookup(hats, id);
     check(h.hat !== id, 'Already wearing it.');
     if (!h.hats.includes(id)) {
+      check(!hat.unlock, hat.unlock);
       check(h.stamps.length >= hat.stamps, 'Collect more postmarks first.');
       spend(h, { pearl: hat.price });
       h.hats.push(id);

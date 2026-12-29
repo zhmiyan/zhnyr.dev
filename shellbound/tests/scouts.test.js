@@ -65,7 +65,8 @@ test('Fireside villages keep their heart, biscuits, inventory and timers in a ne
   const h = restore(previous);
   assert.deepEqual(h, {
     ...previous,
-    version: 9,
+    version: 10,
+    cafe: { book: {}, awning: 'poppy' },
     moon: { routes: {}, spirit: null },
     derby: { records: {}, flag: null },
     haven: {},

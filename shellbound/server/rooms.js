@@ -1,3 +1,4 @@
+import { departCafe } from '../core/cafe.js';
 import { departDrift } from '../core/drift.js';
 import { departDerby } from '../core/derby.js';
 import { departScouts, scoutView } from '../core/scouts.js';
@@ -78,6 +79,7 @@ export function directory(store, draw) {
             'launch',
             'steer',
           ].includes(cmd.type) ||
+          (cmd.type === 'takeTicket' && cmd.team) ||
           (cmd.type === 'driftOut' && cmd.pair) ||
           (cmd.type === 'lineUp' && cmd.mode === 'duel') ||
           (cmd.type === 'wish' && r.state.visiting[seat]);
@@ -92,6 +94,7 @@ export function directory(store, draw) {
           rooms.delete(r.id);
           return;
         }
+        departCafe(r.state, seat);
         departDrift(r.state, seat);
         departDerby(r.state, seat);
         departScouts(r.state, seat);

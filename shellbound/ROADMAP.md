@@ -68,6 +68,11 @@ Read this and [README](README.md) first. Keep this as the **one** progress file.
 
 **Later:** Repeat the shelf click and the full 3D walkthrough on public HTTPS when the shared machine has memory for another renderer. The 3D walkthrough used the matching local build and emulated touch, not a physical device. In-progress boats are session-only.
 
+## Honeybell Café · v1.9.0
+- [x] S37 · Journal v10 preserves Moonlit Drift. Eighteen different tickets, six regulars, two cooks. Tested free samples, first-try stars, repeat rewards, crop boosts, chef hat, dual commit retry and departure.
+- [ ] S38 · Serve at a 3D café, customize the canopy and see Puddle’s hat. Verify solo harvest, co-op service, menu and reload.
+- [ ] S39 · Clean export, check journals, switch when empty, verify public game, shelf, trade and GitHub.
+
 ## Decisions
 - Shared simulation, separate solo and online journals. Online clients send intent, never inventory. No account required. Never discard an unreadable save to start fresh.
 - Keep identifiers stable. Add examples and checks before abstracting a new system. No new TODO files; operational instructions belong in the README.

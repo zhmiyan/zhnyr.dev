@@ -71,7 +71,12 @@ const previous = {
 const empty = { routes: {}, spirit: null };
 test('v8 winners keep the earned flag, record and biscuit, with a blank star atlas', () => {
   const h = restore(previous);
-  assert.deepEqual(h, { ...previous, version: 9, moon: empty });
+  assert.deepEqual(h, {
+    ...previous,
+    version: 10,
+    cafe: { book: {}, awning: 'poppy' },
+    moon: empty,
+  });
   assert.deepEqual(fresh(1).moon, empty);
   assert.deepEqual(restore(h), h);
   for (const moon of [

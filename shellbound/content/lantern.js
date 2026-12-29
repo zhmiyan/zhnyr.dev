@@ -40,6 +40,22 @@ export const spots = {
   ridge: 'Ridge',
 };
 export const dyes = {
+  honeybell: {
+    name: 'Honeybell cream',
+    unlock: 'Serve all eighteen café orders',
+    shell: 0xfac154,
+    stripe: 0xfff4d9,
+    skin: 0xffb48e,
+    cost: {},
+  },
+  truffle: {
+    name: 'Berry truffle',
+    unlock: 'Earn a star on all eighteen orders',
+    shell: 0x6c2f45,
+    stripe: 0xff82a6,
+    skin: 0xffd49a,
+    cost: {},
+  },
   drift: {
     name: 'Opal tide',
     unlock: 'Bring the stars home on all twelve lakes',

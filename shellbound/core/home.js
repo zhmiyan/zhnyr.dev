@@ -1,3 +1,4 @@
+import { regular } from './guestbook.js';
 import { bonus } from './camp.js';
 import { places, items, crops } from '../content/world.js';
 import { check, lookup, spend } from './rules.js';
@@ -16,7 +17,7 @@ export const actions = {
   gather(home, cmd, now) {
     check(now >= home.forage, 'Give the trail time to refill.');
     const item = places[home.place].find,
-      n = 2 + bonus(home, 'grove') + (home.tea ? 2 : 0);
+      n = 2 + Number(regular(home, item)) + bonus(home, 'grove') + (home.tea ? 2 : 0);
     if (home.tea) home.tea--;
     home.forage = now + 18000;
     home.bag[item] += n;
@@ -60,7 +61,7 @@ export const actions = {
   harvest(home, { slot }, now) {
     const bed = home.beds[slot];
     check(Number.isInteger(slot) && bed && now >= bed.ready, 'Not ready yet.');
-    const n = 2 + bonus(home, 'meadow');
+    const n = 2 + Number(regular(home, bed.id)) + bonus(home, 'meadow');
     home.beds[slot] = null;
     home.bag[bed.id] += n;
     home.stats.harvest += n;

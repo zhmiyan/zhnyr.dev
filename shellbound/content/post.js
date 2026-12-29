@@ -38,6 +38,7 @@ export const routes = {
   },
 };
 export const hats = {
+  chef: { name: 'Honeybell toque', unlock: 'Serve three different café orders', icon: 'kitchen' },
   none: { name: 'Bare head', stamps: 0, price: 0, icon: 'snail' },
   sailor: { name: 'Skipper cap', stamps: 1, price: 2, icon: 'cove' },
   flower: { name: 'Daisy wreath', stamps: 3, price: 4, icon: 'meadow' },
