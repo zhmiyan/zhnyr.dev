@@ -4,7 +4,7 @@ import { roomAt } from '../world/village.js';
 const error = (message) => ({ type: 'error', message });
 const notice = (message) => ({ type: 'notice', message });
 // Only actor records reference partners. Never put a ticket or room identity in the journal.
-export function gestures(book, players, clock) {
+export function gestures(book, players, clock, section = () => null) {
   let serial = 0;
   function clear(a) {
     const link = a.link;
@@ -15,7 +15,12 @@ export function gestures(book, players, clock) {
     const p = a.player.pos,
       q = b.player.pos,
       d = distance(p, q);
-    return d >= 0.85 && d <= 4 && roomAt(p, book.buildings) === roomAt(q, book.buildings);
+    return (
+      d >= 0.85 &&
+      d <= 4 &&
+      section(p) === section(q) &&
+      roomAt(p, book.buildings) === roomAt(q, book.buildings)
+    );
   }
   function settle(a) {
     const link = a.link;

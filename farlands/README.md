@@ -1,6 +1,16 @@
-# Farlands · v0.6.0
+# Farlands · v0.7.0
 
 [Play Windmill Vale](https://zhnyr.dev/farlands/) — an original browser sandbox for shared walks and foraging. A small bounded meadow, not the entire planned world. Walk the path toward the moving sails. Pick a sunberry, dewplum and bellpear in any order for a flower wreath. The hat remembers discoveries even if you eat the fruit. A bush is shared and grows back; a bag and its Gathering XP are personal.
+
+## v0.7.0 · Cottage Keys
+
+**First home:** sell a sunberry and a dewplum at Nell’s Exchange for 11 copper when both orders are open. Press **H** or **Village → Workshop Row**, choose a vacant address and press **E** there. Claim the plot for 2 copper, then choose **Cottage**. Preview a roof, use **Look inside** for the floor plan and spend 6 copper to raise the cottage. If you already have a workshop, keep your deed. Pack any furnishing on square 1 first. The frame includes a bed on that square, not free furniture supports elsewhere.
+
+- **Pieces** uses the same connected floor grid as the original workshop. Stand clear of walls, bed and furniture when building. New frames earn 30 Construction XP. Repainting any of the six roof finishes and rebuilding a packed frame are free and give no XP. **Pack cottage** returns the frame to your crate, removes the spare key and leaves your deed and other pieces intact. Releasing the plot in Guests is a different action.
+- **Cottage** controls room entry. Walk in from the street. The front room starts open, the bedroom starts locked. Locking the front locks both rooms. Open the bedroom only if you want visitors to use the bed. Walk into the back room and use **E** to sleep; **Q** cycles nearby targets. The roof lifts in third person. **Guests** controls use of the stove and bench separately.
+- Give one nearby visitor a **spare key**. The key persists across reconnects, admits them to both rooms and lets them use the facilities. It never lets them build, pack or spend your copper. Recall it in Cottage. Have guests leave the affected room before locking it. The temporary decorator pass is still separate. A deed and key use the existing browser profiles, not display names; there is no account recovery.
+- **Save postcard** downloads the finished cottage miniature as a PNG with its street address. Choose the exterior or cutaway. The preview contains no player, wallet, visitor list or credential. All facades and furnishings are visible as world scenery: room locks control movement, actions and occupant visibility, not secrecy of the layout.
+- Refresh existing tabs to load protocol 7. Existing workshop pieces and v1 journals remain usable with or without a cottage.
 
 ## v0.6.0 · Workshop Row
 
@@ -55,6 +65,9 @@ Node 24+, npm, WebGL 2. In `farlands/` run `npm ci` and `npm start`. Open **http
 - Guest identity uses a path-scoped HttpOnly cookie. Keep it to resume; clearing site data, a different browser or a private window means a new traveler. No account linking yet. A brief outage pauses input and retries the same profile. When disconnected for longer, use Try again. The field guide (`?`) displays a round-trip sample, including browser scheduling delay. Progress saves on each accepted action; position and vitals checkpoint periodically and on disconnect. These meters only decrease while online and have no death penalty.
 
 ## Verification
+
+- `npm run test:cottage` — from real harvests to a two-room cottage, roof preview and painting at placement, a saved PNG, both locks, reload, actual walk through the doorway, sleep, pack and rebuild. `TOUCH=1` uses touch interactions and rotation with keyboard walking. `BASE=https://zhnyr.dev/farlands/` follows the public shelf and checks the cottage sketch and reconnect without taking land or spending shared resources.
+- `npm run test:keys` — two separate wallets in an isolated room. Enter the bedroom with a saved key after a server restart, contend for the bed, recall the key safely, and repack. Also run `test:row-crew` for the old decorator/ownership boundary.
 
 - `npm run test:row` — earn copper, try an unsupported floor, build, rotate and dye a corner window, fit a stove, change guest access, reload and cook on the placed stove. `TOUCH=1` taps on phone and tablet layouts with keyboard walking. `BASE=https://zhnyr.dev/farlands/` enters via the shelf and looks at Alder without buying public land or harvesting.
 - `npm run test:row-crew` — two real profiles earn money, contend for Birch and share a temporary decorating right. Cross the chunk seam, restart, verify ownership and revoked access, then pack up. Use the private runner, never a public lot.

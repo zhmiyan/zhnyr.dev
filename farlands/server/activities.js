@@ -30,7 +30,7 @@ export function activities(book, store, players, clock, workshop) {
     }
     if (
       book.activities[action].exclusive &&
-      [...players.values()].some((o) => o.job?.site === site)
+      [...players.values()].some((o) => o.job?.site.id === site.id)
     )
       return { type: 'error', message: 'That bed is occupied. Try the other quilt.' };
     a.job = { site, action, start: clock(), ms: r.ms };

@@ -1,3 +1,4 @@
+import { walls, quilt } from './cottage.js';
 import { lots } from '../content/workshop.js';
 export const atPlot = (pos, site) =>
   !!site && Math.hypot(pos.x - site.x, pos.z - site.z) <= site.reach;
@@ -17,12 +18,13 @@ export function shape(book, lot, i, piece) {
 export const fit = (s, p, pad = 0.245) =>
   !!s.w && Math.abs(s.x - p.x) < s.w / 2 + pad && Math.abs(s.z - p.z) < s.d / 2 + pad;
 export function solids(book, lot, plot) {
-  return (plot?.tiles ?? []).flatMap((tile, i) =>
+  const pieces = (plot?.tiles ?? []).flatMap((tile, i) =>
     tile?.piece && book.workshop.parts[tile.piece.part].w ? [shape(book, lot, i, tile.piece)] : [],
   );
+  return plot?.cottage ? pieces.concat(walls(lot)) : pieces;
 }
 export function fixtures(book, lot, plot) {
-  return (plot?.tiles ?? []).flatMap((tile, i) => {
+  const list = (plot?.tiles ?? []).flatMap((tile, i) => {
     const o = tile?.piece && book.workshop.parts[tile.piece.part];
     return o?.action
       ? [
@@ -38,6 +40,8 @@ export function fixtures(book, lot, plot) {
         ]
       : [];
   });
+  if (plot?.cottage) list.push(quilt(lot, plot));
+  return list;
 }
 export const nearLot = (x, z, pad) =>
   lots.some((l) => Math.abs(x - l.x) < pad && Math.abs(z - l.z) < pad);
@@ -50,7 +54,10 @@ export function validateRow(book) {
   const valid = (k) =>
     typeof k === 'string' && /^[a-z][a-z0-9-]*$/.test(k) && !(k in Object.prototype);
   ok(
-    Number.isSafeInteger(fee) &&
+    Number.isSafeInteger(book.workshop.cottageCost) &&
+      book.workshop.cottageCost > 0 &&
+      book.workshop.cottageCost <= 100 &&
+      Number.isSafeInteger(fee) &&
       fee > 0 &&
       parts.floor?.form === 'deck' &&
       paints.pine &&

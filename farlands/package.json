@@ -1,6 +1,6 @@
 {
   "name": "farlands",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "type": "module",
   "private": true,
   "engines": {
@@ -17,6 +17,8 @@
     "test:look": "node scripts/look.mjs",
     "test:hearth": "node scripts/hearth.mjs",
     "test:row": "node scripts/row.mjs",
+    "test:keys": "node scripts/keys.mjs",
+    "test:cottage": "node scripts/row.mjs --cottage",
     "test:row-crew": "node scripts/row-crew.mjs",
     "test:market": "node scripts/market.mjs",
     "test:market-crew": "node scripts/market-crew.mjs",

@@ -1,0 +1,183 @@
+/* Cottage keys: a paint strip and a short door ledger beside the cutaway. */
+#housing {
+  min-width: 0;
+}
+#house-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+#house-top strong {
+  font:
+    615 21px/1.1 Field,
+    serif;
+  letter-spacing: -0.035em;
+}
+#housing #cutaway {
+  padding: 8px 11px;
+  color: #fff6da;
+  background: #245544;
+  border: none;
+  flex: none;
+}
+#house-info {
+  display: grid;
+  gap: 6px;
+  grid-template-columns: minmax(0, 1fr);
+}
+#house-info strong {
+  font: 610 17px Field;
+  margin-top: 5px;
+  overflow-wrap: anywhere;
+}
+#instructions #house-info p {
+  font-size: 15px;
+  line-height: 1.32;
+  margin: 6px 0;
+}
+#house-info small {
+  font: 730 13px/1.35 Trail;
+  color: #4a6150;
+}
+#house-info button {
+  overflow-wrap: anywhere;
+}
+#house-info #lower-house,
+#house-info #confirm-lower {
+  color: #933f21;
+}
+#house-info #recall-key {
+  color: #803718;
+  background: #ffe7ab;
+}
+.door-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+  border-bottom: 1px dashed #ac956b;
+  padding: 0 0 9px;
+}
+#housing .door-pair button {
+  padding: 6px 4px;
+}
+#roof-colors {
+  display: flex;
+  gap: 1px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin-top: 9px;
+}
+#shop-plan #roof-colors button {
+  border-radius: 50%;
+  border: 2px solid transparent;
+  background: none;
+  padding: 0;
+  width: 44px;
+  height: 44px;
+}
+#roof-colors button:before {
+  content: '';
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--roof-color);
+  box-shadow: inset 0 0 0 1px #0002;
+}
+#shop-plan #roof-colors button[aria-pressed='true'] {
+  border-color: var(--ink);
+}
+#shop-plan #roof-colors button:hover {
+  background: #f2d595;
+}
+#bag.builder button:focus-visible {
+  outline-color: #a53a18;
+}
+@media (max-width: 680px), (max-height: 530px) {
+  #shop-plan #plan-tools {
+    gap: 3px;
+  }
+  #shop-plan #plan-tools button {
+    padding: 6px;
+    font-size: 14px;
+  }
+  #house-top strong {
+    font-size: 18px;
+  }
+  #instructions #house-info p {
+    font-size: 14px;
+  }
+  #housing #cutaway {
+    padding: 6px;
+  }
+  #shop-plan #carpentry {
+    font-size: 12px;
+    line-height: 1.15;
+  }
+}
+@media (max-width: 410px) {
+  #shop-plan #plan-tools button {
+    font-size: 13px;
+    padding: 5px;
+  }
+  #shop-plan #carpentry {
+    font-size: 11px;
+  }
+}
+@media (max-width: 355px) {
+  #shop-plan #plan-tools {
+    gap: 0;
+  }
+  #shop-plan #plan-tools button {
+    padding: 5px 3px;
+  }
+  #housing .door-pair button {
+    font-size: 13px;
+  }
+}
+#roof-label {
+  display: block;
+  font: 830 12px Trail;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #7f482b;
+  margin-top: 8px;
+}
+#roof-label + #roof-colors {
+  margin-top: 2px;
+}
+#shop-plan #postcard {
+  color: #fff5d9;
+  background: #185243;
+  border-color: #185243;
+}
+#shop-plan #to-keys {
+  color: #774019;
+  background: #fbe0a0;
+  border-color: #bf9354;
+}
+#key-heading:focus {
+  outline: none;
+  color: #9e4224;
+}
+@media (max-width: 520px) {
+  #plan-footer:has(#postcard:not([hidden])) #plan-message {
+    font-size: 11px;
+    line-height: 1.14;
+  }
+  #shop-plan #postcard,
+  #shop-plan #to-keys {
+    font-size: 13px;
+    padding-inline: 6px;
+    max-width: 34vw;
+  }
+  #shop-plan #plan-tools {
+    row-gap: 0;
+    flex-wrap: wrap;
+  }
+  #shop-plan #carpentry {
+    font-size: 12px;
+    white-space: nowrap;
+    margin-left: auto;
+  }
+}

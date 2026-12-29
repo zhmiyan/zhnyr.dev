@@ -64,7 +64,7 @@ function setup(t) {
 }
 test('one permanent deed per traveler; simultaneous claims, lost receipts and disk failures never double-charge', (t) => {
   const { a, c, world, db, file, change, view } = setup(t);
-  assert.equal(world.snapshot(a, 0).protocol, 6);
+  assert.equal(world.snapshot(a, 0).protocol, 7);
   assert.equal(view(a).rev, 0);
   assert.equal(change(a, 'claim').type, 'notice');
   assert.equal(change(c, 'claim', { rev: 0 }).type, 'error');
@@ -136,4 +136,81 @@ test('decorators style only, occupancy prevents trapping and stove access surviv
   assert.equal(change(c, 'style', { part: 'stove' }).type, 'error');
   c.player.pos = { x: 0, z: 6 };
   assert.equal(change(c, 'claim').type, 'error');
+});
+test('a spare key survives reconnect, never grants edits or a duplicate nap and cannot be recalled under a visitor', (t) => {
+  const { a, c, change, view, world, db, file, advance } = setup(t);
+  const ok = (r) => assert.equal(r?.type, 'notice', r?.message);
+  ok(change(a, 'claim'));
+  ok(change(a, 'raise'));
+  assert.equal(view(c).cottage.bedroom, false);
+  const sleep = (who) =>
+    world.act(who, { type: 'use', action: 'sleep', id: `work:birch:${view(who).rev}:quilt` }, 200);
+  c.player.pos = { x: 23.9, z: -2.9 };
+  assert.equal(sleep(c).type, 'error');
+  assert.equal(change(c, 'spare', { guest: a.number }).type, 'error');
+  assert.equal(change(a, 'spare', { guest: 9999 }).type, 'error');
+  ok(change(a, 'spare', { guest: c.number }));
+  assert.equal(view(c).key, true);
+  assert.equal(view(a).holder, c.player.name);
+  assert.equal(view(c).holder, undefined);
+  assert.ok(!JSON.stringify(world.snapshot(c, 1)).includes('secret-'));
+  assert.equal(change(c, 'release').type, 'error');
+  assert.equal(sleep(c).type, 'error', 'not through a partition');
+  world.leave(c);
+  const same = world.enter(c.id, db.load(c.id));
+  assert.equal(view(same).key, true);
+  a.player.pos = { x: 24, z: -4.2 };
+  same.player.pos = { x: 23.83, z: -4.18 };
+  assert.equal(sleep(same).type, 'started');
+  assert.equal(sleep(a).type, 'error');
+  assert.equal(change(a, 'lower').type, 'error');
+  advance(6600);
+  assert.equal(same.player.stats.sleep, 100);
+  assert.equal(change(a, 'spare', { guest: 0 }).type, 'error');
+  assert.equal(view(same).key, true);
+  world.leave(same);
+  ok(change(a, 'spare', { guest: 0 }));
+  const rejoin = world.enter(c.id, db.load(c.id));
+  assert.equal(view(rejoin).key, false);
+  assert.ok(rejoin.player.pos.z > -3.35, 'recovered outside the locked room');
+  assert.equal(change(a, 'door', { room: 'front' }).type, 'error');
+  rejoin.player.pos = { x: 24, z: 1 };
+  ok(change(a, 'door', { room: 'front' }));
+  ok(change(a, 'spare', { guest: rejoin.number }));
+  const copy = openStore(file);
+  t.after(() => copy.close());
+  const recovered = realm(b, copy);
+  const guest = recovered.enter(c.id, copy.load(c.id));
+  assert.ok(recovered.snapshot(guest, 2).plots.birch.key);
+  ok(change(a, 'release'));
+  assert.equal(view(rejoin).key, false);
+  assert.ok(!db.plots().birch.spare);
+});
+test('a public front kitchen cannot be used through the outer wall or from the bedroom', (t) => {
+  const { a, c, change, view, world, advance } = setup(t);
+  const ok = (r) => assert.equal(r.type, 'notice', r.message);
+  ok(change(a, 'claim'));
+  ok(change(a, 'place', { cell: 6 + 1 }));
+  ok(change(a, 'place', { cell: 6 }));
+  ok(change(a, 'place', { cell: 6, part: 'stove' }));
+  ok(change(a, 'raise'));
+  ok(change(a, 'access'));
+  const cook = () =>
+    world.act(
+      c,
+      { type: 'use', action: 'cook', recipe: 'roast', count: 1, id: `work:birch:${view(c).rev}:6` },
+      700,
+    );
+  c.player.pos = { x: 22.3, z: 0.46 };
+  assert.equal(cook().type, 'error');
+  c.player.pos = { x: 24, z: -0.85 };
+  assert.equal(cook().type, 'started');
+  assert.equal(change(a, 'door', { room: 'front' }).type, 'error');
+  advance(2300);
+  assert.equal(c.player.bag.roast, 1);
+  a.player.pos = { x: 24, z: -4.13 };
+  assert.equal(world.snapshot(c, 0).others.length, 0);
+  assert.equal(world.act(c, { type: 'invite', number: a.number }, 1000).type, 'error');
+  assert.ok(!JSON.stringify(view(c)).includes('secret-A'));
+  assert.equal(view(c).key, false);
 });

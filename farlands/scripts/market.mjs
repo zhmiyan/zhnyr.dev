@@ -63,7 +63,7 @@ try {
     await p.waitForURL(base);
   }
   await ready();
-  assert.equal(await text('#loading small').then((s) => s.toLowerCase()), 'v0.6.0');
+  assert.equal(await text('#loading small').then((s) => s.toLowerCase()), 'v0.7.0');
   await tap('#help');
   assert.match(await text('#bag footer'), /v0\.5\.0/i);
   await tap('#close');
@@ -90,9 +90,9 @@ try {
     await tap('#close');
     await p.reload();
     await ready();
-    assert.equal(await p.evaluate(() => snap.protocol), 6);
+    assert.equal(await p.evaluate(() => snap.protocol), 7);
     console.log(
-      'LIVE: shelf, v0.6.0, remote preview, guided walk, bank and shop, protocol 6 reload.',
+      'LIVE: shelf, v0.7.0, remote preview, guided walk, bank and shop, protocol 7 reload.',
     );
   } else {
     await tap('#track-order');

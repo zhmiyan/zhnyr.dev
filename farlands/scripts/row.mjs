@@ -2,9 +2,10 @@
 // reads the street and its live sketch without ever claiming a real plot.
 import { readFile } from 'node:fs/promises';
 import assert from 'node:assert/strict';
+import { cottageRoute } from './cottage.mjs';
 import { trip } from './trip.mjs';
 assert.match(await readFile('index.html', 'utf8'), /id="model-yard"/, 'missing building preview');
-const { app, base, p, browser, tap, ready, move, action, wait, shot, mobile, errors } =
+const { app, base, p, browser, tap, ready, move, action, wait, shot, mobile, errors, daylight } =
   await trip();
 const target = () => p.locator('#pick').getAttribute('data-target');
 const paint = () =>
@@ -60,9 +61,9 @@ try {
     await p.waitForURL(base);
   }
   await ready();
-  assert.equal(await p.locator('#loading small').textContent(), 'v0.6.0');
+  assert.equal(await p.locator('#loading small').textContent(), 'v0.7.0');
   await tap('#help');
-  assert.match(await p.locator('#bag footer').innerText(), /v0\.6\.0/i);
+  assert.match(await p.locator('#bag footer').innerText(), /v0\.7\.0/i);
   await tap('#close');
   if (app) {
     await action('brook');
@@ -98,14 +99,30 @@ try {
   await paint();
   await fit();
   await shot('lot');
-  if (!app) {
+  if (process.argv.includes('--cottage'))
+    await cottageRoute({
+      app,
+      p,
+      shot,
+      wait,
+      paint,
+      confirm,
+      tap,
+      move,
+      action,
+      fit,
+      ready,
+      mobile,
+      daylight,
+    });
+  else if (!app) {
     await tap('#close');
     await p.reload();
     await ready();
-    assert.equal(await p.evaluate(() => snap.protocol), 6);
+    assert.equal(await p.evaluate(() => snap.protocol), 7);
     assert.ok(!(await p.evaluate(() => Object.values(snap.plots).some((l) => l.mine))));
     console.log(
-      'PUBLIC shelf → 0.6.0 → workshop map → Alder → painted preview → reconnect; no public claim.',
+      'PUBLIC shelf → 0.7.0 → workshop map → Alder → painted preview → reconnect; no public claim.',
     );
   } else {
     await confirm(1);

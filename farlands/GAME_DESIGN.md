@@ -2,6 +2,10 @@
 
 An original classless fantasy life sandbox. A trade, a journey or making a home should be as legitimate a career as fighting. Discover the people who live down the street.
 
+## v0.7.0 · Cottage Keys
+
+A visitor can come in for dinner while the bedroom at the back stays reserved. Both rooms occupy one street level. The cottage is a removable shell on one existing plot. Six copper buys the shell and quilt once. The **front** and **bedroom** doors are separately controlled; closing the first closes both. A single spare key authorizes one returning visitor to enter and use both rooms. It does not share ownership, construction, spending or bank access. Door permissions coexist with the workshop tool switch and temporary decorator pass.
+
 ## v0.6.0 · Workshop Row
 
 A row of eight street plots gives orchard earnings a use beyond clothing. A modest deed covers one center square. Expand by sides, keep a clear aisle, build outward-facing walls, and set a stove or bench on a supported square. Reusing pieces should feel safe: packing stores a kit, not currency, and never farms mastery. Construction is independent, capped at 100; level 2 earns a Carpenter apron. Visitors can use open facilities or help style a neighbor’s work with a temporary pass. This is the first open-air workshop, not a complete housing system. No taxes, evictions, subletting, indoor privacy or offline building.

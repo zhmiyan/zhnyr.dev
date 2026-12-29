@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { WebSocket } from 'ws';
 import { speed } from '../world/terrain.js';
 import { setTimeout as sleep } from 'node:timers/promises';
-export function travelers(app, protocol = 6) {
+export function travelers(app, protocol = 7) {
   const origin = app ? `http://127.0.0.1:${app.port}` : 'https://zhnyr.dev';
   const prefix = app ? origin + '/farlands/' : 'http://127.0.0.1/farlands/';
   const sessions = [];
