@@ -1,3 +1,4 @@
+import { castingSpot } from './pond.js';
 import { buildings } from '../content/hearth.js';
 export function roomAt(p, rooms = buildings) {
   return rooms.find((b) => Math.abs(p.x - b.x) < b.w / 2 && Math.abs(p.z - b.z) < b.d / 2);
@@ -15,12 +16,15 @@ export function blocked(x, z, book) {
       return true;
   }
   return book.stations.some((s) =>
-    s.r
-      ? Math.hypot(s.x - x, s.z - z) < s.r + 0.25
-      : Math.abs(s.x - x) < s.w / 2 + 0.23 && Math.abs(s.z - z) < s.d / 2 + 0.23,
+    s.kind === 'pier'
+      ? false
+      : s.r
+        ? Math.hypot(s.x - x, s.z - z) < s.r + 0.25
+        : Math.abs(s.x - x) < s.w / 2 + 0.23 && Math.abs(s.z - z) < s.d / 2 + 0.23,
   );
 }
 export function reachable(p, site, rooms = buildings) {
+  if (site?.kind === 'pier') return castingSpot(p, site);
   return (
     !!site &&
     Math.hypot(p.x - site.x, p.z - site.z) <= site.reach &&

@@ -1,6 +1,7 @@
 import * as T from '../vendor/three.module.js';
 import { size, height, lane, random, mill } from '../world/terrain.js';
 import { nearLot, street } from '../world/street.js';
+import { ground as bedHeight, shore } from '../world/pond.js';
 import { roomAt } from '../world/village.js';
 import { Shapes } from './shapes.js';
 
@@ -75,7 +76,12 @@ function ground(b, chunk, rnd) {
       path ? '#e3bb79' : v < 1.85 ? '#bbc260' : shade > 0.055 ? '#9dc657' : '#83b655',
       0.91 + shade + rnd() * 0.11,
     );
-    return [x, height(x, z), z, color];
+    return [
+      x,
+      bedHeight(x, z, height(x, z)),
+      z,
+      shore(x, z) < 0.87 ? new T.Color('#d5ba76') : color,
+    ];
   };
   let last;
   for (let j = 0; j <= size; j++) {
@@ -94,7 +100,7 @@ function ground(b, chunk, rnd) {
       z = z0 + rnd() * size,
       y = height(x, z),
       d = abs(x - lane(z));
-    if (roomAt({ x, z }) || nearLot(x, z, 2.8) || street(x, z)) continue;
+    if (shore(x, z) < 0.88 || roomAt({ x, z }) || nearLot(x, z, 2.8) || street(x, z)) continue;
     if (d < 1.3) {
       if (rnd() < 0.22) b.add('bud', '#d3ac73', x, y + 0.018, z, 0.1, 0.04, 0.07);
       continue;
@@ -265,7 +271,7 @@ export function backdrop(scene) {
         [i + 5, j + 5],
         [i + 5, j],
       ]) {
-        hills.point(x, height(x, z) - 0.52, z, '#96ba64');
+        hills.point(x, bedHeight(x, z, height(x, z)) - 0.52, z, '#96ba64');
       }
     }
   scene.add(hills.mesh());

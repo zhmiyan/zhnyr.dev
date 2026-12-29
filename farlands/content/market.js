@@ -52,5 +52,28 @@ export const market = {
       note: 'Something sweet for the fiddlers after the dance.',
     },
     tart: { target: 3, price: 24, xp: 30, note: 'A little extra for a proper stove-baked crust.' },
+    sprat: { target: 8, price: 6, xp: 9, note: 'The fishmonger is short of silver sprats.' },
+    perch: { target: 6, price: 7, xp: 10, note: 'Fresh for the mill cook. Leave the scales on.' },
+    trout: { target: 5, price: 10, xp: 13, note: 'An ember trout makes a fine supper for two.' },
+    koi: { target: 3, price: 16, xp: 21, note: 'The lily pond catch for the evening ferry.' },
+    skewer: {
+      target: 6,
+      price: 11,
+      xp: 16,
+      note: 'Smoked sprats for the road. No utensils needed.',
+    },
+    fillet: {
+      target: 5,
+      price: 13,
+      xp: 18,
+      note: 'A plate for the clerk at the end of her shift.',
+    },
+    glaze: { target: 4, price: 23, xp: 24, note: 'Nell likes her trout lacquered with sunberry.' },
+    chowder: {
+      target: 3,
+      price: 33,
+      xp: 32,
+      note: 'A special for the inn tonight. Use a proper stove.',
+    },
   },
 };

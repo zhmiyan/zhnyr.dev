@@ -26,6 +26,7 @@ export function validateThreads(book) {
     if (r)
       check(
         has(book.market.shop, r.purchase) ||
+          r.angler === true ||
           r.collection === true ||
           (has(book.skills, r.skill) &&
             Number.isInteger(r.level) &&
@@ -84,6 +85,8 @@ export function lock(book, p, option) {
     return p.ledger?.bought.includes(rule.purchase)
       ? ''
       : `Nell · ${book.market.shop[rule.purchase].cost} copper`;
+  if (rule.angler)
+    return book.fishing.album.every((k) => p.angles?.[k]?.count > 0) ? '' : 'Catch all four fish';
   if (rule.collection) return collected(book, p) ? '' : 'Collect every fruit';
   const skill = book.skills[rule.skill];
   return level(skill, p.xp[rule.skill]).level >= rule.level ? '' : `${skill.label} ${rule.level}`;

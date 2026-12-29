@@ -5,6 +5,19 @@ import assert from 'node:assert/strict';
 import { launch } from '../server/app.js';
 import { speed } from '../world/terrain.js';
 import { vale } from '../content/vale.js';
+import pkg from '../package.json' with { type: 'json' };
+
+// Check both labels against the current package, not the release in which a journey debuted.
+export async function checkRelease(p, tap) {
+  const version = `v${pkg.version}`;
+  assert.equal(await p.locator('#loading small').textContent(), version);
+  await tap('#help');
+  const footer = p.locator('#bag footer');
+  await footer.waitFor({ state: 'visible' });
+  assert.equal((await footer.innerText()).trim().toLowerCase().split(/\s+/).at(-1), version);
+  await tap('#close');
+}
+
 export async function trip() {
   const out = process.env.QA_OUTPUT || 'qa-output';
   await mkdir(out, { recursive: true });
@@ -81,14 +94,16 @@ export async function trip() {
       if (Math.abs(start - to) < 0.43) return;
       const sign = Math.sign(to - start);
       const code = axis === 'x' ? (sign > 0 ? 'KeyD' : 'KeyA') : sign > 0 ? 'KeyS' : 'KeyW';
-      await p.evaluate(
+      const sent = await p.evaluate(
         ({ code, axis, length }) =>
           new Promise((resolve, reject) => {
             const key = (type) => dispatchEvent(new KeyboardEvent(type, { code }));
+            const initial = window.latest;
             const timeout = setTimeout(() => {
               window.leg = null;
               key('keyup');
-              reject(Error('no movement sent'));
+              if (window.latest !== initial) resolve(false);
+              else reject(Error('no movement sent'));
             }, 12000);
             window.leg = {
               axis,
@@ -98,7 +113,7 @@ export async function trip() {
                 clearTimeout(timeout);
                 queueMicrotask(() => {
                   key('keyup');
-                  resolve();
+                  resolve(true);
                 });
               },
             };
@@ -107,6 +122,11 @@ export async function trip() {
         { code, axis, length: Math.abs(to - start) },
       );
       await wait(() => snap.ack >= window.latest && !snap.moving);
+      if (!sent)
+        console.log(
+          'Interrupted input; resume from confirmed position',
+          await p.evaluate(() => snap.me.pos),
+        );
     }
     const at = await p.evaluate((a) => snap.me.pos[a], axis);
     assert.ok(Math.abs(at - to) < 0.6, `stalled on ${axis} at ${at} heading to ${to}`);

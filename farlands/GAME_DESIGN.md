@@ -2,6 +2,10 @@
 
 An original classless fantasy life sandbox. A trade, a journey or making a home should be as legitimate a career as fighting. Discover the people who live down the street.
 
+## v0.8.0 · Stillwater
+
+A pond west of the village gives travelers a second way to earn a living. Two docks offer different fish. Picking a fly is a choice of species, not a random roll; length varies. Read a bite, hook and release tension between pulls. The relaxed timing option pays the same. Independent lines let friends fish without competing for a single seat. The first collection rewards a wearable fin cape; Fishing 2 unlocks a hat. The money decision is whether to deliver fresh fish or spend time and ingredients to prepare a dish. No swimming, consumable bait, seasonal exclusives or offline catches.
+
 ## v0.7.0 · Cottage Keys
 
 A visitor can come in for dinner while the bedroom at the back stays reserved. Both rooms occupy one street level. The cottage is a removable shell on one existing plot. Six copper buys the shell and quilt once. The **front** and **bedroom** doors are separately controlled; closing the first closes both. A single spare key authorizes one returning visitor to enter and use both rooms. It does not share ownership, construction, spending or bank access. Door permissions coexist with the workshop tool switch and temporary decorator pass.
@@ -28,7 +32,7 @@ Walk into a blue-zone meadow in third person, zoom to your eyes, and forage a sm
 
 ## Design targets, not shipped features
 
-- Independent masteries up to 100: gathering, fishing, farming, refining, crafting, commerce, construction, hunting and PvP, with milestone cosmetics, techniques and emotes. Classless builds; equipment and named loadouts instead of a locked profession.
+- Independent masteries up to 100: farming, refining, crafting, hunting and PvP to join gathering, cooking, fishing, commerce and construction, with milestone cosmetics, techniques and emotes. Classless builds; equipment and named loadouts instead of a locked profession.
 - Add combat and spell uses for HP and MP later. Keep recovery gentle and preserve offline protection.
 - Stream chunks independently of blue/yellow/red/black zone policy. Detailed risk and loss rules are undecided. Permanent repeatable encounters including non-combat challenges before seasonal events.
 - More bank branches, tabs, favorites, presets, warehouses, guild and property storage. Consider local bulk receipts, player commissions and variable demand.

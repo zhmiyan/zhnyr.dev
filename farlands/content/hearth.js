@@ -183,12 +183,56 @@ export const hearth = {
       xp: 15,
       level: 1,
     },
+    smoke: {
+      needs: { sprat: 1 },
+      output: 'skewer',
+      stations: ['fire', 'stove'],
+      ms: 2500,
+      skill: 'cooking',
+      xp: 12,
+      level: 1,
+    },
+    roastperch: {
+      needs: { perch: 1 },
+      output: 'fillet',
+      stations: ['fire', 'stove'],
+      ms: 2800,
+      skill: 'cooking',
+      xp: 15,
+      level: 1,
+    },
+    glaze: {
+      needs: { trout: 1, sunberry: 1 },
+      output: 'glaze',
+      stations: ['fire', 'stove'],
+      ms: 3300,
+      skill: 'cooking',
+      xp: 22,
+      level: 1,
+    },
+    chowder: {
+      needs: { koi: 1, dewplum: 1 },
+      output: 'chowder',
+      stations: ['stove'],
+      ms: 4000,
+      skill: 'cooking',
+      xp: 32,
+      level: 2,
+    },
   },
   dialogue: {
     market: {
       line: 'Nell, under the striped awning. She keeps your supplies safe and pays copper for what the bakery needs. Take what you want to sell out of the bank first.',
       choices: [
         ['Show me the exchange', '@nell'],
+        ['One more thing…', 'welcome'],
+      ],
+    },
+    pond: {
+      line: 'Take the west path to Reed Pier. Set a fly, watch for the float to dip and hook. Let it run between pulls. Lily Pier is on the south bank.',
+      choices: [
+        ['Reed Pier', '@reed'],
+        ['Lily Pier', '@lily'],
         ['One more thing…', 'welcome'],
       ],
     },
@@ -199,6 +243,7 @@ export const hearth = {
         ['What’s good to eat?', 'cooking'],
         ['Where’s the well?', 'well'],
         ['Who buys my harvest?', 'market'],
+        ['Where can I fish?', 'pond'],
       ],
     },
     sleep: {
@@ -226,6 +271,47 @@ export const hearth = {
   },
 };
 export const dishes = {
+  skewer: {
+    name: 'Smoked sprat',
+    shape: 'skewer',
+    color: '#cd6731',
+    limit: 30,
+    effects: [
+      { stat: 'hunger', amount: 36 },
+      { stat: 'hp', amount: 10 },
+    ],
+  },
+  fillet: {
+    name: 'Pan perch',
+    shape: 'bowl',
+    color: '#da9532',
+    limit: 30,
+    effects: [
+      { stat: 'hunger', amount: 40 },
+      { stat: 'sleep', amount: 12 },
+    ],
+  },
+  glaze: {
+    name: 'Glazed trout',
+    shape: 'skewer',
+    color: '#b44e28',
+    limit: 30,
+    effects: [
+      { stat: 'hunger', amount: 60 },
+      { stat: 'hp', amount: 28 },
+    ],
+  },
+  chowder: {
+    name: 'Moon chowder',
+    shape: 'bowl',
+    color: '#6756aa',
+    limit: 30,
+    effects: [
+      { stat: 'hunger', amount: 70 },
+      { stat: 'thirst', amount: 42 },
+      { stat: 'mp', amount: 35 },
+    ],
+  },
   roast: {
     name: 'Roasted berries',
     shape: 'skewer',

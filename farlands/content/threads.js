@@ -109,6 +109,7 @@ export const threads = {
     }),
     hat: field('Headwear', 'straw', {
       straw: { label: 'Straw hat' },
+      angler: { label: 'Reed hat', requires: { skill: 'fishing', level: 2 } },
       bare: { label: 'None' },
       ears: { label: 'Cat ears' },
       beret: { label: 'Beret' },
@@ -122,6 +123,7 @@ export const threads = {
       pack: { label: 'Rucksack' },
       parcel: { label: 'Parcel pack', requires: { purchase: 'parcel' } },
       cape: { label: 'Cape' },
+      fin: { label: 'Moonfin cape', requires: { angler: true } },
       ribbon: { label: 'Ribbon' },
       wings: { label: 'Petal wings', requires: { collection: true } },
       none: { label: 'None' },

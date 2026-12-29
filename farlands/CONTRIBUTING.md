@@ -6,6 +6,8 @@ Read the latest entry in `ROADMAP.md`. Every release, including a browser-only f
 
 Run `npm version <version> --no-git-tag-version --ignore-scripts`, update the loading screen, field guide, README and newest ledger entry without renumbering older releases, and run `npm test`. Verify the public label and include the new number in the release message. A compatible room server need not restart for a client patch.
 
+Browser journeys should call `checkRelease(page, tap)` from `scripts/trip.mjs` to check the loading label and the visible guide footer against `package.json`. Keep the protocol check separate: client-only patches need not change the room protocol.
+
 ## Implementation
 
 Use Node 24 and plain ES modules. Keep authored definitions serializable and validate at startup. Pick stable, descriptive lowercase IDs; never reuse a released ID. Increment the save schema and add a fixture before a breaking change. Server rules have final say. Never grant rewards from an animation or trust a duration from the client.

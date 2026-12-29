@@ -24,3 +24,9 @@ test('the parcel pack, copper coronet and earned plume have distinct wearable ge
     assert.ok(part.length > plain.length);
   assert.notDeepEqual(pattern('coronet'), pattern('plume'));
 });
+test('the fishing journal rewards are modeled separately from the free clothing', () => {
+  assert.ok(pattern('angler').length > pattern().length);
+  assert.ok(pattern('bare', 'fin').length > pattern().length);
+  assert.notDeepEqual(pattern('angler'), pattern('straw'));
+  assert.notDeepEqual(pattern('bare', 'fin'), pattern('bare', 'cape'));
+});

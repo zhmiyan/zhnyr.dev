@@ -1,6 +1,16 @@
-# Farlands · v0.7.0
+# Farlands · v0.8.0
 
 [Play Windmill Vale](https://zhnyr.dev/farlands/) — an original browser sandbox for shared walks and foraging. A small bounded meadow, not the entire planned world. Walk the path toward the moving sails. Pick a sunberry, dewplum and bellpear in any order for a flower wreath. The hat remembers discoveries even if you eat the fruit. A bush is shared and grows back; a bag and its Gathering XP are personal.
+
+## v0.8.0 · Stillwater
+
+**Start fishing:** press **F** or **Satchel → Fishing journal**, select Silver sprat, and pin Reed Pier. Follow the marker west. Walk onto the planks until **E** offers fishing, choose your fly, then **Cast line**. Rod and reusable flies are provided. There is no fee or bait to lose. Your view faces the float for the cast; your normal camera returns when the line comes in.
+
+- Watch for the float to dip and **Hook!** to light up. Press **E** or tap once. Leave the line slack until each **Pull!** cue. Each fish takes one to three pulls after the hook. Normal gives 3.6 seconds per cue. Toggle **Relaxed** in the journal for 30 seconds with the same rewards. Walking, X, the cancel button, expiry and disconnect stop an unfinished cast. No background catches.
+- **Reed Pier**, east shore: Silver sprat (Fishing 1) and Ember trout (2). **Lily Pier**, south shore: Honey perch (1) and Moon koi (3). Walk around the water to the second dock. Several people can fish side by side. The water is a boundary, not a swimming area.
+- The journal keeps each catch count and best measured length, independent of the stack in your satchel. Fishing is a separate mastery up to 100. Catch two sprats to reach Fishing 2, then put on the **Reed hat** in T → Outfit. Record all four species for the **Moonfin cape**.
+- Sell fresh fish, bank them, or cook them first. Smoke sprats or pan-fry perch on a fire or stove. Glaze an Ember trout with a sunberry. Cooking 2 unlocks Moon chowder with a koi and a dewplum at a stove. Your own cottage stove works too. All four catches and all four dishes have funded requests. Follow a fish order for directions. Fresh fish cannot be eaten raw.
+- Refresh older tabs for protocol 8. Previous browser profiles, bank stock, street deeds and cottages carry over. The wardrobe now marks Wear as waiting while another receipt is outstanding or the connection is stalled.
 
 ## v0.7.0 · Cottage Keys
 
@@ -66,6 +76,9 @@ Node 24+, npm, WebGL 2. In `farlands/` run `npm ci` and `npm start`. Open **http
 
 ## Verification
 
+- `npm run test:fish` — real journal, cancel, hook, pull, record, mastery, recipe, order, wardrobe and reload. `TOUCH=1` uses taps and phone/tablet rotations with keyboard walking. `BASE=https://zhnyr.dev/farlands/` follows the public shelf, cancels a cast and lands one personal fish on a new profile. It does not harvest shared fruit or spend a public order.
+- `npm run test:fish-crew` — two independent sockets, simultaneous casts, both piers, advanced fish, a whole album, worn rewards, a disconnect and cold restart. `npm run test:dace` checks a new species and order by changing only content in a private copy. `npm run test:wear` holds a real pickup receipt during a wardrobe change.
+
 - `npm run test:cottage` — from real harvests to a two-room cottage, roof preview and painting at placement, a saved PNG, both locks, reload, actual walk through the doorway, sleep, pack and rebuild. `TOUCH=1` uses touch interactions and rotation with keyboard walking. `BASE=https://zhnyr.dev/farlands/` follows the public shelf and checks the cottage sketch and reconnect without taking land or spending shared resources.
 - `npm run test:keys` — two separate wallets in an isolated room. Enter the bedroom with a saved key after a server restart, contend for the bed, recall the key safely, and repack. Also run `test:row-crew` for the old decorator/ownership boundary.
 
@@ -100,6 +113,16 @@ The target and unit price fund a lot. Keep already posted terms stable. Renaming
 ## Add a clothing color
 
 In a private copy, add `moss: {label: 'Moss', color: '#537e48'}` to the coat options in `content/threads.js` or assign it to `vale.threads.fields.coat.options.moss` in `content/vale.js`. Do not change the IDs of existing colors. The palette, mirror, validation, server snapshots and saves all use this catalog. A genuinely new silhouette or animation also needs artwork in `client/tailor.js` or motion in `client/moves.js`.
+
+## Add a catch
+
+`content/stillwater.js` defines raw item entries plus per-species pier, reusable fly, level, XP, pull count and inclusive size range in millimeters. A food recipe and a request are separate catalog entries. Author a challenge album explicitly: adding a fifth fish need not revoke a previous reward. To try a new catch in a private `content/vale.js`:
+
+```js
+vale.items.dace = {...vale.items.sprat, name: 'Rain dace', color: '#2476ad'};
+vale.fishing.species.dace = {...vale.fishing.species.sprat, fly: 'Rain thread', min: 220, max: 240, xp: 9};
+vale.market.orders.dace = {price: 8, target: 4, xp: 10, note: 'Fresh for the steamer.'};
+```
 
 ## Add an ordinary consumable
 

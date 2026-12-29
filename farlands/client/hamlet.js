@@ -282,6 +282,7 @@ export function hamlet(scene, book) {
     pots = [];
   let host, clerk;
   for (const [i, site] of book.stations.entries()) {
+    if (site.kind === 'pier') continue;
     const b = new Shapes(),
       lit = new Shapes();
     if (site.kind === 'market') clerk = exchangeStall(b, lit, lantern);

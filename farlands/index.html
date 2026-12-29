@@ -3,11 +3,11 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-    <title>Farlands · Cottage Keys</title>
+    <title>Farlands · Stillwater</title>
     <meta name="theme-color" content="#183d38" />
     <meta
       name="description"
-      content="Build a cottage on Workshop Row, welcome friends to your front room and share a spare key in Windmill Vale."
+      content="Cast from a wooden pier, follow the float, cook your catch and sell it in Windmill Vale."
     />
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="./ui/dev/client/style.css" />
@@ -98,6 +98,9 @@
           <button id="switch" aria-label="Next nearby action" title="Next nearby action (Q)" hidden>
             ⇄
           </button>
+          <button id="cut-line" aria-label="Cancel fishing" title="Cancel fishing (X)" hidden>
+            ×
+          </button>
           <button id="pick" hidden><kbd>E</kbd><span></span></button>
           <div id="hint"></div>
         </div>
@@ -113,13 +116,14 @@
         <svg class="rose"><use href="#rose" /></svg>
         <div class="wordmark">Farlands</div>
         <p id="message">Opening Windmill Vale…</p>
-        <button id="retry" hidden>Try again</button><small>v0.7.0</small>
+        <button id="retry" hidden>Try again</button><small>v0.8.0</small>
       </div>
       <dialog id="bag" aria-labelledby="heading">
         <button id="close" aria-label="Close">×</button>
         <div class="eyebrow" id="player"></div>
         <h1 id="heading">Satchel</h1>
         <section id="items">
+          <button id="fish-book"><span>Fishing journal</span><b id="fish-count"></b></button>
           <button id="market-link">
             <span>Market &amp; bank <small>Browse orders or follow one</small></span
             ><b id="purse"></b>
@@ -127,6 +131,25 @@
           <div id="contents"></div>
           <p id="bagmsg" aria-live="polite"></p>
           <div id="reward"></div>
+        </section>
+        <section id="creel" hidden>
+          <div id="fish-bar"><strong id="fish-rank"></strong><b id="album"></b></div>
+          <div id="fish-pages">
+            <div id="fish-list" aria-label="Fish and flies"></div>
+            <div id="fish-facts" tabindex="0">
+              <div id="specimen" aria-hidden="true"></div>
+              <div id="water-name"></div>
+              <h2 id="species"></h2>
+              <div id="fish-stats"></div>
+              <p id="fly-tip"></p>
+              <div id="fish-use"></div>
+            </div>
+          </div>
+          <div id="fish-help"></div>
+          <div id="fish-foot">
+            <button id="pace" aria-pressed="false"></button><button id="find-pier"></button
+            ><button id="cast"></button>
+          </div>
         </section>
         <section id="shop-plan" aria-busy="false" hidden>
           <div id="plan-tools">
@@ -281,6 +304,12 @@
               H or Village → Workshop Row. Follow a lot and press E. Claim for 2 copper, then expand
               from the center. Q switches between a plot and its bench or stove.
             </dd>
+            <dt>Fish</dt>
+            <dd>
+              F or Satchel → Fishing journal. Pin a pier, step onto the boards and choose a reusable
+              fly. Cast, then use E on Hook and each Pull. Wait on slack. X or walking cancels.
+              Relaxed gives 30 seconds per cue. Cook fish before eating.
+            </dd>
             <dt>Market</dt>
             <dd>
               B → Market &amp; bank to browse. Track an order to find the ingredients, a cooker and
@@ -301,7 +330,7 @@
             this browser's cookie.
           </p>
         </section>
-        <footer>Farlands &nbsp; / &nbsp; v0.7.0</footer>
+        <footer>Farlands &nbsp; / &nbsp; v0.8.0</footer>
       </dialog>
     </main>
     <noscript>Farlands requires JavaScript and WebGL 2.</noscript>

@@ -51,6 +51,7 @@ async function start() {
   function pause(message) {
     paused = true;
     local?.halt();
+    ui.waiting({ type: 'offline' });
     controls.clear();
     $('connection').textContent = message;
     $('connection').hidden = false;
@@ -88,7 +89,10 @@ async function start() {
       }
       view.world.applyPlots(packet.plots);
       if (!local.accept(packet, now)) return;
-      if (paused) controls.clear();
+      if (paused) {
+        controls.clear();
+        ui.waiting(request);
+      }
       paused = false;
       $('connection').hidden = true;
       state = packet;

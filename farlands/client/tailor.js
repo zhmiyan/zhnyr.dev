@@ -113,6 +113,16 @@ function head(s, { face, hair }, { skin, shade, trim }) {
     );
 }
 function headwear(s, { hat }, { shade, coat, trim }) {
+  if (hat === 'angler') {
+    s.add('disc', '#295657', 0, 1.565, 0, 0.481, 0.066, 0.431)
+      .add('skirt', '#427a68', 0, 1.697, 0, 0.352, 0.23, 0.32)
+      .add('pole', trim, 0, 1.653, 0, 0.338, 0.069, 0.313)
+      .add('bud', gold, 0.271, 1.657, -0.178, 0.059)
+      .add('oval', '#e95131', 0.287, 1.751, -0.164, 0.052, 0.129, 0.05, 0, 0, -0.39)
+      .add('pole', milk, 0.304, 1.785, -0.164, 0.052, 0.056, 0.059, 0, 0, -0.39);
+    for (const k of sides)
+      s.add('box', '#ffe4a4', k * 0.142, 1.579, -0.388, 0.13, 0.038, 0.044, 0, k * 0.35);
+  }
   if (hat === 'plume') {
     s.add('disc', leather, 0, 1.572, 0, 0.418, 0.056, 0.385)
       .add('oval', coat, 0.028, 1.68, 0.01, 0.376, 0.155, 0.342, 0, 0, 0.09)
@@ -326,6 +336,25 @@ function clothes(s, { cut }, { coat, trim, boots }) {
     );
 }
 function pack(s, { back }, { trim, coat, boots }) {
+  if (back === 'fin') {
+    s.add('skirt', '#31567c', 0, 0.723, 0.318, 0.35, 0.71, 0.132, -0.18).add(
+      'skirt',
+      '#4cbab8',
+      0,
+      0.567,
+      0.371,
+      0.324,
+      0.257,
+      0.137,
+      -0.2,
+    );
+    for (const k of sides) {
+      s.add('oval', '#7a75c3', k * 0.212, 0.442, 0.413, 0.144, 0.361, 0.064, 0.09, 0, k * 0.71)
+        .add('oval', '#6ddfd8', k * 0.244, 0.446, 0.466, 0.077, 0.3, 0.031, 0.09, 0, k * 0.71)
+        .add('bud', milk, k * 0.168, 0.933, 0.438, 0.045);
+    }
+    s.add('disc', gold, 0, 0.837, 0.46, 0.086, 0.044, 0.086, 1.57);
+  }
   if (back === 'parcel') {
     for (const [y, w, c] of [
       [0.649, 0.562, '#ce783f'],

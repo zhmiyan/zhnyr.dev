@@ -1,6 +1,6 @@
 {
   "name": "farlands",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "type": "module",
   "private": true,
   "engines": {
@@ -17,6 +17,10 @@
     "test:look": "node scripts/look.mjs",
     "test:hearth": "node scripts/hearth.mjs",
     "test:row": "node scripts/row.mjs",
+    "test:fish-crew": "node scripts/fish-crew.mjs",
+    "test:wear": "node scripts/wear.mjs",
+    "test:dace": "node scripts/dace.mjs",
+    "test:fish": "node scripts/fish.mjs",
     "test:keys": "node scripts/keys.mjs",
     "test:cottage": "node scripts/row.mjs --cottage",
     "test:row-crew": "node scripts/row-crew.mjs",

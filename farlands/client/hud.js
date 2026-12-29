@@ -3,6 +3,8 @@ import { distance, progress, crowned } from '../core/harvest.js';
 import { studio } from './studio.js';
 import { wreath } from '../core/threads.js';
 import { workshops } from './workshop.js';
+import { fishingUI } from './fishing.js';
+import { shore } from '../world/pond.js';
 import { marketUI } from './market.js';
 import { hearthUI } from './hearth.js';
 import { reachable, roomAt, approach } from '../world/village.js';
@@ -43,6 +45,7 @@ export function interfaceFor(book, send, sites, preview, sketch) {
   );
   const row = workshops(book, send, open, hearth, sketch, announce);
   const market = marketUI(book, send, open, hearth, announce, sites, fruit);
+  const fishing = fishingUI(book, send, open, hearth, market);
   let nearby = [],
     preferred;
   let selected = null,
@@ -52,7 +55,7 @@ export function interfaceFor(book, send, sites, preview, sketch) {
     snapshot;
   $('location').textContent = book.region.name;
   for (const [id, s] of Object.entries(book.skills)) {
-    if (id === 'construction') continue;
+    if (id === 'construction' || id === 'fishing') continue;
     const line = node('b'),
       label = node('span'),
       xp = track();
@@ -84,6 +87,9 @@ export function interfaceFor(book, send, sites, preview, sketch) {
     reachStart = -Infinity;
   function waiting(command) {
     pending = command;
+    $('wear').disabled = !!command;
+    $('wear').textContent = command?.type === 'dress' ? 'Saving…' : command ? 'Waiting…' : 'Wear';
+    fishing.waiting(command);
     row.busy(command);
     market.waiting(command);
     if (command?.type === 'pick') reachStart = performance.now();
@@ -143,11 +149,13 @@ export function interfaceFor(book, send, sites, preview, sketch) {
         node('strong', `${item.name} × ${amount}`),
         node(
           'small',
-          item.effects.map((e) => `+${e.amount} ${book.stats[e.stat].label}`).join(' · '),
+          item.raw
+            ? 'Fresh catch · cook or deliver'
+            : item.effects.map((e) => `+${e.amount} ${book.stats[e.stat].label}`).join(' · '),
         ),
       );
       line.append(fruit(item, me.found.includes(id)), info);
-      if (amount) {
+      if (amount && !item.raw) {
         const button = node('button', 'Eat');
         button.dataset.eat = id;
         button.setAttribute('aria-label', `Eat ${item.name}`);
@@ -199,9 +207,16 @@ export function interfaceFor(book, send, sites, preview, sketch) {
     goal = pin || selected || natural;
     $('switch').hidden = !!activity || nearby.length < 2;
     if (pending) return;
+    if (activity?.action === 'fish') {
+      lastTarget = undefined;
+      fishing.prompt(activity);
+      return;
+    }
     const id = activity ? 'cancel' : selected?.id;
     if (lastTarget === id && id) return;
     lastTarget = id;
+    // Walking can end a waiting cast without any receipt to reset the shared button.
+    $('pick').disabled = false;
     $('pick').dataset.target = id || '';
     $('pick').hidden = !id;
     if (activity) $('pick').lastElementChild.textContent = 'Stop';
@@ -209,6 +224,7 @@ export function interfaceFor(book, send, sites, preview, sketch) {
       const action = selected.actions?.[0];
       $('pick').lastElementChild.textContent = action
         ? {
+            fish: `Fish · ${selected.name}`,
             workshop: `Build · ${selected.name}`,
             rest: 'Sit on bench',
             cook: selected.name,
@@ -230,6 +246,7 @@ export function interfaceFor(book, send, sites, preview, sketch) {
     hearth.sync(state);
     style.sync(state);
     market.sync(state);
+    fishing.sync(state);
     row.sync(state);
     interaction(state, pos);
     snapshot = state;
@@ -246,7 +263,7 @@ export function interfaceFor(book, send, sites, preview, sketch) {
       stats[id].meter.set(me.stats[id] / s.max);
     }
     for (const [id, s] of Object.entries(book.skills)) {
-      if (id === 'construction') continue;
+      if (id === 'construction' || id === 'fishing') continue;
       const { level, points, need, max } = progress(s, me.xp[id]);
       const row = skillRows[id];
       row.label.textContent = `Lv. ${level}`;
@@ -256,12 +273,17 @@ export function interfaceFor(book, send, sites, preview, sketch) {
   }
   function pick() {
     if (pending || !snapshot) return;
+    if (snapshot.activity?.action === 'fish') return fishing.reel(snapshot.activity);
     if (snapshot.activity) {
       send({ type: 'cancel' });
       return;
     }
     if (selected?.actions) {
       clear();
+      if (selected.kind === 'pier') {
+        fishing.show(selected);
+        return;
+      }
       if (selected.kind === 'plot') {
         market.clear();
         row.show(selected);
@@ -279,10 +301,20 @@ export function interfaceFor(book, send, sites, preview, sketch) {
   }
   function open(page) {
     clear();
+    dialog.classList.toggle('fishing', page === 'creel');
     dialog.classList.toggle('studio', page === 'studio');
     dialog.classList.toggle('market', page === 'exchange');
     dialog.classList.toggle('builder', page === 'shop-plan');
-    for (const id of ['items', 'guide', 'panel', 'studio', 'social', 'exchange', 'shop-plan'])
+    for (const id of [
+      'items',
+      'guide',
+      'panel',
+      'studio',
+      'social',
+      'exchange',
+      'shop-plan',
+      'creel',
+    ])
       $(id).hidden = page !== id;
     $('heading').textContent = page === 'items' ? 'Satchel' : 'Field guide';
     $('player').textContent = `${snapshot.me.name} / ${book.region.zone} zone`;
@@ -296,7 +328,8 @@ export function interfaceFor(book, send, sites, preview, sketch) {
       dialog.close();
       return;
     }
-    if (page === 'street') row.directory();
+    if (page === 'creel') fishing.show();
+    else if (page === 'street') row.directory();
     else if (page === 'places') hearth.directory();
     else open(page);
   }
@@ -323,7 +356,7 @@ export function interfaceFor(book, send, sites, preview, sketch) {
     const home = inside(book.workshop.lots, snapshot.plots, me.pos);
     const location = home
       ? `${home.name} · ${section(home, me.pos) === 'front' ? 'Front room' : 'Bedroom'}`
-      : roomAt(me.pos)?.name || book.region.name;
+      : roomAt(me.pos)?.name || (shore(me.pos.x, me.pos.z) < 2 ? 'Stillwater' : book.region.name);
     if ($('location').textContent !== location) $('location').textContent = location;
     $('aim').hidden = !first;
     const d = (s) => distance(me.pos, s);

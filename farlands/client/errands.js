@@ -23,6 +23,16 @@ export function errand(book, me, key, sites, delays) {
       .sort((a, b) => distance(me.pos, a) - distance(me.pos, b))[0];
     return { target, step: 'Cook', recipe: recipe[0] };
   }
+  const fish = missing.find((k) => Object.hasOwn(book.fishing.species, k));
+  if (fish) {
+    const f = book.fishing.species[fish],
+      locked = progress(book.skills.fishing, me.xp.fishing).level < f.level;
+    return {
+      target: book.stations.find((s) => s.id === f.pier),
+      fish,
+      step: locked ? `Needs Fishing ${f.level}` : `Catch ${book.items[fish].name}`,
+    };
+  }
   let nearest,
     d = Infinity;
   for (const site of sites) {

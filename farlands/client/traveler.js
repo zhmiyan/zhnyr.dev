@@ -84,13 +84,15 @@ export function traveler(book, look) {
     const asleep = action === 'sleep' && site;
     const homeBed = asleep && site.lot;
     model.rotation.y = homeBed ? (site.face * Math.PI) / 2 : 0;
+    const casting = action === 'fish' && site;
     const seated = action === 'rest',
       stir = action === 'cook';
     shade.visible = !asleep;
     if (asleep) {
       p.set(site.x, height(site.x, site.z) + (homeBed ? 1.02 : 1.17), site.z);
       angle = 0;
-    } else if (site) angle = Math.atan2(pos.x - site.x, pos.z - site.z);
+    } else if (casting) angle = Math.atan2(-site.dx, -site.dz);
+    else if (site) angle = Math.atan2(pos.x - site.x, pos.z - site.z);
     if (roomAt(p) && !asleep) p.y += 0.14;
     body.rotation.order = 'YXZ';
     const move = !moving && !action && motion(book, gesture, serverTime, reduce);
@@ -113,11 +115,13 @@ export function traveler(book, look) {
         continue;
       }
       leg.rotation.x = seated ? 1.44 : side * stride;
-      arm.rotation.x = stir
-        ? 1.12 + side * 0.27 * wave
-        : seated
-          ? 0.85
-          : -side * stride * 0.72 + reach * 1.2;
+      arm.rotation.x = casting
+        ? 1.39 + side * 0.18 + wave * 0.04
+        : stir
+          ? 1.12 + side * 0.27 * wave
+          : seated
+            ? 0.85
+            : -side * stride * 0.72 + reach * 1.2;
       arm.rotation.y = stir ? 0.36 * wave : 0;
     }
     body.rotation.x = asleep ? -Math.PI / 2 : seated ? -0.12 : stir ? -0.17 : -reach * 0.28;

@@ -1,3 +1,4 @@
+import { validateFishing } from './fishing.js';
 import { validateRow } from '../world/street.js';
 import { validateMarket } from './market.js';
 import { restore, validateHearth } from './kitchen.js';
@@ -27,7 +28,9 @@ export function validate(book) {
   for (const [id, s] of Object.entries(book.skills))
     require(Number.isInteger(s.cap) && s.cap > 0 && positive(s.first) && s.increment >= 0, id);
   for (const [id, item] of Object.entries(book.items)) {
-    require(Number.isInteger(item.limit) && positive(item.limit) && item.effects.length, id);
+    require(Number.isInteger(item.limit) &&
+      positive(item.limit) &&
+      (item.raw === true ? item.effects.length === 0 : item.effects.length > 0), id);
     for (const effect of item.effects)
       require(Object.hasOwn(book.stats, effect.stat) && positive(effect.amount), id);
   }
@@ -48,7 +51,7 @@ export function validate(book) {
   }
   for (const id of book.collection.goal)
     require(Object.values(book.plants).some((p) => p.item === id), id);
-  return validateRow(validateThreads(validateMarket(validateHearth(book))));
+  return validateFishing(validateRow(validateThreads(validateMarket(validateHearth(book)))));
 }
 
 export function drain(book, player, seconds) {
@@ -66,6 +69,7 @@ export function drain(book, player, seconds) {
 export function eat(book, player, id) {
   if (typeof id !== 'string' || !Object.hasOwn(book.items, id) || !player.bag[id])
     return { error: 'Not in your satchel.' };
+  if (book.items[id].raw) return { error: 'Cook your catch before eating.' };
   const bag = { ...player.bag };
   const { stats } = restore(book, player, book.items[id].effects);
   if (!Object.keys(stats).some((k) => stats[k] > player.stats[k]))

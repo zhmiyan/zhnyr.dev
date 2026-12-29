@@ -3,7 +3,7 @@
 import { readFile } from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import { cottageRoute } from './cottage.mjs';
-import { trip } from './trip.mjs';
+import { trip, checkRelease } from './trip.mjs';
 assert.match(await readFile('index.html', 'utf8'), /id="model-yard"/, 'missing building preview');
 const { app, base, p, browser, tap, ready, move, action, wait, shot, mobile, errors, daylight } =
   await trip();
@@ -61,10 +61,7 @@ try {
     await p.waitForURL(base);
   }
   await ready();
-  assert.equal(await p.locator('#loading small').textContent(), 'v0.7.0');
-  await tap('#help');
-  assert.match(await p.locator('#bag footer').innerText(), /v0\.7\.0/i);
-  await tap('#close');
+  await checkRelease(p, tap);
   if (app) {
     await action('brook');
     await wait(() => snap.me.bag.sunberry === 1);
@@ -119,10 +116,10 @@ try {
     await tap('#close');
     await p.reload();
     await ready();
-    assert.equal(await p.evaluate(() => snap.protocol), 7);
+    assert.equal(await p.evaluate(() => snap.protocol), 8);
     assert.ok(!(await p.evaluate(() => Object.values(snap.plots).some((l) => l.mine))));
     console.log(
-      'PUBLIC shelf → 0.7.0 → workshop map → Alder → painted preview → reconnect; no public claim.',
+      'PUBLIC shelf → 0.8.0 → workshop map → Alder → painted preview → reconnect; no public claim.',
     );
   } else {
     await confirm(1);

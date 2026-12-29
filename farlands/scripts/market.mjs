@@ -2,7 +2,7 @@
 // path checks the guide, route and stock without spending a shared order.
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { trip } from './trip.mjs';
+import { trip, checkRelease } from './trip.mjs';
 assert.match(await readFile('index.html', 'utf8'), /id="market-link"/, 'missing satchel ledger');
 const { app, browser, p, shot, move, wait, tap, ready, action, errors, base, mobile } =
   await trip();
@@ -63,10 +63,7 @@ try {
     await p.waitForURL(base);
   }
   await ready();
-  assert.equal(await text('#loading small').then((s) => s.toLowerCase()), 'v0.7.0');
-  await tap('#help');
-  assert.match(await text('#bag footer'), /v0\.5\.0/i);
-  await tap('#close');
+  await checkRelease(p, tap);
   await tap('#satchel');
   await tap('#market-link');
   await fit();
@@ -90,9 +87,9 @@ try {
     await tap('#close');
     await p.reload();
     await ready();
-    assert.equal(await p.evaluate(() => snap.protocol), 7);
+    assert.equal(await p.evaluate(() => snap.protocol), 8);
     console.log(
-      'LIVE: shelf, v0.7.0, remote preview, guided walk, bank and shop, protocol 7 reload.',
+      'LIVE: shelf, v0.8.0, remote preview, guided walk, bank and shop, protocol 8 reload.',
     );
   } else {
     await tap('#track-order');

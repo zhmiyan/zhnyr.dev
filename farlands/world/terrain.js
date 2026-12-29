@@ -1,3 +1,4 @@
+import { bank, flooded, shore } from './pond.js';
 import { refused } from './cottage.js';
 import { lots } from '../content/workshop.js';
 import { solids, fit, nearLot, street } from './street.js';
@@ -32,7 +33,7 @@ export function height(x, z) {
     const t = Math.max(0, (d - 0.45) / 3.05);
     return hill(b.x, b.z) + (natural - hill(b.x, b.z)) * t * t * (3 - 2 * t);
   }
-  return natural;
+  return bank(x, z, natural);
 }
 // Separate streams for the authored trail, resource slots and decoration. Never seed by frame time.
 export function random(i, j, salt = 0) {
@@ -116,6 +117,10 @@ export function makeWorld(book) {
   for (const chunk of chunks.values())
     chunk.trees = chunk.trees.filter(
       (t) =>
+        // Keep the initial westbound view out of the pine canopy. Filter
+        // after seeding to preserve other scenic and harvest positions.
+        !(t.x <= 0 && t.x >= -14 && t.z > 5 && t.z < 10.7) &&
+        shore(t.x, t.z) > 2 &&
         !nearLot(t.x, t.z, 4.1) &&
         !street(t.x, t.z) &&
         !book.buildings.some(
@@ -145,6 +150,7 @@ export function makeWorld(book) {
   }
   const obstructs = (x, z, pad) => solid.some((s) => fit(s, { x, z }, pad));
   function canStand(x, z, id) {
+    if (flooded(x, z)) return false;
     if (houses.some(([l, r]) => refused(l, r, { x, z }, id))) return false;
     if (obstructs(x, z)) return false;
     if (blocked(x, z, book)) return false;
@@ -164,7 +170,7 @@ export function makeWorld(book) {
   }
   function recover(pos, id) {
     if (canStand(pos.x, pos.z, id)) return pos;
-    for (let r = 0.25; r <= 6; r += 0.25)
+    for (let r = 0.25; r <= 10; r += 0.25)
       for (let i = 0; i < 24; i++) {
         const x = pos.x + r * Math.sin((i * Math.PI) / 12),
           z = pos.z + r * Math.cos((i * Math.PI) / 12);

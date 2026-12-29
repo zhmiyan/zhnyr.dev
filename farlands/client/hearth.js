@@ -197,7 +197,7 @@ export function hearthUI(book, send, open, announce, clearOrder, street) {
     const job = packet.activity;
     $('work').hidden = !job;
     document.body.classList.toggle('busy', !!job);
-    if (job)
+    if (job && job.action !== 'fish')
       $('working').textContent = job.recipe
         ? `${book.activities[job.action].doing} · ${job.count} × ${book.items[book.recipes[job.recipe].output].name}`
         : book.activities[job.action].doing;
@@ -206,7 +206,14 @@ export function hearthUI(book, send, open, announce, clearOrder, street) {
     const text = `${sky.light < 0.42 ? '☾' : '☀'}  ${sky.label}`;
     if (clock.textContent !== text) clock.textContent = text;
     const job = state?.activity;
-    if (job)
+    if (job?.action === 'fish') {
+      if (!job.ready) $('elapsed').removeAttribute('value');
+      else
+        $('elapsed').value = Math.max(
+          0,
+          1 - (job.elapsed + Math.min(250, performance.now() - jobAt)) / job.ms,
+        );
+    } else if (job)
       $('elapsed').value = Math.min(
         0.99,
         (job.elapsed + Math.min(200, performance.now() - jobAt)) / job.ms,

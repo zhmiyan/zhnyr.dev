@@ -1,3 +1,4 @@
+import { fishingPose } from './angling.js';
 import { prepare, restore } from '../core/kitchen.js';
 import { reachable } from '../world/village.js';
 
@@ -46,6 +47,10 @@ export function activities(book, store, players, clock, workshop) {
     if (a.job) end(a, 'Stopped · nothing spent');
   }
   function settle(a, at) {
+    if (a.job?.action === 'fish') {
+      if (at >= a.job.signal + a.job.ms) end(a, 'The fish got away. Cast again.');
+      return;
+    }
     if (!a.job || at - a.job.start < a.job.ms) return;
     const { site, action, recipe, count } = a.job;
     const r = outcome(a.player, site, action, recipe, count);
@@ -61,6 +66,7 @@ export function activities(book, store, players, clock, workshop) {
   function pose(a, owner = false) {
     if (!a.job) return null;
     const { site, action, ms, start, recipe, count } = a.job;
+    if (action === 'fish') return fishingPose(book, a.job, clock(), owner);
     const publicPose = { id: site.id, action };
     if (!owner) return publicPose;
     return {

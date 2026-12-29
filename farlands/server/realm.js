@@ -1,3 +1,4 @@
+import { angling } from './angling.js';
 import { distance, drain, eat, forage } from '../core/harvest.js';
 import { current, dress, equip, recall, wreath } from '../core/threads.js';
 import { makeWorld } from '../world/terrain.js';
@@ -13,6 +14,7 @@ export function realm(book, store, clock = () => performance.now(), skyClock) {
   const map = makeWorld(book),
     players = new Map(),
     delays = store.delays(Date.now());
+  const rods = angling(book, store, clock);
   const land = deeds(book, store, players, map);
   const market = counter(book, store);
   const jobs = activities(book, store, players, clock, land.station);
@@ -78,6 +80,12 @@ export function realm(book, store, clock = () => performance.now(), skyClock) {
     }
     if (['emote', 'invite', 'accept', 'decline', 'stopGesture'].includes(type))
       return social.act(actor, command, now);
+    if (type === 'cast') {
+      const event = rods.cast(actor, command);
+      if (event.type === 'started') social.clear(actor);
+      return event;
+    }
+    if (type === 'reel') return rods.pull(actor, command);
     if (type === 'build') {
       const event = land.act(actor, command);
       if (event.type === 'notice') social.clear(actor);
@@ -176,7 +184,7 @@ export function realm(book, store, clock = () => performance.now(), skyClock) {
       type: 'state',
       ack: actor.stride.ack,
       skyTime: skyClock ? skyClock() : now,
-      protocol: 7,
+      protocol: 8,
       plots: land.view(actor),
       orders: market.orders(now),
       activity: jobs.pose(actor, true),

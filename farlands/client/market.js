@@ -176,7 +176,8 @@ export function marketUI(book, send, open, hearth, announce, sites, fruit) {
       const spec = market.orders[key],
         r = orders[key];
       const recipe = Object.values(book.recipes).find((c) => c.output === key);
-      text('stationery', `Vale bakery  /  Lot ${r.lot}`);
+      const catchInfo = book.fishing.species[key];
+      text('stationery', `${catchInfo ? 'Fishmonger' : 'Vale bakery'}  /  Lot ${r.lot}`);
       text('pitch', spec.note);
       line(
         'Shared order',
@@ -195,7 +196,9 @@ export function marketUI(book, send, open, hearth, announce, sites, fruit) {
             .join(
               ' + ',
             )}${locked ? ` · Requires ${book.skills[recipe.skill].label} ${recipe.level}` : ''}`
-        : 'Pick in the vale or withdraw from your bank.';
+        : catchInfo
+          ? `${book.stations.find((s) => s.id === catchInfo.pier).name} · ${catchInfo.fly} · Fishing ${catchInfo.level}`
+          : 'Pick in the vale or withdraw from your bank.';
       disabled = maximum < 1;
       quantity = Math.min(quantity, maximum || 1);
       line(`${quantity} × ${spec.price} copper`, `+${quantity * spec.xp} Commerce XP`);

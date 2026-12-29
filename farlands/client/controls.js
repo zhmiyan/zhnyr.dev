@@ -141,6 +141,10 @@ export function bind(canvas, { drive, pick, toggle, announce }) {
       toggle('items');
       return;
     }
+    if (e.code === 'KeyF') {
+      toggle('creel');
+      return;
+    }
     if (e.code === 'KeyH') {
       toggle('street');
       return;
@@ -159,6 +163,7 @@ export function bind(canvas, { drive, pick, toggle, announce }) {
       return;
     }
     if (e.code === 'KeyE') pick();
+    if (e.code === 'KeyX' && !$('cut-line').hidden) $('cut-line').click();
     if (e.code === 'KeyQ') $('switch').click();
     if (e.code === 'KeyC') change();
     if (e.code.startsWith('Arrow')) e.preventDefault();

@@ -8,6 +8,7 @@ import { landscape, berries, windmill, backdrop } from './scenery.js';
 import { inside, room } from '../world/cottage.js';
 import { fixtures } from '../world/street.js';
 import { streetView } from './worksite.js';
+import { stillwater } from './pond.js';
 import { hamlet } from './hamlet.js';
 import { timeOfDay, roomAt } from '../world/village.js';
 import { traveler } from './traveler.js';
@@ -26,6 +27,7 @@ export function createView(host, book) {
   const mirror = fittingMirror(book, renderer);
   const scene = new T.Scene(),
     cam = new T.PerspectiveCamera(60, 1, 0.055, 420);
+  const pond = stillwater(scene);
   const street = streetView(book, scene, renderer);
   const world = makeWorld(book),
     live = new Map(),
@@ -202,9 +204,20 @@ export function createView(host, book) {
       );
     }
     const pivot = figures.get(number).model.position;
-    const { yaw, zoom } = controls;
+    const casting =
+      state.activity?.action === 'fish'
+        ? book.stations.find((s) => s.id === state.activity.id)
+        : null;
+    const yaw = casting ? Math.atan2(-casting.dx, -casting.dz) + (first ? 0 : 0.27) : controls.yaw;
+    const zoom = casting && !first ? 5.0 : controls.zoom;
     const sleeping = state.activity?.action === 'sleep';
-    const pitch = sleeping && !first ? Math.max(0.41, controls.pitch) : controls.pitch;
+    const pitch = casting
+      ? first
+        ? 0.225
+        : 0.315
+      : sleeping && !first
+        ? Math.max(0.41, controls.pitch)
+        : controls.pitch;
     // Pull in before the boom enters a trunk or the windmill. The collision check does not change zoom mode.
     const home = inside(book.workshop.lots, state.plots, me.pos);
     const indoors = roomAt(me.pos) || home;
@@ -251,6 +264,8 @@ export function createView(host, book) {
     if (host.dataset.room !== roomName) host.dataset.room = roomName;
     const homes = String(street.draw(state.plots, me.pos, cam.position, first));
     if (host.dataset.workshops !== homes) host.dataset.workshops = homes;
+    const lines = String(pond(state, now, reduce));
+    if (host.dataset.lines !== lines) host.dataset.lines = lines;
     mirror.paint();
     renderer.render(scene, cam);
     if (!last) last = now;

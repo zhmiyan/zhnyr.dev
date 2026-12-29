@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
 import { chromium } from 'playwright';
+import { checkRelease } from './trip.mjs';
 import { WebSocket } from 'ws';
 import { once } from 'node:events';
 import { launch } from '../server/app.js';
@@ -87,10 +88,7 @@ try {
     await p.waitForURL(url);
   }
   await ready();
-  assert.equal(await p.locator('#loading small').textContent(), 'v0.7.0');
-  await hit('#help');
-  assert.match(await p.innerText('#bag footer'), /v0\.4\.0/i);
-  await hit('#close');
+  await checkRelease(p, hit);
   const open = () => (touch ? hit('#wardrobe') : p.keyboard.press('t'));
   await open();
   await p.waitForSelector('#mirror[data-painted]');
@@ -222,7 +220,7 @@ try {
   assert.equal(await p.evaluate(() => window.glCount), 1);
   assert.deepEqual(errors, []);
   console.log(
-    'v0.7.0',
+    'v0.8.0',
     touch ? 'touch + rotation' : 'desktop',
     app ? 'loopback + guest dance' : 'public shelf',
     'preview, saved look, recall, gear, discard, reload, wave, one WebGL context, clean console',

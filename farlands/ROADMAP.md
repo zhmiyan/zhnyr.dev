@@ -1,5 +1,11 @@
 # Farlands · release ledger
 
+## v0.8.0 · Stillwater
+
+Fish together on two west pond piers. Read the float, hook and time each pull, record four species and personal bests, cook the catch or deliver a market order. Offer a relaxed bite window, a mastery reward and a journal that points to each species. Test valid and mistimed inputs, movement and disconnect, pier sharing, old saves, a data-only addition, the public shelf and desktop and touch gameplay. Keep the lake in the same valley; this is not swimming or a new combat zone.
+
+Evidence: the previous server created a furnished cottage, outfit, bank and orders. The same profile upgraded and landed a sprat, then retained the catch, personal record and existing progress on cold restart. Two socket profiles shared one pier; the full four-species collection and visible rewards survived restart. Desktop and touch fishing runs earned the Reed hat and sold a smoked catch. A private Rain dace was caught, measured and seen on a new order after a content-only edit. The delayed Wear and dropped-receipt checks passed.
+
 ## v0.7.0 · Cottage Keys
 
 Fit a two-room cottage on an existing street deed, turn the front room into a public workroom while keeping the bedroom private, issue or recall one persistent visitor key, sleep at home and pack the frame without erasing a build. Test both facings and the Birch seam, a blocked threshold, key expiry on release, old saves, guest cooking, shared bed occupancy and desktop and touch drawing desks. No new private instance or shared ownership.
