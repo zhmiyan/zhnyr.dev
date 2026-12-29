@@ -1,0 +1,135 @@
+{
+  "route": 1,
+  "stamps": [
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "booking": -1,
+  "mail": "notes",
+  "parcels": 2,
+  "delivered": true,
+  "construction": [
+    4,
+    5,
+    0,
+    0,
+    0,
+    0
+  ],
+  "goods": 9,
+  "focus": -1,
+  "receipts": [
+    {
+      "night": 1,
+      "boss": 0,
+      "goods": 9,
+      "xp": 215,
+      "tool": 158,
+      "coat": 125,
+      "retries": 0,
+      "finished": [
+        0
+      ],
+      "partial": false
+    }
+  ],
+  "retries": 0,
+  "marks": [
+    215,
+    158,
+    125
+  ],
+  "partial": false,
+  "revision": 5,
+  "star": {
+    "choice": "auto",
+    "bonds": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "active": false,
+    "clears": 0,
+    "due": 0,
+    "flair": "off"
+  },
+  "role": "coder",
+  "ally": 0,
+  "level": 20,
+  "mode": "fight",
+  "pantry": {
+    "wire": 0,
+    "chip": 0,
+    "cell": 0,
+    "quartz": 0,
+    "lens": 0,
+    "scroll": 0
+  },
+  "bag": [
+    5,
+    2,
+    3,
+    6,
+    2,
+    0,
+    2,
+    0
+  ],
+  "baked": 18,
+  "progress": 0,
+  "help": 0,
+  "boost": 0,
+  "preferred": -1,
+  "auto": true,
+  "fight": {
+    "hp": 207,
+    "max": 391,
+    "hearts": 124,
+    "charge": 1,
+    "shot": 1780,
+    "attack": 3450,
+    "shield": 1,
+    "phase": 2,
+    "echo": 42,
+    "glow": 0,
+    "drone": 1,
+    "helper": "baker",
+    "rally": 0,
+    "stock": [
+      5,
+      2,
+      3,
+      6,
+      2,
+      3,
+      2,
+      2
+    ]
+  },
+  "perk": "speed",
+  "wins": 1,
+  "wait": 0,
+  "carry": 0,
+  "xp": 380,
+  "toolXp": 316,
+  "coatXp": 139,
+  "friends": [
+    4,
+    4,
+    4,
+    2,
+    2,
+    2
+  ]
+}

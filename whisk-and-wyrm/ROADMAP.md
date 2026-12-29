@@ -1,5 +1,12 @@
 # Whisk & Wyrm · roadmap
 
+## v1.1.0 · Cloudrail Express — browser
+
+- [x] Bring day-one train rides to all four shops on orders 2, 5 and 8. Keep the festival intact and give its next morning three Aurora passengers without disturbing the ferry or stamps.
+- [x] Track 15 first orders per shop. Offer one optional seat reservation. Earn every gold postcard through unattended shifts. Verify a 1200 × 820 export against the preview in the browser before and after a reload and a touch rotation.
+- [x] Fill a line to choose a conductor. Check all four effects, gold upgrades, the survival condition, one use per raid attempt and a reload after the whistle. Do not alter XP, stock or the other craft saves when switching conductors.
+- [x] Rebuild v1.0.0 and check migration into isolated v6 keys on the same browser origin across work, raids, victory and the festival story. Preserve the old bytes. Do not turn past wins into passenger rewards.
+
 ## v1.0.0 · Wishlight Festival — browser
 
 - [x] Complete the original roster. Lumi’s studio includes six materials, eight different gadgets, a class burst and two follow-up drone pulses. Check the two-charge state through a reload and verify that only real throws spend stock.

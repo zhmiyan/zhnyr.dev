@@ -80,5 +80,11 @@ function feedback(stage,reduced){
     if(e.type==='raid')tone(180,.35);
     if(s.mode==='won')tone(990,.35);
   }
-  return {note,reset,tone,effect,setSound(value){enabled=value;}};
+  function whistle(piece,message){
+    note(message,2100);
+    const car=document.createElement('span');car.className='rescue';
+    car.innerHTML=piece+'<i class="rider loco"></i>';layer.append(car);
+    setTimeout(()=>car.remove(),1650);
+  }
+  return {note,reset,tone,effect,whistle,setSound(value){enabled=value;}};
 }
