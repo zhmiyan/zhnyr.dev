@@ -25,7 +25,18 @@ export function airView(s, i) {
   const b = s.beacons.find((b) => b.id === p.board);
   return {
     ...position(p),
-    bell: b ? { ...b, by: undefined, joined: false } : null,
+    bell: b
+      ? {
+          id: b.id,
+          turn: b.turn,
+          key: b.key,
+          mask: b.mask,
+          moves: b.moves,
+          joined: s.pilots[1 - i]?.board === b.id,
+          helped: b.by.includes(i),
+          other: b.by.includes(1 - i),
+        }
+      : null,
     result: p.result,
     speed: cruise(s.homes[i].air),
     peer: s.linked ? position(s.pilots[1 - i]) : null,
@@ -70,6 +81,14 @@ export const sailing = {
       readyPort(s.homes[i].air, key) && distance(isle, p) <= landing,
       'Gather the wind and fly closer.',
     );
+    // Only pilots who have gathered their own ring set can enter a duet.
+    const other = s.pilots[1 - i];
+    const duet = s.linked && other && s.beacons.find((b) => b.id === other.board && b.key === key);
+    if (duet) {
+      p.board = duet.id;
+      duet.turn++;
+      return;
+    }
     const b = { key, id: ++s.serial, turn: 0, mask: pattern(key), moves: 0, by: [] };
     s.beacons.push(b);
     p.board = b.id;
@@ -82,8 +101,12 @@ export const sailing = {
     b.turn++;
     if (!b.by.includes(i)) b.by.push(i);
     if (b.mask !== allLit) return;
-    s.pilots[i].result = awaken(s.homes[i], b.key, b.moves);
-    detach(s, i);
+    for (const [seat, p] of s.pilots.entries()) {
+      if (p?.board !== b.id) continue;
+      if (b.by.includes(seat)) p.result = awaken(s.homes[seat], b.key, b.moves);
+      p.board = null;
+    }
+    s.beacons = s.beacons.filter((other) => other !== b);
   },
   resetBell(s, i, { id, turn }) {
     const b = board(s, i, id, turn);
@@ -106,6 +129,16 @@ function board(s, i, id, turn) {
 }
 function detach(s, i) {
   const p = s.pilots[i];
-  s.beacons = s.beacons.filter((b) => b.id !== p.board);
+  if (!p?.board) return;
+  const b = s.beacons.find((b) => b.id === p.board);
+  if (s.pilots[1 - i]?.board === p.board) {
+    b.by = b.by.filter((k) => k !== i);
+    b.turn++;
+  } else s.beacons = s.beacons.filter((k) => k.id !== p.board);
   p.board = null;
+}
+export function departSky(s, i) {
+  detach(s, i);
+  s.pilots = [s.pilots[1 - i], null];
+  for (const b of s.beacons) b.by = b.by.map(() => 0);
 }

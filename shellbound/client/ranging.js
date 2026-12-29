@@ -24,7 +24,7 @@ export function cameraBox(width, height, point, wide) {
 }
 // Keep the input journal until the server acknowledges it. Neither inventory nor
 // whistle results are predicted. A final partial packet is flushed before an action.
-export function predictor(w, seat, send) {
+export function predictor(w, seat, send, advance = stride, type = 'pace') {
   const initial = w.players[seat],
     point = { x: initial.x, z: initial.z };
   let seq = initial.seq,
@@ -39,11 +39,11 @@ export function predictor(w, seat, send) {
     const frame = [x, z, dt];
     steps.push(frame);
     used += dt;
-    stride(w.place, point, ...frame);
+    advance(w.place, point, ...frame);
   }
   function flush() {
     if (!steps.length) return;
-    const packet = { type: 'pace', id: w.id, seq: ++seq, steps };
+    const packet = { type, id: w.id, seq: ++seq, steps };
     queued.push(packet);
     steps = [];
     used = 0;
@@ -57,8 +57,8 @@ export function predictor(w, seat, send) {
     queued = queued.filter((q) => q.seq > ack);
     point.x = a.x;
     point.z = a.z;
-    for (const q of queued) for (const step of q.steps) stride(w.place, point, ...step);
-    for (const step of steps) stride(w.place, point, ...step);
+    for (const q of queued) for (const step of q.steps) advance(w.place, point, ...step);
+    for (const step of steps) advance(w.place, point, ...step);
   }
   return { id: w.id, point, input, flush, accept };
 }

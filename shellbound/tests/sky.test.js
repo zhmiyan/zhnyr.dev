@@ -237,3 +237,96 @@ test('bond treats spend exactly once, make every loadout faster and never replac
   assert.equal(restore(s.homes[0]).pet, 'meadow');
   assert.equal(s.homes[0].air.dragon, null);
 });
+
+function duo() {
+  let s = act(room([fresh(0), fresh(0)]), 'bridge');
+  for (const i of [0, 1]) s = dock(route(launch(s, i), 'reed', i), 'reed', i);
+  return s;
+}
+test('a bridged pair sees one board, split inputs light both journals, a watcher does not get credit', () => {
+  let s = duo();
+  assert.ok(view(s, 0).airship.bell.joined);
+  assert.equal(view(s, 1).airship.bell.id, view(s, 0).airship.bell.id);
+  const starting = view(s, 0).airship.bell;
+  assert.ok(!('by' in starting));
+  assert.ok(!('air' in view(s, 1).peer));
+  s = note(s, 1);
+  assert.throws(() => act(s, 'ringBell', { id: starting.id, turn: starting.turn, slot: 8 }));
+  s = note(s, 0);
+  for (const i of [0, 1]) {
+    assert.ok(view(s, i).airship.result.first);
+    assert.equal(restore(s.homes[i]).air.dragon, 'reed');
+  }
+  const lone = finish(duo());
+  assert.equal(lone.homes[1].bag.pearl, 0);
+  assert.equal(view(lone, 1).airship.bell, null);
+});
+test('a stale bell cannot be pressed after a reset, a dropout or the next crew boarding', async () => {
+  const { departSky } = await import('../core/sky.js');
+  let s = note(duo());
+  let b = view(s, 1).airship.bell;
+  s = act(s, 'resetBell', { id: b.id, turn: b.turn }, 1);
+  assert.equal(view(s, 0).airship.bell.moves, 0);
+  assert.throws(() => act(s, 'ringBell', { id: b.id, turn: b.turn, slot: 1 }));
+  s = note(s, 0);
+  b = view(s, 1).airship.bell;
+  s.homes.shift();
+  departSky(s, 0);
+  s.linked = false;
+  assert.equal(view(s, 0).airship.bell.joined, false);
+  assert.throws(() => act(s, 'ringBell', { id: b.id, turn: b.turn, slot: 8 }));
+  s.homes.push(fresh(0));
+  s = act(s, 'bridge');
+  assert.equal(view(s, 1).airship, null);
+  assert.throws(() =>
+    act(s, 'ringBell', { id: b.id, turn: view(s, 0).airship.bell.turn, slot: 8 }, 1),
+  );
+  s = finish(s);
+  assert.equal(s.homes[1].bag.pearl, 0);
+  assert.equal(s.homes[0].bag.pearl, 2);
+});
+test('wing packets are budgeted by host time, never persist or leak a private journal, and a failed joint landing can be retried', () => {
+  // Use a genuine previously visited checkpoint. Re-attempt the board for a missing par reward.
+  let base = launch(start());
+  base = dock(route(base, 'reed'), 'reed');
+  base = finish(note(note(base, 0, 2), 0, 2));
+  const snapshot = restore(base.homes[0]);
+  let writes = 0,
+    seen = {};
+  const dir = directory({
+    load: () => structuredClone(snapshot),
+    save: (keys, homes) => {
+      writes++;
+      if (writes === 1) throw Error('busy');
+      assert.deepEqual(keys, ['a', 'b']);
+      for (const h of homes) assert.equal(restore(h).bag.silk, 1);
+    },
+  });
+  const a = dir.join({ key: 'a', send: (x) => (seen.a = x) }),
+    b = dir.join({ key: 'b', send: (x) => (seen.b = x) }, seen.a.room);
+  for (const p of [a, b]) p.act({ type: 'takeOff' });
+  const id = seen.a.airship.id;
+  assert.equal(seen.a.airship.peer, null);
+  a.act({ type: 'soar', id, seq: 1, steps: [[1, 0, 40]] });
+  assert.equal(seen.a.kind, 'wind');
+  assert.equal(seen.b.kind, 'state');
+  assert.ok(!seen.a.home);
+  assert.equal(writes, 0);
+  a.act({ type: 'bridge' });
+  assert.ok(seen.a.airship.peer);
+  a.act({ type: 'tune', key: 'reed', id });
+  b.act({ type: 'tune', key: 'reed', id: seen.b.airship.id });
+  const playBell = (actor) => {
+    const { id, turn, key, mask } = seen.b.airship.bell;
+    actor.act({ type: 'ringBell', id, turn, slot: suggest(key, mask) });
+  };
+  playBell(a);
+  assert.throws(() => playBell(b), /busy/);
+  assert.equal(seen.a.home.bag.silk, 0);
+  assert.equal(seen.b.airship.bell.moves, 1);
+  playBell(b);
+  assert.equal(writes, 2);
+  a.leave();
+  assert.equal(seen.b.home.bag.silk, 1);
+  b.leave();
+});

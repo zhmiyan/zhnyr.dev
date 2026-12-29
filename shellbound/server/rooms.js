@@ -1,3 +1,4 @@
+import { airView, departSky } from '../core/sky.js';
 import { departCafe } from '../core/cafe.js';
 import { departDrift } from '../core/drift.js';
 import { departDerby } from '../core/derby.js';
@@ -49,6 +50,14 @@ export function directory(store, draw) {
         const seat = r.members.indexOf(member);
         const next = play(r.state, seat, cmd, Date.now(), draw);
         // Motion carries no durable changes and must never cause a journal write or modal repaint.
+        if (cmd.type === 'soar') {
+          r.state = next;
+          r.members.forEach((m, i) => {
+            if (next.pilots[i] && (seat === i || next.linked))
+              m.send({ kind: 'wind', airship: airView(next, i) });
+          });
+          return;
+        }
         if (cmd.type === 'pace') {
           r.state = next;
           r.members.forEach((m, i) => {
@@ -94,6 +103,7 @@ export function directory(store, draw) {
           rooms.delete(r.id);
           return;
         }
+        departSky(r.state, seat);
         departCafe(r.state, seat);
         departDrift(r.state, seat);
         departDerby(r.state, seat);
