@@ -1,3 +1,4 @@
+import { getShop } from "./shop.js";
 // The directory contains waiting seats, never round state. Only visible lobbies poll.
 export function roomDirectory(list, status, join) {
   let visible = false,
@@ -20,13 +21,13 @@ export function roomDirectory(list, status, join) {
         seats = document.createElement("small"),
         button = document.createElement("button");
       name.textContent = room.name;
-      seats.textContent = `${room.players}/${room.capacity} players`;
+      seats.textContent = `${getShop(room.map).name} · ${room.players}/${room.capacity}`;
       button.type = "button";
       button.textContent = "Join";
       button.setAttribute("aria-label", `Join ${room.name}`);
       button.dataset.roomId = room.id;
       button.disabled = busy;
-      button.onclick = () => join(room.id);
+      button.onclick = () => join(room.id, room.map);
       row.append(name, seats, button);
       list.append(row);
       rows.set(room.id, row);

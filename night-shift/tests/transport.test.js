@@ -55,7 +55,7 @@ test(
     const a = await client(),
       contenders = [await client(), await client()];
     const wait = next(a, (m) => m.phase === "waiting");
-    send(a, { type: "create" });
+    send(a, { type: "create", map: "lantern" });
     const host = await wait;
     const rows = await directory();
     assert.equal(rows.length, 1);
@@ -65,16 +65,20 @@ test(
     assert.deepEqual(row, {
       id: host.id,
       name: host.name,
+      map: "lantern",
       players: 1,
       capacity: 2,
     });
+    const stale = next(contenders[0], (m) => m.error);
+    send(contenders[0], { type: "join", id: row.id });
+    assert.match((await stale).error, /refresh/i);
     const decisions = await Promise.all(
       contenders.map((w) => {
         const decision = next(
           w,
           (m) => m.phase === "hide" || typeof m.error === "string",
         );
-        send(w, { type: "join", id: row.id });
+        send(w, { type: "join", id: row.id, map: row.map });
         return decision;
       }),
     );
@@ -83,10 +87,10 @@ test(
     const b = contenders[decisions.findIndex((d) => d.role === "hunter")];
     assert.deepEqual(await directory(), [], "full rooms are not advertised");
     const hunt = next(b, (m) => m.phase === "hunt");
-    send(a, { type: "choose", id: "B2" });
+    send(a, { type: "choose", id: "B4" });
     send(a, { type: "lock" });
-    await hunt;
-    const v = [-0.5, 1.03 + 0.53 / 2 - 1.65, -3.7 - 3.85],
+    assert.equal((await hunt).map, "lantern");
+    const v = [0, 1.03 + 0.45 / 2 - 1.65, 0.12 - 3.85],
       win = next(b, (m) => m.phase === "result");
     send(b, { type: "tag", dir: v.map((n) => n / Math.hypot(...v)) });
     assert.equal((await win).result, "found");

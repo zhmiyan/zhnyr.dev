@@ -1,18 +1,22 @@
 import * as T from "./vendor/three.module.js";
-import { SHOP, STANDS, FIXTURES, PROPS } from "./shop.js";
+import { SHOP } from "./shop.js";
 import { tileFloor, sign } from "./surfaces.js";
 
 const ink = "#142938",
   cream = "#fff1cd",
-  jade = "#16776e",
   vermilion = "#d3482d";
-const accents = { A: vermilion, B: "#087a91", C: jade };
+const accents = { A: vermilion, B: "#087a91", C: "#16776e" };
 const halfTurn = Math.PI,
   quarter = Math.PI / 2;
 
 // A gondola can contain hundreds of packages. Submit one draw per shape/material,
 // not one per item. All dimensions and sight lines are in the shared shop's metres.
-export function fitStore(scene, art) {
+export function fitStore(scene, art, shop) {
+  const { stands: STANDS, fixtures: FIXTURES, props: PROPS } = shop;
+  const lane = shop.id === "lantern",
+    ice = shop.id === "polar";
+  const jade = lane ? "#992f28" : ice ? "#155384" : "#16776e";
+  const brand = shop.id === "mart" ? "NITE ✳ MART" : shop.name.toUpperCase();
   const cube = new T.BoxGeometry(),
     face = new T.PlaneGeometry(),
     fruit = new T.IcosahedronGeometry(0.5, 1),
@@ -48,7 +52,7 @@ export function fitStore(scene, art) {
     place(face, material, x, y, z, w, h, 1, "#ffffff", yaw, tilt);
   const fixture = (id) => FIXTURES.find((s) => s.id === id);
   const width = 2 * SHOP.half;
-  panel(0, 0, 0, width, width, tileFloor(), 0, -quarter);
+  panel(0, 0, 0, width, width, tileFloor(shop), 0, -quarter);
   box(0, 4, 0, width, 0.08, width, "#c5c6bb");
   for (let i = -4; i <= 4; i++) {
     box(i * 1.05, 3.945, 0, 0.018, 0.03, width, "#8b989b");
@@ -65,6 +69,66 @@ export function fitStore(scene, art) {
     box(5.16 * side, 3.24, 0, 0.12, 0.85, width, jade);
     box(5.07 * side, 3.52, 0, 0.06, 0.09, width, "#ffb44d", true);
     box(0, 2, 5.26 * side, width, 4, 0.1, "#263445");
+  }
+
+  if (lane) {
+    // Paper lanterns, brass hoops and scalloped banners over the two paths.
+    for (const x of [-1.64, 1.64]) {
+      box(x, 3.71, 0, 0.044, 0.04, 9.9, ink);
+      for (let i = -3; i <= 3; i++) {
+        const z = i * 1.34,
+          y = 3.22 + 0.08 * (i % 2);
+        box(x, 3.57, z, 0.023, 0.38, 0.023, ink);
+        place(
+          fruit,
+          light,
+          x,
+          y,
+          z,
+          0.4,
+          0.52,
+          0.4,
+          i % 2 ? "#ffc662" : "#ff6340",
+        );
+        for (const j of [-1, 0, 1])
+          place(
+            can,
+            paint,
+            x,
+            y + j * 0.18,
+            z,
+            j ? 0.3 : 0.405,
+            0.024,
+            j ? 0.3 : 0.405,
+            "#b53d24",
+          );
+        for (const j of [-1, 1])
+          place(can, paint, x, y + j * 0.25, z, 0.21, 0.07, 0.21, ink);
+        box(x, y - 0.356, z, 0.032, 0.14, 0.032, "#ffd06c", true);
+      }
+    }
+    for (const s of STANDS) {
+      box(s.x, 3.55, s.z, 1.53, 0.13, s.d, "#8b3325");
+      for (let j = -6; j <= 6; j++) {
+        const hue = j % 2 ? "#e94f32" : "#ffe4a9";
+        box(s.x, 3.49, s.z + j * 0.326, 1.62, 0.1, 0.322, hue);
+        for (const side of [-1, 1])
+          box(s.x + side * 0.79, 3.41, s.z + j * 0.326, 0.05, 0.19, 0.322, hue);
+      }
+    }
+  } else if (ice) {
+    // Frost-blue roof trusses, chilled pipes and painted loading lines.
+    for (const z of [-3.25, -0.5, 1.86, 4.6]) {
+      box(0, 3.66, z, 10, 0.21, 0.14, "#254566");
+      box(0, 3.53, z, 9.9, 0.045, 0.13, "#94ffff", true);
+      for (const x of [-4, 4]) box(x, 3.32, z, 0.52, 0.49, 0.17, "#ef8331");
+    }
+    for (const x of [-3.34, 3.34]) {
+      for (const dx of [-0.13, 0.13])
+        box(x + dx, 3.48, 0, 0.107, 0.1, 10, "#4d8fc9");
+      for (let j = -7; j <= 7; j++)
+        box(x, 0.006, j * 0.62, 0.088, 0.009, 0.35, "#ffd646");
+    }
   }
 
   // Long snack aisles. Projecting shelf lips, lit dividers and end posters add parallax.
@@ -139,7 +203,7 @@ export function fitStore(scene, art) {
   box(0, 2.68, front, 9.7, 0.32, 0.19, "#135466");
   box(0, 2.5, front + 0.09, 9.7, 0.045, 0.08, "#bdffff", true);
   box(0, 3.33, -5, 9.75, 1, 0.3, jade);
-  panel(0, 3.31, -4.83, 4.4, 0.69, sign("NITE ✳ MART", jade, "#fff3b9"));
+  panel(0, 3.31, -4.83, 4.4, 0.69, sign(brand, jade, "#fff3b9"));
   for (const side of [-1, 1]) {
     panel(side * 3.36, 3.28, -4.82, 1.24, 0.88, art.posters[side < 0 ? 1 : 2]);
     panel(
@@ -181,7 +245,7 @@ export function fitStore(scene, art) {
     4.27,
     2.62,
     0.94,
-    sign("NITE ✳ MART", ink, cream, 520),
+    sign(brand, ink, cream, 520),
     halfTurn,
     -quarter,
   );
@@ -284,9 +348,9 @@ export function fitStore(scene, art) {
     }
     // Suspended aisle blades are double-sided. No overhead sign blocks a tag.
     const angled = horizontal ? 0 : (s.x < 0 ? 1 : -1) * 0.38;
-    const z = horizontal ? s.z : -0.24;
-    const x = horizontal ? s.x : s.x * 0.8;
-    const height = horizontal ? 2.42 : 2.89;
+    const z = horizontal ? s.z : s.z + 0.46;
+    const x = horizontal ? s.x : s.x * (lane ? 0.95 : 0.8);
+    const height = horizontal && !ice ? 2.56 : 2.89;
     const label = sign(
       `${s.letter}   /   ${s.name.toUpperCase()}`,
       accent,
@@ -314,6 +378,59 @@ export function fitStore(scene, art) {
         label,
         angled + (d === 1 ? 0 : halfTurn),
       );
+  }
+
+  // Split the high part of cover into its own batch so the prop camera can
+  // cut it away. It stays full-height in both first-person views and all rays.
+  const upper = new T.MeshLambertMaterial();
+  for (const s of FIXTURES.filter((f) => f.stack)) {
+    const { x, z, w, d, h } = s;
+    for (let i = 0; i < 4; i++) {
+      const y = (h * (i + 0.5)) / 4,
+        material = i >= 2 ? upper : paint;
+      const crate = (a, b, c, u, v, l, color) =>
+        place(cube, material, x + a, y + b, z + c, u, v, l, color);
+      crate(
+        0,
+        0,
+        0,
+        w - 0.028,
+        h / 4 - 0.04,
+        d - 0.028,
+        ice ? (i % 2 ? "#3888ac" : "#d1f0fb") : i % 2 ? "#9e4d2c" : "#c4783d",
+      );
+      crate(0, h / 8 - 0.026, 0, w, 0.052, d, ice ? "#253e5f" : "#532925");
+      for (const dir of [-1, 1]) {
+        crate(
+          dir * w * 0.32,
+          0,
+          0,
+          0.05,
+          h / 4,
+          d,
+          ice ? "#6489c9" : "#edaa5e",
+        );
+        crate(
+          0,
+          0,
+          dir * d * 0.32,
+          w,
+          h / 4,
+          0.06,
+          ice ? "#6489c9" : "#edaa5e",
+        );
+        crate(
+          0,
+          0,
+          dir * (d / 2 - 0.008),
+          w * 0.34,
+          0.115,
+          0.024,
+          ice ? "#ffc349" : "#fff0b1",
+        );
+        crate(0, 0.022, (dir * d) / 2, w * 0.22, 0.021, 0.022, ink);
+      }
+    }
   }
 
   // Produce bins in the foreground, individual apples, citrus and limes.
@@ -385,7 +502,18 @@ export function fitStore(scene, art) {
   );
   box(x - 0.51, 1.054, z - 0.33, 0.51, 0.062, 0.18, ink);
   box(x - 0.51, 1.088, z - 0.33, 0.4, 0.008, 0.026, "#ff5630", true);
-  panel(x, 0.62, z - 0.566, 1.72, 0.33, sign("01  /  CASHIER", jade), halfTurn);
+  panel(
+    x,
+    0.62,
+    z - 0.566,
+    1.72,
+    0.33,
+    sign(
+      ice ? "03  /  DISPATCH" : lane ? "02  /  CASHIER" : "01  /  CASHIER",
+      jade,
+    ),
+    halfTurn,
+  );
   const bin = fixture("baskets");
   box(bin.x, 0.09, bin.z, bin.w, 0.18, bin.d, ink);
   for (let i = 0; i < 7; i++) {
@@ -401,6 +529,7 @@ export function fitStore(scene, art) {
       group.setMatrixAt(i, matrix);
       group.setColorAt(i, color);
     });
+    group.userData.highCover = material === upper;
     scene.add(group);
   }
 }

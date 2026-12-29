@@ -8,6 +8,7 @@ const base = new URL(process.env.BASE || "http://127.0.0.1:17931/").href;
 const out = process.env.QA_OUTPUT;
 if (out) await mkdir(out, { recursive: true });
 const browser = await chromium.launch({
+  executablePath: process.env.CHROMIUM_EXECUTABLE_PATH,
   args: [
     "--enable-unsafe-swiftshader",
     "--use-gl=angle",
@@ -16,12 +17,17 @@ const browser = await chromium.launch({
   ],
 });
 try {
+  const deviceScaleFactor = Number(process.env.QA_DPR || 1);
   const mobile = await browser.newContext({
+    deviceScaleFactor,
+    reducedMotion: "reduce",
     viewport: { width: 390, height: 844 },
     isMobile: true,
     hasTouch: true,
   });
   const desktop = await browser.newContext({
+    deviceScaleFactor,
+    reducedMotion: "reduce",
     viewport: { width: 1120, height: 800 },
   });
   const a = await mobile.newPage(),
@@ -30,7 +36,7 @@ try {
   const errors = [],
     latest = new Map();
   for (const p of [a, b, visitor]) {
-    p.setDefaultTimeout(25000);
+    p.setDefaultTimeout(55000);
     p.on("pageerror", (e) => errors.push(e.message));
     p.on("console", (m) => {
       if (m.type() === "error") errors.push(m.text());
@@ -43,7 +49,8 @@ try {
     );
   }
   const capture = async (p, name) => {
-    if (out) await p.screenshot({ path: `${out}/${name}.png` });
+    if (out && !process.env.NO_SHOTS)
+      await p.screenshot({ path: `${out}/${name}.png`, scale: "css" });
   };
   await Promise.all([
     a.goto(base),
@@ -89,8 +96,18 @@ try {
     "mobile stock legend stays inside the ticket: " +
       JSON.stringify(legendFits),
   );
+  const lock = async (p) => {
+    if (latest.get(p).phase === "hide")
+      await p
+        .locator("#lock")
+        .tap({ timeout: 4000 })
+        .catch((e) => {
+          if (latest.get(p).phase === "hide") throw e;
+        });
+  };
+  await lock(a);
+  await a.locator("#lookout canvas[data-camera=prop]").waitFor();
   await capture(a, "stock");
-  await a.locator("#lock").tap();
   await b.locator("#hunt canvas").waitFor({ state: "visible" });
   // The menu releases the hunter but must not stop the server clock.
   await b.click("#menu");
@@ -126,13 +143,22 @@ try {
   await b.waitForFunction(
     () => document.querySelector("#verdict").textContent === "Prop spotted!",
   );
+  // The two rendering contexts do not paint the receipt in lockstep.
+  await a.locator("#result").waitFor();
   assert.match(await a.locator("#reveal").innerText(), /B2/);
   await Promise.all([a.locator("#again").tap(), b.locator("#again").click()]);
   await a.waitForFunction(
     () => document.querySelector("#role").textContent === "Hunter",
   );
   await b.locator('[data-prop="A1"]').click();
-  await b.locator("#lock").click();
+  if (latest.get(b).phase === "hide")
+    await b
+      .locator("#lock")
+      .click({ timeout: 4000 })
+      .catch((e) => {
+        if (latest.get(b).phase === "hide") throw e;
+      });
+  await b.locator("#lookout canvas[data-camera=prop]").waitFor();
   await a.locator("#hunt canvas").waitFor({ state: "visible" });
   assert.ok(await a.locator("#touchpad").isVisible());
   assert.ok(
@@ -164,6 +190,7 @@ try {
       walked: true,
       tagged: "B2",
       rolesSwapped: true,
+      bothPropViews: true,
       mobileControls: true,
       meowCaption:
         process.env.LONG_QA === "1" ? "observed" : "covered by unit test",

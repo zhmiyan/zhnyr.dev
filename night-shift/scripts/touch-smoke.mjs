@@ -6,6 +6,7 @@ const base = process.env.BASE || "http://127.0.0.1:17931/",
   out = process.env.QA_OUTPUT;
 if (out) await mkdir(out, { recursive: true });
 const browser = await chromium.launch({
+  executablePath: process.env.CHROMIUM_EXECUTABLE_PATH,
   args: [
     "--enable-unsafe-swiftshader",
     "--use-gl=angle",
@@ -22,7 +23,7 @@ try {
       viewport: { width, height },
       isMobile: true,
       hasTouch: true,
-      deviceScaleFactor: 1,
+      deviceScaleFactor: Number(process.env.QA_DPR || 1),
       reducedMotion: "reduce",
     });
     const errors = [];

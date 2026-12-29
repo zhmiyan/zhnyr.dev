@@ -97,6 +97,7 @@ test("disguise hops have a tell and cooldown; leaving restores an empty waiting 
   assert.deepEqual(r.view("a", 1500), {
     id: "SHOPTEST",
     name: "Till 01",
+    map: "mart",
     round: 0,
     phase: "waiting",
     players: 1,

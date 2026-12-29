@@ -138,7 +138,7 @@ h2 {
   border-radius: 3px;
   box-shadow: 0 3px 0 #153e35;
 }
-.solo-slip {
+.branches {
   clear: both;
 }
 @media (max-width: 800px) {
@@ -174,7 +174,7 @@ h2 {
   margin-top: 8px;
 }
 #solo {
-  padding-inline: 22px;
+  padding-inline: 12px;
   white-space: nowrap;
 }
 .lobby-head,
@@ -268,48 +268,6 @@ button:disabled {
 }
 .hud button {
   margin-left: auto;
-}
-.inventory {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(100px, 24%);
-  gap: 16px;
-}
-.inventory h3 {
-  font: 700 0.8rem var(--mono);
-  margin: 15px 0 6px;
-}
-.shelf {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 4px;
-}
-.shelf button {
-  background: #fffaeb;
-  padding: 6px 3px;
-  font-size: 0.82rem;
-}
-.shelf button span {
-  display: block;
-  font: 700 0.7rem var(--mono);
-}
-.shelf button[aria-pressed="true"] {
-  background: var(--ink);
-  color: var(--mint);
-  opacity: 1;
-}
-aside {
-  align-self: center;
-  color: #486051;
-  font-size: 0.8rem;
-}
-#map {
-  width: 100%;
-  height: auto;
-  background: #153e35;
-  border-radius: 2px;
-}
-#lock {
-  margin-top: 18px;
 }
 #stage {
   height: clamp(265px, 59svh, 590px);
@@ -411,21 +369,6 @@ aside {
   .lobby-head button {
     white-space: nowrap;
     padding-inline: 10px;
-  }
-  .inventory {
-    grid-template-columns: 1fr;
-  }
-  .inventory aside {
-    display: grid;
-    grid-template-columns: 80px minmax(0, 1fr);
-    align-items: center;
-    gap: 12px;
-  }
-  .inventory aside p {
-    margin: 0;
-  }
-  .shelf button {
-    min-height: 46px;
   }
   .hud {
     gap: 12px;
@@ -749,5 +692,574 @@ aside {
     bottom: 12px;
     max-width: 40%;
     font-size: 0.76rem;
+  }
+}
+
+/* The three map stamps show the real routes and cover, not just a color. */
+.branches {
+  padding-top: 5px;
+}
+.branches .eyebrow {
+  margin-bottom: 6px;
+}
+#maps {
+  display: flex;
+  gap: 6px;
+}
+#maps button {
+  flex: 1;
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  padding: 6px;
+  text-align: left;
+  line-height: 1.1;
+  border-color: #738370;
+}
+#maps canvas {
+  width: 49px;
+  height: 49px;
+  border-radius: 2px;
+}
+#maps [aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+#maps [aria-pressed="true"] canvas {
+  outline: 1px solid var(--mint);
+}
+#plan {
+  color: #385447;
+  font-size: 0.9rem;
+  margin: 5px 0 0;
+}
+.solo-actions {
+  display: flex;
+  gap: 6px;
+}
+@media (max-width: 620px) {
+  #maps button {
+    flex-direction: column;
+    text-align: center;
+    font-size: 0.82rem;
+    gap: 5px;
+    justify-content: flex-start;
+  }
+  #maps canvas {
+    width: 42px;
+    height: 42px;
+  }
+  #plan {
+    min-height: 2.8em;
+    font-size: 0.83rem;
+  }
+  .solo-slip .lobby-head {
+    display: block;
+  }
+  .solo-actions {
+    margin-top: 9px;
+  }
+  .solo-actions button {
+    flex: 1;
+    font-size: 0.9rem;
+    min-width: 0;
+    padding: 7px;
+  }
+  #room-list li {
+    gap: 7px;
+  }
+  #room-list small {
+    letter-spacing: 0;
+    font-size: 0.66rem;
+    white-space: normal;
+  }
+}
+/* Prop view: one uninterrupted window, with the actions in thumb reach. */
+.hiding {
+  overflow: hidden;
+  overscroll-behavior: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.hiding main {
+  height: 100dvh;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  --edge: max(8px, env(safe-area-inset-left), env(safe-area-inset-right));
+}
+.hiding #shift {
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.hiding header {
+  position: fixed;
+  top: calc(4px + env(safe-area-inset-top));
+  right: var(--edge);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  z-index: 3;
+}
+.hiding header .wordmark,
+.hiding .kicker,
+.hiding #notice {
+  display: none;
+}
+.hiding .hud {
+  padding: calc(4px + env(safe-area-inset-top)) calc(129px + var(--edge)) 4px
+    var(--edge);
+  gap: clamp(9px, 3vw, 36px);
+  background: var(--night);
+}
+.hiding .hud div {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.hiding .hud b {
+  font-size: 1.06rem;
+}
+.hiding .hud #time,
+.hiding .hud #darts {
+  color: #ffda77;
+}
+.hiding .hud .quiet:not([hidden]) + #sound {
+  margin-left: -3px;
+}
+#stock {
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(320px, 29vw, 400px);
+  background: var(--night);
+}
+#lookout {
+  position: relative;
+  overflow: hidden;
+  background: #142f2e;
+  isolation: isolate;
+  min-height: 0;
+  touch-action: none;
+}
+#lookout > canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+#camera,
+#watch-label,
+#readings {
+  position: absolute;
+  font: 700 0.84rem/1.2 var(--mono);
+  color: var(--paper);
+}
+#camera,
+#watch-label,
+#danger,
+#call {
+  background: #102b29f2;
+  border-radius: 4px;
+  border: 1px solid #fff4d85c;
+  padding: 9px 12px;
+}
+#camera {
+  right: var(--edge);
+  top: 10px;
+}
+#camera[aria-pressed="true"] {
+  background: var(--paper);
+  color: var(--ink);
+}
+#watch-label {
+  left: var(--edge);
+  top: 10px;
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  letter-spacing: 0.06em;
+}
+.led {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #fb7051;
+  box-shadow: 0 0 8px #f4432c;
+}
+#readings {
+  bottom: max(12px, env(safe-area-inset-bottom));
+  right: var(--edge);
+  display: grid;
+  justify-items: end;
+  gap: 4px;
+  pointer-events: none;
+}
+#danger.hot {
+  background: #ae2f1e;
+  color: white;
+  border-color: #fcd48f;
+}
+#call {
+  font-size: 0.74rem;
+  color: #ffda75;
+  padding-block: 6px;
+}
+#call:empty {
+  display: none;
+}
+#watch-aim {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  border: 2px solid white;
+  box-shadow: 0 0 0 1px #10353d;
+}
+#radar {
+  padding: 0;
+  background: var(--night);
+  position: absolute;
+  display: grid;
+  place-items: center;
+  bottom: max(10px, env(safe-area-inset-bottom));
+  left: var(--edge);
+  width: clamp(96px, 16vmin, 190px);
+  aspect-ratio: 1;
+  border: 2px solid #fff3c9bd;
+  overflow: hidden;
+}
+#map {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+#radar[aria-pressed="true"],
+.flat #radar {
+  inset: 0;
+  margin: auto;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  border: 0;
+  background: #071d25d9;
+}
+#lookout {
+  container-type: size;
+}
+#radar[aria-pressed="true"] canvas,
+.flat #map {
+  width: min(94cqw, 94cqh);
+  height: auto;
+}
+.flat #watch-label,
+#camera,
+#readings {
+  z-index: 1;
+}
+.flat #radar {
+  pointer-events: none;
+}
+.rack {
+  background: var(--paper);
+  color: var(--ink);
+  padding: clamp(12px, 1.5vw, 24px);
+  padding-right: max(14px, env(safe-area-inset-right));
+  padding-bottom: max(12px, env(safe-area-inset-bottom));
+  overflow: auto;
+  align-content: center;
+  align-content: safe center;
+  min-height: 0;
+}
+.slip-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font: bold 0.8rem/1.2 var(--mono);
+}
+.slip-head .eyebrow {
+  margin: 0;
+}
+#hop {
+  color: var(--red);
+}
+#where {
+  font-size: clamp(1.45rem, 2.4vw, 2.05rem);
+  margin: 5px 0 10px;
+}
+#shelves {
+  border-block: 1px dashed #6f8978;
+  padding: 10px 0 14px;
+}
+.shelf {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+}
+.shelf + .shelf {
+  margin-top: 10px;
+}
+.shelf h3 {
+  font: 700 0.83rem/1.2 var(--mono);
+  margin: 0;
+  grid-column: 1/-1;
+}
+.shelf button {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 3px;
+  position: relative;
+  background: #fff9e9;
+  border: 1px solid #899686;
+  min-height: 54px;
+  font: bold 0.85rem/1 var(--mono);
+  padding: 5px 2px;
+  touch-action: none;
+}
+.shelf button[aria-pressed="true"] {
+  background: #144d3d;
+  color: #dfff94;
+  border-color: var(--ink);
+  opacity: 1;
+}
+.shelf button.targeted {
+  box-shadow: inset 0 0 0 3px #f3522e;
+}
+.shelf button.bait {
+  background: #ffcf63;
+  color: var(--ink);
+}
+.faking button[aria-pressed="false"] {
+  border: 2px dashed #ad5413;
+}
+.pack {
+  display: block;
+  width: 23px;
+  height: 23px;
+  background-image: url(./art/labels.webp);
+  background-size: 200% 200%;
+  border-radius: 4px;
+  border: 1px solid #2225;
+}
+.pack.alt {
+  background-image: url(./art/flavors.webp);
+}
+.pack.milk {
+  background-position: 100% 0;
+}
+.pack.tea {
+  background-position: 0 100%;
+}
+.pack.soda {
+  background-position: 100% 100%;
+}
+#stock-help {
+  margin: 10px 0 8px;
+  font-size: 0.9rem;
+  line-height: 1.34;
+  min-height: 2.68em;
+}
+#lock,
+#bluff {
+  width: 100%;
+  touch-action: none;
+}
+#bluff {
+  background: #ffcf64;
+}
+#bluff[aria-pressed="true"] {
+  color: white;
+  background: var(--red);
+}
+@media (max-width: 850px), (max-height: 620px) {
+  .hiding .hud div {
+    display: grid;
+    gap: 0;
+  }
+  .hiding .hud {
+    gap: 12px;
+    padding-right: calc(104px + var(--edge));
+  }
+  .hiding .hud small {
+    letter-spacing: 0;
+    font-size: 0.58rem;
+  }
+  .hiding .quiet {
+    font-size: 0.72rem;
+    padding: 4px 7px;
+    letter-spacing: -0.02em;
+  }
+  #watch-label,
+  #camera,
+  #readings {
+    font-size: 0.75rem;
+  }
+  #danger,
+  #call,
+  #watch-label {
+    padding: 6px 8px;
+  }
+  .rack {
+    padding: 9px var(--edge) max(9px, env(safe-area-inset-bottom));
+  }
+  #where {
+    font-size: 1.32rem;
+    margin: 1px 0 6px;
+  }
+  #shelves {
+    padding: 6px 0;
+  }
+  .shelf {
+    grid-template-columns: minmax(0, 1.42fr) repeat(4, minmax(0, 1fr));
+    gap: 4px;
+    align-items: center;
+  }
+  .shelf h3 {
+    grid-column: auto;
+    font-size: 0.74rem;
+  }
+  .shelf + .shelf {
+    margin-top: 4px;
+  }
+  .shelf button {
+    min-height: 44px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 4px;
+    padding: 2px;
+  }
+  .pack {
+    width: 18px;
+    height: 20px;
+  }
+  #stock-help {
+    margin: 4px 0 6px;
+    font-size: 0.82rem;
+    min-height: 1.35em;
+  }
+}
+@media (max-width: 700px) and (orientation: portrait), (max-width: 539px) {
+  #stock {
+    grid-template-rows: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rack {
+    max-height: calc(100dvh - 210px);
+  }
+  .hiding .hud div:first-child {
+    display: none;
+  }
+  #where {
+    font-size: 1.22rem;
+  }
+  .hiding #prop-menu:not([hidden]) + #sound {
+    display: none;
+  }
+}
+@media (max-height: 490px) and (min-width: 540px) {
+  #stock {
+    grid-template-columns: minmax(0, 1fr) clamp(245px, 42vw, 320px);
+  }
+  #radar {
+    width: 74px;
+  }
+  .shelf h3,
+  .slip-head .eyebrow {
+    display: none;
+  }
+  .shelf {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .rack {
+    padding-top: 4px;
+    padding-bottom: 4px;
+  }
+  #where {
+    font-size: 1rem;
+    line-height: 20px;
+  }
+  .slip-head {
+    float: right;
+    font-size: 0.72rem;
+    line-height: 20px;
+  }
+  #shelves {
+    padding: 3px 0;
+  }
+  #stock-help {
+    font-size: 0.71rem;
+    line-height: 1.1;
+    margin: 4px 0;
+    min-height: 1.1em;
+  }
+  .shelf + .shelf {
+    margin-top: 3px;
+  }
+  #camera {
+    padding: 3px 6px;
+  }
+}
+@media (max-width: 355px) {
+  .hiding .hud {
+    gap: 6px;
+  }
+  #readings {
+    font-size: 0.68rem;
+  }
+  .shelf .pack {
+    width: 15px;
+    height: 16px;
+  }
+  .shelf h3 {
+    font-size: 0.67rem;
+  }
+}
+
+/* A target mark is distinct from both selection and bait even without color. */
+.shelf button.targeted::after {
+  content: "+";
+  position: absolute;
+  right: -2px;
+  top: -3px;
+  border-radius: 50%;
+  width: 15px;
+  height: 15px;
+  line-height: 15px;
+  background: #aa2d1c;
+  color: white;
+  font-weight: 900;
+}
+@media (min-width: 851px) and (min-height: 544px) {
+  .shelf button {
+    display: grid;
+    min-height: 63px;
+    gap: 4px;
+    font-size: 0.92rem;
+    padding: 4px;
+  }
+  .shelf .pack {
+    width: 31px;
+    height: 31px;
+  }
+  .shelf h3 {
+    font-size: 0.85rem;
+  }
+  #radar {
+    width: clamp(116px, 18vmin, 175px);
+  }
+  #danger,
+  #camera {
+    font-size: 0.94rem;
+  }
+  #call {
+    font-size: 0.82rem;
+  }
+  #stock-help {
+    line-height: 1.35;
+    min-height: 2.7em;
   }
 }

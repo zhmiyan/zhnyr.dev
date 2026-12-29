@@ -9,7 +9,7 @@
     <meta name="theme-color" content="#112a29" />
     <meta
       name="description"
-      content="Hunt Miso the shop cat solo or play hide-and-seek for two in a midnight convenience store."
+      content="Hunt Miso the shop cat solo or play hide-and-seek for two across three midnight shops."
     />
     <title>Prop Hunt: Night Shift · Nite Mart</title>
     <link rel="icon" href="data:," />
@@ -33,21 +33,29 @@
             height="576"
             alt="The Nite Mart aisles, produce bins and chilled drinks"
           />
-          <p class="eyebrow">PROP HUNT &nbsp; / &nbsp; STORE 01</p>
+          <p class="eyebrow">PROP HUNT &nbsp; / &nbsp; v1.1.0</p>
           <h1>Night <i>Shift.</i></h1>
           <p class="lede">One of the groceries is lying.</p>
           <p>
-            Check the 12 items on gold pads. You have 60 seconds and three
-            darts.
+            12 gold pads. Three darts. Hide for 60 seconds or catch the moving
+            snack.
           </p>
+          <section class="branches" aria-label="Map for solo or a new room">
+            <p class="eyebrow">Pick a map · solo or create room</p>
+            <div id="maps" role="group" aria-label="Shop"></div>
+            <p id="plan" aria-live="polite"></p>
+          </section>
           <section class="solo-slip" aria-labelledby="solo-title">
             <div class="lobby-head">
-              <h2 id="solo-title">Catch Miso</h2>
-              <button id="solo" class="primary">Play solo</button>
+              <h2 id="solo-title">Play solo</h2>
+              <div class="solo-actions">
+                <button id="hide-solo" class="primary">Hide from Miso</button>
+                <button id="solo">Catch Miso</button>
+              </div>
             </div>
             <p>
-              The shop cat changes aisles every 12 seconds. Follow the meow and
-              tag the item with twitching ears.
+              Watch the cat patrol and fake a wobble, or hunt for twitching
+              ears.
             </p>
             <p id="best" hidden></p>
           </section>
@@ -57,25 +65,25 @@
               <button id="create">Create room</button>
             </div>
             <p>
-              Two players. Hide as a product or hunt your friend. The prop meows
-              every 20 seconds.
+              Create to hide first. Join to hunt on the host’s map. Swap after
+              each round.
             </p>
             <p id="room-status" role="status">Looking for open seats…</p>
             <ul id="room-list" aria-label="Joinable rooms"></ul>
           </section>
         </div>
         <footer class="tear">
-          1 SHOP &nbsp;·&nbsp; 1–2 PLAYERS &nbsp;·&nbsp; NO ACCOUNT
+          3 MAPS &nbsp;·&nbsp; 1–2 PLAYERS &nbsp;·&nbsp; NO ACCOUNT
         </footer>
       </section>
       <section id="waiting" class="ticket" hidden>
         <div class="stripe"></div>
         <div class="ticket-body">
-          <p class="eyebrow">STAFF ENTRANCE / 1 OF 2</p>
+          <p class="eyebrow" id="branch-name">STAFF ENTRANCE / 1 OF 2</p>
           <h2 id="room-name">Waiting room</h2>
           <p>
             One seat open. Anyone on the game page can join this room. The shift
-            starts when the second player arrives.
+            starts when the second player arrives. You hide first.
           </p>
         </div>
       </section>
@@ -84,34 +92,57 @@
           <div><small id="round"></small><b id="role"></b></div>
           <div><small>TIME</small><b id="time"></b></div>
           <div><small>FOAM DARTS</small><b id="darts"></b></div>
+          <button id="prop-menu" class="quiet" hidden>Pause</button>
           <button id="sound" class="quiet" aria-pressed="false">
             Sound on
           </button>
         </div>
-        <section id="stock" class="panel" hidden>
-          <p class="eyebrow">PRIVATE / STOCK LEDGER</p>
-          <h2 id="stock-title">Choose a disguise</h2>
-          <p id="stock-help"></p>
-          <div class="inventory">
-            <div id="shelves"></div>
-            <aside>
+        <section id="stock" hidden>
+          <div id="lookout" aria-label="Live view from your disguise">
+            <div id="watch-label">
+              <span class="led"></span><span id="feed"></span>
+            </div>
+            <button id="camera" type="button" aria-pressed="false">
+              Hunter POV
+            </button>
+            <span id="watch-aim" hidden></span>
+            <button
+              id="radar"
+              aria-label="Enlarge shop map"
+              aria-pressed="false"
+            >
               <canvas
                 id="map"
-                width="300"
-                height="300"
-                aria-label="Overhead shop map: hunter and current disguise"
+                width="440"
+                height="440"
+                aria-label="Shop map: orange hunter, green disguise"
               ></canvas>
-              <p id="where"></p>
-            </aside>
+            </button>
+            <div id="readings">
+              <span id="danger"></span><span id="call"></span>
+            </div>
           </div>
-          <button id="lock" class="primary">Lock in &amp; start hunt</button>
+          <div class="rack">
+            <div class="slip-head">
+              <span class="eyebrow" id="stock-title"></span
+              ><span id="hop"></span>
+            </div>
+            <h2 id="where"></h2>
+            <div id="shelves"></div>
+            <p id="stock-help"></p>
+            <button id="lock" class="primary">Lock in &amp; start hunt</button>
+            <button id="bluff" type="button" aria-pressed="false" hidden>
+              Fake wobble
+            </button>
+          </div>
         </section>
         <section id="shutter" class="panel" hidden>
           <p class="eyebrow">STAFF ONLY</p>
           <h2>Shutters down.</h2>
           <p>
             The other player is picking a disguise. When the shutters lift, look
-            for an item that wobbles or listen for a meow.
+            for a wobble. It could be a fake! Listen for an aisle clue every 20
+            seconds.
           </p>
         </section>
         <section id="hunt" hidden>
@@ -149,7 +180,7 @@
         </section>
         <p id="hint" role="status"></p>
         <section id="result" class="panel" hidden>
-          <p class="eyebrow">END OF SHIFT / RECEIPT</p>
+          <p class="eyebrow" id="receipt-title">END OF SHIFT / RECEIPT</p>
           <h2 id="verdict"></h2>
           <p id="reveal"></p>
           <p id="receipt" hidden></p>
@@ -168,7 +199,7 @@
     >
       <div class="stripe"></div>
       <div class="menu-body">
-        <p class="eyebrow">Nite Mart · Hunter controls</p>
+        <p class="eyebrow" id="menu-label">Hunter controls</p>
         <h2 id="pause-title">Shift paused</h2>
         <p id="pause-status"></p>
         <button id="resume" class="primary" autofocus>Resume</button>

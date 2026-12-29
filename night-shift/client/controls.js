@@ -287,9 +287,19 @@ export function controls(
         s = clamp(side + k("KeyD") - k("KeyA"), -1, 1);
       const sprint = running || held.has("ShiftLeft") || held.has("ShiftRight");
       const rounded = Math.round(yaw * 1000) / 1000,
-        sig = `${f},${s},${rounded},${sprint}`;
+        tilt = Math.round(pitch * 1000) / 1000,
+        zoom = zoomed(),
+        sig = `${f},${s},${rounded},${tilt},${zoom},${sprint}`;
       if (now - lastPacket >= 75 && (sig !== lastSent || f || s)) {
-        move({ type: "move", front: f, side: s, yaw: rounded, sprint });
+        move({
+          type: "move",
+          front: f,
+          side: s,
+          yaw: rounded,
+          pitch: tilt,
+          zoom,
+          sprint,
+        });
         lastPacket = now;
         lastSent = sig;
       }

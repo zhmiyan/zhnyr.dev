@@ -6,6 +6,7 @@ const base = process.env.BASE || "http://127.0.0.1:17931/";
 const out = process.env.QA_OUTPUT;
 if (out) await mkdir(out, { recursive: true });
 const browser = await chromium.launch({
+  executablePath: process.env.CHROMIUM_EXECUTABLE_PATH,
   args: [
     "--enable-unsafe-swiftshader",
     "--use-gl=angle",
@@ -24,6 +25,7 @@ const paint = (p) =>
 const shot = (p, name) => out && p.screenshot({ path: `${out}/${name}.png` });
 async function hunt(width, height, touch = false) {
   const p = await browser.newPage({
+    deviceScaleFactor: Number(process.env.QA_DPR || 1),
     viewport: { width, height },
     isMobile: touch,
     hasTouch: touch,

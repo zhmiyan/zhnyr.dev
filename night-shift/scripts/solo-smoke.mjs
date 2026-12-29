@@ -9,6 +9,7 @@ const base = process.env.BASE || "http://127.0.0.1:17931/";
 const out = process.env.QA_OUTPUT;
 if (out) await mkdir(out, { recursive: true });
 const browser = await chromium.launch({
+  executablePath: process.env.CHROMIUM_EXECUTABLE_PATH,
   args: [
     "--enable-unsafe-swiftshader",
     "--use-gl=angle",
@@ -19,6 +20,7 @@ const browser = await chromium.launch({
 try {
   for (const touch of [false, true]) {
     const page = await browser.newPage({
+      deviceScaleFactor: Number(process.env.QA_DPR || 1),
       viewport: touch
         ? { width: 360, height: 740 }
         : { width: 1280, height: 720 },

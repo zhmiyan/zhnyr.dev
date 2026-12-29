@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { randomInt, randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
@@ -5,6 +6,9 @@ import { WebSocketServer, WebSocket } from "ws";
 import { Room } from "../core/room.js";
 
 const root = new URL("../", import.meta.url);
+const version = JSON.parse(
+  readFileSync(new URL("package.json", root), "utf8"),
+).version;
 const assets = new Map(
   Object.entries({
     "/": "client/index.html",
@@ -12,6 +16,9 @@ const assets = new Map(
     "/app.js": "client/app.js",
     "/lobby.js": "client/lobby.js",
     "/scene.js": "client/scene.js",
+    "/hunter.js": "client/hunter.js",
+    "/camera.js": "client/camera.js",
+    "/outfox.js": "core/outfox.js",
     "/store.js": "client/store.js",
     "/surfaces.js": "client/surfaces.js",
     "/art/labels.webp": "client/art/labels.webp",
@@ -51,7 +58,8 @@ export function makeServer({ origin }) {
       // Public summaries only. Never publish player views, disguises or positions.
       const open = Array.from(rooms.values())
         .filter((room) => room.joinable)
-        .map(({ id, name, seats }) => ({
+        .map(({ id, name, seats, shop }) => ({
+          map: shop.id,
           id,
           name,
           players: seats.length,
@@ -68,6 +76,7 @@ export function makeServer({ origin }) {
     if (path === "/health") {
       res.writeHead(200, {
         "Content-Type": "text/plain",
+        "X-Night-Shift-Version": version,
         "Cache-Control": "no-store",
       });
       return res.end("night-shift: ok");
@@ -172,10 +181,13 @@ export function makeServer({ origin }) {
             randomUUID(),
             `Till ${String(nextTill++).padStart(2, "0")}`,
             randomInt,
+            m.map,
           );
           rooms.set(r.id, r);
         } else if (m.type === "join") {
           r = rooms.get(m.id);
+          if (r?.joinable && (m.map ?? "mart") !== r.shop.id)
+            return warn(ws, "Map changed. Refresh the game to join.");
           if (!r?.joinable)
             return warn(
               ws,

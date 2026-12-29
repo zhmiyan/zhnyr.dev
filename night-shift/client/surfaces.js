@@ -1,5 +1,5 @@
 import * as T from "./vendor/three.module.js";
-import { SHOP, SOLIDS } from "./shop.js";
+import { SHOP } from "./shop.js";
 
 // Signage is printed at load time, not rasterized every frame.
 function print(w, h, draw) {
@@ -27,7 +27,13 @@ export function sign(text, bg, fg = "#fff5d8", width = 640) {
 }
 
 // One tile bake, including contact shadows and pools of cooler/window light.
-export function tileFloor() {
+export function tileFloor(shop) {
+  const [tileA, tileB] =
+    shop.id === "lantern"
+      ? ["#b27352", "#cc8d60"]
+      : shop.id === "polar"
+        ? ["#8fb6c5", "#b6d3da"]
+        : ["#d2c4aa", "#e7dcc6"];
   const map = print(1536, 1536, (c, w, h) => {
     const tile = w / 16,
       ratio = w / (2 * SHOP.half);
@@ -35,7 +41,7 @@ export function tileFloor() {
     c.fillRect(0, 0, w, h);
     for (let i = 0; i < 16; i++)
       for (let j = 0; j < 16; j++) {
-        c.fillStyle = (i + j) % 2 ? "#d2c4aa" : "#e7dcc6";
+        c.fillStyle = (i + j) % 2 ? tileA : tileB;
         c.fillRect(i * tile + 1, j * tile + 1, tile - 2, tile - 2);
         c.fillStyle = "#ffffff65";
         c.fillRect(i * tile + 1, j * tile + 1, tile - 2, 1.5);
@@ -54,7 +60,7 @@ export function tileFloor() {
     c.save();
     c.translate(w / 2, h / 2);
     c.scale(ratio, ratio);
-    for (const s of SOLIDS) {
+    for (const s of shop.solids) {
       for (const [blur, shade] of [
         [66, "#271a2ab0"],
         [17, "#37182cd2"],

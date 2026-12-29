@@ -1,11 +1,11 @@
 import { Room, RULES } from "./room.js";
-import { PROPS, byId } from "./shop.js";
 
 const aisleMs = 12000;
 
 // Local seats only. Use the same movement, line of sight and darts as a public shift.
-export function soloHunt(start, round = 1, roll) {
-  const room = new Room("solo", "Catch Miso", roll);
+export function soloHunt(start, round = 1, roll, map) {
+  const room = new Room("solo", "Catch Miso", roll, map);
+  const { props: PROPS, byId } = room.shop;
   room.join("miso", start);
   room.join("hunter", start);
   room.act("miso", { type: "lock" }, start);

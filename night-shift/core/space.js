@@ -1,14 +1,19 @@
-import { SHOP, SOLIDS, PROPS } from "./shop.js";
+import { SHOP, SHOPS } from "./shop.js";
 
 // Two axes are resolved separately so walking into a counter slides along it.
-export function walk(pos, { side, front, yaw, sprint }, seconds) {
+export function walk(
+  pos,
+  { side, front, yaw, sprint },
+  seconds,
+  shop = SHOPS[0],
+) {
   const size = Math.max(1, Math.hypot(side, front));
   const step = ((sprint === true ? 5.1 : 3.4) * seconds) / size;
   const dx = (side * Math.cos(yaw) - front * Math.sin(yaw)) * step;
   const dz = (-side * Math.sin(yaw) - front * Math.cos(yaw)) * step;
   const clear = (x, z) =>
     Math.max(Math.abs(x), Math.abs(z)) < SHOP.half - 0.22 &&
-    SOLIDS.every(
+    shop.solids.every(
       (s) =>
         Math.abs(x - s.x) > s.w / 2 + 0.22 ||
         Math.abs(z - s.z) > s.d / 2 + 0.22,
@@ -39,15 +44,20 @@ const box = (s, y, w, d, h, id = null) => ({
   hi: [s.x + w / 2, y + h, s.z + d / 2],
   id,
 });
-const surfaces = [
-  ...SOLIDS.map((s) => box(s, 0, s.w, s.d, s.h)),
-  ...PROPS.map((p) => box(p, p.base, p.w, p.w, p.h, p.id)),
-];
-export function pick(pos, dir, ears = null) {
+const surfaces = new Map(
+  SHOPS.map((shop) => [
+    shop,
+    [
+      ...shop.solids.map((s) => box(s, 0, s.w, s.d, s.h)),
+      ...shop.props.map((p) => box(p, p.base, p.w, p.w, p.h, p.id)),
+    ],
+  ]),
+);
+export function pick(pos, dir, ears = null, shop = SHOPS[0]) {
   const eye = [pos.x, SHOP.eye, pos.z];
   let closest = Infinity,
     hit = null;
-  for (const s of surfaces) {
+  for (const s of surfaces.get(shop)) {
     // Extend only the peeking product. Nearer stock still blocks the shot.
     const hi =
       ears && s.id === ears ? [s.hi[0], s.hi[1] + 0.24, s.hi[2]] : s.hi;
