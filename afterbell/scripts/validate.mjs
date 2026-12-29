@@ -1,3 +1,4 @@
+import { sand, firstStop, lastStop, risks } from "../game/overtime.js";
 import { jobs as club, actions } from "../game/club.js";
 import { letters } from "../game/post.js";
 import { tours as services } from "../game/express.js";
@@ -15,6 +16,7 @@ export function validate({
   tours = services,
   post = letters,
   jobs = club,
+  clocks = sand,
 } = {}) {
   const positive = (n) => Number.isFinite(n) && n > 0;
   const list = (a) => Array.isArray(a) && a.length > 0;
@@ -263,6 +265,36 @@ export function validate({
       );
       occupied.push(c);
     }
+  }
+  assert.ok(
+    Object.hasOwn(clocks, firstStop) &&
+      Object.keys(clocks).length >= 1 + 2 * (lastStop - 1),
+    "Overtime needs enough distinct destinations",
+  );
+  for (const risk of risks) link(rules, risk, "Overtime");
+  for (const [id, h] of Object.entries(clocks)) {
+    link(lines, id, "Overtime");
+    const l = lines[id],
+      m = post[id];
+    const occupied = [
+      ...l.sources,
+      ...l.route,
+      gate,
+      ...(l.stray ? [l.stray] : []),
+      ...(m ? [m, m.box] : []),
+      ...(l.lanterns ?? []),
+      { x: 0, z: 3.3 },
+      { x: 1.5, z: 2.6 },
+      { x: -1.5, z: 2.6 },
+    ];
+    assert.ok(
+      h &&
+        [h.x, h.z].every(Number.isFinite) &&
+        Math.abs(h.x) <= edge.x &&
+        Math.abs(h.z) <= edge.z &&
+        occupied.every((p) => dist(h, p) > 2.15),
+      `${id}: hourglass placement`,
+    );
   }
   for (const [id, tour] of Object.entries(tours)) {
     assert.ok(

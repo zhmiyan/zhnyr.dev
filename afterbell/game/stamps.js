@@ -33,7 +33,7 @@ export function earned(s) {
   return Object.keys(challenges(line)).filter(
     (k) =>
       checks[k] &&
-      (!s.trip ||
+      ((!s.trip && !s.run) ||
         k === "board" ||
         k === "rescue" ||
         k === "post" ||

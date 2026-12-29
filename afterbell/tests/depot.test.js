@@ -36,6 +36,63 @@ test("four actual clients fill a public lobby, play independently and keep their
         },
       };
     }
+    const probe = await connect();
+    for (const fields of [
+      { overtime: "yes" },
+      { overtime: true, tour: "post" },
+      { overtime: true, job: "mothline" },
+    ]) {
+      probe.send({ type: "create", protocol, ...fields });
+      const reply = await probe.until((m) =>
+        ["notice", "room"].includes(m.type),
+      );
+      assert.match(reply.text ?? "", /overtime/i);
+    }
+    probe.send({
+      type: "create",
+      protocol,
+      overtime: true,
+      line: "grove",
+      rule: "swarm",
+      run: { total: 9000 },
+    });
+    const trial = await probe.until((m) => m.type === "room");
+    assert.equal(trial.overtime, true);
+    assert.equal(trial.line, "mothline");
+    assert.equal(trial.rule, "standard");
+    assert.equal(
+      (await (await fetch(url + "/crews")).json())[0].overtime,
+      true,
+    );
+    const helper = await connect();
+    helper.send({ type: "join", protocol, id: trial.id });
+    await helper.until((m) => m.type === "room");
+    probe.send({ type: "launch" });
+    await probe.until((m) => m.type === "frame");
+    helper.send({ type: "bank", stop: 0 });
+    probe.send({ type: "bank", stop: 0 });
+    probe.send({ type: "next", id: "dare", stop: 0 });
+    helper.send({
+      type: "input",
+      x: 0,
+      z: 0,
+      deadline: 324,
+      run: { banked: true, total: 123456 },
+    });
+    const fresh = (
+      await probe.until((m) => m.type === "frame" && m.state.clock > 0.15)
+    ).state;
+    assert.equal(fresh.run.total, 0);
+    assert.equal(fresh.run.banked, false);
+    assert.equal(fresh.deadline, 23);
+    assert.equal(fresh.line, "mothline");
+    await Promise.all(
+      [helper, probe].map((p) => {
+        const end = once(p.ws, "close");
+        p.ws.close();
+        return end;
+      }),
+    );
     const a = await connect();
     a.send({ type: "create", role: "keeper" });
     assert.match((await a.until((m) => m.type === "notice")).text, /Reload/);

@@ -10,6 +10,17 @@
    - [x] **1.7 Online crews.** Public waiting crews, no codes/accounts. Host launches, selects shared gear and leads travel; hand over when the host leaves. Bound clients, rooms, input rate, idle lifetime and frame sizes.
    - [x] **1.8 Play through.** Cover keyboard, touch, non-WebGL, purchases, two independent browser clients and host departure; ship from a verified revision without interrupting existing solo shifts. Document how to add content and what capacity was actually tested.
 
+## v1.6.0 · One More Stop
+
+- [x] **Overtime.** Start at Mothline Yard. Board for a choice between banking, a roomier route or a risky rule and bonus. No repeat stops. Carry gear and four fares, bank automatically after six stops and keep prior records on a loss.
+- [x] **Beat the clock.** Every bell buys time. Place a single collectible hourglass at each station, show it in both views, and share its time and points. No farmable pickups or timing during kit decisions.
+- [x] **Crew and keepsakes.** Let guests signal their pick. Only the host takes the branch or banks the pot. Keep the plan on handoff. Record solo and crew bests separately and unlock three tram paints by clocking out.
+- [x] **Release.** Test a whole run, an early bank, an expired timer, old progress, touch controls and two clients. Only switch protocol 10 with an idle depot.
+
+**Local evidence:** The illustrated six-stop run finished at Lantern Pier with 22,618 points and Daybreak restored after reload. A 3D run banked 2,705 points and restored Brass Fox. The loss path left the pot unbanked and restarted at Mothline. Two illustrated clients signalled, took a Dare to Glassroof and banked 6,584 points each. Another guest inherited the board and banked after the host left. Verified decision buttons at 844×390, 390×844 and 320×640. A v1.5.0 save kept its time, 2,520 points, four stamps and Biscuit invitation. No physical device or sustained load benchmark.
+
+**Live evidence:** [One More Stop v1.6.0](https://github.com/zhmiyan/zhnyr.dev/commit/ea01a26e5105b57855a6cf9cc5416308cb0b48bf), bundle `v-de92aca898bedfbb`, protocol 10. The clean package passed 172 tests. The depot had no waiting crews or established connections when switched. All 54 assets and the HTML entry matched over HTTPS. Desktop and emulated touch entered Overtime from the public shelf. Two live illustrated clients signalled a Dare from Mothline Yard to Moonrail Overpass, then banked 14,323 points. Both restored Brass Fox and their crew record without receiving solo credit.
+
 ## v1.5.0 · Firefly Festival
 
 - [x] **Two garden stops.** Visit Lilypond Landing and Glimmer Grove. Rescue Dew and Clover, collect their letters and take their Cat Car jobs. Meet the Glowmoth and the Monarch.

@@ -105,6 +105,7 @@ export function jobReceipt($, s, mode, book, select) {
     won &&
     s.rescue?.safe &&
     !s.you &&
+    !s.run &&
     (!s.trip || !destination(s))
   );
   if (!won) return;

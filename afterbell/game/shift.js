@@ -1,4 +1,5 @@
 import { stationFor, edge, gate, dist, limit } from "./station.js";
+import { wind, bellSeconds, collectSand, closeLeg } from "./overtime.js";
 import { linkLights } from "./fireflies.js";
 import { follow } from "./club.js";
 import { unmask, guardian, exposed, curtainDown } from "./duel.js";
@@ -85,6 +86,7 @@ function delivery(s, a) {
   if (!bell || !a.note || dist(a.p, bell) > 1.15) return;
   a.note = false;
   s.lit++;
+  if (s.run) wind(s, bellSeconds);
   if (s.lit === 1 && s.lit < route.length) dispatch(s);
   s.fares += 2;
   settleStray(s);
@@ -193,6 +195,7 @@ function advance(s, actors, inputs, dt) {
     if (s.train === 1 && live.every((a) => dist(a.p, gate) < 1.15)) {
       s.phase = "won";
       finish(s);
+      if (s.run) closeLeg(s);
       s.events.push("win");
     }
     return;
@@ -234,6 +237,7 @@ function advance(s, actors, inputs, dt) {
     }
   }
   s.rings = s.rings.filter((r) => r.r < 15);
+  if (s.run) collectSand(s, live);
   if (s.lamps) linkLights(s, level.lanterns, live);
   meetStray(s, live, level.stray);
   deliverMail(s, live);

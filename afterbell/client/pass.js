@@ -58,15 +58,16 @@ export function records(storage) {
     album.stamp(s);
     log.board(s);
     const [time, key, points] = keys(s.line, crew);
-    const best = s.trip ? old.best : Math.min(old.best || s.clock, s.clock),
-      score = s.trip ? old.score : Math.max(old.score, s.score),
+    const best =
+        s.trip || s.run ? old.best : Math.min(old.best || s.clock, s.clock),
+      score = s.trip || s.run ? old.score : Math.max(old.score, s.score),
       stamps = [...new Set([...old.stamps, ...earned(s)])];
     cache.set(key, { best, stamps, score });
     try {
       const db = storage ?? localStorage;
-      if (!s.trip) db.setItem(time, String(best));
+      if (!s.trip && !s.run) db.setItem(time, String(best));
       db.setItem(key, JSON.stringify(stamps));
-      if (!s.trip) db.setItem(points, String(score));
+      if (!s.trip && !s.run) db.setItem(points, String(score));
     } catch {}
     return { best, score, stamps };
   }
@@ -78,6 +79,8 @@ export function records(storage) {
     trail: club.trail,
     unlocked: club.unlocked,
     ticket: album.ticket,
+    canPaint: album.canPaint,
+    overtime: album.overtime,
     paint: album.paint,
     splits: log.splits,
     lastTrip: log.lastTrip,
