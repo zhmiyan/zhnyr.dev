@@ -1,6 +1,15 @@
-# Ribbon Room · v0.5.0
+# Ribbon Room · v0.6.0
 
 [Play the dress-up game](https://zhnyr.dev/ribbon-room/) · A single-player paper doll and a wardrobe of original illustrated pieces. No account, server process, or external asset requests required.
+
+## A Sunday Special · v0.6.0
+
+**Just want dessert?** From the mirror, tap **Café**. Sugarbell opens on the first of six orders. Solve the three clues by choosing a base, a scoop and a topping. Tap any layer to change it. Press **Serve order** to check; on a miss you keep the other layers. Or tap **Freestyle** and name your own sundae (up to 22 characters). Finish it to download a recipe card or wear an outfit: the base picks your dress, shoes and setting; the scoop dyes the dress; the topping becomes a hair clip. One Undo returns to your previous outfit. This counter doesn't advance a date.
+
+**Chapter IV** follows any planetarium ending. Tap **Chapter IV** at the end, or open **Go on a date → Chapters → III · Stars**, choose a memory and tap **Chapter IV**. Pick an outfit, then **To the café**. The **Sweet clips** shortcut opens the new **Extras → Sweets** tray; any outfit works. You can find more backdrops under **Scenes → Town**. Each woman remembers the sky you named. Listen for her favorite flavor and look for a topping that matches your clip, even if you dyed it.
+
+- Make a sundae together. You can refresh the page mid-recipe, remake it before you share a bite, or rewind with the conversation log. There are four endings per woman in this chapter. **Photo → Recipe & note** turns over the print. Save each face separately or keep a copy in the Lookbook. The first saved ending stays intact when you replay.
+- **Café** requests and your current walk-in recipe are local to this browser (`ribbon-room:counter:1`). The date uses a separate draft in your existing story journal. Neither recipe names nor dates go into outfit URLs.
 
 ## The Atelier · v0.5.0
 
@@ -25,7 +34,7 @@ A short, original sapphic romance. You play a woman getting ready for a date wit
 - Dress again, then **Board train**. Your date recognizes that first outfit, even a different dye on the same top. **Trip info** takes you straight to the new flower clips under **Extras → Flowers** or lets you change plans. The six original extras are still under **Bows**.
 - Share the window seat or sit opposite her. Each earlier ending brings a different conversation onto the train. On the florist’s cart, choose a center flower, left and right blooms in order, then tap any position to revise. Repeats are allowed. Look for her favorite, or match your clip to open a special response. Every arrangement can finish the trip. There are four coast endings per woman in addition to the three festival endings per woman.
 - Use **Log** during a date to review and rewind. **Skip read** only appears on previously advanced lines and always stops at choices, the flower cart, changed dialogue and endings. Recent read lines use `ribbon-room:read:1` on this browser.
-- The camera at a festival ending and **Photo** at a seaside ending open a print with both women and your pet, if worn. Pick the backdrop, swap sides and caption the front. Tap **Read her note** on a seaside print to turn it over. **Save PNG** saves the face you’re viewing. The custom caption stays in the editor only. Reopen the original outfit and pin from either chapter in Memories.
+- The camera at a festival ending and **Photo** at a seaside ending open a print with both women and your pet, if worn. Pick the backdrop, swap sides and caption the front. Tap **Read her note** on a seaside print to turn it over. **Save PNG** saves the face you’re viewing. Use Keep to store a custom caption in a separate album copy. Reopen the original outfit and pin from either chapter in Memories.
 
 See [design notes and sources](DESIGN.md) for the research behind these interactions.
 
@@ -57,7 +66,9 @@ npm run test:story
 npm run test:sea
 npm run test:stars
 npm run test:atelier
-# Optional upgrade test: use the preceding packed release, not the candidate twice.
+npm run test:cafe
+# Both upgrade checks take the previous v0.5.0 packed HTML, not the candidate twice.
+PRIOR=/absolute/path/to/previous/index.html QUICK=1 npm run test:cafe
 PRIOR=/absolute/path/to/previous/index.html npm run test:upgrade
 ```
 
@@ -65,11 +76,14 @@ The first two commands require no npm dependencies. Open `dist/index.html` direc
 
 ## Editing
 
+- `core/cafe.js` owns ingredient IDs, orders, looks, callbacks, recipe validation and the eight Sunday outcomes. Chapter IV requires a replayable Chapter III from the same partner. `client/counter.js` drives both the walk-in and story builders. `client/art.js` layers the 320px cells from `cups`, `scoops` and `treats` for preview, reveal and print. Reuse the uncolored sweets artwork for the topping even if the player dyes her clip. `client/cafe.css` owns the responsive order pad.
+- `test:cafe` uses actual controls to earn all three earlier chapters. With `PRIOR`, it earns a chart and postcard in v0.5.0, then serves the candidate on the same isolated URL. Without `PRIOR`, `BASE` and `SHELF` exercise the live game and its link. `WIDTH=390` selects one touch profile, `QUICK=1` the desktop profile. Do not run more than one browser at once on a shared host.
+
 - The packer reads the displayed version from `package.json`. `npm run test:atelier` covers outfit changes, try-on, stamps, the lookbook and photo copies. With `BASE` set to the canonical game and `SHELF` to the homepage, it also checks public navigation. `test:upgrade` uses an isolated loopback origin with a real look, style stamp, first ending and suspended second route. `test:stars` has its own older upgrade path for pre-III builds only.
 - The outfit URL remains byte-identical v1 for separates. A dress adds one required eighth field under v2 and retains the underlying separates so they can be restored. Keep slot order stable. Parallel indices in the top, bottom and shoe sheets define matched trios. `client/album.js` controls the lookbook and strip maker. Never insert a user caption as HTML.
 - `tailor`, `pleats`, `steps`, `gala` and `day` use the secondary `weave` mask, stacked in that order. Both 320 × 256 dress pages have the thigh registration built in; draw the shoes underneath and the hair above. The second scene page crops existing story backdrops. Preserve the original atlas and mask for saved looks.
 
-- `core/stars.js` defines the planetarium routes, celestial lights, safe chart tokens and notes. The action journal accepts at most three related dates. A Chapter III run must be backed by a completed Chapter II and I from the same woman. `client/observatory.js` shares one point layout between the interactive slide, projected map and printed cards. Night portraits use 4/5, with matching chibis. The archived run is the source of truth, not the current wardrobe.
+- `core/stars.js` defines the planetarium routes, celestial lights, safe chart tokens and notes. The action journal accepts at most four related dates. A Chapter III run must be backed by a completed Chapter II and I from the same woman. `client/observatory.js` shares one point layout between the interactive slide, projected map and printed cards. Night portraits use 4/5, with matching chibis. The archived run is the source of truth, not the current wardrobe.
 - For a local compatibility check set `BASE` to a loopback URL and pass `PRIOR` and `CANDIDATE` as absolute paths to the previous and new packed HTML files. `npm run test:stars` serves the builds via Playwright request interception on that origin, earns both earlier dates using the UI and checks their recorded data before entering the new one. `QUICK=1` runs the desktop path only. Omit the file overrides for actual HTTPS tests.
 
 - `core/coast.js`: train encounters, flower order, reactions, second endings and postcard text. `core/date.js` checks the original festival run before restoring a trip. Never recover a second chapter from a display name, outfit or ending label alone. `scripts/sea.mjs` tests this through actual play. The partner sprites are keyed by the original save IDs; alternate train looks are poses 2 and 3. `client/art.js` shares the flower compositor between the editing table, portrait and printed photo. Keep the Caveat OFL notice with the local handwriting font.

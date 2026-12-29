@@ -15,7 +15,8 @@ try {
   const ready=async()=>{await p.waitForSelector('body[data-ready]');await p.evaluate(()=>document.fonts.ready);};
   await p.goto(base);await ready();
   const data=()=>p.evaluate(()=>['ribbon-room:1','ribbon-room:lanterns:1'].map(k=>JSON.parse(localStorage.getItem(k))));
-  assert.equal(await p.locator('[data-slot=dresses]').count(),0);
+  assert.equal(await p.locator('#cafe').count(),0);
+  assert.ok((await p.innerText('.brand')).includes('0.5.0'));
   await p.evaluate(()=>{
     const hit=s=>document.querySelector(s).click();
     hit('#dress-now');hit('[data-id=kitty]');hit('[data-color-id=mint]');hit('#save');
@@ -30,6 +31,7 @@ try {
   const speech=await p.innerText('#speech');
   candidate=true;await p.reload();await ready();
   const after=await data();
+  assert.equal(await p.locator('#cafe').count(),1);
   assert.deepEqual(after[1].endings,before[1].endings);assert.deepEqual(after[1].run,before[1].run);
   assert.equal(await p.innerText('#speech'),speech);
   const hit=s=>p.locator(s).click();
@@ -40,5 +42,5 @@ try {
   assert.deepEqual(studio.book,before[0].book);assert.deepEqual(studio.stamps,before[0].stamps);
   assert.deepEqual(book.run,before[1].run);assert.deepEqual(book.endings,before[1].endings);
   assert.match(studio.look,/vow$/);assert.deepEqual(errors,[]);
-  console.log('prior → atelier: real lookbook, stamp, earned ending and suspended date survived and kept the original clothes');
+  console.log('atelier → café: real lookbook, stamp, earned ending and suspended date survived and kept the original clothes');
 } finally {await browser.close();}

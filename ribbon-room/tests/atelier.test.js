@@ -39,7 +39,7 @@ test('second-page clues point to real pieces and cannot be solved with hidden cl
   assert.equal(new Set(cards.map(c=>c.id)).size,12);
   for (const k of ['tops','bottoms','shoes','scenes','dresses']) {
     const rack=catalog[k].items;
-    assert.equal(rack.length,12);assert.equal(new Set(rack.map(item=>item.id)).size,12);
+    assert.equal(rack.length,k==='scenes'?18:12);assert.equal(new Set(rack.map(item=>item.id)).size,rack.length);
     for (const {id} of rack) {
       const look=wear(first,k,id);
       assert.deepEqual(decode(encode(look)),look);

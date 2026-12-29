@@ -2,6 +2,8 @@ import { find, encode, decode } from './studio.js';
 import { coastLines, unpackPin, seaEndings } from './coast.js';
 import { chapterOf, nightLines, nightEndings, chart, restoreDraft } from './stars.js';
 
+import { cafeEndings, flavors, cafeLines, counterDraft, unpackRecipe } from './cafe.js';
+
 // Route keys and action IDs are persistent: old outfits and memories replay with the new cast.
 export const cast = {
   ren: { name:'Rina', invitation:'“Meet me on the bridge? I made a little something for you.”', place:'Lantern Walk' },
@@ -144,12 +146,16 @@ function script(who,look,path) {
 }
 
 export function continueDate(origin,look) {
-  if (!origin || chapterOf(origin)>=3) return null;
+  if (!origin || chapterOf(origin)>=4) return null;
   const from=line(origin).end;
   return from ? { ...beginDate(origin.who,look), from, previous:origin } : null;
 }
 
 export function line(run) {
+  if (chapterOf(run)===4) {
+    const look=decode(run.outfit);
+    return cafeLines(run,look,cast[run.who].name,garment(look))[run.path.length];
+  }
   if (chapterOf(run)===3) return nightLines(run,decode(run.outfit),cast[run.who].name)[run.path.length];
   if (run.from) {
     const look=decode(run.outfit);
@@ -161,7 +167,9 @@ export function line(run) {
 export function advance(run,action) {
   const beat = line(run);
   if (beat.end || typeof action !== 'string') return run;
-  if (beat.trace) {
+  if (beat.mix) {
+    if (!unpackRecipe(action)) return run;
+  } else if (beat.trace) {
     if (!chart(action)) return run;
   } else if (beat.craft) {
     if (!unpackPin(action)) return run;
@@ -169,7 +177,7 @@ export function advance(run,action) {
   return {...run, path:[...run.path,action]};
 }
 
-function replayDate(saved,maxChapter=3) {
+function replayDate(saved,maxChapter=4) {
   if (!Array.isArray(saved?.path) || saved.path.length>32 || typeof saved.who !== 'string') return null;
   const look = decode(saved.outfit);
   if (!look) return null;
@@ -177,7 +185,7 @@ function replayDate(saved,maxChapter=3) {
   if (!run) return null;
   if (saved.from!==undefined) {
     if (typeof saved.from!=='string' || chapterOf(saved)>maxChapter ||
-        !(Object.hasOwn(keepsakes,saved.from) || Object.hasOwn(seaEndings,saved.from))) return null;
+        !(Object.hasOwn(keepsakes,saved.from) || Object.hasOwn(seaEndings,saved.from) || Object.hasOwn(nightEndings,saved.from))) return null;
     const previous=replayDate(saved.previous,chapterOf(saved)-1);
     run=continueDate(previous,look);
     if (!run || run.from!==saved.from || run.who!==saved.who) return null;
@@ -195,17 +203,18 @@ export function readJournal(raw) {
   try { data=JSON.parse(raw); } catch { data=null; }
   const run = replayDate(data?.run);
   const endings = {};
-  for (const key of Object.keys({...keepsakes,...seaEndings,...nightEndings})) {
+  for (const key of Object.keys({...keepsakes,...seaEndings,...nightEndings,...cafeEndings})) {
     const entry = replayDate(data?.endings?.[key]);
     if (entry && line(entry).end === key) endings[key] = entry;
   }
   const valid = ['cover','dress','invite','memories'];
   if (run) valid.push('date');
-  const origin = replayDate(data?.ticket,2);
+  const origin = replayDate(data?.ticket,3);
   const ticket = origin && line(origin).end ? origin : null;
   if (ticket) valid.push('departure');
   const screen = valid.includes(data?.screen) ? data.screen : 'cover';
-  const draft=screen==='date' && line(run).trace ? restoreDraft(data.draft) : null;
+  const beat=screen==='date' && line(run);
+  const draft=beat.trace ? restoreDraft(data.draft) : beat.mix ? counterDraft(data.draft) : null;
   return { screen, run, endings, ticket, draft };
 }
 
@@ -214,7 +223,8 @@ export function transcript(run) {
     const {text,speaker,place,options}=line({...run,path:run.path.slice(0,n)});
     const flowers=unpackPin(action);
     const sky=chart(action);
-    const reply=sky ? sky.name : flowers ? flowers.map(id=>find('bows',id).label).join(' · ') : options?.[action];
+    const dish=unpackRecipe(action);
+    const reply=dish ? `${dish.name} · ${flavors(dish.parts).join(' · ')}` : sky ? sky.name : flowers ? flowers.map(id=>find('bows',id).label).join(' · ') : options?.[action];
     return {speaker,place,text,reply};
   });
 }
@@ -222,14 +232,16 @@ export const lineKey = ({speaker,place,text}) => [speaker,place,text].join('|');
 export function skipRead(run,seen) {
   while (true) {
     const beat=line(run);
-    if (beat.end || beat.trace || beat.projection || beat.craft || beat.options || !seen.has(lineKey(beat))) return run;
+    if (beat.end || beat.mix || beat.served || beat.trace || beat.projection || beat.craft || beat.options || !seen.has(lineKey(beat))) return run;
     run=advance(run,'next');
   }
 }
 
 // Album pages are replayable inputs, not bitmaps or alternate story flags.
 export const printLimit=24;
-export const printScenes=run=>chapterOf(run)===3
+export const printScenes=run=>chapterOf(run)===4
+  ? {parlor:'Café',drizzle:'Tram',afterglow:'After rain',roof:'Roof',shore:'Sunset',river:'River'}
+  : chapterOf(run)===3
   ? {roof:'Rooftop',hill:'Hill',dome:'Dome',river:'Lanterns',walk:'Bridge',shore:'Sunset'}
   : {river:'Lanterns',market:'Market',walk:'Bridge',platform:'Station',train:'Train',shore:'Sunset'};
 

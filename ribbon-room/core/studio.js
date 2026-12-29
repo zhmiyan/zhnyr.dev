@@ -32,7 +32,9 @@ export const catalog = {
     ['blue','Forget-me-not',146], ['poppy','Poppy',109], ['daisy','Daisy',192],
     ['rose','Tea rose',162], ['sunflower','Sunflower',178], ['pansy','Pansy',124],
     ['crescent','Pearl moon',182], ['cherub','Heart wings',163], ['comet','Comet',137],
-    ['saturn','Saturn',132], ['nova','Ruby nova',122], ['frost','Snow star',170]
+    ['saturn','Saturn',132], ['nova','Ruby nova',122], ['frost','Snow star',170],
+    ['cherries','Cherries',108], ['macaron','Macaron',174], ['biscuit','Star cookie',174],
+    ['mallow','Bunny puff',205], ['bonbon','Choco heart',86], ['catcookie','Cat cookie',169]
   ], true),
   pals: rack('Pets', [
     ['mochi','Mochi'], ['bun','Biscuit'], ['ginger','Marmalade'],
@@ -42,7 +44,9 @@ export const catalog = {
     ['room','Ribbon Room'], ['picnic','Petal park'], ['moon','Moon terrace'],
     ['paris','Café street'], ['sea','Shell beach'], ['twilight','Blue hour'],
     ['river','Lanterns'], ['market','Night stalls'], ['train','Sea train'],
-    ['shore','Sundown'], ['dome','Star dome'], ['roof','Rooftop']
+    ['shore','Sundown'], ['dome','Star dome'], ['roof','Rooftop'],
+    ['drizzle','Rainy tram'], ['parlor','Sundae bar'], ['afterglow','After rain'],
+    ['walk','Bridge'], ['platform','Station'], ['hill','Starling Hill']
   ]),
   dresses: rack('Dresses', [
     ['midnight','Midnight',81], ['vow','Rose veil',205], ['velvet','Velvet',100],

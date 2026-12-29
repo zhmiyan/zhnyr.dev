@@ -89,7 +89,7 @@ test('a named sky is a real decision: no skip, incomplete map, lost label, or fo
   assert.deepEqual(readJournal(JSON.stringify({run:drawn,screen:'date'})).run,drawn);
 });
 
-test('every coast origin reaches four different endings with a matching print and note, never a fourth chapter',()=>{
+test('every coast origin reaches four different endings with a matching print and note, each unlocking the café',()=>{
   for (const key of Object.keys(routes)) {
     const origin=coast(key);
     const night=continueDate(origin,wear(first,'bows','comet'));
@@ -99,7 +99,11 @@ test('every coast origin reaches four different endings with a matching print an
       const beat=line(run);
       ends.add(beat.end);
       assert.equal(stars.nightEndings[beat.end][0],run.who);
-      assert.equal(continueDate(run,first),null);
+      const sunday=continueDate(run,first);
+      assert.equal(sunday?.from,beat.end);
+      assert.equal(stars.chapterOf(sunday),4);
+      assert.match(line(sunday).text,/Falling Tea/);
+      assert.deepEqual(readJournal(JSON.stringify({ticket:run,screen:'departure'})).ticket,run);
       const got=readJournal(JSON.stringify({run,endings:{[beat.end]:run},screen:'date'}));
       assert.deepEqual(got.endings[beat.end],run);
       assert.match(stars.nightNote(run).join(' '),/Falling Tea/);
