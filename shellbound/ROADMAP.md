@@ -2,7 +2,7 @@
 
 Read this and [README](README.md) first. Keep this as the **one** progress file. From the repo root, check `git fetch origin main`, `git log --oneline origin/main -- shellbound`, `git status -sb` and `git log origin/main..HEAD`. Use milestone tags in commit subjects. Update this page alongside the work, verify the remote tree after each push, and drop obsolete notes.
 
-**Resume: Cottage Lights v2.1.0 live at `7669ec3`.** [Play](https://zhnyr.dev/shellbound/) · [Push history](https://github.com/zhmiyan/zhnyr.dev/commits/main/shellbound/). Start new work from current `origin/main`. Saves use schema v12. Prior Skywilds release: `09a67ee`. Prior Moonlit Drift release: `8efb6eb`. Prior Pocket Derby release: `091b8c3`. Prior Snailhaven release: `7c294ae`. Prior Little Wanderers release: `b2b1060`. Prior Fireside release: `1d79225`. Prior Wildflower Walks release: `cea9044`. Never downgrade to a reader that cannot open the live journals. Earlier Tidepost release: `272de57`.
+**Resume: Bubble Reef v2.2.0 live at `4fc102b`.** [Play](https://zhnyr.dev/shellbound/) · [Push history](https://github.com/zhmiyan/zhnyr.dev/commits/main/shellbound/). Start new work from current `origin/main`. Saves use schema v13. Prior Cottage Lights release: `7669ec3`. Prior Moonlit Drift release: `8efb6eb`. Prior Pocket Derby release: `091b8c3`. Prior Snailhaven release: `7c294ae`. Prior Little Wanderers release: `b2b1060`. Prior Fireside release: `1d79225`. Prior Wildflower Walks release: `cea9044`. Never downgrade to a reader that cannot open the live journals. Earlier Tidepost release: `272de57`.
 
 ## First journey
 - [x] S1 · `da86204` Rules. Tested a first harvest → meal → new biome → picnic bench. One command engine, no server or renderer imports.
@@ -92,8 +92,10 @@ Read this and [README](README.md) first. Keep this as the **one** progress file.
 
 ## Bubble Reef · v2.2.0
 - [x] S47 · `188b1ef` Six solvable dive charts, mobile rescues, oxygen vents, relics and two-seat helm. Sonar returns a complete route for each chart. Tested v12 furniture, stale turns, dual write failure, rewards, disconnect and rejoin. 157 tests passed.
-- [x] S48 · 3D submarine and aquarium, shared cottage photo control, sea album, hull colors and dyes. Local WebGL: first dive, album, photo and reload, plus two Cottage Lights downloads. Illustrated: all 18 friends and six relics, both dyes, nine sizes, shared sonar and receipts, pilot departure and independent restores. Crew trade and vault passed. 159 automated tests.
-- [ ] S49 · Clean export, back up and verify every journal, quiet switch, public play and push verification.
+- [x] S48 · `9ba16b3` 3D submarine and aquarium, shared cottage photo control, sea album, hull colors and dyes. Local WebGL: first dive, album, photo and reload, plus two Cottage Lights downloads. Illustrated: all 18 friends and six relics, both dyes, nine sizes, shared sonar and receipts, pilot departure and independent restores. Crew trade and vault passed. 159 automated tests.
+- [x] S49 · Published `4fc102b37f74`, both game service and client. Clean archive: 159 tests passed. All 19 public files matched. Both private backups passed integrity, migration and round-trip for 46 journals; service switched while empty. Clicked the public shelf into Reef on phone and desktop. Live 3D: Apricot Bay, sonar, reset, chest, aquarium lineup, featured shark, downloaded PNG and reload. Live illustrated pair: shared sonar, relay, both receipts, captain left mid-second dive, survivor finished and both journals restored. WSS regression: trade, vault, host exit, par ferry and Wick. GitHub game tree matched the release.
+
+**Later:** Test simultaneous WebGL devices and physical touch. The full collection tour used local illustrated mode; only completed dive results persist across reloads.
 
 ## Decisions
 - Shared simulation, separate solo and online journals. Online clients send intent, never inventory. No account required. Never discard an unreadable save to start fresh.
