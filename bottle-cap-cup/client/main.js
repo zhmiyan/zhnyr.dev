@@ -1,4 +1,14 @@
-import { FLAVORS, TABLES, FLICKS } from "./table.js";
+import { timetable, gameName, runTip, ticket, stopNumber } from "./express.js";
+import {
+  FLAVORS,
+  TABLES,
+  starsFor,
+  FOILS,
+  CLASSIC,
+  STOPS,
+  spawn,
+  score,
+} from "./table.js";
 import { board } from "./board.js";
 const $ = (id) => document.getElementById(id);
 const show = (id, yes) => {
@@ -24,7 +34,89 @@ const scene = board($("board"), {
     text("power-out", `${p}%`);
   },
   onFlick: (v) => action("flick", v),
+  onPick: (e) => {
+    chime(890 + e.star * 135, 0.125);
+  },
 });
+const pass = timetable(preview);
+function preview(layout, foil) {
+  const t = TABLES[layout];
+  text("layout-name", t.name);
+  text("board-mode", `STAR RUN · STOP ${stopNumber(layout)}`);
+  text("objective", "★ Catch all three");
+  scene.set({
+    phase: "preview",
+    layout,
+    caps: spawn(1),
+    foils: [foil],
+    owners: [],
+  });
+}
+let film = [],
+  replayTimer = null;
+function stopReplay() {
+  clearTimeout(replayTimer);
+  replayTimer = null;
+  text("replay", "Watch replay");
+}
+$("replay").onclick = () => {
+  if (state?.phase !== "result") return;
+  const end = () => {
+    stopReplay();
+    scene.set(state);
+    text(
+      "board-mode",
+      "FINAL · " +
+        (state.mode === "party"
+          ? gameName(state.layout).toUpperCase()
+          : state.mode === "run"
+            ? "STAR RUN"
+            : "SOLO"),
+    );
+  };
+  if (replayTimer !== null) return end();
+  let i = 0;
+  function play() {
+    if (i === film.length) return end();
+    const frame = film[i++];
+    text("board-mode", `REPLAY · ${i}/${film.length}`);
+    scene.set({ ...frame, now: frame.started });
+    replayTimer = setTimeout(play, frame.trace.duration + 260);
+  }
+  text("replay", "Stop replay");
+  play();
+};
+$("ticket").onclick = async () => {
+  const s = state;
+  try {
+    await ticket(s);
+  } catch {
+    if (state === s) text("notice", "Could not save the ticket. Try again.");
+  }
+};
+$("guide").onchange = () => scene.guide($("guide").checked);
+$("route").onchange = () =>
+  send({ type: "pick", layout: Number($("route").value) });
+$("star-run").onclick = () => {
+  if (state || busy) return;
+  stopDirectory();
+  show("lobby", false);
+  show("map", true);
+  text("notice", "");
+  document.body.className = "map";
+  pass.refresh();
+  pass.list();
+  window.scrollTo(0, 0);
+};
+$("back").onclick = () => {
+  if (!busy) render(null);
+};
+$("depart").onclick = () => enter({ type: "run", layout: pass.layout });
+$("retry").onclick = () => send({ type: "again", retry: true });
+$("schedule").onclick = () => {
+  $("leave").click();
+  $("star-run").click();
+};
 function audio() {
   try {
     sound ??= new AudioContext();
@@ -94,12 +186,15 @@ $("sound").onclick = () => {
 };
 function setBusy(b) {
   busy = b;
+  for (const id of ["star-run", "foils", "depart", "back"]) $(id).disabled = b;
+  for (const bttn of $("stops").children) bttn.disabled = b;
   $("solo").disabled = b;
   $("create").disabled = b;
   for (const item of $("tables").querySelectorAll("button")) item.disabled = b;
 }
 function enter(msg) {
   if (busy || state) return;
+  msg = { ...msg, foil: pass.foil, version: $("version").textContent.slice(1) };
   audio();
   setBusy(true);
   text("notice", "Setting the table…");
@@ -194,12 +289,22 @@ function seatRows(id, s) {
     chip.className = "chip";
     chip.dataset.slot = i;
     chip.textContent = `P${i + 1}`;
-    label.textContent = FLAVORS[i].name + (i === s.you ? " · you" : "");
+    const finish = FOILS[s.foils[i]];
+    label.textContent =
+      FLAVORS[i].name +
+      (i === s.you ? " · you" : "") +
+      (finish?.mark ? ` ${finish.mark}` : "");
     if (i === s.active) label.className = "current";
     li.append(chip, label);
     if (s.used) {
       const small = document.createElement("small");
-      small.textContent = `${FLICKS - s.used[i]} flicks left`;
+      const n = s.limit - s.used[i];
+      small.textContent =
+        s.phase === "result" ? `${s.used[i]} used` : `${n} left`;
+      if (s.mode === "party" && s.owners.length) {
+        const stars = s.owners.filter((k) => k === i).length;
+        small.textContent = `${stars}★ + ${score(s.caps[i], s.layout)} ring${s.phase === "result" ? "" : ` · ${n} left`}`;
+      }
       amount.textContent = `${s.scores[i]} pt`;
       li.append(small, amount);
     } else if (i === 0) {
@@ -230,6 +335,30 @@ function render(s) {
   stamp = performance.now();
   if (!s || s.turn !== prev?.turn || s.phase !== prev?.phase) pendingTurn = "";
   const phase = s?.phase || "lobby";
+  const run = s?.mode === "run",
+    sky = !!TABLES[s?.layout]?.stars,
+    party = s?.mode === "party";
+  const stop = run ? s.layout - CLASSIC.length : 0;
+  const got = s?.owners?.filter((x) => x >= 0).length || 0;
+  const mode = run
+    ? "STAR RUN"
+    : party
+      ? gameName(s.layout).toUpperCase()
+      : "SOLO";
+  stopReplay();
+  if (!s || phase === "waiting" || (s.turn?.endsWith(":0") && phase === "aim"))
+    film = [];
+  if (phase === "rolling" && film.at(-1)?.turn !== s.turn) film.push(s);
+  show("map", false);
+  if (
+    !prev ||
+    !s ||
+    (phase !== prev.phase && ["waiting", "result"].includes(phase)) ||
+    (phase === "aim" && prev.phase !== "aim")
+  ) {
+    window.scrollTo(0, 0);
+    document.querySelector(".paper").scrollTop = 0;
+  }
   document.body.className =
     phase === "aim" || phase === "rolling" ? "turn" : phase;
   show("lobby", !s);
@@ -237,6 +366,18 @@ function render(s) {
   show("game", phase === "aim" || phase === "rolling");
   show("result", phase === "result");
   show("leave", !!s);
+  text(
+    "objective",
+    sky
+      ? run
+        ? got === 3
+          ? phase === "result"
+            ? "★ 3/3 stars"
+            : "★ Land on a ring"
+          : `★ ${got}/3 stars`
+        : `★ +2 each · ${starsFor(s.layout, true).length - got} left`
+      : "Coaster rings",
+  );
   text("layout-name", TABLES[s?.layout || 0].name);
   text(
     "board-mode",
@@ -250,12 +391,23 @@ function render(s) {
   controls();
   clock();
   if (!s) {
+    pass.refresh();
+    preview(pass.layout, pass.foil);
     refresh();
     return;
   }
   if (!prev) stopDirectory();
   if (phase === "waiting") {
     text("table-name", s.name);
+    show("choose", s.you === 0);
+    $("route").value = String(s.layout);
+    text(
+      "rules",
+      `${gameName(s.layout)} · ${TABLES[s.layout].name}. ` +
+        (sky
+          ? "Five stars! Each gives 2 points to the cap that touches it, even if bumped. Add your final ring."
+          : "Bump rivals away. Highest final ring wins."),
+    );
     text(
       "seat-note",
       `${s.players}/4 seats · you are ${FLAVORS[s.you].name}. Anyone in the lobby can join.`,
@@ -273,42 +425,75 @@ function render(s) {
   }
   if (phase === "result") {
     const solo = s.mode === "solo";
+    text(
+      "receipt",
+      run
+        ? `STAR RUN / STOP ${stopNumber(s.layout)}`
+        : mode + " / FINAL RECEIPT",
+    );
+    show("stamp-art", run && !!s.winners.length);
+    show("ticket", run && !!s.winners.length);
+    show("schedule", run);
+    show("retry", !party);
+    show("replay", film.length > 0);
+    text("board-mode", "FINAL · " + mode);
     const winners = s.winners.map((i) => FLAVORS[i].name);
     const points = s.scores[s.you];
     text(
       "verdict",
-      solo
-        ? points === 5
-          ? "Bullseye!"
-          : points
-            ? "On the coaster!"
-            : "Just off the mat."
-        : s.winners.length > 1
-          ? "Shared cup!"
-          : s.winners[0] === s.you
-            ? "You take the cup!"
-            : `${winners[0]} wins!`,
+      run
+        ? !points
+          ? got === 3
+            ? "Just missed!"
+            : "Stars left behind."
+          : points === 5
+            ? "Star bullseye!"
+            : "Delivered!"
+        : solo
+          ? points === 5
+            ? "Bullseye!"
+            : points
+              ? "On the coaster!"
+              : "Just off the mat."
+          : s.winners.length > 1
+            ? "Shared cup!"
+            : s.winners[0] === s.you
+              ? "You take the cup!"
+              : `${winners[0]} wins!`,
     );
     text(
       "summary",
-      solo
-        ? `${points} points on ${TABLES[s.layout].name} · ${s.used[0]} of 3 flicks.`
-        : `${winners.join(" & ")} ${winners.length === 1 ? "takes" : "share"} the table. Ring points first; closest centre breaks a tie.`,
+      run
+        ? `${TABLES[s.layout].name} · ${got}/3 stars · ${s.used[0]} flick${s.used[0] === 1 ? "" : "s"}. ` +
+            (points
+              ? `${points} ring point${points === 1 ? "" : "s"}.`
+              : got === 3
+                ? "Stop on any ring after collecting the stars."
+                : "Collect every star before docking.")
+        : solo
+          ? `${points} points on ${TABLES[s.layout].name} · ${s.used[0]} of 3 flicks.`
+          : `${winners.join(" & ")} ${winners.length === 1 ? "takes" : "share"} the table. ${sky ? "Stars × 2 plus final ring" : "Ring points first"}; closest centre breaks a tie.`,
     );
     seatRows("final-scores", s);
     text(
       "best",
-      solo
-        ? soloRecord(s)
-        : `${s.readyCount}/${s.players} ready for a rematch.`,
+      run
+        ? pass.receipt(s)
+        : solo
+          ? soloRecord(s)
+          : `${s.readyCount}/${s.players} ready for a rematch.`,
     );
     text(
       "again",
       s.ready
         ? "Waiting for the table…"
-        : solo
-          ? "Play next coaster ↗"
-          : "Ready for rematch",
+        : run
+          ? stop === STOPS.length - 1
+            ? "Back to stop 01"
+            : "Next stop ↗"
+          : solo
+            ? "Play next coaster ↗"
+            : "Ready for rematch",
     );
     $("again").disabled = s.ready;
     if (lastResult !== s.turn) {
@@ -322,19 +507,23 @@ function render(s) {
   text(
     "board-mode",
     phase === "aim"
-      ? `${mine ? "YOUR FLICK" : "THEIR FLICK"} · P${s.active + 1} · ${Math.min(FLICKS, s.used[s.active] + 1)}/${FLICKS}`
+      ? `${mine ? "YOUR FLICK" : "THEIR FLICK"} · P${s.active + 1} · ${Math.min(s.limit, s.used[s.active] + 1)}/${s.limit}`
       : `SLIDING · P${s.active + 1}`,
   );
   text(
     "eyebrow",
-    `${s.mode === "solo" ? "SOLO" : s.name.toUpperCase()} / FLICK ${Math.min(3, s.used[s.active] + (phase === "aim" ? 1 : 0))} OF 3`,
+    `${mode}${run ? ` ${stopNumber(s.layout)}` : ""} / FLICK ${Math.min(s.limit, s.used[s.active] + (phase === "aim" ? 1 : 0))} OF ${s.limit}`,
   );
   text(
     "turn-title",
     phase === "rolling"
       ? `${cap} is sliding…`
       : mine
-        ? "Your flick."
+        ? run
+          ? got === 3
+            ? "Land on a ring!"
+            : "Catch the stars!"
+          : "Your flick."
         : `${cap}’s turn.`,
   );
   text(
@@ -342,8 +531,22 @@ function render(s) {
     phase === "rolling"
       ? "Watch where the caps settle."
       : mine
-        ? "Pull back anywhere on the table and release. Or tap to aim, set power, then flick."
+        ? run
+          ? `Pull back and release, or tap to aim. ${got}/3 stars · ${s.limit - s.used[0]} flick${s.limit - s.used[0] === 1 ? "" : "s"} left.`
+          : sky
+            ? "Grab stars (+2) and bump your rivals off the rings. Pull back to shoot."
+            : "Pull back anywhere on the table and release. Or tap to aim, set power, then flick."
         : `You are ${FLAVORS[s.you].name}. Your cap can be bumped, even on someone else’s turn.`,
+  );
+  show("scores-name", !run);
+  show("scores", !run);
+  text(
+    "tip",
+    run
+      ? runTip[stop]
+      : sky
+        ? "Stars stay with the cap that touched them. A bump can help a rival!"
+        : "",
   );
   seatRows("scores", s);
   if (phase === "rolling" && lastRoll !== s.turn) {
@@ -361,7 +564,7 @@ function stopDirectory() {
 }
 async function refresh() {
   stopDirectory();
-  if (state || document.hidden) return;
+  if (state || document.hidden || !$("map").hidden) return;
   const req = new AbortController();
   pending = req;
   const timeout = setTimeout(() => req.abort(), 6000);
@@ -398,6 +601,8 @@ async function refresh() {
         $("tables").append(row);
         tableRows.set(t.id, row);
       }
+      row.querySelector("span").textContent =
+        `${t.name} · ${gameName(t.layout)} / ${TABLES[t.layout].name}`;
       row.querySelector("small").textContent = `${t.players}/4`;
     }
     text(

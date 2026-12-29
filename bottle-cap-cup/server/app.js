@@ -1,10 +1,11 @@
 import http from "node:http";
+import manifest from "../package.json" with { type: "json" };
 import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { WebSocketServer, WebSocket } from "ws";
 import { boot } from "../core/physics.js";
 import { Match } from "../core/match.js";
-import { TABLES } from "../core/table.js";
+import { CLASSIC, TABLES, FOILS, nextLayout } from "../core/table.js";
 const root = new URL("../", import.meta.url),
   assets = new Map(
     Object.entries({
@@ -13,12 +14,20 @@ const root = new URL("../", import.meta.url),
       "/main.js": "client/main.js",
       "/board.js": "client/board.js",
       "/art.js": "client/art.js",
+      "/express.js": "client/express.js",
+      "/bay.webp": "client/bay.webp",
+      "/twins.webp": "client/twins.webp",
       "/metal.js": "client/metal.js",
       "/table.js": "core/table.js",
       "/vendor/three.module.js": "node_modules/three/build/three.module.js",
       "/vendor/three.core.js": "node_modules/three/build/three.core.js",
     }),
   );
+// Keep the complete module graph under one fresh path. The edge may cache
+// .js for hours, including relative imports of a newly loaded entry module.
+for (const [path, file] of [...assets]) {
+  if (path !== "/") assets.set(`/v${manifest.version}${path}`, file);
+}
 const CAPACITY = 4;
 export async function makeServer({ origin }) {
   await boot();
@@ -50,16 +59,15 @@ export async function makeServer({ origin }) {
         req.method === "HEAD"
           ? undefined
           : health
-            ? "bottle-cap-cup: ok"
+            ? `bottle-cap-cup: ok v${manifest.version}`
             : JSON.stringify({
-                tables: [...tables.values()]
-                  .filter(joinable)
-                  .map((t) => ({
-                    id: t.id,
-                    name: t.name,
-                    players: t.seats.length,
-                    open: CAPACITY - t.seats.length,
-                  })),
+                tables: [...tables.values()].filter(joinable).map((t) => ({
+                  id: t.id,
+                  name: t.name,
+                  layout: t.layout,
+                  players: t.seats.length,
+                  open: CAPACITY - t.seats.length,
+                })),
               }),
       );
     }
@@ -74,9 +82,11 @@ export async function makeServer({ origin }) {
         "Content-Type":
           path === "/"
             ? "text/html; charset=utf-8"
-            : path.endsWith(".css")
-              ? "text/css"
-              : "text/javascript",
+            : path.endsWith(".webp")
+              ? "image/webp"
+              : path.endsWith(".css")
+                ? "text/css"
+                : "text/javascript",
         "Cache-Control":
           path === "/" ? "public, no-cache, no-transform" : "no-cache",
       });
@@ -108,7 +118,7 @@ export async function makeServer({ origin }) {
     const game = t.game?.view(now) || {
       phase: "waiting",
       mode: t.mode,
-      layout: t.round % TABLES.length,
+      layout: t.layout,
       now,
     };
     t.seats.forEach((w, you) => {
@@ -124,6 +134,7 @@ export async function makeServer({ origin }) {
           name: t.name,
           you,
           players: t.seats.length,
+          foils: t.seats.map((peer) => peers.get(peer).foil),
           ready: t.votes.has(w),
           readyCount: t.votes.size,
           note: t.note,
@@ -136,10 +147,11 @@ export async function makeServer({ origin }) {
       t.seats.length,
       t.mode,
       now,
-      t.round % TABLES.length,
+      t.layout,
       t.round % t.seats.length,
     );
     t.round++;
+    t.layout = nextLayout(t.layout);
     t.votes.clear();
     t.note = "";
   };
@@ -175,17 +187,30 @@ export async function makeServer({ origin }) {
       s.seen = now;
       let t = s.table;
       if (!t) {
-        if (m.type === "create" || m.type === "solo") {
+        if (m.type !== "solo" && m.version !== manifest.version)
+          return warn(w, "A new train has arrived. Please reload to play.");
+        s.foil = Number.isInteger(m.foil) && FOILS[m.foil] ? m.foil : 0;
+        if (["create", "solo", "run"].includes(m.type)) {
+          if (
+            m.type === "run" &&
+            (!Number.isInteger(m.layout) ||
+              m.layout < CLASSIC.length ||
+              m.layout >= TABLES.length)
+          )
+            return warn(w, "Pick a Star Run stop.");
           if (tables.size >= 64)
             return warn(w, "All tables are busy. Try again soon.");
-          const mode = m.type === "solo" ? "solo" : "party";
+          const mode = m.type === "create" ? "party" : m.type;
           t = {
             id: randomUUID(),
             mode,
+            layout: mode === "run" ? m.layout : 0,
             name:
-              mode === "solo"
-                ? "Solo practice"
-                : `Café table ${String(next++).padStart(2, "0")}`,
+              mode === "run"
+                ? "Star Run"
+                : mode === "solo"
+                  ? "Solo practice"
+                  : `Café table ${String(next++).padStart(2, "0")}`,
             seats: [],
             round: 0,
             votes: new Set(),
@@ -203,18 +228,28 @@ export async function makeServer({ origin }) {
         } else return;
         t.seats.push(w);
         s.table = t;
-        if (t.mode === "solo") begin(t, now);
+        if (t.mode !== "party") begin(t, now);
         publish(t, now);
         return;
       }
       let dirty = t.game?.advance(now) || false;
-      if (m.type === "start" && !t.game) {
+      if (m.type === "pick" && !t.game) {
+        if (
+          t.seats[0] !== w ||
+          !Number.isInteger(m.layout) ||
+          !TABLES[m.layout]
+        )
+          return warn(w, "Only the host can pick a table.");
+        t.layout = m.layout;
+        dirty = true;
+      } else if (m.type === "start" && !t.game) {
         if (t.seats[0] !== w || t.seats.length < 2)
           return warn(w, "The host starts when at least two caps are seated.");
         begin(t, now);
         dirty = true;
       } else if (m.type === "again" && t.game?.phase === "result") {
         if (!t.votes.has(w)) {
+          if (t.mode !== "party" && m.retry === true) t.layout = t.game.layout;
           t.votes.add(w);
           if (t.votes.size === t.seats.length) begin(t, now);
           dirty = true;

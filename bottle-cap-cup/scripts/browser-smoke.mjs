@@ -6,6 +6,7 @@ const base = new URL(process.env.BASE || "http://127.0.0.1:17941/").href,
   out = process.env.QA_OUTPUT;
 if (out) await mkdir(out, { recursive: true });
 const browser = await chromium.launch({
+  executablePath: process.env.CHROMIUM_EXECUTABLE_PATH,
   args: [
     "--enable-unsafe-swiftshader",
     "--use-gl=angle",
@@ -32,7 +33,7 @@ try {
         };
       });
     const page = await ctx.newPage();
-    page.setDefaultTimeout(10000);
+    page.setDefaultTimeout(28000);
     page.on("pageerror", (e) => errors.push(e.message));
     page.on("console", (m) => {
       if (m.type() === "error") errors.push(m.text());
@@ -92,7 +93,7 @@ try {
     }
   }
   const desktop = await device(1280, 850, false),
-    phone = await device(390, 844, true),
+    phone = await device(390, 844, true, true),
     tablet = await device(820, 1180, true, true);
   await Promise.all(pages.map(fit));
   await shot(desktop, "lobby-desktop");

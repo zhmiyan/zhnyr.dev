@@ -6,21 +6,27 @@
       name="viewport"
       content="width=device-width,initial-scale=1,viewport-fit=cover"
     />
-    <meta name="theme-color" content="#163b35" />
+    <meta name="theme-color" content="#081f2e" />
     <meta
       name="description"
       content="Flick a crimped soda cap across a café table. Play solo, or challenge a public table of friends."
     />
-    <title>Bottle Cap Cup · Coaster Club</title>
+    <meta
+      property="og:image"
+      content="https://zhnyr.dev/bottle-cap-cup/v1.1.0/twins.webp"
+    />
+    <title>Bottle Cap Cup · Star Soda Express</title>
     <link rel="icon" href="data:," />
-    <link rel="stylesheet" href="./style.css" />
-    <script type="module" src="./main.js"></script>
+    <link rel="preload" as="image" href="./v1.1.0/bay.webp" />
+    <link rel="stylesheet" href="./v1.1.0/style.css" />
+    <script type="module" src="./v1.1.0/main.js"></script>
   </head>
-  <body>
+  <body class="lobby">
     <main>
       <header>
         <b class="brand"><span aria-hidden="true">✹</span> COASTER CLUB</b
-        ><span class="edition">TABLETOP SERIES / 01</span
+        ><span class="edition"
+          >STAR SODA EXPRESS <b id="version">v1.1.0</b></span
         ><button class="plain" id="leave" hidden>Leave table</button>
       </header>
       <div class="cabinet">
@@ -39,7 +45,8 @@
             ><canvas id="marks" aria-hidden="true"></canvas>
           </div>
           <div class="legend">
-            <span>Coaster rings</span><b>1 <i>outer</i></b
+            <span id="objective" role="status">Coaster rings</span
+            ><b>1 <i>outer</i></b
             ><b>3 <i>inner</i></b
             ><b>5 <i>centre</i></b>
           </div>
@@ -48,28 +55,60 @@
           <div class="stripe"></div>
           <div class="paper-in">
             <section id="lobby">
-              <p class="kicker">THE CAFÉ TABLETOP CLASSIC</p>
-              <h1>Bottle<br /><em>Cap</em> Cup.</h1>
-              <p class="lead">One coaster. Three flicks.</p>
-              <p>
-                Slide a soda cap through the café clutter. Land on the rings, or
-                bank off the rails for a better angle.
-              </p>
+              <p class="kicker">COASTER CLUB &nbsp; / &nbsp; NIGHT SERVICE</p>
+              <h1>Bottle <em>Cap</em> Cup<span>.</span></h1>
+              <img
+                class="twins"
+                id="mascots"
+                alt="Two soda-shop kittens flick a cherry cap into the night sky"
+                src="./v1.1.0/twins.webp"
+                width="1200"
+                height="600"
+              />
               <div class="menu">
-                <button id="solo" class="primary">
-                  Play solo <span aria-hidden="true">↗</span></button
+                <button id="star-run" class="primary">
+                  Star Run <small id="stamp-count">0 / 6</small
+                  ><span aria-hidden="true">↗</span>
+                </button>
+                <button id="solo">Play solo</button
                 ><button id="create">Create party table</button>
               </div>
+              <p class="small" id="pitch">
+                Catch three stars and land on the coaster. Pick Star Scramble at
+                a party table to race friends.
+              </p>
+              <label for="foils"
+                >Cap finish
+                <select id="foils"></select
+              ></label>
               <h2 class="sub">Open party tables</h2>
               <p id="room-note" class="small" role="status">
                 Checking for open seats…
               </p>
               <ul id="tables" class="rows" aria-label="Open party tables"></ul>
             </section>
+            <section id="map" hidden>
+              <p class="kicker">STAR SODA EXPRESS &nbsp; / &nbsp; SOLO</p>
+              <h2>Star Run</h2>
+              <p>
+                Catch all three stars, then stop on any ring. Four flicks per
+                stop. Take them in any order.
+              </p>
+              <div id="stops" aria-label="Choose a stop"></div>
+              <p id="award" class="small"></p>
+              <div class="buttons">
+                <button class="primary" id="depart">Play stop ↗</button
+                ><button id="back">Back</button>
+              </div>
+            </section>
             <section id="waiting" hidden>
               <p class="kicker">PUBLIC TABLE / 2–4 PLAYERS</p>
               <h2 id="table-name"></h2>
               <p id="seat-note"></p>
+              <label id="choose" for="route"
+                >Game &amp; table<select id="route"></select
+              ></label>
+              <p id="rules"></p>
               <ol id="seated" class="rows"></ol>
               <button id="start" class="primary">Start match</button>
               <p class="small" id="wait-help"></p>
@@ -79,6 +118,10 @@
               <h2 id="turn-title" aria-live="polite"></h2>
               <p id="instruction"></p>
               <div id="turn-tools">
+                <label class="assist"
+                  ><input type="checkbox" id="guide" checked /> Range
+                  guide</label
+                >
                 <label for="angle"
                   >Direction <output id="angle-out">0°</output></label
                 ><input
@@ -104,21 +147,37 @@
                 </div>
               </div>
               <p id="clock" class="small"></p>
-              <h2 class="sub">Score slip</h2>
+              <p class="small" id="tip"></p>
+              <h2 class="sub" id="scores-name">Score slip</h2>
               <ol id="scores" class="rows"></ol>
             </section>
             <section id="result" hidden>
-              <p class="kicker">FINAL RECEIPT</p>
+              <p class="kicker" id="receipt">FINAL RECEIPT</p>
+              <img
+                class="twins"
+                id="stamp-art"
+                alt=""
+                src="./v1.1.0/twins.webp"
+                hidden
+              />
               <h2 id="verdict"></h2>
               <p id="summary"></p>
               <ol id="final-scores" class="rows"></ol>
               <p class="small" id="best"></p>
-              <button class="primary" id="again">Next table</button>
+              <div class="buttons">
+                <button class="primary" id="again">Next table</button
+                ><button id="retry" hidden>Retry</button>
+              </div>
+              <div class="buttons extras">
+                <button id="replay" hidden>Watch replay</button
+                ><button id="ticket" hidden>Save ticket ↓</button
+                ><button id="schedule" hidden>All stops</button>
+              </div>
             </section>
             <p id="notice" role="status" aria-live="polite"></p>
           </div>
           <footer>
-            <span>BREWED FOR SHORT BREAKS</span
+            <span>COASTER CLUB · 01</span
             ><button id="sound" class="plain" aria-pressed="true">
               Sound on
             </button>

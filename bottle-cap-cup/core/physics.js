@@ -1,12 +1,19 @@
 import RAPIER from "@dimforge/rapier2d-compat";
-import { W, H, R, TABLES } from "./table.js";
+import {
+  W,
+  H,
+  R,
+  STAR_R,
+  TABLES,
+  starsFor,
+  DT,
+  DRAG,
+  MAX_SPEED,
+} from "./table.js";
 let ready;
 export function boot() {
   return (ready ??= RAPIER.init());
 }
-const DT = 1 / 60,
-  DRAG = 8,
-  MAX_SPEED = 13;
 const round = (x) => Math.round(x * 1000) / 1000;
 // Resolve a single turn. The server sends compact samples once, not a stream of camera updates.
 export function simulate(start, slot, vector, layout = 0) {
@@ -25,8 +32,8 @@ export function simulate(start, slot, vector, layout = 0) {
       [W / 2, H + 0.1, W / 2 + 0.2, 0.1],
     ])
       fixed(RAPIER.ColliderDesc.cuboid(hx, hy), x, y);
-    for (const o of TABLES[layout].obstacles)
-      fixed(
+    for (const o of TABLES[layout].obstacles) {
+      const collider = fixed(
         o.r
           ? RAPIER.ColliderDesc.ball(o.r)
           : RAPIER.ColliderDesc.cuboid(o.hx, o.hy),
@@ -34,6 +41,11 @@ export function simulate(start, slot, vector, layout = 0) {
         o.y,
         o.angle || 0,
       );
+      if (o.kind === "pop") {
+        collider.setRestitution(1.08);
+        collider.setRestitutionCombineRule(RAPIER.CoefficientCombineRule.Max);
+      }
+    }
     const bodies = start.map(([x, y]) => {
       const body = world.createRigidBody(
         RAPIER.RigidBodyDesc.dynamic().setTranslation(x, y).setCcdEnabled(true),
@@ -51,14 +63,30 @@ export function simulate(start, slot, vector, layout = 0) {
         return [round(x), round(y)];
       });
     const frames = [start.flat()];
+    const pickups = [],
+      stars = starsFor(layout, start.length > 1);
     let moving = true;
     for (let step = 1; step <= 180; step++) {
       world.step();
+      // Check every physics tick, not just every replay frame. A bumped cap
+      // can collect a star too. Resolve same-tick ties in seat order.
+      if (pickups.length < stars.length) {
+        bodies.forEach((body, seat) => {
+          const p = body.translation();
+          stars.forEach(([x, y], star) => {
+            if (
+              Math.hypot(p.x - x, p.y - y) <= R + STAR_R &&
+              !pickups.some((e) => e.star === star)
+            )
+              pickups.push({ star, seat, at: Math.round(step * DT * 1000) });
+          });
+        });
+      }
       moving = false;
       for (const b of bodies) {
         const v = b.linvel(),
           s = Math.hypot(v.x, v.y),
-          next = Math.max(0, s - DRAG * DT);
+          next = Math.min(MAX_SPEED, Math.max(0, s - DRAG * DT));
         if (s > 0)
           b.setLinvel({ x: (v.x * next) / s, y: (v.y * next) / s }, true);
         if (next > 0.02) moving = true;
@@ -69,6 +97,7 @@ export function simulate(start, slot, vector, layout = 0) {
       }
     }
     return {
+      pickups,
       interval: 50,
       duration: (frames.length - 1) * 50,
       frames,

@@ -1,8 +1,8 @@
-import { W, H, TABLES, sample } from "./table.js";
+import { W, H, TABLES, sample, spawn, guide } from "./table.js";
 import { fitCanvas, paintTable, overlay } from "./art.js";
 const DEG = Math.PI / 180,
   clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-export function board(el, { onAim, onFlick }) {
+export function board(el, { onAim, onFlick, onPick }) {
   const wood = el.querySelector("#wood"),
     glass = el.querySelector("#metal"),
     marks = el.querySelector("#marks");
@@ -19,6 +19,14 @@ export function board(el, { onAim, onFlick }) {
     lastLayout = -1,
     spin = [],
     previous = null;
+  let showGuide = true,
+    seen = 0;
+  const bay = new Image();
+  bay.onload = () => {
+    lastLayout = -1;
+    schedule();
+  };
+  bay.src = new URL("./bay.webp", import.meta.url).href;
   const mine = () => s?.phase === "aim" && s.active === s.you;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const defaultCaps = [
@@ -40,7 +48,7 @@ export function board(el, { onAim, onFlick }) {
     if (!g) return;
     const layout = s?.layout || 0;
     if (layout !== lastLayout) {
-      paintTable(woodCtx, layout);
+      paintTable(woodCtx, layout, bay);
       lastLayout = layout;
     }
     const rolling = s?.phase === "rolling",
@@ -62,8 +70,23 @@ export function board(el, { onAim, onFlick }) {
       });
     }
     previous = caps;
+    const pickups = rolling ? s.trace.pickups : [];
+    while (seen < pickups.length && pickups[seen].at <= elapsed)
+      onPick(pickups[seen++]);
     if (metal) metal.draw(caps, spin);
     overlay(g, {
+      party: s?.mode === "party",
+      rollingSeat: s?.active,
+      layout,
+      owners: s?.owners || [],
+      foils: s?.foils || [],
+      pickups,
+      elapsed,
+      reduced,
+      target:
+        mine() && showGuide
+          ? guide(caps, s.active, layout, angle, power)
+          : null,
       caps,
       active: s?.phase === "aim" ? s.active : -1,
       mine: mine(),
@@ -213,7 +236,12 @@ export function board(el, { onAim, onFlick }) {
   return {
     set(next) {
       const old = s;
-      s = next;
+      s =
+        next?.phase === "waiting"
+          ? { ...next, caps: spawn(next.players) }
+          : next;
+      seen = 0;
+      el.dataset.ready = mine() ? "yes" : "no";
       received = performance.now();
       if (!next || next.turn !== old?.turn || next.phase !== old?.phase) {
         drag = null;
@@ -227,7 +255,11 @@ export function board(el, { onAim, onFlick }) {
           previous = null;
         }
       }
-      if (next) upgrade();
+      if (next && next.phase !== "preview") upgrade();
+      schedule();
+    },
+    guide(yes) {
+      showGuide = yes;
       schedule();
     },
     aim,

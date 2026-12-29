@@ -1,4 +1,14 @@
-import { W, H, R, TABLES, BANDS, FLAVORS } from "./table.js";
+import {
+  W,
+  H,
+  R,
+  TABLES,
+  BANDS,
+  FLAVORS,
+  FOILS,
+  STAR_R,
+  starsFor,
+} from "./table.js";
 const TAU = Math.PI * 2;
 function disk(g, x, y, r, fill, stroke = null, lw = 0.02) {
   g.beginPath();
@@ -65,6 +75,19 @@ function clutter(g, o) {
     g.fillRect(-o.hx + 0.1, -o.hy, 0.08, 2 * o.hy);
     g.fillRect(o.hx - 0.18, -o.hy, 0.08, 2 * o.hy);
     label(g, "SUGAR", 0, 0.008, 0.13, "#7c3e30");
+  } else if (o.kind === "pop") {
+    const r = o.r;
+    g.shadowColor = "#ff6845";
+    g.shadowBlur = 12;
+    disk(g, 0, 0, r, "#991d2d", "#ffe5ae", 0.035);
+    g.shadowBlur = 0;
+    disk(g, 0, 0, r * 0.83, "#ff674e", "#761f29", 0.055);
+    disk(g, 0, 0, r * 0.63, "#bd3030", "#ffb46d", 0.02);
+    label(g, "POP", 0, 0.01, r * 0.48, "#fff1cb", "italic bold");
+    for (let j = 0; j < 8; j++) {
+      g.rotate(TAU / 8);
+      disk(g, 0, r * 0.87, 0.023, "#fff0bb");
+    }
   } else if (o.kind === "coffee") {
     const r = o.r;
     disk(g, 0.045, 0.1, r + 0.012, "#674c3270");
@@ -100,9 +123,38 @@ function clutter(g, o) {
   }
   g.restore();
 }
-export function paintTable(g, layout) {
+export function paintTable(g, layout, bay) {
   const t = TABLES[layout];
   g.clearRect(0, 0, W, H);
+  if (t.stars) {
+    g.fillStyle = "#082438";
+    g.fillRect(0, 0, W, H);
+    if (bay.complete && bay.naturalWidth) g.drawImage(bay, 0, 0, W, H);
+    g.fillStyle = "#031d303d";
+    g.fillRect(0, 0, W, H);
+    g.strokeStyle = "#d59a56";
+    g.lineWidth = 0.046;
+    g.strokeRect(0.045, 0.045, W - 0.09, H - 0.09);
+    g.strokeStyle = "#ffe8ad83";
+    g.lineWidth = 0.012;
+    g.strokeRect(0.12, 0.12, W - 0.24, H - 0.24);
+    g.strokeStyle = "#f6cc9677";
+    g.setLineDash([0.06, 0.1]);
+    g.lineWidth = 0.025;
+    g.beginPath();
+    g.moveTo(0.35, 7.55);
+    g.lineTo(W - 0.35, 7.55);
+    g.stroke();
+    g.setLineDash([]);
+    g.save();
+    g.shadowColor = "#f3b65f99";
+    g.shadowBlur = 24;
+    disk(g, ...t.goal, BANDS[2].r + 0.075, "#184457", "#f2c678", 0.035);
+    g.restore();
+    coaster(g, ...t.goal);
+    for (const o of t.obstacles) clutter(g, o);
+    return;
+  }
   const wash = g.createLinearGradient(0, 0, W, H);
   wash.addColorStop(0, "#f3cd91");
   wash.addColorStop(0.46, "#e5b978");
@@ -196,18 +248,156 @@ export function shadows(g, caps) {
   for (const [x, y] of caps)
     disk(g, x + 0.025, y + 0.054, R * 0.97, "#533f315e");
 }
+function star(g, x, y, r, color) {
+  g.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const t = (i * TAU) / 10,
+      length = r * (i % 2 ? 0.53 : 1);
+    const u = x + Math.sin(t) * length,
+      v = y - Math.cos(t) * length;
+    i ? g.lineTo(u, v) : g.moveTo(u, v);
+  }
+  g.closePath();
+  g.fillStyle = color;
+  g.fill();
+  g.strokeStyle = "#fff2b4";
+  g.lineWidth = 0.024;
+  g.lineJoin = "round";
+  g.stroke();
+}
+function sky(g, stars, owners, pickups, elapsed, reduced) {
+  stars.forEach(([x, y], i) => {
+    if (owners[i] >= 0) return;
+    const hit = pickups.find((p) => p.star === i && p.at <= elapsed);
+    g.save();
+    if (!hit) {
+      g.shadowColor = "#ff9c22";
+      g.shadowBlur = 14;
+      disk(g, x, y, STAR_R + 0.035, "#8a4d13", "#ffe09a", 0.025);
+      g.shadowBlur = 0;
+      disk(g, x, y, STAR_R, "#ad5a11", "#f5ac27", 0.022);
+      star(g, x, y, STAR_R * 0.91, "#ffdb53");
+    } else if (!reduced) {
+      const k = Math.min(1, (elapsed - hit.at) / 385);
+      g.globalAlpha = 1 - k;
+      disk(g, x, y, 0.28 + k * 0.46, "transparent", "#ffda79", 0.055 * (1 - k));
+      for (let j = 0; j < 8; j++) {
+        const a = (TAU * j) / 8,
+          r = 0.34 + k * (j % 2 ? 0.49 : 0.77);
+        disk(
+          g,
+          x + Math.sin(a) * r,
+          y + Math.cos(a) * r,
+          0.053 * (1 - k),
+          j % 2 ? "#ffc94c" : "#fff8c3",
+        );
+      }
+    }
+    g.restore();
+  });
+}
+function range(g, caps, active, target, night) {
+  const [x, y] = caps[active],
+    dx = target.x - x,
+    dy = target.y - y;
+  const length = Math.hypot(dx, dy);
+  if (length < R * 1.25) return;
+  const c = night ? "#a4fff2" : "#114c4b";
+  g.save();
+  g.lineCap = "round";
+  for (let d = 0.45; d < length - R; d += 0.19) {
+    disk(
+      g,
+      x + (dx * d) / length,
+      y + (dy * d) / length,
+      0.036,
+      c,
+      "#082c38",
+      0.01,
+    );
+  }
+  disk(g, target.x, target.y, R, "#0a394444", "#0c2a34", 0.082);
+  disk(
+    g,
+    target.x,
+    target.y,
+    R,
+    "transparent",
+    target.blocked ? "#ff895f" : c,
+    0.044,
+  );
+  if (target.blocked)
+    label(g, "×", target.x, target.y + 0.015, 0.34, "#fff4cd");
+  g.restore();
+}
 export function overlay(
   g,
-  { caps, active, mine, angle, power, drag, firstAim, drawCaps, spin, trail },
+  {
+    caps,
+    active,
+    mine,
+    angle,
+    power,
+    drag,
+    firstAim,
+    drawCaps,
+    spin,
+    trail,
+    rollingSeat,
+    party,
+    layout,
+    owners,
+    foils,
+    pickups,
+    elapsed,
+    reduced,
+    target,
+  },
 ) {
+  const t = TABLES[layout];
   g.clearRect(0, 0, W, H);
+  if (t.stars)
+    sky(g, starsFor(layout, party), owners, pickups, elapsed, reduced);
+  if (target) range(g, caps, active, target, t.stars);
   if (trail?.length > 1) {
-    g.strokeStyle = "#fff8d77d";
-    g.lineWidth = 0.045;
+    const ink = FOILS[foils[rollingSeat]]?.ink;
+    g.save();
+    if (ink) {
+      g.shadowColor = ink;
+      g.shadowBlur = 12;
+    }
     g.lineCap = "round";
-    g.beginPath();
-    trail.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
-    g.stroke();
+    for (let i = 1; i < trail.length; i++) {
+      const k = i / trail.length;
+      g.globalAlpha = k;
+      g.strokeStyle = ink || "#fff3bd";
+      g.lineWidth = (ink ? 0.19 : 0.095) * k;
+      g.beginPath();
+      g.moveTo(...trail[i - 1]);
+      g.lineTo(...trail[i]);
+      g.stroke();
+    }
+    g.restore();
+  }
+  for (const [i, point] of caps.entries()) {
+    const f = FOILS[foils[i]];
+    if (!f?.ink) continue;
+    g.save();
+    g.shadowColor = f.ink;
+    g.shadowBlur = 15;
+    disk(g, ...point, R + 0.018, "transparent", f.ink, 0.049);
+    g.shadowBlur = 0;
+    for (let j = 0; j < 4; j++) {
+      const angle = (spin[i] || 0) + (TAU * j) / 4;
+      disk(
+        g,
+        point[0] + Math.cos(angle) * (R + 0.03),
+        point[1] + Math.sin(angle) * (R + 0.03),
+        0.031,
+        "#fff4ca",
+      );
+    }
+    g.restore();
   }
   if (drawCaps) {
     shadows(g, caps);
@@ -217,7 +407,7 @@ export function overlay(
   const [x, y] = caps[active];
   g.beginPath();
   g.arc(x, y, R + 0.074, 0, TAU);
-  g.strokeStyle = mine ? "#104f49" : "#fff3cc";
+  g.strokeStyle = mine ? (t.stars ? "#8cf5e0" : "#104f49") : "#fff3cc";
   g.lineWidth = 0.041;
   g.stroke();
   if (!mine) return;
@@ -225,32 +415,34 @@ export function overlay(
     const bx = Math.max(0.68, Math.min(W - 0.68, x)),
       by = Math.min(H - 0.42, y + 0.52);
     g.fillStyle = "#20443c";
-    g.fillRect(bx - 0.5, by - 0.11, 1, 0.25);
-    label(g, `YOUR CAP ${active + 1}`, bx, by + 0.025, 0.14, "#fff1cc");
+    g.fillRect(bx - 0.6, by - 0.145, 1.2, 0.32);
+    label(g, `YOUR CAP ${active + 1}`, bx, by + 0.025, 0.17, "#fff1cc");
   }
-  const dx = Math.sin(angle),
-    dy = -Math.cos(angle),
-    length = 0.48 + power * 1.33,
-    ex = x + dx * length,
-    ey = y + dy * length;
-  g.strokeStyle = "#163d38";
-  g.lineWidth = 0.051;
-  g.setLineDash([0.085, 0.085]);
-  g.beginPath();
-  g.moveTo(x + dx * (R + 0.1), y + dy * (R + 0.1));
-  g.lineTo(ex, ey);
-  g.stroke();
-  g.setLineDash([]);
-  g.fillStyle = "#163d38";
-  g.beginPath();
-  g.moveTo(ex + dx * 0.12, ey + dy * 0.12);
-  g.lineTo(ex - dx * 0.07 + dy * 0.115, ey - dy * 0.07 - dx * 0.115);
-  g.lineTo(ex - dx * 0.07 - dy * 0.115, ey - dy * 0.07 + dx * 0.115);
-  g.closePath();
-  g.fill();
+  if (!target) {
+    const dx = Math.sin(angle),
+      dy = -Math.cos(angle),
+      length = 0.48 + power * 1.33,
+      ex = x + dx * length,
+      ey = y + dy * length;
+    g.strokeStyle = t.stars ? "#abfce9" : "#163d38";
+    g.lineWidth = 0.051;
+    g.setLineDash([0.085, 0.085]);
+    g.beginPath();
+    g.moveTo(x + dx * (R + 0.1), y + dy * (R + 0.1));
+    g.lineTo(ex, ey);
+    g.stroke();
+    g.setLineDash([]);
+    g.fillStyle = t.stars ? "#abfce9" : "#163d38";
+    g.beginPath();
+    g.moveTo(ex + dx * 0.12, ey + dy * 0.12);
+    g.lineTo(ex - dx * 0.07 + dy * 0.115, ey - dy * 0.07 - dx * 0.115);
+    g.lineTo(ex - dx * 0.07 - dy * 0.115, ey - dy * 0.07 + dx * 0.115);
+    g.closePath();
+    g.fill();
+  }
   if (drag) {
     g.lineWidth = 0.06;
-    g.strokeStyle = "#a3432d";
+    g.strokeStyle = t.stars ? "#ffd877" : "#a3432d";
     g.beginPath();
     g.arc(x, y, R + 0.15, -Math.PI / 2, -Math.PI / 2 + power * TAU);
     g.stroke();
