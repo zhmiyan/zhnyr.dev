@@ -6,6 +6,16 @@
 - **With friends:** **Online co-op → Create crew**. Friends select their classes and tap **Join** on the same page; the host selects **Launch shift**. No login or invite code. If a partner goes down, stand beside them to revive them. Gear and fares belong to the whole crew. The host chooses gear, shops and starts the next station. A local pause releases your controls, not the crew clock. If the host leaves, another keeper inherits the host role. Closing a tab releases its seat; mid-shift reconnect is not supported.
 - **Controls:** WASD / arrows to walk, Space / Shift to dash, hold J or the left mouse button to swing. Press **E** or tap your named skill to use it; seconds show the cooldown. Touch has a separate stick, Swing and Dash. Fullscreen and sound are optional; the same rules work in illustrated mode without WebGL.
 
+## Pawprint Club · v1.4.0
+
+**Night pass → Cats → Go with Biscuit** takes you to Apricot Café. Pick your keeper, then play solo or create a crew. If Biscuit’s window is dark, rescue him at Mothline Yard first. Catch a note, visit his pink circle, ring a bell and board. You can take his job straight from the solo results. An earlier solo or crew rescue works too.
+
+At the café, Biscuit waits in a **mint circle**. Walk to him, swing at his second stop, then bring him a note at the third. He’ll let you keep it for the bell. Finish before the last bell and board to earn **Shortbread** paw prints. Select **Wear Shortbread** on the receipt or in the Cat Car. Tap again to take them off. Your trail is cosmetic and only visible on your screen.
+
+Each of the ten cats has a different destination, three clues, a thank-you and a trail. Some want you to dash through their circle. After the last clue your guide follows you, and you can still rescue the station’s own kitten. Don’t feel like a detour? Choose **Skip job** before departure or ring the bells as usual. An unfinished job doesn’t block the tram.
+
+The host picks a job. Any keeper can handle the next clue, and the whole crew earns the trail on boarding. A guest keeps their own Cat Car: helping with Biscuit’s job doesn’t grant his rescue stamp. Solo and crew job counts stay separate. You can wear either set of rewards on any ticket.
+
 ## Midnight Post · v1.3.0
 
 Choose **Local → Cloudpost Office** and **Wren · Postrunner**. Ring the first bell and choose a free upgrade. You can keep ringing bells as usual or make a detour for the station’s blue letter.
@@ -102,6 +112,8 @@ Catch a note, defeat a moth or ring a bell to add a link. Every fourth link rais
 - **Last Call** (×1.5): board before the deadline. Gear and shop screens stop the clock. On Moonrail you get 39 seconds, including boarding.
 
 ## Extending it
+
+- In `game/club.js`, key each job by the guide’s home station. Choose a different destination and three ordered `[x, z, action]` clues (`walk`, `dash`, `swing`, `note`). `scripts/validate.mjs` checks clearance. The server records the seat that earned each mark. `client/club.js` uses existing rescue stamps and separate job keys. `client/paws.js` resolves the guide and footprints for both views.
 
 - `game/post.js` pairs station IDs with pickup and box coordinates, title and body. Keep both away from mandatory targets. The carrier is a seat, not a client-supplied position. `client/post.js` resolves that seat for both renderers. `client/postbag.js` prints cards from earned stamps, without a second save format.
 

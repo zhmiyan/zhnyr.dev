@@ -45,10 +45,15 @@ const b = await chromium.launch({
   ],
 });
 const errors = [];
-async function open() {
-  const c = await b.newContext({ viewport: { width: 910, height: 610 } }),
+async function open(touch = false) {
+  const c = await b.newContext({
+      viewport: { width: 910, height: 610 },
+      deviceScaleFactor: Number(process.env.QA_DPR || 1),
+      hasTouch: touch,
+      isMobile: touch,
+    }),
     p = await c.newPage();
-  p.setDefaultTimeout(6000);
+  p.setDefaultTimeout(12000);
   p.on("pageerror", (e) => errors.push(e.message));
   await p.goto(base);
   if ((await p.locator("#sound").getAttribute("aria-pressed")) === "true")
@@ -91,6 +96,8 @@ async function driver(p, rescue = true) {
               ? point("cat-marker")
               : point("beacon"),
           lit: id("count").textContent,
+          clue: id("job-marker").hidden ? null : id("job-marker").textContent,
+          job: point("job-marker"),
           mail: id("marks").dataset.mail,
           letter: point("mail-marker"),
           box: point("box-marker"),
@@ -573,7 +580,10 @@ async function postRun() {
   console.log(JSON.stringify({ base, shared, posted, points, won, errors }));
 }
 try {
-  if (process.env.POST) await postRun();
+  if (process.env.CLUB) {
+    const { clubCheck } = await import("./club-check.mjs");
+    await clubCheck({ open, driver, errors, base, delay });
+  } else if (process.env.POST) await postRun();
   else if (process.env.TOUR === "curtain") await rush();
   else await trip();
 } finally {

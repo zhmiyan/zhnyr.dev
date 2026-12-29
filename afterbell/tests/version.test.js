@@ -18,7 +18,7 @@ test("the Pawprint Club build, ledger, splash and both lock entries agree on a n
   for (const f of ["client/index.html", "TODO.md", "README.md"])
     assert.ok(text(f).includes("v" + version), f);
 });
-test("an upgraded depot announces its own installed version and requires the duel protocol", async () => {
+test("an upgraded depot announces its own installed version and requires the Pawprint Club protocol", async () => {
   const depot = makeDepot();
   try {
     depot.http.listen(0, "127.0.0.1");
