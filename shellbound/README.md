@@ -1,6 +1,6 @@
 # Shellbound
 
-A small traveling village on a giant snail. **v1.7.0 · Pocket Derby.** [Milestones and resume point](ROADMAP.md) · route `/shellbound/`.
+A small traveling village on a giant snail. **v1.8.0 · Moonlit Drift.** [Milestones and resume point](ROADMAP.md) · route `/shellbound/`.
 
 ## Module boundaries
 
@@ -108,6 +108,15 @@ Tap **Derby** next to Tidepost for a free seven-turn race. Sprig can enter any c
 - Closing the panel keeps the race open for this session. **Retire** twice to abandon it. Leaving a caravan cancels an unfinished head-to-head race and any sealed moves. A different player cannot take over. Independent solo races stay with each remaining traveler. Journals store completed best runs and flag choice, never a pending challenge.
 
 `content/derby.js` defines the six courses, terrain, pace plans and targets. Existing routes and scoring affect saved records; use new IDs for different rules. `core/sprint.js` replays both move tapes for the UI, rewards and v8 validation. `core/derby.js` controls the challenge and projections. `raceView` filters locked choices before any publish. The runner camera reuses the stage and frames both competitors on each resolution. `CHECK=derby` covers a fresh solo race, review, echo, touch rotation, keyboard moves and flag restoration. `CHECK=derby-motion` uses normal motion. `FLAT=1 CHECK=derby-tour` rescues Purl and plays all six courses. `FLAT=1 CHECK=derby-pair` tests simultaneous choices, reversed host roles, disconnect and persistence. Keep `CHECK=crew` for the trade and departure regression.
+
+## Moonlit Drift · v1.8.0
+
+Open **Drift** on the village rail. All twelve lakes are free from the first day. Swipe anywhere on the pond, tap in the boat’s row or column, use the four arrows or press WASD / arrow keys. One push glides until a lily or the lamp, or just short of a rock or the shore. Currents change your direction during that same move. A violet whirlpool sends you to its twin and stops. Sweep through all three stars, then return to the lamp. No timer. **Hint** (H) highlights the next push on a shortest way home from here, not necessarily a par finish. **Undo** (Z) restores the stars as well as the position. At 64 moves rewind or restart.
+
+- A lake’s first return pays a pearl; matching its par pays one silk, even on a later visit. **Sky atlas** lets you call or rest a spirit without replacing a pet or passenger. Each spirit lives on two lakes. Finish either to meet it, both to earn its crown and story. The first rescue flies above Puddle automatically. Completing all lakes unlocks **Opal tide**. Matching all pars unlocks **Solar eclipse**.
+- **Play together → build a bridge → Drift → Invite**. Your neighbor opens Drift and chooses **Hop aboard**. The inviter paddles first and the oar changes hands every stroke. Only the current rower can undo or restart. Both players keep their own rewards. Closing the panel leaves the boat on the lake. Choosing Shore or disconnecting lets the remaining rower finish solo; a replacement cannot take the empty seat. Only completed best routes and your choice of spirit are saved.
+- `content/moon.js` owns the charts. `core/pond.js` simulates each push and finds hints. `core/atlas.js` validates the tapes on journal v9 restore; never edit an existing layout in place. `core/drift.js` owns ferry membership, turn checks and payouts. The client uses the same push trace for the wake and touch hints, not a separate scoring system.
+- Run `CHECK=moon` for solo controls, rotation, recovery and the first whirlpool; `CHECK=moon-motion` for normal glides. `FLAT=1 CHECK=moon-tour` follows visible hints around every lake, reads a story, tries both dyes and restores a crowned spirit. `FLAT=1 CHECK=moon-pair` uses two independent profiles and a mid-journey departure. Use the same browser setup as above. `scripts/version.mjs` supplies the expected title to all modes.
 
 ## Operations
 

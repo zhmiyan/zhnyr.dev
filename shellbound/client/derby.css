@@ -44,11 +44,6 @@
     max-width: calc(100vw - 180px);
   }
 }
-@media (max-aspect-ratio: 1/1) {
-  body main#title {
-    background-position: 72% top;
-  }
-}
 /* Paddock and record book. */
 dialog[data-page='derby']:not([data-focus]) #pages {
   gap: 11px;

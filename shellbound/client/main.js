@@ -18,7 +18,11 @@ import { scouting } from './scouting.js';
 import { haven } from './haven.js';
 import { dew } from './dew.js';
 import { derby, cups, derbyKey } from './derby.js';
+import { drift, atlas } from './moon.js';
+import { driftKey } from './paddle.js';
 const pages = {
+  drift,
+  atlas,
   derby,
   cups,
   haven,
@@ -52,6 +56,8 @@ const pages = {
   menu,
 };
 const titles = {
+  drift: 'Moonlit Drift',
+  atlas: 'Sky atlas',
   derby: 'Pocket Derby',
   cups: 'Trophy tent',
   haven: 'Snailhaven',
@@ -252,6 +258,7 @@ function paint() {
     'ping',
     h.rescues.some((k) => !h.haven[k]?.roof),
   );
+  $('#drift').classList.toggle('ping', !!state.boat && !state.boat.prize);
   $('#derby').classList.toggle('ping', !!state.race && !state.race.prize);
   $('#roam').classList.toggle('ping', !!state.roam && !state.roam.end);
   const ongoing = state.walk && !state.walk.end;
@@ -314,6 +321,13 @@ function update(next) {
   renderPage();
   notify(withdrawn ? 'The trade was withdrawn.' : next.notice);
   if (
+    current === 'drift' &&
+    next.boat?.path &&
+    prior?.boat?.id === next.boat.id &&
+    next.boat.path.length > prior.boat.path.length
+  )
+    chime(next.boat.prize ? [740, 990] : [494]);
+  else if (
     current === 'derby' &&
     next.race?.mine?.plan &&
     prior?.race?.mine?.plan !== next.race.mine.plan
@@ -420,6 +434,7 @@ setInterval(() => {
     renderPage();
   }
 }, 140);
+$('#drift').prepend(icon('Moon'));
 $('#derby').prepend(icon('cup'));
 $('#haven').prepend(icon('home'));
 $('#roam').prepend(icon('roam'));
@@ -453,6 +468,7 @@ document.addEventListener('click', (e) => {
   if (id && state) show(id);
 });
 document.addEventListener('keydown', (e) => {
+  if (current === 'drift') driftKey(e, body);
   if (current === 'derby') derbyKey(e, body);
   if (current === 'walk') walkKey(e, state.walk, body);
   if (state && !dialog.open && e.key === 'Escape') {

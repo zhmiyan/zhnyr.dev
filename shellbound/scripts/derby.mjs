@@ -129,7 +129,6 @@ export async function derbyCheck(ctx, mode) {
   const { open, ready, shot, page, fit, fieldFit, close } = ctx;
   const solo = mode !== 'derby-pair';
   const p = await open(solo ? 390 : 968, solo ? 844 : 622, true);
-  assert.match(await p.innerText('#title'), /Pocket Derby · v1\.7\.0/);
   if (!solo) return couple(p, ctx);
   let sockets = 0;
   p.on('websocket', () => sockets++);

@@ -11,7 +11,7 @@
   justify-content: center;
   gap: 8px;
 }
-#hud .journeys :is(#walk, #roam, #camp, #haven) {
+#hud .journeys :is(#walk, #roam, #camp, #haven, #drift) {
   position: relative;
   inset: auto;
   translate: none;
@@ -41,7 +41,7 @@
   #hud .journeys {
     gap: 5px;
   }
-  #hud .journeys :is(#walk, #roam, #camp, #haven) {
+  #hud .journeys :is(#walk, #roam, #camp, #haven, #drift) {
     font-size: 13px;
     gap: 3px;
     padding-inline: 8px;
@@ -65,7 +65,7 @@
   }
 }
 @media (max-width: 376px) {
-  #hud .journeys :is(#walk, #roam, #camp, #haven) {
+  #hud .journeys :is(#walk, #roam, #camp, #haven, #drift) {
     padding-inline: 4px;
     font-size: 12px;
   }

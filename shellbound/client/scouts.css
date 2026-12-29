@@ -1,13 +1,4 @@
 /* Little Wanderers uses its own full-viewport terrain, not a scrollable sheet. */
-body main#title {
-  background-image: url('./derby.webp');
-  background-position: 65% center;
-}
-@media (max-aspect-ratio: 1/1) {
-  body main#title {
-    background-position: 74% top;
-  }
-}
 #hud #roam {
   position: absolute;
   left: 50%;

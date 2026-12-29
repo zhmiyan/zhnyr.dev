@@ -1,3 +1,5 @@
+import { moonCheck } from './moon.mjs';
+import { version } from './version.mjs';
 import { derbyCheck } from './derby.mjs';
 import { havenCheck } from './haven.mjs';
 import { fireside } from './fireside.mjs';
@@ -33,7 +35,7 @@ async function open(width, height, touch = false) {
     deviceScaleFactor: Number(process.env.QA_DPR || 1),
     hasTouch: touch,
     isMobile: touch,
-    reducedMotion: ['motion', 'derby-motion'].includes(process.env.CHECK)
+    reducedMotion: ['motion', 'derby-motion', 'moon-motion'].includes(process.env.CHECK)
       ? 'no-preference'
       : 'reduce',
   });
@@ -43,6 +45,7 @@ async function open(width, height, touch = false) {
   });
   p.setDefaultTimeout(40000);
   await p.goto(url);
+  assert.ok((await p.innerText('#title')).includes(version), `Expected ${version} on the title`);
   return p;
 }
 const shot = async (p, name) => {
@@ -115,6 +118,8 @@ async function solo() {
 }
 try {
   const mode = process.env.CHECK || 'all';
+  if (['moon', 'moon-pair', 'moon-tour', 'moon-motion'].includes(mode))
+    await moonCheck({ open, ready, shot, fit, fieldFit, close }, mode);
   if (mode === 'all' || mode === 'solo') await solo();
   if (mode === 'all' || mode === 'touch') await touch();
   if (mode === 'all' || mode === 'crew') await crew();
@@ -161,6 +166,10 @@ try {
       'derby-pair',
       'derby-tour',
       'derby-motion',
+      'moon',
+      'moon-tour',
+      'moon-pair',
+      'moon-motion',
       'haven',
       'haven-pair',
       'dew',
@@ -681,7 +690,6 @@ async function bloom() {
   const p = await open(390, 844, true);
   let sockets = 0;
   p.on('websocket', () => sockets++);
-  assert.match(await p.locator('#title').innerText(), /1\.7\.0/);
   await p.tap('#solo');
   await p.tap('#walk');
   if (!process.env.FLAT) await p.waitForSelector('canvas[data-clearing=meadow]');
@@ -867,7 +875,7 @@ async function smallFit() {
   ]) {
     await p.setViewportSize({ width, height });
     await fit(p);
-    for (const selector of ['#dock [data-panel=garden]', '#walk', '#camp', '#roam']) {
+    for (const selector of ['#dock [data-panel=garden]', '#walk', '#camp', '#roam', '#drift']) {
       await p.tap(selector);
       await p.waitForSelector('[data-lens]');
       if (selector === '#roam') {

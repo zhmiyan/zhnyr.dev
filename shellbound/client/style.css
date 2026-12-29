@@ -8,6 +8,7 @@
 @import './scouts.css';
 @import './haven.css';
 @import './derby.css';
+@import './moon.css';
 @font-face {
   font-family: Nunito;
   src: url('../node_modules/@fontsource-variable/nunito/files/nunito-latin-wght-normal.woff2');
@@ -144,12 +145,13 @@ p {
   display: flex;
   align-items: center;
   padding-left: 5.2vw;
+  background-image: url('./moonlit.webp');
 }
 #title:before {
   position: absolute;
   content: '';
   inset: 0;
-  background: linear-gradient(90deg, #fff5cfb5, transparent 52%);
+  background: linear-gradient(90deg, #0b254066, transparent 54%);
 }
 .start {
   position: relative;
@@ -160,7 +162,7 @@ h1 {
   font-size: clamp(45px, 6.7vw, 135px);
   font-weight: 880;
   line-height: 1.04;
-  color: #174e41;
+  color: #243950;
   letter-spacing: -0.065em;
   -webkit-text-stroke: 0.095em #fff5cf;
   paint-order: stroke fill;
@@ -172,11 +174,13 @@ h1 {
 .start p {
   font-size: clamp(16px, 1.45vw, 25px);
   font-weight: 950;
-  text-shadow:
-    0 1px 2px #fffbe0,
-    0 0 8px #fffbe0;
-  color: #203a28;
+  text-shadow: 0 2px 4px #102342;
+  color: #fff7ce;
   margin: 1.1em 0 2em;
+}
+#title #solo {
+  background: #f8ae4e;
+  color: #462217;
 }
 .choices {
   display: grid;
@@ -548,12 +552,12 @@ h2 {
     padding: 0;
     justify-content: center;
     align-items: flex-end;
-    background-size: auto 73%;
-    background-position: 76% 0;
-    background-color: #225345;
+    background-size: auto 65%;
+    background-position: 80% 0;
+    background-color: #102b43;
   }
   #title:before {
-    background: linear-gradient(transparent 50%, #225345 73%);
+    background: linear-gradient(transparent 46%, #102b43 65%);
   }
   .start {
     margin: 0 0 max(10vh, 64px);
