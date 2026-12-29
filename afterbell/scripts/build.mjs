@@ -55,6 +55,8 @@ const groups = {
     "postbag.js",
     "kiosk.js",
     "pins.js",
+    "workshop.js",
+    "machines.js",
     "input.js",
     "audio.js",
     "online.js",

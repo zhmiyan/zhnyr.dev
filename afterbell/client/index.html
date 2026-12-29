@@ -240,6 +240,7 @@
           </details>
           <p id="results" hidden></p>
           <p id="earned" hidden></p>
+          <p id="pair-receipt" hidden></p>
           <div
             id="shelves"
             role="group"
@@ -297,10 +298,23 @@
         </section>
         <section id="planner" hidden aria-labelledby="plan-title">
           <h3 id="plan-title">Plan your kit</h3>
-          <p>
+          <div id="plan-switch" role="group" aria-label="Plan view">
+            <button id="gear-tab" aria-pressed="true" aria-controls="pin-list">
+              All gear
+            </button>
+            <button
+              id="pair-tab"
+              aria-pressed="false"
+              aria-controls="blueprints"
+            >
+              Blueprints
+            </button>
+          </div>
+          <p id="plan-tip">
             Pin up to four favorites. ★ Picks opens first when you can take one.
             You still choose or buy gear on the platform.
           </p>
+          <div id="blueprints" hidden></div>
           <div id="pin-list"></div>
         </section>
         <section id="cat-car" aria-labelledby="car-label">

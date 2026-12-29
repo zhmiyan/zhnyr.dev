@@ -1,6 +1,7 @@
 import { clubBook, showInvite } from "./club.js";
 import { mountPost } from "./postbag.js";
 import { recaps } from "./recap.js";
+import { workshopBook } from "./workshop.js";
 import { mountPlanner } from "./pins.js";
 import { collection } from "./board.js";
 import { tickets } from "./tickets.js";
@@ -49,11 +50,13 @@ export function records(storage) {
       stamps: Object.keys(challenges(level)).filter((k) => stamps.includes(k)),
     };
   }
-  const club = clubBook(storage, read);
+  const club = clubBook(storage, read),
+    workshop = workshopBook(storage);
   function save(s) {
     const crew = !!s.you,
       old = read(s.line, crew);
     if (s.phase !== "won") return old;
+    workshop.save(s);
     club.record(s);
     album.stamp(s);
     log.board(s);
@@ -74,6 +77,7 @@ export function records(storage) {
   return {
     read,
     save,
+    workshop: workshop.read,
     badge: club.badge,
     invited: club.invited,
     trail: club.trail,
@@ -157,6 +161,7 @@ export function mountPass(book, pins, select, express) {
   const drawPost = mountPost(book, pick);
   function draw() {
     carriage();
+    plans.seals(book);
     drawPost(crew);
     collection(book, crew, (id) => {
       dialog.close();
@@ -198,7 +203,7 @@ export function mountPass(book, pins, select, express) {
     row("dt", $("moth-guide"), moth.name);
     row("dd", $("moth-guide"), moth.tip);
   }
-  mountPlanner($, pins);
+  const plans = mountPlanner($, pins);
   const pages = {
     "cat-car": "Cats",
     postbag: "Post",

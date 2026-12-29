@@ -1,5 +1,6 @@
 import { partner, tracks, footprint } from "./paws.js";
 import { radius as clubRadius } from "../game/club.js";
+import { makeMachines } from "./machines.js";
 import { makeGlass } from "./hourglass.js";
 import { makeFestival } from "./lanterns.js";
 import { makePost } from "./dispatch.js";
@@ -48,6 +49,7 @@ export function makeStage(host) {
   let environment = null,
     place = null,
     levelId = null;
+  const drawMachines = makeMachines(scene);
   const drawGlass = makeGlass(scene);
   const festival = makeFestival(scene);
   const post = makePost(scene);
@@ -126,7 +128,8 @@ export function makeStage(host) {
   mark.position.y = 0.07;
   scene.add(mark);
   const slash = hoop(C.mint, 0.16, 1.7, 2.7);
-  scene.add(slash);
+  const orbit = hoop(C.mint, 0.12, 1);
+  scene.add(slash, orbit);
   const wavePool = Array.from({ length: 8 }, () => {
     const o = hoop(C.gold, 0.047);
     scene.add(o);
@@ -261,7 +264,13 @@ export function makeStage(host) {
     mark.scale.setScalar(
       p.riposte > 0 ? 1.65 : p.dash || p.guard || p.haste ? 1.3 : 1,
     );
-    slash.visible = p.swing > 0.025 && p.swing < 0.252;
+    const arc = p.swing > 0.025 && p.swing < 0.252;
+    orbit.visible = !!p.stats.orbit && arc;
+    slash.visible = !p.stats.orbit && arc;
+    if (orbit.visible) {
+      orbit.position.set(p.x, 0.34, p.z);
+      orbit.scale.setScalar(p.stats.reach);
+    }
     slash.position.set(p.x, 0.43, p.z);
     slash.rotation.set(
       -Math.PI / 2,
@@ -332,6 +341,7 @@ export function makeStage(host) {
       s.lit === stationFor(s.line).route.length;
     tram.position.set((1 - s.train) ** 2 * 20, 0.06, -6.37);
     festival(s, reduced);
+    drawMachines(s, reduced);
     drawGlass(s, reduced);
     post.draw(s, reduced);
     drawFriend(s);

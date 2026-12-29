@@ -1,6 +1,7 @@
 // The same shift is playable without WebGL; only projection and paint change.
 import { partner, tracks, footprint } from "./paws.js";
 import { radius as clubRadius } from "../game/club.js";
+import { paperMachines } from "./workshop.js";
 import { drawSand } from "./overtime.js";
 import { illustrateLights } from "./fireflies.js";
 import { garden, gardenTiles, drawGardens } from "./gardens.js";
@@ -150,6 +151,7 @@ export function paperStage(host) {
     }
     illustrateLights(s, still, oval, text);
     drawSand(s, oval, text);
+    paperMachines(s, g, project, k, still);
     for (const r of s.rings)
       oval(r.x ?? 0, r.z ?? 0, r.r, r.spent ? "#8baaa1" : "#ffd272", true);
     for (const d of s.drops)
@@ -334,23 +336,34 @@ export function paperStage(host) {
     text(
       s.p.x,
       s.p.z + 0.19,
-      s.p.role === "fern"
-        ? "✿"
-        : s.p.role === "lumi"
-          ? "✦"
-          : s.p.role === "rook"
-            ? "⚙"
-            : s.p.role === "wren"
-              ? "✉"
-              : s.p.role === "vesper"
-                ? "◆"
-                : "▲",
+      s.p.role === "mica"
+        ? "✹"
+        : s.p.role === "echo"
+          ? "◇"
+          : s.p.role === "fern"
+            ? "✿"
+            : s.p.role === "lumi"
+              ? "✦"
+              : s.p.role === "rook"
+                ? "⚙"
+                : s.p.role === "wren"
+                  ? "✉"
+                  : s.p.role === "vesper"
+                    ? "◆"
+                    : "▲",
       "#173e49",
       0.6,
     );
     if (s.p.stats.comet && s.p.dash && s.phase === "play")
       oval(s.p.x, s.p.z, s.p.stats.comet, "#ffc6e6", true);
-    if (s.p.swing) oval(s.p.x, s.p.z, s.p.stats.reach * 0.75, "#a7edcc", true);
+    if (s.p.swing)
+      oval(
+        s.p.x,
+        s.p.z,
+        s.p.stats.reach * (s.p.stats.orbit ? 1 : 0.75),
+        "#a7edcc",
+        true,
+      );
     if (s.note) text(s.p.x + 0.53, s.p.z, "♫", "#ffd074", 0.75, 0.65);
     if (s.phase === "boarding" || s.phase === "won" || s.lit === route.length) {
       const x = (1 - s.train) ** 2 * 20;
