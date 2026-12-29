@@ -6,6 +6,26 @@
 - **With friends:** **Online co-op → Create crew**. Friends select their classes and tap **Join** on the same page; the host selects **Launch shift**. No login or invite code. If a partner goes down, stand beside them to revive them. Gear and fares belong to the whole crew. The host chooses gear, shops and starts the next station. A local pause releases your controls, not the crew clock. If the host leaves, another keeper inherits the host role. Closing a tab releases its seat; mid-shift reconnect is not supported.
 - **Controls:** WASD / arrows to walk, Space / Shift to dash, hold J or the left mouse button to swing. Press **E** or tap your named skill to use it; seconds show the cooldown. Touch has a separate stick, Swing and Dash. Fullscreen and sound are optional; the same rules work in illustrated mode without WebGL.
 
+## Clockwork Workshop · v1.7.0
+
+Open **Plan kit → Blueprints**. Tap **Orbit** to pin Choir fork and Gyro together. Take Choir fork at the first bell, then buy Gyro for three fares at the second. The shop highlights the item that completes the pair. Once you own both, swing in the middle of a group to hit moths behind you, too.
+
+**Two keepers** can leave a device on the platform with **E** or a tap. Each keeper can have one device at a time. It stays where you cast it and vanishes if you go down or leave.
+
+- **Mica · Mechanic** plants a Sentry for five seconds. It fires at the nearest unmasked moth within 4.25 m at most once a second. Its hits follow the usual guardian, loot and scoring rules. Base cooldown: ten seconds.
+- **Echo · Illusionist** leaves a Double for five seconds. Ordinary moths within 6 m aim new attacks at the nearest decoy. Guardians ignore it. Already committed attacks keep their targets, and a hit near the decoy can still hurt you. Step away! Base cooldown: eight seconds.
+
+**Gizmos** cost three fares each. Gyro resets swing recovery on a dash. Wind buckle recharges Dash 50% faster while carrying a note. Copper coil cuts a second off skill recharge on a catch. Starter crank gives the crew a 1.2-second sprint at each bell.
+
+**Six blueprints** work with any keeper. Equip both pieces in either order for the bonus, with no third purchase. A crew shares its gear. Board to collect a Solo or Crew seal. The seals are souvenirs: on a fresh run you still have to equip the pair again. Express and Overtime connections carry your gear. Pinning is local and never spends fares. A pair won’t displace existing pins if there isn’t room.
+
+- **Orbit:** Choir fork + Gyro. Your swing covers a full circle.
+- **Slipstream:** Spring heels + Wind buckle. Catch a note to refill Dash.
+- **Overclock:** Clockwork key + Copper coil. A catch cuts three seconds off skill recharge instead of one.
+- **Green Light:** Express soles + Starter crank. Each bell gives standing keepers a three-second sprint and refills Dash.
+- **Warm Milk:** Padded coat + Milk glass. Your first catch per bell restores a missing heart.
+- **Night Watch:** Owl mask + Alarm spring. Defeating a moth gives you a 0.75-second shield.
+
 ## One More Stop · v1.6.0
 
 Choose **Overtime** and a keeper. Your first stop is Mothline Yard. You have 23 seconds to board. Each bell adds three seconds, including the last one. Each platform also has a brass hourglass worth five seconds and 250 base points. It disappears after one pickup. Kit, shop and route decisions stop the clock. In an online crew, pausing your controls does not pause the game.
@@ -138,6 +158,8 @@ Catch a note, defeat a moth or ring a bell to add a link. Every fourth link rais
 - **Last Call** (×1.5): board before the deadline. Gear and shop screens stop the clock. On Moonrail you get 39 seconds, including boarding.
 
 ## Extending it
+
+- `game/devices.js` resolves placed equipment using the casting keeper’s position and the simulation clock. The client reuses four pairs of models in `client/machines.js`. `game/workshop.js` lists the two IDs and effect of each blueprint. Add new perk behavior to its appropriate gameplay event. The packer rejects unknown parts and overlapping recipes. `client/workshop.js` handles the plan and per-mode collection.
 
 - `game/overtime.js` owns the clock bonuses, eligible stations, deal pool and bank. Place one hourglass per eligible station away from bells, clocks, mail and boarding. Keep enough stations for two fresh offers per connection. The server accepts a guest signal or host selection keyed to the current stop, never a route, bonus or score from a client. `client/purse.js` checks saved results and paint tiers. The rendered timer and offers use `client/overtime.js`.
 
