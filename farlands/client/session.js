@@ -16,8 +16,9 @@ export function connect({ onState, onEvent, onPause, onFail, onLatency }) {
     pingAt,
     nonce = 0;
   const now = () => performance.now();
+  const online = () => ready && !stalled && link?.readyState === WebSocket.OPEN;
   function send(message) {
-    if (!ready || stalled || link?.readyState !== WebSocket.OPEN) return false;
+    if (!online()) return false;
     link.send(JSON.stringify(message));
     return true;
   }
@@ -100,5 +101,5 @@ export function connect({ onState, onEvent, onPause, onFail, onLatency }) {
     paintedAt ??= now();
     if (now() - paintedAt >= 2500) ping();
   }
-  return { send, stop, painted };
+  return { send, stop, painted, online };
 }

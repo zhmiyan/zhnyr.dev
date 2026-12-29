@@ -1,6 +1,16 @@
-# Farlands · v0.8.0
+# Farlands · v0.9.0
 
 [Play Windmill Vale](https://zhnyr.dev/farlands/) — an original browser sandbox for shared walks and foraging. A small bounded meadow, not the entire planned world. Walk the path toward the moving sails. Pick a sunberry, dewplum and bellpear in any order for a flower wreath. The hat remembers discoveries even if you eat the fruit. A bush is shared and grows back; a bag and its Gathering XP are personal.
+
+## v0.9.0 · Wayfinder
+
+**Press M or tap the round minimap.** The old Village list is now a full-screen map. North stays at the top. The blue arrow points where the camera looks. Nearby travelers are mint dots, not a global player list.
+
+- Drag the map. Scroll or pinch to zoom under the pointer, or use **+ / −**. The crosshair centers on you (**R**); the corners button fits the whole vale. The arrow keys pan the map. Esc, M or × returns to play, with the mouse released. The live valley keeps ticking while you read.
+- Select a marker, or search by service, place, crop, fish or street address. Try **bank**, **Mara** or **Moon koi**. A number on a marker means you can zoom into the group. The **Homes** layer shows all eight deeds and their current status. **H** still opens the address book. The **Forage** layer distinguishes ripe plants, nearby cooldowns and distant sites without live stock information.
+- **Navigate** previews and follows a walking route. Gold chevrons lead around obstacles and toward doorways; the line turns with you on the minimap. Walk under your own control and press E at the destination. Choose the active route at the top of the map to stop tracking. A new destination replaces a tracked order; tracking a market order instead updates the map at each collection, cooking and delivery step. Use Q or ⇄ for a nearby alternative.
+- Tap open ground, or focus the map and press Enter, to name and save up to **12 personal pins**. Under **My pins** you can revisit, rename or delete them. Pins and the last manual destination stay in this browser on this site, not in the public world or the account. With storage blocked, they last for this tab only. A pin is not a teleport or a land claim.
+- Browser-only update. Refresh your tab for the new map; the released Stillwater room remains on protocol 8. A closed connection now stops the local camera and map without waiting for another movement write.
 
 ## v0.8.0 · Stillwater
 
@@ -14,7 +24,7 @@
 
 ## v0.7.0 · Cottage Keys
 
-**First home:** sell a sunberry and a dewplum at Nell’s Exchange for 11 copper when both orders are open. Press **H** or **Village → Workshop Row**, choose a vacant address and press **E** there. Claim the plot for 2 copper, then choose **Cottage**. Preview a roof, use **Look inside** for the floor plan and spend 6 copper to raise the cottage. If you already have a workshop, keep your deed. Pack any furnishing on square 1 first. The frame includes a bed on that square, not free furniture supports elsewhere.
+**First home:** sell a sunberry and a dewplum at Nell’s Exchange for 11 copper when both orders are open. Press **H** or **Map → Workshop Row**, choose a vacant address and press **E** there. Claim the plot for 2 copper, then choose **Cottage**. Preview a roof, use **Look inside** for the floor plan and spend 6 copper to raise the cottage. If you already have a workshop, keep your deed. Pack any furnishing on square 1 first. The frame includes a bed on that square, not free furniture supports elsewhere.
 
 - **Pieces** uses the same connected floor grid as the original workshop. Stand clear of walls, bed and furniture when building. New frames earn 30 Construction XP. Repainting any of the six roof finishes and rebuilding a packed frame are free and give no XP. **Pack cottage** returns the frame to your crate, removes the spare key and leaves your deed and other pieces intact. Releasing the plot in Guests is a different action.
 - **Cottage** controls room entry. Walk in from the street. The front room starts open, the bedroom starts locked. Locking the front locks both rooms. Open the bedroom only if you want visitors to use the bed. Walk into the back room and use **E** to sleep; **Q** cycles nearby targets. The roof lifts in third person. **Guests** controls use of the stove and bench separately.
@@ -24,7 +34,7 @@
 
 ## v0.6.0 · Workshop Row
 
-Press **H** or **M / Village → Workshop Row** to choose an address. Follow the marker east and use **E / the gold prompt** when you arrive. The list is a snapshot, not a reservation. The eight plots are part of the shared world, not private instances. Deeds stay claimed offline and are tied to the existing browser cookie; changing a name or sharing a name does not transfer them. Refresh older tabs for protocol 6.
+Press **H** or **M / Map → Workshop Row** to choose an address. Follow the marker east and use **E / the gold prompt** when you arrive. The list is a snapshot, not a reservation. The eight plots are part of the shared world, not private instances. Deeds stay claimed offline and are tied to the existing browser cookie; changing a name or sharing a name does not transfer them. Refresh older tabs for protocol 6.
 
 **First project for 5 copper:** sell one sunberry at Nell’s Exchange. Claim an empty plot for 2 copper. Your center square (5) is included. Build an oak floor on square 4 (1 copper), then choose a Rest bench (2 copper) there. Close the drawing desk, approach the bench and press E. Q cycles the available interactions. You can still use the village fires and inn without owning land.
 
@@ -37,7 +47,7 @@ Press **H** or **M / Village → Workshop Row** to choose an address. Follow the
 
 Start with **B → Market & bank → Orders**. Tap Orchard tea and **Track order**. Pick a sunberry and dewplum, use a fire or the stove, then bring the tea to the ginger clerk under the striped awning on the west side of the lane. The route uses your actual bag and bank, not a checklist. Tap the tracked objective to stop following. Tracking is local to this visit and doesn't reserve a sale. For a shorter trip just sell the first sunberry.
 
-- **M → Nell’s Exchange** points straight to the stall. Use **E** or the gold prompt at the counter and **Q / ⇄** to switch between nearby actions. Your satchel can preview the ledger anywhere; you have to be at the stall to move goods or spend copper.
+- **M → Nell’s Exchange → Navigate** points straight to the stall. Use **E** or the gold prompt at the counter and **Q / ⇄** to switch between nearby actions. Your satchel can preview the ledger anywhere; you have to be at the stall to move goods or spend copper.
 - **Orders** is shared. Deliver one or several of any requested fruit or dish, up to the unfilled quantity. The bakery reserves copper for each lot. When a request is full the bakery sells its batch, then posts a new funded lot after 45 seconds. No offline rewards. A stale or oversized hand-in is refused as a whole.
 - **Bank** moves up to 300 of each food into a private vault in this town. Switch direction with ⇄. Check the before/after counts and use −, + or Max. Withdraw before eating, cooking or selling. Banking does not change XP or discovery.
 - **Shop** buys permanent unlocks; no automatic gear changes. Trail bell (5 copper) slows thirst and sleep drain by 15%. Parcel pack (12) and Copper coronet (18) are cosmetic. Guild gloves (28) add 3 Gathering XP per pick and 4 Cooking XP per portion. **Commerce 2** earns the Merchant cap. Equip purchases with **T → Outfit** or **T → Gear**. Free starter gear stays free.
@@ -52,7 +62,7 @@ Start with **B → Market & bank → Orders**. Tap Orchard tea and **Track order
 
 ## v0.3.0 · Hearth & Home
 
-Walk toward the mill, gathering fruit. Press **M / Village** to pin directions to a public fire, the well, Mara at the Amber Finch, a bed or the Copper stove. You can enter both the inn and the mill kitchen on foot. Stand near the object, use **E / the gold prompt**, and use **Q / ⇄** if more than one action is in reach. There is no fee. Any number of travelers can use a fire; each quilt sleeps one guest.
+Walk toward the mill, gathering fruit. Press **M / Map** to pin directions to a public fire, the well, Mara at the Amber Finch, a bed or the Copper stove. You can enter both the inn and the mill kitchen on foot. Stand near the object, use **E / the gold prompt**, and use **Q / ⇄** if more than one action is in reach. There is no fee. Any number of travelers can use a fire; each quilt sleeps one guest.
 
 - Cooking: take a sunberry for roasted berries, combine one with a dewplum for orchard tea, or use a dewplum and bellpear for dusk compote. Pick a recipe and a quantity. Finish a batch for Cooking XP and food in the satchel; move or stop to cancel before completion. At Cooking level 2 the indoor stove can bake a bellpear tart with one bellpear and one sunberry.
 - Sit at a fire for a short rest. Talk to Mara for directions or walk to a free bed. Sleep restores HP, MP and sleep without skipping anyone else’s day. The well refills thirst. Food also has its own effects. Low hunger stops passive HP recovery, low thirst stops MP recovery, and low sleep stops both. There is no penalty while offline, no combat and no death from unmet needs.
@@ -75,6 +85,8 @@ Node 24+, npm, WebGL 2. In `farlands/` run `npm ci` and `npm start`. Open **http
 - Guest identity uses a path-scoped HttpOnly cookie. Keep it to resume; clearing site data, a different browser or a private window means a new traveler. No account linking yet. A brief outage pauses input and retries the same profile. When disconnected for longer, use Try again. The field guide (`?`) displays a round-trip sample, including browser scheduling delay. Progress saves on each accepted action; position and vitals checkpoint periodically and on disconnect. These meters only decrease while online and have no death penalty.
 
 ## Verification
+
+- `npm run test:map` — Playwright with a single WebGL player and a separate local socket visitor. Checks the actual water pixels and pier positions, group-free zoom, player heading, the hidden renderer, landing a pin, persistence, search and a walk to the fishing journal. `TOUCH=1` checks native touch and pinch in emulation plus six phone/tablet rotations, with keyboard walking. `BASE=https://zhnyr.dev/farlands/` enters through the live game shelf without harvesting, buying or claiming land. On a software renderer, `QA_CPU=1` allows Chromium to composite 2D separately; it does not disable WebGL. Use the shared-host limits below and run one trip at a time.
 
 - `npm run test:fish` — real journal, cancel, hook, pull, record, mastery, recipe, order, wardrobe and reload. `TOUCH=1` uses taps and phone/tablet rotations with keyboard walking. `BASE=https://zhnyr.dev/farlands/` follows the public shelf, cancels a cast and lands one personal fish on a new profile. It does not harvest shared fruit or spend a public order.
 - `npm run test:fish-crew` — two independent sockets, simultaneous casts, both piers, advanced fish, a whole album, worn rewards, a disconnect and cold restart. `npm run test:dace` checks a new species and order by changing only content in a private copy. `npm run test:wear` holds a real pickup receipt during a wardrobe change.

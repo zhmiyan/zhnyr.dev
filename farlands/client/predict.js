@@ -6,7 +6,7 @@ const active = ({ x, z }) => !!(x || z);
 
 // One predictor per connection. There are three distinct positions: confirmed (packet),
 // simulated (pos, used for targeting), and cosmetic (sample, used by the camera).
-export function predictor(map, send) {
+export function predictor(map, send, online = () => true) {
   let pos,
     angle = 0,
     axis = idle,
@@ -43,6 +43,9 @@ export function predictor(map, send) {
   }
   function advance(now) {
     if (!pos) return;
+    // CLOSING can precede the close event by several frames. Don't integrate
+    // an unsendable step into the camera or map while waiting for the event.
+    if (!online()) return halt();
     const at = Math.max(last, Math.floor(now));
     let ms = Math.min(maxMs, at - last);
     last = at;
@@ -68,7 +71,7 @@ export function predictor(map, send) {
   }
   function input(direction, now) {
     advance(now);
-    if (!pos || now - received > 1500 || queue.length >= 62) return;
+    if (!pos || !online() || now - received > 1500 || queue.length >= 62) return;
     const next = { x: quantize(direction.x), z: quantize(direction.z) };
     if (active(axis) && !active(next)) {
       moving = false;

@@ -3,6 +3,10 @@ import { distance, progress, crowned } from '../core/harvest.js';
 import { studio } from './studio.js';
 import { wreath } from '../core/threads.js';
 import { workshops } from './workshop.js';
+import { atlas } from './atlas.js';
+import { chart, notebook } from './chart.js';
+import { guide, length } from './course.js';
+import { labelFor } from './landmarks.js';
 import { fishingUI } from './fishing.js';
 import { shore } from '../world/pond.js';
 import { marketUI } from './market.js';
@@ -29,23 +33,23 @@ function track(color) {
   return { bar, set: (f) => (fill.style.width = `${Math.max(0, Math.min(100, f * 100))}%`) };
 }
 
-export function interfaceFor(book, send, sites, preview, sketch) {
+export function interfaceFor(book, send, world, preview, sketch) {
+  const sites = world.sites,
+    index = chart(book, world),
+    notes = notebook(index, book.region.radius),
+    plan = guide(world, book);
+  const tracked = () => market.route()?.target ?? notes.current();
+  let path = [];
   const style = studio(book, send, preview);
   const skillRows = {},
     stats = {},
     markers = new Map(),
     dialog = $('bag');
-  const hearth = hearthUI(
-    book,
-    send,
-    open,
-    announce,
-    () => market.clear(),
-    () => row.directory(),
-  );
+  const hearth = hearthUI(book, send, open, announce, () => market.clear(), notes);
   const row = workshops(book, send, open, hearth, sketch, announce);
   const market = marketUI(book, send, open, hearth, announce, sites, fruit);
   const fishing = fishingUI(book, send, open, hearth, market);
+  const map = atlas(book, world, index, notes, hearth, market, open, () => row.directory());
   let nearby = [],
     preferred;
   let selected = null,
@@ -113,6 +117,8 @@ export function interfaceFor(book, send, sites, preview, sketch) {
       $('toast').hidden = true;
       return;
     }
+    if (request?.type === 'pick' && m.type === 'notice' && notes.current()?.id === request.id)
+      hearth.clearPin();
     if (m.type === 'started' || m.type === 'cancelled') return;
     if (m.type === 'dialogue') {
       hearth.talk(m);
@@ -191,13 +197,8 @@ export function interfaceFor(book, send, sites, preview, sketch) {
       ...book.stations.filter((s) => reachable(pos, s)),
       ...row.targets(pos),
     ].sort((a, b) => d(a) - d(b));
-    const pin = market.route()?.target ?? hearth.pinned();
-    const priority =
-      pin &&
-      (market.tracked() || pin.kind === 'market' || pin.kind === 'plot') &&
-      nearby.includes(pin)
-        ? pin
-        : null;
+    const pin = tracked();
+    const priority = pin && nearby.includes(pin) ? pin : null;
     if (!nearby.includes(preferred)) preferred = null;
     selected =
       preferred || priority || (cottage && nearby.find((s) => s.lot === cottage.id)) || nearby[0];
@@ -247,6 +248,7 @@ export function interfaceFor(book, send, sites, preview, sketch) {
     style.sync(state);
     market.sync(state);
     fishing.sync(state);
+    map.update(state);
     row.sync(state);
     interaction(state, pos);
     snapshot = state;
@@ -301,6 +303,7 @@ export function interfaceFor(book, send, sites, preview, sketch) {
   }
   function open(page) {
     clear();
+    dialog.classList.toggle('mapping', page === 'atlas');
     dialog.classList.toggle('fishing', page === 'creel');
     dialog.classList.toggle('studio', page === 'studio');
     dialog.classList.toggle('market', page === 'exchange');
@@ -314,6 +317,7 @@ export function interfaceFor(book, send, sites, preview, sketch) {
       'exchange',
       'shop-plan',
       'creel',
+      'atlas',
     ])
       $(id).hidden = page !== id;
     $('heading').textContent = page === 'items' ? 'Satchel' : 'Field guide';
@@ -330,7 +334,7 @@ export function interfaceFor(book, send, sites, preview, sketch) {
     }
     if (page === 'creel') fishing.show();
     else if (page === 'street') row.directory();
-    else if (page === 'places') hearth.directory();
+    else if (page === 'places') map.show();
     else open(page);
   }
   $('wardrobe').onclick = () => toggle('studio');
@@ -349,7 +353,10 @@ export function interfaceFor(book, send, sites, preview, sketch) {
   $('pick').onclick = (e) => {
     if (e.pointerType !== 'touch') pick();
   };
-  function draw({ project, first, sky }, yaw, { me, others, activity, gesture }) {
+  function draw({ project, first, sky }, yaw, visible) {
+    const { me, others, activity, gesture } = visible;
+    const pin = tracked();
+    map.draw(visible, yaw, path, pin, sky);
     const dancing = gesture?.id === 'duet';
     document.body.classList.toggle('dancing', dancing);
     hearth.draw(sky);
@@ -376,8 +383,8 @@ export function interfaceFor(book, send, sites, preview, sketch) {
     }
     let hint = '';
     if (goal && !activity && !dancing) {
-      const dest = approach(me.pos, goal);
-      const label = goal.actions ? goal.name : book.items[item(goal)].name;
+      const dest = pin ? (path[1] ?? goal) : approach(me.pos, goal);
+      const label = labelFor(book, goal);
       const pos = project(
         dest,
         goal.kind === 'plot' && snapshot.plots[goal.id].cottage
@@ -394,14 +401,31 @@ export function interfaceFor(book, send, sites, preview, sketch) {
         const bearing = Math.atan2(me.pos.x - dest.x, me.pos.z - dest.z) - yaw;
         const dir = Math.atan2(Math.sin(bearing), Math.cos(bearing));
         const arrow = Math.abs(dir) > 2.55 ? '↓' : Math.abs(dir) < 0.37 ? '↑' : dir > 0 ? '←' : '→';
-        hint = `${arrow} ${label} · ${Math.ceil(d(goal))} m`;
+        hint =
+          pin && !path.length
+            ? `No route · ${label}`
+            : pin && path.length === 1
+              ? `Arrived · ${label}`
+              : `${arrow} ${label} · ${Math.ceil(pin ? length(path) : d(goal))} m`;
       }
       if (!(home && goal.id === home.id) && d(dest) < 26 && pos && pos.top < 76)
-        marker('plant', dest === goal ? label : `Door · ${label}`, pos);
+        marker(
+          'plant',
+          pin
+            ? path.length > 2
+              ? '◆  ' + label
+              : label
+            : dest === goal
+              ? label
+              : `Door · ${label}`,
+          pos,
+        );
     }
     if (Math.hypot(me.pos.x, me.pos.z) > book.region.radius - 1)
       hint = 'Edge of the vale · Turn back';
-    $('hint').textContent = hint;
+    const hintBox = $('hint');
+    hintBox.classList.toggle('navigating', !!pin && !!hint);
+    if (hintBox.textContent !== hint) hintBox.textContent = hint;
     for (const peer of others)
       if (distance(peer.pos, me.pos) > 0.48)
         marker(
@@ -423,6 +447,13 @@ export function interfaceFor(book, send, sites, preview, sketch) {
     refresh,
     pick,
     toggle,
+    readMap(state, yaw, sky) {
+      map.draw(state, yaw, path, tracked(), sky);
+    },
+    route(state) {
+      path = plan(state.me.pos, tracked(), state.plots);
+      return state.activity || state.gesture?.id === 'duet' ? [] : path;
+    },
     target(pos) {
       if (snapshot) interaction(snapshot, pos);
       return snapshot?.activity || snapshot?.gesture?.id === 'duet' ? null : selected;

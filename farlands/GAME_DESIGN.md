@@ -2,6 +2,10 @@
 
 An original classless fantasy life sandbox. A trade, a journey or making a home should be as legitimate a career as fighting. Discover the people who live down the street.
 
+## v0.9.0 · Wayfinder
+
+A traveler should be able to see where the inn sits in relation to the mill, the pond and home before choosing where to go. The map is a spatial view first. Search, layers and clustered markers help with crowded places. Favorite spots are private, named pins. A gold course and a small compass let travelers stay in the world rather than repeatedly opening the map. The map does not teleport anyone, show hidden travelers or reveal distant harvest readiness. It depicts the current Blue zone, not speculative regions.
+
 ## v0.8.0 · Stillwater
 
 A pond west of the village gives travelers a second way to earn a living. Two docks offer different fish. Picking a fly is a choice of species, not a random roll; length varies. Read a bite, hook and release tension between pulls. The relaxed timing option pays the same. Independent lines let friends fish without competing for a single seat. The first collection rewards a wearable fin cape; Fishing 2 unlocks a hat. The money decision is whether to deliver fresh fish or spend time and ingredients to prepare a dish. No swimming, consumable bait, seasonal exclusives or offline catches.

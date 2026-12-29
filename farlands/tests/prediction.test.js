@@ -20,6 +20,30 @@ function setup() {
   return { p, out };
 }
 const close = (a, b) => assert.ok(Math.abs(a - b) < 1e-7, `${a} != ${b}`);
+test('a closing link freezes the heading and map before a late frame, not after the first failed write', () => {
+  let open = true;
+  const messages = [];
+  const p = predictor(
+    map,
+    (m) => {
+      messages.push(m);
+      return open;
+    },
+    () => open,
+  );
+  p.accept(initial, 0);
+  p.input(east, 0);
+  open = false;
+  const pose = p.sample(52);
+  assert.deepEqual(pose.pos, initial.me.pos);
+  assert.equal(pose.moving, false);
+  assert.equal(pose.angle, initial.angle);
+  p.input(east, 70);
+  p.beforeAction(118);
+  assert.deepEqual(messages, []);
+  assert.equal(p.pending(), 0);
+  assert.deepEqual(p.position(), initial.me.pos);
+});
 test('input reacts within one frame; immediate turn and release independent of the next reply', () => {
   const { p, out } = setup();
   p.input(north, 0);

@@ -119,7 +119,7 @@ try {
     assert.equal(await p.evaluate(() => snap.protocol), 8);
     assert.ok(!(await p.evaluate(() => Object.values(snap.plots).some((l) => l.mine))));
     console.log(
-      'PUBLIC shelf → 0.8.0 → workshop map → Alder → painted preview → reconnect; no public claim.',
+      'PUBLIC shelf → 0.9.0 → workshop map → Alder → painted preview → reconnect; no public claim.',
     );
   } else {
     await confirm(1);

@@ -89,13 +89,19 @@ try {
     await ready();
     assert.equal(await p.evaluate(() => snap.protocol), 8);
     console.log(
-      'LIVE: shelf, v0.8.0, remote preview, guided walk, bank and shop, protocol 8 reload.',
+      'LIVE: shelf, v0.9.0, remote preview, guided walk, bank and shop, protocol 8 reload.',
     );
   } else {
     await tap('#track-order');
     await action('brook');
     await wait(() => snap.me.bag.sunberry === 1);
     await wait(() => document.querySelector('#following').innerText.includes('Dewplum'));
+    await tap('#places');
+    await wait(() => document.querySelector('#locate-goal').textContent.includes('Dewplum'));
+    await tap('#locate-goal');
+    assert.match(await text('#spot-name'), /Dewplum/);
+    assert.match(await text('#spot-note'), /Pick Dewplum/);
+    await tap('#close');
     await move('z', -2.05);
     await action('bend');
     await wait(() => snap.me.bag.dewplum === 1);

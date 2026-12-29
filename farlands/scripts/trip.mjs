@@ -32,6 +32,10 @@ export async function trip() {
       '--enable-unsafe-swiftshader',
       '--disable-dev-shm-usage',
       '--disable-extensions',
+      // Let Skia composite the 2D map without blocking the software WebGL renderer.
+      ...(process.env.QA_CPU
+        ? ['--disable-gpu-compositing', '--disable-accelerated-2d-canvas']
+        : []),
       '--renderer-process-limit=2',
     ],
   });

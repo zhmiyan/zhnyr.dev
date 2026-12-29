@@ -1,6 +1,6 @@
 {
   "name": "farlands",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "type": "module",
   "private": true,
   "engines": {
@@ -20,6 +20,7 @@
     "test:fish-crew": "node scripts/fish-crew.mjs",
     "test:wear": "node scripts/wear.mjs",
     "test:dace": "node scripts/dace.mjs",
+    "test:map": "node scripts/map.mjs",
     "test:fish": "node scripts/fish.mjs",
     "test:keys": "node scripts/keys.mjs",
     "test:cottage": "node scripts/row.mjs --cottage",

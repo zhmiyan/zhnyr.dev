@@ -1,3 +1,4 @@
+import { timeOfDay } from '../world/village.js';
 import { vale } from '../content/vale.js';
 import { validate } from '../core/harvest.js';
 import { interfaceFor } from './hud.js';
@@ -36,7 +37,7 @@ async function start() {
     paused = true,
     request = null,
     frameID;
-  const ui = interfaceFor(book, act, view.world.sites, view.preview, view.sketch);
+  const ui = interfaceFor(book, act, view.world, view.preview, view.sketch);
   const controls = bind(view.canvas, {
     ...ui,
     drive: (axis) => {
@@ -82,7 +83,7 @@ async function start() {
     },
     onState(packet, now, fresh) {
       if (fresh) {
-        local = predictor(view.world, connection.send);
+        local = predictor(view.world, connection.send, connection.online);
         remote = peers();
         request = null;
         ui.waiting(null);
@@ -137,6 +138,15 @@ async function start() {
         moving: pose.moving,
         others: remote.sample(time),
       };
+      // A full-screen chart needs position, time and nearby peers, not the 3D framebuffer.
+      // Leave input, prediction, heartbeat and room snapshots alive while it is open.
+      if ($('bag').open && !$('atlas').hidden) {
+        ui.route(visible);
+        ui.readMap(visible, controls.state.yaw, timeOfDay(visible.skyTime, book.cycleMs));
+        connection.painted();
+        frameID = requestAnimationFrame(frame);
+        return;
+      }
       const info = view.draw(
         visible,
         controls.state,
@@ -144,8 +154,9 @@ async function start() {
         time,
         ui.target(local.position()),
         ui.reach(time),
+        ui.route(visible),
       );
-      ui.draw(info, controls.state.yaw, visible);
+      ui.draw(info, info.yaw, visible);
       document.body.dataset.camera = info.first ? 'first' : 'third';
       if ($('hud').hidden) {
         $('hud').hidden = false;

@@ -8,6 +8,7 @@ import { landscape, berries, windmill, backdrop } from './scenery.js';
 import { inside, room } from '../world/cottage.js';
 import { fixtures } from '../world/street.js';
 import { streetView } from './worksite.js';
+import { waylights } from './waylights.js';
 import { stillwater } from './pond.js';
 import { hamlet } from './hamlet.js';
 import { timeOfDay, roomAt } from '../world/village.js';
@@ -27,7 +28,8 @@ export function createView(host, book) {
   const mirror = fittingMirror(book, renderer);
   const scene = new T.Scene(),
     cam = new T.PerspectiveCamera(60, 1, 0.055, 420);
-  const pond = stillwater(scene);
+  const pond = stillwater(scene),
+    trail = waylights(scene);
   const street = streetView(book, scene, renderer);
   const world = makeWorld(book),
     live = new Map(),
@@ -142,7 +144,8 @@ export function createView(host, book) {
       return null;
     return { left: (point.x + 1) * 50, top: (1 - point.y) * 50 };
   }
-  function draw(state, controls, dt, now, spot, reach) {
+  function draw(state, controls, dt, now, spot, reach, route = []) {
+    trail(route);
     focus(spot, now);
     const { me, number, others, delays } = state;
     const day = timeOfDay(state.skyTime, book.cycleMs);
@@ -278,7 +281,7 @@ export function createView(host, book) {
       frames = 0;
       last = now;
     }
-    return { near: near.sites, project, first, sky: day };
+    return { near: near.sites, project, first, sky: day, yaw };
   }
   return {
     draw,

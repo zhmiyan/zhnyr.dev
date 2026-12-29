@@ -3,6 +3,7 @@
 @import url('./workshop.css');
 @import url('./cottage.css');
 @import url('./fishing.css');
+@import url('./atlas.css');
 #decision #wear:disabled{background:#826742;color:#fff9e8;cursor:wait}
 @font-face {
   font-family: Field;

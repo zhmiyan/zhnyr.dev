@@ -1,6 +1,5 @@
 import { limit, level } from '../core/kitchen.js';
-import { roomAt } from '../world/village.js';
-import { distance } from '../core/harvest.js';
+import { labelFor } from './landmarks.js';
 import { bonus } from '../core/threads.js';
 const $ = (id) => document.getElementById(id);
 function el(tag, text, style) {
@@ -17,12 +16,11 @@ function button(text, fn, style) {
 }
 
 // Only presentation lives here. Recipes, station capabilities and dialogue links are authored data.
-export function hearthUI(book, send, open, announce, clearOrder, street) {
+export function hearthUI(book, send, open, announce, clearOrder, notes) {
   const panel = $('panel'),
     dialog = $('bag'),
     clock = $('clock');
   let state,
-    pinned,
     serial = 0,
     owner,
     jobAt = 0;
@@ -37,35 +35,9 @@ export function hearthUI(book, send, open, announce, clearOrder, street) {
   }
   function go(id) {
     clearOrder();
-    pinned = site(id);
+    const pinned = notes.follow(id);
     dialog.close();
-    announce(pinned ? `Following · ${pinned.name}` : 'Route cleared');
-  }
-  function directory() {
-    begin('Village', 'Windmill Vale  /  Choose a route');
-    const row = button('Workshop Row · Find a plot  ›', street, 'answer');
-    row.id = 'row-guide';
-    panel.append(row);
-    const list = el('div', undefined, 'directory');
-    for (const s of book.stations) {
-      const room = roomAt(s);
-      const b = button('', () => go(s.id));
-      b.dataset.pin = s.id;
-      const label = el('span', s.name);
-      label.append(
-        el('small', room?.name || s.actions.map((key) => book.activities[key].label).join(' or ')),
-      );
-      b.append(label, el('b', `${Math.ceil(distance(state.me.pos, s))} m  ›`));
-      list.append(b);
-    }
-    panel.append(
-      el(
-        'p',
-        'Pick a destination to follow its gold marker. Your traveler walks through doors without a loading screen.',
-      ),
-      list,
-    );
-    if (pinned) panel.append(button('Clear route', () => go(null), 'primary'));
+    announce(pinned ? `Following · ${labelFor(book, pinned)}` : 'Route cleared');
   }
   function talk(s, id) {
     const line = book.dialogue[id];
@@ -79,7 +51,7 @@ export function hearthUI(book, send, open, announce, clearOrder, street) {
   }
   function use(s, action, extra = {}) {
     if (dialog.open) dialog.close();
-    if (pinned === s) pinned = null;
+    if (notes.current() === s) notes.follow(null);
     send({ type: 'use', id: s.id, action, ...extra });
   }
   function kitchen(s, preferred) {
@@ -220,15 +192,14 @@ export function hearthUI(book, send, open, announce, clearOrder, street) {
       );
   }
   return {
-    directory,
     go,
     clearPin() {
-      pinned = null;
+      notes.follow(null);
     },
     sync,
     interact,
     draw,
     talk: (m) => talk(site(m.id), m.dialogue),
-    pinned: () => pinned,
+    pinned: notes.current,
   };
 }

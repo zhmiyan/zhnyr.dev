@@ -8,7 +8,9 @@ async function route() {
   assert.equal(await p.locator('.vital').count(), 5, 'five vitals expected');
   await shot('arrival');
   await tap('#places');
-  await tap('[data-pin="common"]');
+  await p.fill('#finder', 'Village fire');
+  await tap('[data-result="common"]');
+  await tap('#track-spot');
   await action('brook');
   await wait(() => snap.me.bag.sunberry === 1);
   await move('z', -2);
@@ -27,6 +29,15 @@ async function route() {
   await daylight(18);
   await shot('village');
   await move('z', -13.9);
+  await move('x', -0.84);
+  // The tracked fire takes priority in reach. Explicitly switch to the berry beside it.
+  await wait(
+    () =>
+      document.querySelector('#pick').dataset.target === 'common' &&
+      !document.querySelector('#switch').hidden,
+  );
+  if (mobile) await tap('#switch');
+  else await p.keyboard.press('q');
   await action('lane');
   await wait(() => snap.me.bag.dewplum === 2);
   await move('x', -0.94);

@@ -3,11 +3,11 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-    <title>Farlands · Stillwater</title>
+    <title>Farlands · Wayfinder</title>
     <meta name="theme-color" content="#183d38" />
     <meta
       name="description"
-      content="Cast from a wooden pier, follow the float, cook your catch and sell it in Windmill Vale."
+      content="Explore Windmill Vale with a live map, mark your favorite places and follow a trail to either pier, the inn or a friend’s cottage."
     />
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="./ui/dev/client/style.css" />
@@ -15,6 +15,63 @@
   </head>
   <body>
     <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+      <symbol id="sg-mark" viewBox="0 0 24 24">
+        <path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0ZM9 10a3 3 0 1 0 6 0 3 3 0 1 0-6 0" />
+      </symbol>
+      <symbol id="sg-plot" viewBox="0 0 24 24">
+        <path d="M2 11 12 3l10 8M5 9v12h14V9M10 21v-7h4v7" />
+      </symbol>
+      <symbol id="sg-pier" viewBox="0 0 24 24">
+        <path
+          d="M2 6 8 10C12 4 18 7 22 12 18 17 12 20 8 14L2 18l2-6-2-6ZM17 11h.4M10 8l1-4 5 3M10 16l1 4 5-3"
+        />
+      </symbol>
+      <symbol id="sg-keeper" viewBox="0 0 24 24">
+        <path d="M3 4h18v13h-8l-5 4v-4H3ZM7 10h.2m4.7 0h.2m4.7 0h.2" />
+      </symbol>
+      <symbol id="sg-fire" viewBox="0 0 24 24">
+        <path d="M9 21C3 20 1 12 8 7c0 6 6 2 3-5 9 4 12 16 4 19 1-4-1-6-3-7 .5 4-4 4-3 7Z" />
+      </symbol>
+      <symbol id="sg-well" viewBox="0 0 24 24">
+        <path d="M12 2C10 6 4 11 4 15a8 8 0 0 0 16 0c0-4-6-9-8-13ZM8 15q0 3 3 3" />
+      </symbol>
+      <symbol id="sg-bed" viewBox="0 0 24 24">
+        <path d="M2 4v16m20-7v7M2 16h20M8 12H4V8h4Zm3 0V8h7q4 0 4 4Z" />
+      </symbol>
+      <symbol id="sg-market" viewBox="0 0 24 24">
+        <path
+          d="M4 11v10h16V11M2 9l3-6h14l3 6q0 5-5 2-2 3-5 0-3 3-5 0-5 3-5-2ZM9 21v-6h6v6M8 4 7 9m9-5 1 5"
+        />
+      </symbol>
+      <symbol id="sg-mill" viewBox="0 0 24 24">
+        <path d="M3 6l3-3 12 18 3-3-18-12ZM18 3l3 3L3 18l3 3ZM10 16l-1 6h6l-1-6" />
+      </symbol>
+      <symbol id="sg-stove" viewBox="0 0 24 24">
+        <path d="M5 10v3q0 6 7 6t7-6v-3ZM2 10h20M8 6q-2-2 0-4m5 4q-2-2 0-4m4 4q-2-2 0-4M6 21h12" />
+      </symbol>
+      <symbol id="sg-start" viewBox="0 0 24 24">
+        <path d="M5 22V3m0 1q5-3 8 0t7-1v10q-4 4-7 1t-8 0" />
+      </symbol>
+      <symbol id="sg-world" viewBox="0 0 24 24">
+        <path d="M3 5l6-3 6 3 6-3v17l-6 3-6-3-6 3zM9 2v17m6-14v17" />
+      </symbol>
+      <symbol id="sg-cross" viewBox="0 0 24 24">
+        <path
+          d="M3 12h4m10 0h4M12 3v4m0 10v4M5 12a7 7 0 1 0 14 0 7 7 0 1 0-14 0ZM10 12a2 2 0 1 0 4 0 2 2 0 1 0-4 0"
+        />
+      </symbol>
+      <symbol id="sg-fit" viewBox="0 0 24 24">
+        <path d="M3 8V3h5m8 0h5v5m0 8v5h-5m-8 0H3v-5M6 12h12M12 6v12" />
+      </symbol>
+      <symbol id="sg-glass" viewBox="0 0 24 24">
+        <path d="M3 10a7 7 0 1 0 14 0 7 7 0 1 0-14 0ZM15 15l6 6" />
+      </symbol>
+      <symbol id="sg-way" viewBox="0 0 24 24">
+        <path d="M3 5h16l3 4-3 4H3zm8-3v3m2 8v9m-2-9v9" />
+      </symbol>
+      <symbol id="sg-star" viewBox="0 0 24 24">
+        <path d="M12 2l2.6 7 7.4 3-7.4 2.6-2.6 7.4-2.6-7.4L2 12l7.4-3z" />
+      </symbol>
       <symbol id="leaf" viewBox="0 0 24 24">
         <path d="M4 21 15 10M6 18C1 6 14 8 20 3c1 13-3 17-14 15Z" />
       </symbol>
@@ -65,8 +122,9 @@
         <button id="quest" type="button">
           <span id="task"></span><span id="targets"></span><span id="following" hidden></span>
         </button>
-        <button id="places" title="Village guide (M)">
-          <svg><use href="#rose" /></svg><span>Village</span><kbd>M</kbd>
+        <button id="places" title="Open world map (M)" aria-label="Open world map (M)">
+          <canvas id="mini" aria-hidden="true"></canvas><b aria-hidden="true">N</b
+          ><span>Map <kbd>M</kbd></span>
         </button>
         <div id="personal">
           <button id="wardrobe" aria-label="Wardrobe and gear" title="Wardrobe and gear (T)">
@@ -116,12 +174,92 @@
         <svg class="rose"><use href="#rose" /></svg>
         <div class="wordmark">Farlands</div>
         <p id="message">Opening Windmill Vale…</p>
-        <button id="retry" hidden>Try again</button><small>v0.8.0</small>
+        <button id="retry" hidden>Try again</button><small>v0.9.0</small>
       </div>
       <dialog id="bag" aria-labelledby="heading">
         <button id="close" aria-label="Close">×</button>
         <div class="eyebrow" id="player"></div>
         <h1 id="heading">Satchel</h1>
+        <section id="atlas" aria-label="World map" hidden>
+          <div
+            id="map-view"
+            tabindex="0"
+            aria-label="North-up map. Arrow keys pan, plus or minus zoom. Enter to drop a pin at the center."
+          >
+            <canvas id="terrain" aria-hidden="true"></canvas>
+            <canvas id="ink" aria-hidden="true"></canvas>
+            <div id="sigils"></div>
+            <div id="map-reticle" aria-hidden="true"></div>
+          </div>
+          <div id="map-head">
+            <div id="north" aria-hidden="true"><b>N</b><i></i></div>
+            <div><strong>Windmill Vale</strong><small id="map-time"></small></div>
+          </div>
+          <div id="map-index">
+            <label id="map-search"
+              ><svg aria-hidden="true"><use href="#sg-glass" /></svg
+              ><input
+                type="search"
+                id="finder"
+                aria-label="Search the map"
+                placeholder="Search the map"
+                maxlength="44"
+                autocomplete="off"
+                spellcheck="false"
+            /></label>
+            <div id="hits" hidden></div>
+          </div>
+          <div id="map-links">
+            <button
+              id="locate-goal"
+              title="Show tracked route"
+              aria-label="Show tracked route"
+              hidden
+            >
+              <svg><use href="#sg-way" /></svg><span></span>
+            </button>
+            <button
+              id="row-guide"
+              title="Workshop Row addresses"
+              aria-label="Workshop Row addresses"
+            >
+              <svg><use href="#sg-plot" /></svg><span>Workshop Row</span>
+            </button>
+          </div>
+          <div id="map-tools">
+            <button id="map-plus" title="Zoom in (+)" aria-label="Zoom in">+</button>
+            <button id="map-minus" title="Zoom out (−)" aria-label="Zoom out">−</button>
+            <button id="map-fit" title="Whole valley" aria-label="Show the entire valley">
+              <svg><use href="#sg-fit" /></svg>
+            </button>
+            <button id="map-center" title="Center on me (R)" aria-label="Center on me">
+              <svg><use href="#sg-cross" /></svg>
+            </button>
+          </div>
+          <div id="map-scale"><b></b><span></span></div>
+          <div id="map-help">Drag to move · Scroll to zoom · Tap the land to drop a pin</div>
+          <nav id="layers" aria-label="Map layers"></nav>
+          <div id="map-card" hidden>
+            <button id="dismiss-spot" aria-label="Dismiss map details">×</button>
+            <div id="spot-type"></div>
+            <h2 id="spot-name"></h2>
+            <input
+              id="map-mark"
+              maxlength="24"
+              placeholder="Name this pin"
+              aria-label="Personal pin name"
+              autocomplete="off"
+              hidden
+            />
+            <div id="spot-note"></div>
+            <div id="spot-distance"></div>
+            <div id="spot-actions">
+              <button id="track-spot">Navigate</button><button id="save-spot" hidden>Save</button
+              ><button id="remove-spot" hidden>Delete</button>
+            </div>
+          </div>
+          <div id="map-message" role="status" hidden></div>
+        </section>
         <section id="items">
           <button id="fish-book"><span>Fishing journal</span><b id="fish-count"></b></button>
           <button id="market-link">
@@ -263,8 +401,8 @@
         <section id="panel" hidden></section>
         <section id="guide" hidden>
           <p>
-            Follow the mill path. Pick each fruit for a wreath, then cook a meal at a fire. Open
-            Village to pin a destination. Visit Mara in the red-roofed inn.
+            Follow the mill path. Pick each fruit for a wreath, then cook a meal at a fire. Open the
+            round minimap to choose a destination. Visit Mara in the red-roofed inn.
           </p>
           <dl>
             <dt>Walk</dt>
@@ -282,7 +420,11 @@
               spending ingredients.
             </dd>
             <dt>Places</dt>
-            <dd>M or Village for directions. Walk straight through open doors.</dd>
+            <dd>
+              M or tap the minimap for the world map. Drag, pinch or scroll to explore. Pick a
+              symbol, then Navigate. Tap open ground to save a personal pin. R centers on you. Gold
+              tracks trace the route; walk with WASD or the stick.
+            </dd>
             <dt>Style</dt>
             <dd>
               T or the shirt for your name, features, clothes, dyes, gear and saved outfits. Wear
@@ -301,7 +443,7 @@
             </dd>
             <dt>Build</dt>
             <dd>
-              H or Village → Workshop Row. Follow a lot and press E. Claim for 2 copper, then expand
+              H or Map → Workshop Row. Follow a lot and press E. Claim for 2 copper, then expand
               from the center. Q switches between a plot and its bench or stove.
             </dd>
             <dt>Fish</dt>
@@ -330,7 +472,7 @@
             this browser's cookie.
           </p>
         </section>
-        <footer>Farlands &nbsp; / &nbsp; v0.8.0</footer>
+        <footer>Farlands &nbsp; / &nbsp; v0.9.0</footer>
       </dialog>
     </main>
     <noscript>Farlands requires JavaScript and WebGL 2.</noscript>

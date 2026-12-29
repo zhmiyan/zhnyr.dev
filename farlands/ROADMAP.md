@@ -1,5 +1,11 @@
 # Farlands · release ledger
 
+## v0.9.0 · Wayfinder
+
+Replace the Village list with a full-screen, north-up map of the real valley and a live minimap. Make the player, heading, relative distances, sites, water, streets and doors understandable before choosing a destination. Let the player pan, zoom, filter, search and save their own pins. Trace a walkable course using current collision geometry without moving the player. Keep existing order tracking, pier directions, lots, keyboard, mouse and touch. Prove it with a real trip, not just a screenshot. Client release; keep room protocol 8 and all old saves.
+
+Evidence: checked north-up geometry, live water placement, the inn entrance, both docks, locked plots and long courses. A second socket appeared at the expected map position and vanished on disconnect. Desktop and touch journeys saved and restored a personal pin and found Reed Pier. The hearth and market trips still worked with map tracking. A delayed disconnect reproducer now holds the last camera position.
+
 ## v0.8.0 · Stillwater
 
 Fish together on two west pond piers. Read the float, hook and time each pull, record four species and personal bests, cook the catch or deliver a market order. Offer a relaxed bite window, a mastery reward and a journal that points to each species. Test valid and mistimed inputs, movement and disconnect, pier sharing, old saves, a data-only addition, the public shelf and desktop and touch gameplay. Keep the lake in the same valley; this is not swimming or a new combat zone.
