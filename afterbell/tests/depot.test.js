@@ -41,6 +41,15 @@ test("four actual clients fill a public lobby, play independently and keep their
     assert.match((await a.until((m) => m.type === "notice")).text, /Reload/);
     a.send({ type: "create", rule: "constructor", protocol });
     assert.match((await a.until((m) => m.type === "notice")).text, /rule/i);
+    for (const values of [
+      { job: "constructor" },
+      { job: { id: "pier" } },
+      { job: "mothline", tour: "milk" },
+    ]) {
+      a.send({ type: "create", protocol, ...values });
+      const result = await a.until((m) => ["notice", "room"].includes(m.type));
+      assert.match(result.text ?? "", /job/i);
+    }
     a.send({ type: "create", tour: "constructor", protocol });
     assert.match(
       (await a.until((m) => m.type === "notice" || m.type === "room")).text ??
@@ -110,6 +119,7 @@ test("four actual clients fill a public lobby, play independently and keep their
       hp: 25,
       score: 9900,
       rescue: { safe: true, lead: 2 },
+      job: { id: "mothline", marks: [2, 2, 2] },
       post: { slot: 2, sent: true },
       anchor: { x: 8, z: 4, until: 1000 },
       gear: ["comet"],
@@ -122,6 +132,7 @@ test("four actual clients fill a public lobby, play independently and keep their
     assert.equal(untouched.state.p.hp, 3);
     assert.equal(untouched.state.score, 0);
     assert.equal(untouched.state.rescue?.safe, false);
+    assert.equal(untouched.state.job, undefined);
     assert.equal(untouched.state.post, undefined);
     assert.equal(untouched.state.p.anchor, undefined);
     assert.deepEqual(untouched.state.gear, []);

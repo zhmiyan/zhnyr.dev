@@ -1,3 +1,4 @@
+import { knownJob, jobs } from "./club.js";
 import { newShift, newCrew } from "./shift.js";
 import { nextLine, stationFor } from "./station.js";
 import { openDuel } from "./duel.js";
@@ -45,15 +46,18 @@ export const tours = {
 export const knownTour = (id) =>
   typeof id === "string" && Object.hasOwn(tours, id);
 export const pocket = 4;
-export function depart({ line, role, rule, tour, seats }) {
+export function depart({ line, role, rule, tour, seats, job }) {
   const service = knownTour(tour) ? tours[tour] : null;
-  return board(
-    service?.stops[0] ?? line,
+  const task = !service && knownJob(job);
+  const shift = board(
+    task ? jobs[job].line : (service?.stops[0] ?? line),
     rule,
     role,
     seats,
     service ? { id: tour, index: 0, score: 0, ms: 0, cats: 0 } : null,
   );
+  if (task) shift.job = { id: job, marks: [] };
+  return shift;
 }
 function board(line, rule, role, seats, trip) {
   const s = seats ? newCrew(line, seats, rule) : newShift({ line, role, rule });

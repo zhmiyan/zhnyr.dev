@@ -10,6 +10,13 @@
    - [x] **1.7 Online crews.** Public waiting crews, no codes/accounts. Host launches, selects shared gear and leads travel; hand over when the host leaves. Bound clients, rooms, input rate, idle lifetime and frame sizes.
    - [x] **1.8 Play through.** Cover keyboard, touch, non-WebGL, purchases, two independent browser clients and host departure; ship from a verified revision without interrupting existing solo shifts. Document how to add content and what capacity was actually tested.
 
+## v1.4.0 · Pawprint Club
+
+- [ ] **Ten jobs.** Each rescued cat invites the player to a different station. Use three ordered walk, dash, swing or note clues. Anyone in the crew can help. A job is optional: no score farming, no blocking bells and no rescuing a cat just by joining.
+- [ ] **Cat Car.** Recognize existing rescue stamps, launch a job from a cat’s window or rescue result, and save completed jobs separately in solo and crew. A completed ride unlocks its wearable paw trail.
+- [ ] **Read the route.** Show the guide cat and next action on both renderers, keep the ordinary target visible and make the job easy to track or skip. Respect reduced motion.
+- [ ] **Ship.** Play from a real older save, verify separate clients and mobile controls, and deploy protocol 8 only when the depot is idle.
+
 ## v1.3.0 · Midnight Post
 
 - [x] **Cloudpost.** Reach Cloudpost Office as stop ten, bring Smudge aboard, and ride the new Night Mail ticket for its Airmail paint.

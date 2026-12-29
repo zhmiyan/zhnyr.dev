@@ -1,3 +1,4 @@
+import { jobs as club, actions } from "../game/club.js";
 import { letters } from "../game/post.js";
 import { tours as services } from "../game/express.js";
 import assert from "node:assert/strict";
@@ -13,6 +14,7 @@ export function validate({
   classes = roster,
   tours = services,
   post = letters,
+  jobs = club,
 } = {}) {
   const positive = (n) => Number.isFinite(n) && n > 0;
   const list = (a) => Array.isArray(a) && a.length > 0;
@@ -189,6 +191,42 @@ export function validate({
         `${id}: mail placement`,
       );
     assert.ok(dist(letter, letter.box) > 4, `${id}: mail needs a journey`);
+  }
+  for (const [id, j] of Object.entries(jobs)) {
+    link(lines, id, id);
+    link(lines, j.line, id);
+    const l = lines[j.line],
+      m = post[j.line];
+    assert.ok(
+      id !== j.line &&
+        lines[id].stray &&
+        [j.title, j.request, j.thanks, j.trail].every(
+          (v) => typeof v === "string" && v.trim(),
+        ) &&
+        Number.isInteger(j.color) &&
+        j.color >= 0 &&
+        j.color <= 0xffffff,
+      `${id}: job details`,
+    );
+    const occupied = [
+      ...l.sources,
+      ...l.route,
+      gate,
+      ...(l.stray ? [l.stray] : []),
+      ...(m ? [m, m.box] : []),
+    ];
+    assert.ok(list(j.clues) && j.clues.length === 3, `${id}: three clues`);
+    for (const c of j.clues) {
+      link(actions, c.action, id);
+      assert.ok(
+        [c.x, c.z].every(Number.isFinite) &&
+          Math.abs(c.x) <= edge.x &&
+          Math.abs(c.z) <= edge.z &&
+          occupied.every((o) => dist(c, o) > 1.9),
+        `${id}: clear clue placement`,
+      );
+      occupied.push(c);
+    }
   }
   for (const [id, tour] of Object.entries(tours)) {
     assert.ok(

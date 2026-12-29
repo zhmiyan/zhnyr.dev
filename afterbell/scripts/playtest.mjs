@@ -79,7 +79,7 @@ async function newPage(w, h, touch = false, flat = false) {
       document.querySelector("#role-hint")?.textContent &&
       document.querySelector("#role")?.options.length,
   );
-  assert.equal(await p.locator("#release").innerText(), "v1.3.0");
+  assert.equal(await p.locator("#release").innerText(), "v1.4.0");
   return [p, c];
 }
 const vis = (p, id) => p.locator("#" + id).isVisible(),

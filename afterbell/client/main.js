@@ -255,7 +255,7 @@ const titleCopy = {
     "Shelf numbers show how many tools you can afford.",
   ],
   menu: [
-    "MIDNIGHT POST · NIGHT LINE",
+    "PAWPRINT CLUB · NIGHT LINE",
     "Afterbell",
     "The last tram",
     "Dash through gold rings. Take notes to bells. After bell one, try delivering the blue letter.",
