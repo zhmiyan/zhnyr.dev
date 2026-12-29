@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {makeNursery} from './lanterns.js';
 import {Batch,combine,circle,random,TAU} from '../garden/kit.js';
 import {points,sites,plants,terrain,region,distance,rim} from '../../core/country.js';
 import {ready,rescued} from '../../core/wild.js';
@@ -31,7 +32,7 @@ function tree(b,x,z,r){
  });
 }
 function chunk(i,j){
- const x0=i*step,z0=j*step,b=new Batch(palette(x0+9,z0+9)),r=random((i+70)*7001+(j+36)*51);
+ const grove=[],x0=i*step,z0=j*step,b=new Batch(palette(x0+9,z0+9)),r=random((i+70)*7001+(j+36)*51);
  for(let m=0;m<=step;m++)for(let n=0;n<=step;n++){
   const x=x0+m,z=z0+n,road=path(x,z),d=Math.hypot(x,z);
   const tone=.80+Math.sin(z*.7+x*.15)*.075+Math.cos(x*.4)*.08+r()*.1;
@@ -45,14 +46,16 @@ function chunk(i,j){
    if(n%3===0)b.puff(x,y+.013,z,.19+r()*.19,.035,.16,'worn',1.19);continue;
   }
   if(n<6&&d>12&&points.every(o=>distance(o,{x,z})>3.8)){
-   if(n%4===0||region({x,z})==='Honeycap Wilds')shroom(b,x,z,1.4+r()*2,'roof',r);else tree(b,x,z,r);
+   const top=new Batch(b.chapter);
+   if(n%4===0||region({x,z})==='Honeycap Wilds')shroom(top,x,z,1.4+r()*2,'roof',r);else tree(top,x,z,r);
+   const crown=mesh(top,`Grove ${i}:${j}:${n}`);crown.userData={x,z};grove.push(crown);
   }else if(n%15===0)b.puff(x,y-.12,z,.6,.34,.48,'worn',1);
   else {
    const id=b.point(x-.14,y-.07,z,'ivy',.77);b.point(x+.14,y-.07,z,'ivy',.77);b.point(x-.12,y+.15+r()*.25,z,'lime',1.22);b.indices.push(id,id+1,id+2);
    if(n%7===0)b.puff(x,y+.16,z,.092,.096,.09,n%2?'blossom':'ivory',1.29);
   }
  }
- return mesh(b,`Meadow ${i}:${j}`);
+ const floor=mesh(b,`Meadow ${i}:${j}`);for(const crown of grove)floor.add(crown);return floor;
 }
 function house(b,x,z,tint='roof',n=1){
  b.place(x,-.04,z,0,()=>{
@@ -135,7 +138,8 @@ function shrub(item){
 export function valley(root){
  const land=new T.Group();root.add(land);const active=new Map(),houses=new Map(),crop=new Map(),stems={};
  let level=-1,oldKey='';
- for(const o of sites)if(o.id!=='den'){const m=town(o);houses.set(o.id,m);land.add(m)}
+ const nurseryView=makeNursery(land,mesh);
+ for(const o of sites)if(!['den','little','nursery'].includes(o.kind)){const m=town(o);houses.set(o.id,m);land.add(m)}
  for(const o of plants){const m=(stems[o.item]??=shrub(o.item)).clone();crop.set(o,m);land.add(m);m.position.set(o.x,terrain(o.x,o.z),o.z)}
  const loop=new T.Mesh(new T.TorusGeometry(1.56,.064,6,48),new T.MeshBasicMaterial({color:0x84fffb}));
  loop.position.set(1,1.93,-10.33);loop.scale.y=1.32;land.add(loop);
@@ -144,18 +148,29 @@ export function valley(root){
   peaks.place(Math.sin(a)*r,0,Math.cos(a)*r,a,()=>peaks.loft(circle(7),[[-8,16,16,'deep',1],[8,10,10,'cedar',1],[17+7*Math.sin(a*3),2,2,'stone',1],[19+7*Math.sin(a*3),.01,.01,'ivory',1]]));
  }
  land.add(mesh(peaks,'Outer crags'));
- return {count:()=>active.size,update(s){
+ return {count:()=>active.size,update(s,camera){
   const p=s.player,l=s.land,i=Math.floor(p.x/step),j=Math.floor(p.z/step),key=`${i}:${j}`;
   if(key!==oldKey){
    const keep=new Set();for(let a=i-2;a<=i+2;a++)for(let b=j-2;b<=j+2;b++){
     const k=`${a}:${b}`;keep.add(k);if(!active.has(k)){const m=chunk(a,b);active.set(k,m);land.add(m)}
    }
-   for(const [k,m] of active)if(!keep.has(k)){m.geometry.dispose();m.removeFromParent();active.delete(k)}oldKey=key;
+   for(const [k,m] of active)if(!keep.has(k)){m.traverse(part=>part.geometry.dispose());m.removeFromParent();active.delete(k)}oldKey=key;
+  }
+  // Only cut foliage on the player-camera segment. Ground, roads and scenery
+  // on the far side of the slime remain rendered in this very same chunk.
+  if(camera){
+   const dx=camera.x-p.x,dz=camera.z-p.z,denom=dx*dx+dz*dz||1;
+   for(const floor of active.values())for(const crown of floor.children){
+    const u=crown.userData.x-p.x,v=crown.userData.z-p.z;
+    const t=Math.min(1,Math.max(0,(u*dx+v*dz)/denom));
+    crown.visible=(u-t*dx)**2+(v-t*dz)**2>11.56;
+   }
   }
   if(level!==l.den){const prev=houses.get('den');prev?.removeFromParent();prev?.geometry.dispose();level=l.den;
    const m=town(sites.find(o=>o.id==='den'),level);houses.set('den',m);land.add(m)}
   for(const [o,m] of crop)m.visible=ready(s,o)&&distance(o,p)<36;
-  for(const o of sites)houses.get(o.id).visible=distance(o,p)<42&&!(o.kind==='trap'&&rescued(l,o.id));
+  nurseryView(s);
+  for(const o of sites)if(houses.has(o.id))houses.get(o.id).visible=distance(o,p)<42&&!(o.kind==='trap'&&rescued(l,o.id));
   loop.scale.x=.98+.045*Math.sin(s.time*3);
  }};
 }

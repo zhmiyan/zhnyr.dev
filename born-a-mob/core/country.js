@@ -1,3 +1,4 @@
+import {lost,nursery} from './brood.js';
 // The valley, its borders, stations and harvest slots are shared by both views.
 export const rim=84;
 export const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
@@ -33,6 +34,9 @@ for(const [i,[x,z,item]] of beds.entries()){
  const b={id:`b${i}`,kind:'plant',item,x,z,icon:item==='berry'?'ember':item==='cap'?'mushroom':'thorn',verb:`Pick ${goods[item]}`,name:goods[item]};
  if(sites.every(p=>distance(p,b)>2.4)){plants.push(b);byId[b.id]=b}
 }
+// Append after harvest slots: adding a nest must not delete an old foraging site.
+sites.push(nursery,...lost);
+for(const o of [nursery,...lost])byId[o.id]=o;
 export const points=[...sites,...plants];
 export function region({x,z}){
  if(Math.hypot(x,z)<16)return 'Mirekin Hollow';

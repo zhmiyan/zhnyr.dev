@@ -6,6 +6,15 @@
 
 **Direction.** An illustrated opening gives way to a full-screen toy diorama. The slime, permanent buttons, hostile warnings and loot have separate silhouettes. Hit feedback scales with the encounter; a reduced motion switch keeps the timing readable. Each prestige step must affect play, not just the nameplate.
 
+## v0.3.0 · Little Lanterns
+
+A monster family is a reason to explore without waiting for a raid. The lantern nursery is a communal spot, independent of house ownership. Preserve the original harvest slots, overworld progression and separate Mossgate run.
+
+- [x] Rescue three lost slimes, each with a different reversible seal. Verify every board has a shortest hint, a partial seal reloads and repeated settlements do not duplicate shells.
+- [x] Walk a little one back to the arch. Add a nest, feed a snack and equip an individual travel talent without replacing a combat recruit. Three second meals unlock a repeatable parade.
+- [x] Plant, hasten growth at the spring and harvest once. Keep growing time in the active valley simulation, including across reloads.
+- [x] Check a real v0.2.0 harvest and suspended raid through the upgrade. Verify all three rescues in the painted client and a 3D escort independently. Keep foreground tree canopies out of the camera and approach the nursery from its open side.
+
 ## v0.2.0 · The Other Side
 
 Mosswild is now the main adventure. The original six-wave campaign is a repeatable dungeon, not a gate to exploration. Keep the overworld save isolated from both new and previously open raid tabs. Farlands is a design reference for exploration and classless life, not a shared account, backend, or map.

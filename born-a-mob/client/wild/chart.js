@@ -18,7 +18,7 @@ export function chart(canvas,s){
  }
  c.drawImage(relief,0,0);c.lineWidth=5;c.font='25px Lilita,sans-serif';c.textAlign='center';c.lineJoin='round';
  function dot(o,color,r){const [x,y]=canvasPoint(o);c.fillStyle=color;c.strokeStyle='#183637';c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill();c.stroke()}
- for(const o of sites){dot(o,rescued(s.land,o.id)?'#99ac9e':o.kind==='trap'?'#ffd85f':o.kind==='tower'?'#ff897c':'#fff6d2',o.kind==='trap'?11:7)}
+ for(const o of sites){if(o.kind==='little'){if(!s.land.nest.home.includes(o.id)&&s.land.nest.lead?.id!==o.id)dot(o,'#ff9fb3',11);continue}dot(o,rescued(s.land,o.id)?'#99ac9e':o.kind==='trap'?'#ffd85f':o.kind==='tower'?'#ff897c':'#fff6d2',o.kind==='trap'?11:7)}
  for(const [txt,x,y] of [['Starfall',320,105],['Cinderwood',143,227],['Hollow',300,365],['Honeycap',466,328],['Fen',197,438],['Guild',300,461]]){
   c.strokeStyle='#14383c';c.strokeText(txt,x,y);c.fillStyle='#fff5d4';c.fillText(txt,x,y);
  }

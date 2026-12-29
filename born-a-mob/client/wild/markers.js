@@ -1,5 +1,7 @@
 import {byId,points,sites,distance,rim} from '../../core/country.js';
 import {near,ready,rescued} from '../../core/wild.js';
+import {placeLittle} from './lanterns.js';
+import {lost,nursery,glowing} from '../../core/brood.js';
 import {daylight} from './view.js';
 import {clamp} from '../feel.js';
 
@@ -47,7 +49,7 @@ export function markers(canvas,art){
   for(const o of points){
    const d=distance(o,p),key=o.id===l.track,close=current===o;
    if(d>(key?32:o.kind==='plant'?8:17)||!ready(s,o)||rescued(l,o.id))continue;
-   const v=project(o.x,.15,o.z);if(flat){disk(v,m*(o.kind==='plant'?.54:1.02),'#14373487','#f9db89');sprite(v,o.icon,m*(o.kind==='plant'?.49:1))}
+   const v=project(o.x,.15,o.z);if(flat&&o.kind!=='nursery'){disk(v,m*(o.kind==='plant'?.54:1.02),'#14373487','#f9db89');sprite(v,o.icon,m*(o.kind==='plant'?.49:1))}
    if(flat&&(close||key))circle(o.x,o.z,1.23,'#ffe785','#fff48421');
    const a=project(o.x,o.kind==='plant'?1.38:o.kind==='trap'?2.86:2.05,o.z);
    if(close||(!key&&d>11))continue;
@@ -57,6 +59,28 @@ export function markers(canvas,art){
    if(o.kind==='plant'&&!close&&!key){disk(a,3,'#9bffd4','#184038');continue}
    if(!key&&!close&&placed.some(q=>Math.abs(q.x-a.x)<130&&Math.abs(q.y-a.y)<23))continue;
    placed.push(a);label(a,o.name,key||close?'#ffe575':'#fff5ce',width<560?13:15);
+  }
+  const nest=l.nest,t=s.time;
+  if(flat&&distance(p,nursery)<24){
+   for(let i=0;i<3;i++){
+    const crop=nest.beds[i],bed=project((i-1)*1.55,0,nursery.z+2.56);
+    disk(bed,m*.61,'#563927','#dd9e52');
+    if(crop)sprite(bed,{berry:'ember',cap:'mushroom',moss:'thorn'}[crop.kind],m*(s.time>=crop.at?.62:.32));
+    if(nest.home.includes(lost[i].id))disk(project((i-1)*1.86,0,nursery.z+1.14),.86*m,'#503722','#e0ac4a');
+   }
+  }
+  lost.forEach((o,i)=>{
+   const child=placeLittle(s,o,i,flat),a=project(child.x,.52,child.z);
+   if(child.kind==='lost'||distance(p,child)>21)return;
+   if(flat){sprite(a,o.icon,m*.79);if(nest.love[o.id]===2)label({...a,y:a.y-m},'✦','#ffdc74',15)}
+   if(child.kind==='lead')label(project(child.x,1.28,child.z),o.name,'#fff0a8',14);
+  });
+  if(nest.festival>0||flat&&glowing(nest)&&distance(p,nursery)<10){
+   for(let j=0;j<27;j++){
+    const a=j*2.4+t*.7,r=1.8+j%6;
+    const at=project(p.x+Math.cos(a)*r,.9+((t*.78+j)%3),p.z+Math.sin(a)*r);
+    disk(at,2+j%3,['#ffd456','#ff97b2','#83ffe7'][j%3]);
+   }
   }
   for(const b of s.drops){const a=project(b.x,.36,b.z);if(b.kind==='heart')label(a,'♥','#ff8281',22);else sprite(a,'gem',10)}
   for(const e of s.enemies){

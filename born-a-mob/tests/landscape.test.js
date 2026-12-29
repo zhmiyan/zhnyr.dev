@@ -36,3 +36,37 @@ test('world chart places every named landmark and the moving slime inside the co
  assert.deepEqual(chartPosition({x:0,z:0}),{x:50,y:50});
  assert(chartPosition({x:0,z:-10}).y<50);
 });
+
+test('on the Pipkin walk home, foreground trees leave the slime and nursery visible',async()=>{
+ const {byId,steer,distance,terrain}=await import('../core/country.js');
+ const {roam}=await import('../core/wild.js');const view=(await import('../client/wild/view.js')).createField();
+ const s=hatch(),p=s.player,l=s.land;
+ for(const id of ['b0','elder','pipkin','nursery']){
+  const o=byId[id];for(let i=0;i<1400&&distance(o,p)>1.35;i++){
+   const v=steer(p,o,0),a=Math.atan2(v.x,-v.z)-l.yaw;
+   l.yaw+=Math.atan2(Math.sin(a),Math.cos(a))*.1;roam(s,v,1/60);
+  }
+ }
+ const check=()=>{
+  view.update(s,.016,1.65,false);view.scene.updateMatrixWorld(true);const pos=view.cam.position.clone();
+  const diff=new T.Vector3(p.x,terrain(p.x,p.z)+.57,p.z).sub(pos);const ray=new T.Raycaster(pos,diff.clone().normalize(),.055,diff.length()-.8);
+  const hits=ray.intersectObject(view.scene,true).filter(h=>h.object.visible&&/Meadow|Grove/.test(h.object.name));
+  assert(!hits.length,JSON.stringify({pos,yaw:l.yaw,hit:hits[0]?.object.name,dist:hits[0]?.distance}));
+ };
+ check();for(let i=0;i<18;i++){l.yaw=i*Math.PI/9;check()}
+});
+
+test('escorts from every snare turn into the front approach, not sideways through the lantern post',async()=>{
+ const {lost,nursery}=await import('../core/brood.js');const {approach}=await import('../client/wild/trail.js');
+ const {distance}=await import('../core/country.js'),{roam}=await import('../core/wild.js');
+ for(const o of lost){
+  const s=hatch(),l=s.land;l.yaw=0;Object.assign(s.player,{x:o.x,z:o.z});
+  const next=approach(nursery,s.player);
+  for(let i=0;i<1200;i++){
+   const v=next(s.player,l.den);if(!v)break;
+   l.yaw+=Math.atan2(Math.sin(Math.atan2(v.x,-v.z)-l.yaw),Math.cos(Math.atan2(v.x,-v.z)-l.yaw))*.1;
+   roam(s,v,1/60);
+  }
+  assert(distance(s.player,nursery)<2.1);assert(Math.cos(l.yaw)<-.94);assert(Math.abs(s.player.x)<.4);
+ }
+});
