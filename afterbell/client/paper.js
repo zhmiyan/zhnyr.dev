@@ -1,4 +1,5 @@
 // The same shift is playable without WebGL; only projection and paint change.
+import { postPose } from "./post.js";
 import { passengerPose, drawPassenger } from "./passenger.js";
 import { trustRadius } from "../game/rescue.js";
 import { classes } from "../game/loadout.js";
@@ -71,13 +72,16 @@ export function paperStage(host) {
         g.fillStyle = "#698282";
         g.fillRect(p.x, p.y, 2, 2);
       }
-    if (["kites", "observatory", "theatre"].includes(level.scenery)) {
+    if (
+      ["kites", "observatory", "theatre", "airmail"].includes(level.scenery)
+    ) {
       g.save();
       g.translate(cx, cy);
       g.scale(k, 0.74 * k);
       drawSkyTiles(g, level.scenery);
       if (level.scenery === "kites") drawMarket(g);
       else if (level.scenery === "theatre") drawCurtains(g);
+      else if (level.scenery === "airmail") drawCloudpost(g);
       else drawObservatory(g);
       g.restore();
     }
@@ -137,6 +141,51 @@ export function paperStage(host) {
         d.kind === "fare" ? "#ffcd7e" : "#acffd2",
         0.5,
       );
+    const mail = postPose(s);
+    if (s.p.anchor && s.phase === "play") {
+      const { x, z } = s.p.anchor;
+      oval(x, z, 0.76, "#aeebff", true);
+      text(x, z + 0.15, "↩", "#d4f6ff", 0.58);
+    }
+    if (mail) {
+      const { box, at, state } = mail,
+        carried = state !== "ready";
+      const drop = project(box.x, box.z, 0.35),
+        env = project(at.x + (carried ? -0.6 : 0), at.z, carried ? 0.95 : 0.38);
+      oval(box.x, box.z, 1.13, "#85e8ff", true);
+      g.save();
+      g.translate(drop.x, drop.y);
+      g.scale(k, k);
+      g.fillStyle = "#122c41";
+      g.fillRect(-0.48, -0.54, 0.96, 1.05);
+      g.fillStyle = "#339dbe";
+      g.fillRect(-0.42, -0.49, 0.84, 0.95);
+      g.fillStyle = "#ffe5b8";
+      g.fillRect(-0.47, 0.07, 0.94, 0.21);
+      g.fillStyle = "#162636";
+      g.fillRect(-0.33, -0.31, 0.66, 0.16);
+      for (let i = -1; i <= 1; i++) {
+        g.fillStyle = "#ba3654";
+        g.fillRect(i * 0.3 - 0.07, 0.07, 0.14, 0.21);
+      }
+      g.restore();
+      if (!carried) oval(at.x, at.z, 1.04, "#85e8ff", true);
+      g.save();
+      g.translate(env.x, env.y);
+      const u = carried ? k * 0.62 : k;
+      g.scale(u, u);
+      g.fillStyle = "#19364b";
+      g.fillRect(-0.6, -0.39, 1.2, 0.78);
+      g.fillStyle = "#83d6eb";
+      g.fillRect(-0.54, -0.33, 1.08, 0.66);
+      patch(g, "#ffe7bc", [
+        [-0.54, -0.33],
+        [0, 0.08],
+        [0.54, -0.33],
+      ]);
+      dot(g, "#d84a5f", 0, 0.03, 0.12);
+      g.restore();
+    }
     const pose = passengerPose(s);
     if (pose && pose.mode !== "riding") {
       if (pose.mode === "waiting")
@@ -334,7 +383,8 @@ function star(g, color, x, z, r) {
 // Shared with the 3D floor decal: no bright coins, closed rings or warning colors.
 export function drawSkyTiles(g, scenery) {
   g.save();
-  if (scenery === "theatre") drawRoseglass(g);
+  if (scenery === "airmail") drawPostTiles(g);
+  else if (scenery === "theatre") drawRoseglass(g);
   else if (scenery === "kites") {
     for (const [x, z, scale, tilt] of [
       [-0.35, -1.55, 1, 0.36],
@@ -601,6 +651,85 @@ function drawCurtains(g) {
       dot(g, "#eda757", 1 + 2 * i, -8.22, 1.24, 1.2);
       dot(g, "#a52f54", 1 + 2 * i, -8.32, 1.24, 1.22);
       star(g, "#f1a268", 1 + 2 * i, -7.55, 0.17);
+    }
+    g.restore();
+  }
+}
+
+// Airmail selvage, a dotted flight path and two folded paper planes, shared by both renderers.
+function drawPostTiles(g) {
+  for (const z of [-4.28, 4.28])
+    for (let i = -13; i <= 13; i++) {
+      const x = 0.66 * i;
+      patch(g, i % 2 ? "#946072" : "#779baa", [
+        [x - 0.2, z + 0.12],
+        [x, z - 0.12],
+        [x + 0.32, z - 0.12],
+        [x + 0.12, z + 0.12],
+      ]);
+    }
+  for (const side of [-1, 1]) {
+    g.save();
+    g.scale(side, side);
+    for (let n = 0; n < 19; n++)
+      dot(
+        g,
+        "#6790a0",
+        -6.6 + n * 0.45,
+        2.2 + 0.72 * Math.sin(n * 0.43),
+        0.043,
+      );
+    g.translate(3.35, 2.44);
+    g.rotate(-0.27);
+    patch(g, "#527f94", [
+      [-1.4, -1.03],
+      [1.99, 0],
+      [-0.67, 0.04],
+    ]);
+    patch(g, "#75a2b1", [
+      [1.99, 0],
+      [-1.19, 0.95],
+      [-0.67, 0.04],
+    ]);
+    patch(g, "#366281", [
+      [-0.67, 0.04],
+      [-0.98, 0.39],
+      [1.99, 0],
+    ]);
+    g.restore();
+  }
+}
+function drawCloudpost(g) {
+  for (const side of [-1, 1]) {
+    g.save();
+    g.scale(side, 1);
+    for (let j = 0; j < 10; j++) {
+      const x = 0.7 + j * 1.1,
+        z = 6.6 + Math.sin(j) * 0.3;
+      dot(g, "#719caf", x, z, 1.18, 0.82);
+      dot(g, "#aacbd2", x, z - 0.36, 1, 0.47);
+    }
+    for (let j = 0; j < 4; j++) {
+      const x = 3 + j * 1.62;
+      g.fillStyle = "#182c40";
+      g.fillRect(x - 1, -8.2, 1.4, 2.1);
+      g.fillStyle = j % 2 ? "#b85461" : "#518cac";
+      g.fillRect(x - 0.91, -8.12, 1.23, 1.88);
+      for (let r = 0; r < 3; r++) {
+        g.fillStyle = "#193144";
+        g.fillRect(x - 0.78, -7.82 + 0.57 * r, 1, 0.26);
+        g.fillStyle = "#f8d3a7";
+        g.fillRect(x - 0.73, -7.7 + 0.57 * r, 0.58, 0.13);
+      }
+    }
+    for (const x of [1.15, 8.86]) {
+      g.fillStyle = "#b55159";
+      g.fillRect(x - 0.09, -8, 0.18, 2.7);
+      for (let n = 0; n < 4; n++) {
+        g.fillStyle = "#f0eacb";
+        g.fillRect(x - 0.09, -7.75 + 0.62 * n, 0.18, 0.27);
+      }
+      dot(g, "#ffd789", x, -8, 0.22);
     }
     g.restore();
   }

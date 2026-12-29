@@ -1,3 +1,4 @@
+import { mailHUD, mailReceipt } from "./postbag.js";
 import { mountSignals, charge } from "./signals.js";
 import { masks, guardian } from "../game/duel.js";
 import { depart, onward, destination, tours, parFor } from "../game/express.js";
@@ -348,6 +349,7 @@ function sheet(m) {
     );
   }
   receipt(s, m, book, priorTrip, updatePaint);
+  mailReceipt(s, m);
   show("setup", menu || m === "lobby");
   show("depot", m === "lobby" || m === "waiting");
   show("create", m === "lobby");
@@ -714,6 +716,7 @@ function paint() {
     left = s.p.skillCool,
     returning = s.p.anchor && s.phase === "play";
   signals.draw(s, skill);
+  mailHUD(s, view, pin, set);
   show("skill", s.phase === "play");
   $("skill").disabled = !s.p.hp || (!returning && left > 0);
   $("skill").classList.toggle("returning", !!returning);

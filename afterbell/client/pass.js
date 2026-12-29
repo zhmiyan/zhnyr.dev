@@ -1,3 +1,4 @@
+import { mountPost } from "./postbag.js";
 import { recaps } from "./recap.js";
 import { mountPlanner } from "./pins.js";
 import { collection } from "./board.js";
@@ -138,8 +139,10 @@ export function mountPass(book, pins, select, express) {
           riders[0],
       );
   }
+  const drawPost = mountPost(book, pick);
   function draw() {
     carriage();
+    drawPost(crew);
     collection(book, crew, (id) => {
       dialog.close();
       express(id);
@@ -183,6 +186,7 @@ export function mountPass(book, pins, select, express) {
   mountPlanner($, pins);
   const pages = {
     "cat-car": "Cats",
+    postbag: "Post",
     planner: "Kit",
     garage: "Tickets",
     ledger: "Stamps",
