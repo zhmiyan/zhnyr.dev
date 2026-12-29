@@ -17,7 +17,7 @@ export async function postCheck({
     await click("#pass-open");
     assert.ok(await p.locator("#page-postbag").isVisible(), "postal chapter");
     await click("#page-postbag");
-    assert.equal(await p.locator("[data-mail]").count(), 10);
+    assert.equal(await p.locator("[data-mail]").count(), 12);
     await click("[data-mail=cloudpost]");
   };
   await inspect();
@@ -156,9 +156,9 @@ export async function postCheck({
   await inspect();
   assert.match(await p.locator("#letter-view").innerText(), /Return address/i);
   await snap(p, "postcard");
-  assert.match(await p.locator("#mail-count").innerText(), /1\/10/);
+  assert.match(await p.locator("#mail-count").innerText(), /1\/12/);
   await click("#pass-mode");
-  assert.match(await p.locator("#mail-count").innerText(), /0\/10/);
+  assert.match(await p.locator("#mail-count").innerText(), /0\/12/);
   assert.doesNotMatch(
     await p.locator("#letter-view").innerText(),
     /Return address/i,

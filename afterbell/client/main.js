@@ -275,7 +275,7 @@ const titleCopy = {
     "Shelf numbers show how many tools you can afford.",
   ],
   menu: [
-    "PAWPRINT CLUB · NIGHT LINE",
+    "FIREFLY FESTIVAL · NIGHT LINE",
     "Afterbell",
     "The last tram",
     "Dash through gold rings. Take notes to bells. After bell one, try delivering the blue letter.",

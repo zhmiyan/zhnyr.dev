@@ -146,6 +146,10 @@ export const lines = {
         "Koi counted every fish under the pier. Then one winked, so she started over.",
     },
     sign: "LANTERN PIER",
+    lanterns: [
+      { x: -7.25, z: -3 },
+      { x: 4.5, z: -1.5 },
+    ],
     scenery: "lanterns",
     brief:
       "Three clocks play a waltz. Dodge the Regent or fight for its stamp.",
@@ -407,6 +411,92 @@ export const lines = {
       ["halo", "ink", "cinder"],
       ["spot", "velvet", "needle", "halo"],
     ],
+  },
+  lilypond: {
+    id: "lilypond",
+    name: "Lilypond Landing",
+    sign: "LILYPOND",
+    lanterns: [
+      { x: -6, z: 0 },
+      { x: 6, z: 0 },
+    ],
+    scenery: "lotus",
+    par: 27,
+    brief:
+      "Two clocks trade notes over the water. Touch both lanterns for a bonus.",
+    floor: 0x37615f,
+    sky: 0x344f68,
+    stray: {
+      name: "Dew",
+      x: 0,
+      z: -1.65,
+      coat: 0xbedce6,
+      bib: 0xef8392,
+      story:
+        "Dew had one paw on the dock and three on a lily pad. The frogs voted to put her on the tram.",
+    },
+    route: stops([
+      ["Reed Walk", "Reeds", -6.7, 2.85, 330],
+      ["Frog Choir", "Choir", -6.7, -2.8, 392],
+      ["Lily Raft", "Raft", 6.7, -2.8, 494],
+      ["East Steps", "Steps", 6.7, 2.85, 659],
+    ]),
+    sources: [
+      { x: -3.05, z: 0 },
+      { x: 3.05, z: 0 },
+    ],
+    beats: [1.45, 2.1, 1.45],
+    speed: 3.1,
+    waves: [
+      ["glow", "ink"],
+      ["halo", "ink", "glow"],
+      ["glow", "needle", "velvet"],
+      ["glow", "halo", "spot"],
+    ],
+  },
+  grove: {
+    id: "grove",
+    name: "Glimmer Grove",
+    sign: "GLIMMER",
+    lanterns: [
+      { x: -4, z: 3.25 },
+      { x: 3.25, z: -3.25 },
+    ],
+    scenery: "wisteria",
+    par: 28,
+    brief:
+      "Twin waves under the wisteria. Dodge the Monarch or take her stamp.",
+    floor: 0x49415e,
+    sky: 0x282346,
+    stray: {
+      name: "Clover",
+      x: 4,
+      z: 3.35,
+      coat: 0xb97855,
+      bib: 0xace462,
+      story:
+        "Clover sneezed under the wisteria. Half the petals fell into her hood. She kept them for the ride.",
+    },
+    route: stops([
+      ["Garden Gate", "Gate", 6.8, -2.7, 349],
+      ["Moss Bridge", "Moss", -6.8, 2.7, 440],
+      ["Ivy Arch", "Arch", 6.8, 2.7, 523],
+      ["Queen’s Bower", "Bower", -6.8, -2.7, 698],
+    ]),
+    sources: [
+      { x: -3.35, z: -0.25 },
+      { x: 3.35, z: -0.25 },
+    ],
+    duet: true,
+    beats: [1.85, 2.5],
+    speed: 3.3,
+    waves: [
+      ["glow", "ink"],
+      ["spot", "glow"],
+      ["halo", "glow", "needle"],
+      ["glow", "ink", "halo"],
+    ],
+    guardian: { kind: "monarch", x: 0, z: 0.2 },
   },
 };
 export const stationFor = (id) =>

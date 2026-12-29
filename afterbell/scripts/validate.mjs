@@ -86,7 +86,11 @@ export function validate({
   for (const [id, skill] of Object.entries(skills)) {
     link(effects, skill.effect, id);
     assert.ok(positive(skill.cooldown) && positive(skill.radius), id);
-    if (["stun", "shield", "sprint", "parry", "address"].includes(skill.effect))
+    if (
+      ["stun", "shield", "sprint", "parry", "address", "foxfire"].includes(
+        skill.effect,
+      )
+    )
       assert.ok(positive(skill.duration), id);
     if (skill.effect === "heal")
       assert.ok(positive(skill.amount) && Number.isInteger(skill.amount), id);
@@ -166,6 +170,33 @@ export function validate({
       assert.ok(list(wave), id);
       for (const key of wave) link(species, key, id);
     }
+    if (line.lanterns !== undefined) {
+      const points = line.lanterns;
+      assert.ok(
+        Array.isArray(points) && points.length === 2,
+        `${id}: two lanterns required`,
+      );
+      const other = [
+        ...line.sources,
+        ...line.route,
+        gate,
+        ...(line.stray ? [line.stray] : []),
+      ];
+      for (const lamp of points)
+        assert.ok(
+          lamp &&
+            [lamp.x, lamp.z].every(Number.isFinite) &&
+            Math.abs(lamp.x) <= edge.x &&
+            Math.abs(lamp.z) <= edge.z &&
+            other.every((p) => dist(lamp, p) > 1.9),
+          `${id}: lantern position`,
+        );
+      const separation = dist(...points);
+      assert.ok(
+        separation > 4 && separation < 15,
+        `${id}: lanterns need a reachable run`,
+      );
+    }
     if (line.guardian) link(species, line.guardian.kind, id);
   }
   for (const [id, letter] of Object.entries(post)) {
@@ -185,9 +216,13 @@ export function validate({
           [p.x, p.z].every(Number.isFinite) &&
           Math.abs(p.x) <= edge.x &&
           Math.abs(p.z) <= edge.z &&
-          [...l.route, ...l.sources, l.stray, gate].every(
-            (other) => dist(p, other) > 2.15,
-          ),
+          [
+            ...l.route,
+            ...l.sources,
+            l.stray,
+            gate,
+            ...(l.lanterns ?? []),
+          ].every((other) => dist(p, other) > 2.15),
         `${id}: mail placement`,
       );
     assert.ok(dist(letter, letter.box) > 4, `${id}: mail needs a journey`);
@@ -214,6 +249,7 @@ export function validate({
       gate,
       ...(l.stray ? [l.stray] : []),
       ...(m ? [m, m.box] : []),
+      ...(l.lanterns ?? []),
     ];
     assert.ok(list(j.clues) && j.clues.length === 3, `${id}: three clues`);
     for (const c of j.clues) {
@@ -245,6 +281,11 @@ export function validate({
     );
     for (const stop of tour.stops) {
       link(lines, stop, id);
+      if (tour.festival)
+        assert.ok(
+          !tour.duel && lines[stop].lanterns,
+          `${id}: ${stop} needs festival lanterns`,
+        );
       if (tour.duel) {
         const l = lines[stop];
         assert.ok(

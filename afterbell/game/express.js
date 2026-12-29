@@ -20,6 +20,14 @@ export const tours = {
     body: 0x259e86,
     roof: 0x114d59,
   },
+  firefly: {
+    name: "Firefly Express",
+    festival: true,
+    stops: ["pier", "lilypond", "grove"],
+    paint: "Honeydew",
+    body: 0x55944b,
+    roof: 0xffcb69,
+  },
   post: {
     name: "Night Mail",
     stops: ["mothline", "apricot", "cloudpost"],
@@ -63,6 +71,7 @@ function board(line, rule, role, seats, trip) {
   const s = seats ? newCrew(line, seats, rule) : newShift({ line, role, rule });
   if (trip) {
     s.trip = trip;
+    if (!tours[trip.id].festival) delete s.lamps;
     if (tours[trip.id].duel) openDuel(s);
   }
   return s;
@@ -90,6 +99,9 @@ export function tally(s) {
   };
   return {
     ...trip,
+    ...(tour.festival
+      ? { links: (trip.links ?? 0) + Number(won && s.lamps?.lit === true) }
+      : {}),
     score: trip.score + s.score,
     ms,
     cats,

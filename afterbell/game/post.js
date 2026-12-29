@@ -70,6 +70,18 @@ export const letters = {
     "Return address",
     "The postmaster asked where to send my mail. I wrote “the seat beside you.” He knew exactly what I meant.",
   ),
+  lilypond: route(
+    [-4, 3.25],
+    [3.25, -3.25],
+    "Half a boat",
+    "The frogs say a leaf is only a boat when someone sits on it. I left half of mine empty in case you came back.",
+  ),
+  grove: route(
+    [-6, 0],
+    [6, 0],
+    "One last light",
+    "I counted the fireflies all the way home. One followed me into the carriage, so I punched it a very small ticket.",
+  ),
 };
 export const postage = 2;
 export function dispatch(s) {

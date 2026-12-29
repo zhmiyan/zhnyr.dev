@@ -120,6 +120,8 @@ test("four actual clients fill a public lobby, play independently and keep their
       score: 9900,
       rescue: { safe: true, lead: 2 },
       job: { id: "mothline", marks: [2, 2, 2] },
+      lamps: { lit: true, points: 9999 },
+      fire: { x: 0, z: 0, until: 1000 },
       post: { slot: 2, sent: true },
       anchor: { x: 8, z: 4, until: 1000 },
       gear: ["comet"],
@@ -133,6 +135,8 @@ test("four actual clients fill a public lobby, play independently and keep their
     assert.equal(untouched.state.score, 0);
     assert.equal(untouched.state.rescue?.safe, false);
     assert.equal(untouched.state.job, undefined);
+    assert.equal(untouched.state.lamps, undefined);
+    assert.equal(untouched.state.p.fire, undefined);
     assert.equal(untouched.state.post, undefined);
     assert.equal(untouched.state.p.anchor, undefined);
     assert.deepEqual(untouched.state.gear, []);

@@ -1,9 +1,10 @@
 import { stationFor, edge, gate, dist, limit } from "./station.js";
+import { linkLights } from "./fireflies.js";
 import { follow } from "./club.js";
 import { unmask, guardian, exposed, curtainDown } from "./duel.js";
 import { dispatch, deliverMail } from "./post.js";
 import { meetStray, settleStray } from "./rescue.js";
-import { stepSkill } from "./skills.js";
+import { stepSkill, tendFires } from "./skills.js";
 import { catchBand } from "./pulse.js";
 import { swat, dashStrike } from "./combat.js";
 import { moths } from "./moths.js";
@@ -33,6 +34,7 @@ export function newShift({ role = "keeper", line = "mothline", rule } = {}) {
   return {
     phase: "play",
     line: level.id,
+    ...(level.lanterns ? { lamps: { first: null, until: 0, lit: false } } : {}),
     rule: night.id,
     deadline: timeLimit(level, night),
     expired: false,
@@ -170,6 +172,7 @@ function advance(s, actors, inputs, dt) {
   const bodies = live.map((a) => a.p);
   for (const a of live)
     stepSkill(s, a.p, bodies, inputs[a.slot]?.skill === true, dt);
+  tendFires(s, actors, dt);
   const motions = live.map((a) =>
     walk(s, a.p, inputs[a.slot] || {}, dt, a.note ? night.carry : 1),
   );
@@ -231,6 +234,7 @@ function advance(s, actors, inputs, dt) {
     }
   }
   s.rings = s.rings.filter((r) => r.r < 15);
+  if (s.lamps) linkLights(s, level.lanterns, live);
   meetStray(s, live, level.stray);
   deliverMail(s, live);
   for (const a of live) {

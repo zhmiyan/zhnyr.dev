@@ -10,6 +10,13 @@
    - [x] **1.7 Online crews.** Public waiting crews, no codes/accounts. Host launches, selects shared gear and leads travel; hand over when the host leaves. Bound clients, rooms, input rate, idle lifetime and frame sizes.
    - [x] **1.8 Play through.** Cover keyboard, touch, non-WebGL, purchases, two independent browser clients and host departure; ship from a verified revision without interrupting existing solo shifts. Document how to add content and what capacity was actually tested.
 
+## v1.5.0 · Firefly Festival
+
+- [ ] **Two garden stops.** Visit Lilypond Landing and Glimmer Grove. Rescue Dew and Clover, collect their letters and take their Cat Car jobs. Meet the Glowmoth and the Monarch.
+- [ ] **Lantern pairs.** Light both ends of a timed link by racing across the platform or splitting a crew. Keep bells and boarding optional with respect to the link. No repeated awards. Take the Firefly Express from Lantern Pier for Honeydew paint.
+- [ ] **Fern.** Plant a temporary field of light with a team dash benefit. Draw the field, lamps, countdown and scenery on both renderers, including reduced motion.
+- [ ] **Release.** Check saves, touch controls, the express route, separate crew clients and a clean package. Only switch protocol 9 with an idle depot.
+
 ## v1.4.0 · Pawprint Club
 
 - [x] **Ten jobs.** Each rescued cat invites the player to a different station. Use three ordered walk, dash, swing or note clues. Anyone in the crew can help. A job is optional: no score farming, no blocking bells and no rescuing a cat just by joining.

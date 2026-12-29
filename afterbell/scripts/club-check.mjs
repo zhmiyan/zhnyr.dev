@@ -96,7 +96,7 @@ export async function clubCheck({ open, driver, errors, base, delay }) {
   await tap(host, "#pass-open");
   await tap(host, "button[data-route=mothline]");
   assert.ok(await host.locator("#club-wear").isHidden());
-  assert.equal(await host.locator("#car-windows button").count(), 10);
+  assert.equal(await host.locator("#car-windows button").count(), 12);
   if (touch) {
     await host.emulateMedia({ reducedMotion: "reduce" });
     for (const [width, height] of [
@@ -265,12 +265,12 @@ export async function clubCheck({ open, driver, errors, base, delay }) {
     );
     assert.match(
       await p.locator("#club-count").textContent(),
-      crew ? /Solo · 0\/10/ : /Solo · 1\/10/,
+      crew ? /Solo · 0\/12/ : /Solo · 1\/12/,
     );
     await tap(p, "#pass-mode");
     assert.match(
       await p.locator("#club-count").textContent(),
-      crew ? /Crew · 1\/10/ : /Crew · 0\/10/,
+      crew ? /Crew · 1\/12/ : /Crew · 0\/12/,
     );
     if (p !== host)
       assert.ok(

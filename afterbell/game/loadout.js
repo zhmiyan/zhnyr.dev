@@ -46,6 +46,14 @@ export const classes = {
     costume: "star",
     stats: { maxHp: 3, speed: 5.1, reach: 1.85 },
   },
+  fern: {
+    name: "Fern · Lamplighter",
+    hint: "Quick feet · 4 hearts",
+    skill: "foxfire",
+    costume: "sprout",
+    color: 0xd8f280,
+    stats: { speed: 5.1, reach: 1.95 },
+  },
   wren: {
     name: "Wren · Postrunner",
     hint: "Light feet · 4 hearts",

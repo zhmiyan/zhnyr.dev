@@ -71,10 +71,10 @@ test("a crew can share the trail, with one credit even if two dashes cross it, a
   assert.deepEqual(seatView(s, 3).job.marks, [1, 1, 3]);
 });
 
-test("all ten guides have a distinct away stop and the clues resolve in the shared simulation", async () => {
+test("all twelve guides have a distinct away stop and the clues resolve in the shared simulation", async () => {
   const { jobs, currentClue } = await import("../game/club.js");
   assert.deepEqual(Object.keys(jobs).sort(), Object.keys(lines).sort());
-  assert.equal(new Set(Object.values(jobs).map((j) => j.line)).size, 10);
+  assert.equal(new Set(Object.values(jobs).map((j) => j.line)).size, 12);
   for (const [id, job] of Object.entries(jobs)) {
     const s = depart({ job: id });
     assert.notEqual(s.line, id);

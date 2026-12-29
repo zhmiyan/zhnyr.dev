@@ -140,6 +140,32 @@ export const jobs = {
       [-1.5, -0.5, "swing"],
     ],
   ),
+  lilypond: job(
+    "grove",
+    "A pocket of stars",
+    "The pond is dark tonight. Help me borrow a little light.",
+    "I can see the tadpoles reading under the leaves.",
+    "Pond Glass",
+    0x4effb8,
+    [
+      [-4, -3, "walk"],
+      [0.75, 0, "swing"],
+      [-1.25, -1.75, "dash"],
+    ],
+  ),
+  grove: job(
+    "lilypond",
+    "Frog rehearsal",
+    "The bass frog is late. Can we get the choir started without him?",
+    "He was sitting in my hat the whole time.",
+    "Petal Dust",
+    0xeab4ff,
+    [
+      [-4, -3, "note"],
+      [4, 3.25, "dash"],
+      [0, 0.75, "swing"],
+    ],
+  ),
 };
 export const actions = {
   walk: "Walk here",

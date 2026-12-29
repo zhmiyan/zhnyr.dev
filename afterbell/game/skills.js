@@ -3,6 +3,15 @@ import { dist, edge, limit } from "./station.js";
 import { hit } from "./combat.js";
 
 export const skills = {
+  foxfire: {
+    name: "Foxfire",
+    detail:
+      "Plant light for 5s. Inside, allies sprint and Dash recharges 3× faster.",
+    radius: 2.75,
+    cooldown: 10,
+    effect: "foxfire",
+    duration: 5,
+  },
   address: {
     name: "Mark",
     detail: "Mark your spot. Use again within 8s to return with your cargo.",
@@ -75,6 +84,9 @@ export const skills = {
 };
 export const skillFor = (role) => skills[classes[role].skill];
 export const effects = {
+  foxfire(s, p, allies, skill) {
+    p.fire = { x: p.x, z: p.z, until: s.clock + skill.duration };
+  },
   address(s, p, allies, skill) {
     p.anchor = { x: p.x, z: p.z, until: s.clock + skill.duration };
   },
@@ -183,4 +195,25 @@ export function stepSkill(s, p, players, pressed, dt) {
     radius: skill.radius,
     color: classes[p.role].color,
   });
+}
+
+// Resolve after every cast, before anyone walks. Overlapping pools never multiply the boost.
+export function tendFires(s, actors, dt) {
+  const lit = ({ p }) => p.fire && p.hp > 0;
+  for (const { p } of actors)
+    if (
+      p.fire &&
+      (!p.hp || s.phase !== "play" || s.clock >= p.fire.until - 1e-9)
+    )
+      delete p.fire;
+  if (!actors.some(lit)) return;
+  for (const { p } of actors) {
+    if (
+      !p.hp ||
+      !actors.some((a) => lit(a) && dist(p, a.p.fire) <= skills.foxfire.radius)
+    )
+      continue;
+    p.haste = Math.max(p.haste, 1.5);
+    p.cool = Math.max(0, p.cool - 2 * dt);
+  }
 }

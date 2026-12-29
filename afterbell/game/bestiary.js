@@ -46,6 +46,29 @@ export const attacks = {
   },
 };
 export const species = {
+  glow: {
+    name: "Glowmoth",
+    tip: "Its first flash has a safe center. Move out before the second flash fills it.",
+    color: 0xd8f960,
+    scale: 1.22,
+    wing: [1.19, 1.55, 0.86],
+    hp: 2,
+    speed: 1.82,
+    fares: 2,
+    pattern: ["halo", "burst"],
+  },
+  monarch: {
+    name: "Monarch",
+    tip: "A hollow ring, a tracking spot, then a rush. Stay inside, slip out, sidestep.",
+    color: 0xffae43,
+    scale: 1.92,
+    wing: [1.68, 1.44, 1.16],
+    hp: 8,
+    speed: 2.12,
+    fares: 5,
+    repair: true,
+    pattern: ["halo", "spotlight", "rush"],
+  },
   spot: {
     name: "Limelight",
     tip: "Its pink spotlight follows one keeper. When it turns coral, leave the circle.",
