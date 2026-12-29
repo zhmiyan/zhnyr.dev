@@ -1,5 +1,6 @@
 import { slots, find, colors, tones, covered } from '../core/studio.js';
 import { starlight } from '../core/stars.js';
+import { flavors, ingredient } from '../core/cafe.js';
 import { drawSky } from './observatory.js';
 
 const atlases = {};
@@ -13,7 +14,7 @@ const pieces = {
 // Parallel texture and tone-mask pages; original atlas coordinates stay stable.
 const sheets={
   tops:['tops','tailor'],bottoms:['bottoms','pleats'],shoes:['shoes','steps'],
-  dresses:['gala','day'],bows:['bows','flowers','jewels']
+  dresses:['gala','day'],bows:['bows','flowers','jewels','treats']
 };
 const fabricOffset={tailor:0,pleats:448,steps:736,gala:1120,day:1632};
 const clips = [
@@ -241,7 +242,7 @@ export function withPin(id,ids) {
 }
 
 // Print from the recorded looks, rather than taking a screenshot of the live scene.
-export function drawPostcard(canvas,{look,who,name,title,pin,sky,place,flip,message}) {
+export function drawPostcard(canvas,{look,who,name,title,pin,sky,dish,place,flip,message}) {
   const ctx=canvas.getContext('2d');
   ctx.imageSmoothingQuality='high';
   ctx.fillStyle='#fff7e9';ctx.fillRect(0,0,1080,1260);
@@ -255,25 +256,28 @@ export function drawPostcard(canvas,{look,who,name,title,pin,sky,place,flip,mess
     ctx.fillStyle=shade;ctx.fillRect(32,32,1016,400);
     drawSky(ctx,sky,starlight(look),282,49,516,310);
   }
-  const left=sky?372:333;
+  const left=dish?337:sky?372:333;
   const heroineX=flip ? 1080-left : left;
   const partnerX=1080-heroineX;
-  const foot=sky?957:930;
-  const partner=atlases['mini'+((sky?4:pin?2:0)+(who==='leo'?1:0))];
-  const height=sky?606:775,width=partner.width*height/partner.height;
+  const foot=dish?884:sky?957:930;
+  const partner=atlases['mini'+((dish?6:sky?4:pin?2:0)+(who==='leo'?1:0))];
+  const height=dish?676:sky?606:775,width=partner.width*height/partner.height;
+  if(dish)ctx.drawImage(atlases.display,58,805,964,183);
   ground(ctx,partnerX,foot-7,sky?148:192);
   ctx.drawImage(partner,partnerX-width/2,foot-height,width,height);
-  drawDoll(ctx,look,heroineX,foot,sky ? .93:1.17);
+  drawDoll(ctx,look,heroineX,foot,dish ? 1.04 : sky ? .93 : 1.17);
   if(look.pals) {
-    ground(ctx,540,965,135);
-    const size=sky?178:242;
-    ctx.drawImage(sprite('pals',look.pals),540-size/2,974-size,size,size);
+    const petX=dish?(flip?906:174):540, petY=dish?916:974;
+    ground(ctx,petX,petY-9,135);
+    const size=dish?166:sky?178:242;
+    ctx.drawImage(sprite('pals',look.pals),petX-size/2,petY-size,size,size);
   }
+  if(dish)ctx.drawImage(sundae(dish.parts),388,676,304,342);
   if(pin) ctx.drawImage(corsage(pin),partnerX+24,foot-height*.588,115,85);
   ctx.textAlign='center';ctx.fillStyle='#7d3948';ctx.font='600 73px Chapter,serif';
   ctx.fillText(message.trim() || title,540,1141,910);
   ctx.font='900 26px Button,sans-serif';ctx.fillStyle='#844e50';
-  ctx.fillText(`RIBBON ROOM     ·     ${name.toUpperCase()} & ME     ·     CHAPTER ${sky?'III':pin?'II':'I'}`,540,1206);
+  ctx.fillText(`RIBBON ROOM     ·     ${name.toUpperCase()} & ME     ·     CHAPTER ${dish?'IV':sky?'III':pin?'II':'I'}`,540,1206);
   canvas.setAttribute('aria-label',`You and ${name} · ${message.trim() || title}`);
 }
 
@@ -333,5 +337,57 @@ export function drawStrip(looks,caption) {
     ctx.fillStyle='#5b2d41';ctx.font='650 40px Petal,serif';
     ctx.fillText(caption(look),x+278,756,535);
   });
+  return canvas;
+}
+
+// The three transparent illustrations meet at the rim, scoop and garnish.
+// The tray, reveal, photo and recipe use the same geometry and uncropped layers.
+function drawLayer(ctx,i,id,x,y,size) {
+  const atlas=atlases[['cups','scoops','treats'][i]];
+  const {index}=ingredient(i,id);
+  ctx.drawImage(atlas,index%3*320,Math.floor(index/3)*320,320,320,x,y,size,size);
+}
+export function sampleLayer(i,id) {
+  const c=canvasOf(154,138);
+  drawLayer(c.getContext('2d'),i,id,0,-8,154);
+  return c;
+}
+export function sundae(parts,c=canvasOf(480,540)) {
+  const ctx=c.getContext('2d');ctx.clearRect(0,0,480,540);ctx.imageSmoothingQuality='high';
+  if(parts[0])ground(ctx,240,515,150);
+  for(const [i,y,size] of [[0,198,398],[1,59,318],[2,3,158]]) {
+    if(parts[i])drawLayer(ctx,i,parts[i],240-size/2,y,size);
+  }
+  const desc=parts.map((id,i)=>ingredient(i,id)?.label).filter(Boolean).join(', ');
+  c.setAttribute('role','img');c.setAttribute('aria-label',desc||'Choose a sundae base');return c;
+}
+export function recipeCard(canvas,dish,note,signer) {
+  const ctx=canvas.getContext('2d');ctx.imageSmoothingQuality='high';
+  ctx.fillStyle='#fff5e5';ctx.fillRect(0,0,1080,1260);
+  ctx.drawImage(atlases.parlor,30,30,1020,574);
+  ctx.fillStyle='#39171a55';ctx.fillRect(30,30,1020,574);
+  ctx.drawImage(sundae(dish.parts),278,76,524,590);
+  ctx.textAlign='center';ctx.fillStyle='#963c57';ctx.font='900 26px Button,sans-serif';
+  ctx.fillText('S U G A R B E L L    /    S U N D A E   B A R',540,704);
+  ctx.font='700 70px Petal,serif';ctx.fillText(dish.name,540,794,932);
+  const items=flavors(dish.parts);
+  ctx.fillStyle='#633844';ctx.font='800 35px Button,sans-serif';ctx.fillText(items.join('  ·  '),540,859,969);
+  if(note){
+    ctx.font='500 52px Hand,serif';
+    let y=949;
+    for(const line of note){
+      let row='';
+      for(const word of line.split(' ')){
+        if(row && ctx.measureText(row+' '+word).width>920){ctx.fillText(row,540,y,930);y+=55;row='';}
+        row+=(row?' ':'')+word;
+      }
+      ctx.fillText(row,540,y,930);y+=57;
+    }
+    ctx.textAlign='right';ctx.font='500 76px Hand,serif';ctx.fillText('— '+signer,974,1196);
+  }else{
+    for(const [i,id] of dish.parts.entries())drawLayer(ctx,i,id,146+i*280,900,220);
+    ctx.font='800 31px Button,sans-serif';ctx.fillText('RIBBON ROOM    ·    MY RECIPE',540,1194);
+  }
+  canvas.setAttribute('aria-label',[dish.name,...items,...(note||[]),signer].filter(Boolean).join(' · '));
   return canvas;
 }

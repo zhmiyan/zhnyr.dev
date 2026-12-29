@@ -7,7 +7,7 @@
   const show=(id,on)=>{$(id).hidden=!on;};
   const bar=(id,value)=>{$(id).style.transform=`scaleX(${Math.max(0,Math.min(1,value))})`;};
   const cap=str=>str[0].toUpperCase()+str.slice(1);
-  const film=wishView(g,stage,panel,tile);
+  const film=wishView(g,stage,panel,tile),express=railView(g,ledger);
   let quiet=false;
   function setQuiet(value){
     quiet=value;stage.classList.toggle('quiet',quiet);show('wake',quiet);
@@ -68,11 +68,16 @@
   }
   function ticket(w,b){
     const {job}=w,v=job.visit,c=g.craft(s), clerk=g.residents[v.guest];
-    text('order-label',`Order ${job.slot+1}/9 · ${v.title}`);
+    const rider=g.rail.rider(s),location=rider?g.rail.lines[rider.line]:null;
+    stage.dataset.line=location?.key||'';
+    const speech=$('speech');speech.disabled=!rider;
+    show('visitor',!rider);show('passenger',!!rider);
+    if(rider)tile($('passenger'),rider.id,4,4);
+    text('order-label',`Order ${job.slot+1}/9 · ${location?.name||v.title}`);
     text('recipe',`${job.name} ×${g.countFor(s,job)}`);
     text('pay',`+${v.xp+(g.built(s,1)?2:0)} XP`);text('training',`+${v.tools+(s.ally===8?3:0)} tool XP`);
-    text('guest-name',clerk.name);
-    text('dialogue',job.slot===8?`${b.name} is at the gate!`:s.friends[v.guest]===3?clerk.greeting:v.line);
+    text('guest-name',rider?`${rider.name} · Album ›`:clerk.name);
+    text('dialogue',rider?rider.hello:job.slot===8?`${b.name} is at the gate!`:s.friends[v.guest]===3?clerk.greeting:v.line);
     tile($('visitor'),v.guest);tile($('desk'),s.role==='dresser'?1:0);
     icon($('product'),job.id+8,s.role);
     $('needs').innerHTML=Object.keys(job.needs).map(k=>`<div class="need" id="need-${k}">
@@ -87,7 +92,7 @@
   function drawScene(scene){
     fx.reset(!home);lastPhase='';lastStats='';
     const arena=!['home','work'].includes(scene), raid=scene==='fight', win=scene==='won';
-    stage.dataset.flair=s.star.flair;
+    stage.dataset.flair=s.star.flair;stage.dataset.line='';
     stage.dataset.scene=scene;stage.dataset.role=s.role;stage.classList.toggle('arena',arena);
     show('lobby',home);show('shift',!home);
     stage.dataset.port=home?'title':g.port(s).key;
@@ -145,7 +150,7 @@
     for(const [k,n] of Object.entries(w.job.needs)){
       text('qty-'+k,`${s.pantry[k]}/${n}`);$('need-'+k).classList.toggle('done',s.pantry[k]>=n);
     }
-    if(step===3)text('dialogue',w.job.slot===8?'Run!':w.job.slot===3?'Fair and square!':'Thank you, '+c.name+'!');
+    if(step===3)text('dialogue',stage.dataset.line?'Postcard for you!':w.job.slot===8?'Run!':w.job.slot===3?'Fair and square!':'Thank you, '+c.name+'!');
   }
   function drawFight(){
     const f=s.fight, b=g.boss(s), hp=g.bonuses(s).health, c=g.craft(s);
@@ -197,6 +202,12 @@
     panel.close();stage.classList.remove('paused');last=Date.now();
   }
   function commonsBoard(index){openPanel('Village',ledger.commonsBoard(s,index));}
+  function album(id){
+    const r=g.rail;
+    const selected=id??r.rider(s)?.id??(s.rail.seat>=0?s.rail.seat:r.next(s,s.rail.aurora?3:0));
+    openPanel('Cloudrail',express.album(s,selected));
+    express.print(s,selected);
+  }
   function menu(){openPanel('Menu',ledger.menu(s,home,speed,sound,slots.warning(s)));}
   function journal(tab,idx){openPanel('Journal',ledger.journal(s,tab,idx));}
   function inventory(tab){openPanel('Inventory',ledger.inventory(s,tab));}
@@ -218,6 +229,15 @@
       case 'home':home=true;closePanel();break;
       case 'menu':menu();break;
       case 'quiet':if(!home){if(panel.open)closePanel();setQuiet(!quiet);}break;
+      case 'rail':album();break;
+      case 'route':album(g.rail.next(s,Number(arg)));break;
+      case 'pass':album(Number(arg));break;
+      case 'seat':{
+        const id=Number(arg);
+        if(g.rail.reserve(s,s.rail.seat===id?-1:id))album(id);
+        break;
+      }
+      case 'conduct':if(g.rail.conduct(s,Number(arg)))album(Number(arg));break;
       case 'crew':openPanel('Crew',ledger.crew(s));break;
       case 'invite':if(g.invite(s,arg)){lastView='';openPanel('Crew',ledger.crew(s));}break;
       case 'festival':openPanel('Wishlight Festival',ledger.festival(s));break;
@@ -254,7 +274,7 @@
         s.perk=arg;lastView='';journal('gear');
       }break;
       case 'ally':if(g.befriend(s,Number(arg))){lastView='';journal('allies');}break;
-      case 'reset':openPanel('Start over?',`<p>Erase ${g.craft(s).name}’s orders, XP, buildings and allies? Your other shops stay safe.</p>`+
+      case 'reset':openPanel('Start over?',`<p>Erase ${g.craft(s).name}’s orders, XP, buildings, postcards and allies? Your other shops stay safe.</p>`+
         ledger.button('menu','Keep my save','chunk primary')+ledger.button('erase','Erase this shop','danger'),false);break;
       case 'erase':s=g.fresh(s.role);home=true;lastView='';closePanel();break;
     }
@@ -270,6 +290,7 @@
     if(stage.classList.contains('parading'))return;
     if(e.key.toLowerCase()==='q'&&!home){e.preventDefault();command('quiet');return;}
     if(e.key==='Escape'){e.preventDefault();command('menu');}
+    if(e.key.toLowerCase()==='r')command('rail');
     if(e.key.toLowerCase()==='i')command('inventory');
     if(e.key.toLowerCase()==='j')command('journal');
     if(e.key===' '&&e.target===document.body){e.preventDefault();command(home?'play':'menu');}
@@ -277,11 +298,22 @@
   document.addEventListener('fullscreenchange',()=>{if(panel.open&&$('panel-title').textContent==='Menu')menu();});
   function advance(dt,quiet){
     const before=g.rank(s.xp).level,oldMode=s.mode;
+    const passenger=!quiet&&stage.dataset.line?g.rail.rider(s):null;
     const e=g.advance(s,dt,speed);
     if(e?.type==='throw'||e?.type==='burst')hitUntil=clock+310;
     if(s.mode!==oldMode||e?.type==='bake'||Date.now()-saved>=1500){if(!save())return false;}
     render();
-    if(e&&!quiet)fx.effect(s,e,before);
+    if(e&&!quiet){
+      fx.effect(s,e,before);
+      if(e.type==='bake'&&passenger){
+        const n=s.rail.rides[passenger.id];
+        fx.note(`${passenger.name} · ${n===1?'New postcard!':n===3?'Gold card!':`Ride ${n}`}`,1800);
+      }
+      if(e.whistle){
+        const p=e.whistle;
+        fx.whistle(express.piece(p.id),`${g.rail.riders[p.id].name} · ${express.skill(p)}`);
+      }
+    }
     return true;
   }
   // Flush the visible tail using the OLD speed before a command, pause or hide.

@@ -1,0 +1,80 @@
+/* Sugarbell’s order pad, with the same sundae on the counter and in the print. */
+#mirror #cafe{position:absolute;left:8px;bottom:8px;width:auto;height:44px;min-height:44px;padding:0 12px 0 5px;gap:2px;font-size:15px;background:#fff9e9;color:#863148}
+#cafe canvas{width:40px;height:auto}
+#ticket:not([hidden])+#cafe{left:auto;right:8px}
+dialog:has(.counter){width:min(880px,96vw);max-height:96dvh;border-radius:23px}
+dialog:has(.counter) .sheet-head{padding:9px 19px}
+dialog:has(.counter) #sheetTitle{font:700 clamp(17px,3vw,25px) Petal,serif}
+#contents:has(.counter){padding:16px}
+.counter{width:100%;display:grid;grid-template-columns:.94fr 1fr;gap:19px;user-select:none}
+.dessertWindow{isolation:isolate;position:relative;overflow:hidden;background:#7d4145 center / cover;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;min-width:0}
+.dessertWindow:before{content:'';position:absolute;inset:0;background:#53241e3d;z-index:-1}
+.dessertWindow:after{content:'';position:absolute;bottom:-7%;width:130%;height:24%;background:#faebda;border:5px solid #d49466;border-radius:50%;box-shadow:inset 0 0 0 4px #fff8ec;z-index:-1}
+.dishSign{margin-top:22px;text-align:center;text-wrap:balance;font:650 clamp(17px,2.1vw,26px)/1.1 Petal,serif;color:#fff9df;text-shadow:0 2px 5px #2d0f0a;max-width:94%;position:relative;overflow-wrap:anywhere;background:#492834d9;border-radius:13px;padding:8px 15px}
+.dessertWindow canvas{position:absolute;bottom:4%;width:90%;height:76%;object-fit:contain;object-position:bottom;filter:drop-shadow(0 5px 7px #4e21274a)}
+.iceTray,.receiptTools{min-width:0;display:flex;flex-direction:column;gap:11px;align-items:stretch;justify-content:center}
+.counter .orderText{font:850 16px/1.25 Button,sans-serif;min-height:2.5em;text-wrap:balance;text-align:center;color:#702e42;display:grid;place-items:center}
+.orderTabs,.iceChoices,.counterActions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.orderTabs button{flex-direction:column;gap:2px;min-width:0;font-size:14px;border-bottom:3px solid #efd0c0;border-radius:10px 10px 0 0;padding:4px 1px}
+.orderTabs small{font-size:11px;text-transform:uppercase;letter-spacing:.09em}
+.orderTabs [aria-pressed=true]{color:#922043;background:#ffe3dc;border-color:#c23454}
+.iceChoices button{display:flex;gap:1px;flex-direction:column;font-size:14px;color:#652937;border:2px solid #f0cfbd;background:#fffcf5;padding:3px 1px 6px}
+.iceChoices canvas{height:clamp(49px,10dvh,85px);max-width:98%;object-fit:contain}
+.iceChoices button:is(:hover,[aria-pressed=true]){border-color:#c63761;background:#ffe5e3}
+#dish-name{font:800 16px Button,sans-serif;min-width:0;width:100%;height:44px;background:#fffef9;padding:0 12px;border-radius:10px;color:#642e47;border:1px solid #d08b85;text-align:center;user-select:text}
+.counterActions{grid-template-columns:repeat(2,minmax(0,1fr))}
+.counterActions button{font-size:15px;padding:3px 8px;min-height:44px}
+.counterActions button:only-child{grid-column:span 2}
+.receiptTools canvas{width:min(270px,35dvh,90%);align-self:center;border:5px solid white;box-shadow:0 3px 5px #51292933;transform:rotate(1.5deg)}
+@media(max-width:670px) and (orientation:portrait){
+  #contents:has(.counter){padding:10px}
+  .counter{grid-template-columns:1fr;gap:10px}
+  .dessertWindow{height:clamp(135px,calc(96dvh - 487px),340px)}
+  .dessertWindow canvas{height:97%;width:65%;right:0;object-position:center bottom}
+  .dishSign{align-self:flex-start;margin-left:2%;margin-top:6%;width:35%;font-size:clamp(16px,5vw,21px);padding:8px}
+  .iceTray,.receiptTools{gap:7px}
+  .iceChoices button,.orderTabs button{font-size:13px}
+  .iceChoices canvas{height:min(8dvh,69px)}
+  .counter .orderText{font-size:14px}
+  .receiptTools canvas{width:min(27dvh,245px)}
+  .counterActions button{font-size:14px}
+}
+@media(max-width:670px) and (orientation:portrait) and (max-height:680px){
+  dialog:has(.counter) .sheet-head{padding-block:2px}
+  .counter,.iceTray,.orderTabs,.iceChoices,.counterActions{gap:4px}
+  .counter .orderText{font-size:13px}
+  .iceChoices button,.orderTabs button{font-size:12px}
+  .iceChoices canvas{height:41px}
+  .dessertWindow{height:clamp(107px,calc(94dvh - 397px),210px)}
+  .counterActions button{font-size:13px}
+}
+@media(orientation:landscape) and (max-height:600px){
+  dialog:has(.counter) .sheet-head{padding:1px 12px}
+  #contents:has(.counter){padding:6px 11px 9px}
+  .counter{grid-template-columns:.72fr 1fr;gap:10px}
+  .counter .orderText{font-size:12px;line-height:1.1;min-height:2.2em}
+  .iceTray,.counterActions,.receiptTools,.orderTabs,.iceChoices{gap:4px}
+  .orderTabs button,.iceChoices button,.counterActions button{font-size:12px;min-height:44px;padding-block:1px}
+  .iceChoices canvas{height:clamp(24px,calc((94dvh - 278px)/2),70px)}
+  .dishSign{font-size:16px;margin-top:9px}
+  .receiptTools canvas{width:35dvh}
+}
+@media(max-width:360px){#mirror #cafe{font-size:13px;padding-inline:4px 9px}#cafe canvas{width:31px}}
+
+#mix{display:flex;margin:9px auto 2px}
+.tasting{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:1.7dvh;background:#290e20a1;color:#fff5d7;text-shadow:0 2px 6px #471a11;text-align:center}
+.tasting h2{font:650 clamp(28px,min(10vw,8dvh),86px)/1.05 var(--serif);max-width:94%;overflow-wrap:anywhere}
+.tasting canvas{height:min(58dvh,92vw);width:auto;filter:drop-shadow(0 6px 9px #45130d91)}
+.tasting p{font-size:clamp(14px,3.7vw,20px);text-wrap:balance;max-width:94%}
+.tasteActions{display:flex;align-items:center;gap:14px}
+.tasting #back-line,.tasting #next{width:auto;margin:0;order:initial;min-height:44px;justify-content:center;padding:9px 19px}
+.tasting #back-line{color:#fff5d7}.tasting #next{color:#643346}
+@media(prefers-reduced-motion:no-preference){.tasting canvas{animation:chapterIn .45s ease-out}}
+@media(min-width:671px) and (min-height:601px){.orderTabs small{font-size:13px}}
+@media(max-width:700px){.chapTabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+  .chapTabs button.ghost{padding:5px 2px;font-size:12px;text-wrap:balance;min-width:0}}
+@media(max-height:500px) and (orientation:landscape){
+  .tasting canvas{height:50dvh}.tasting p{font-size:14px}
+  .tasting h2{font-size:25px}#mix{min-height:44px;margin-top:6px;padding:4px 18px}
+  .chapTabs{margin-block:5px}
+}

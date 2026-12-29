@@ -1,3 +1,5 @@
+import { partner, tracks, footprint } from "./paws.js";
+import { radius as clubRadius } from "../game/club.js";
 import { makePost } from "./dispatch.js";
 import { exposed } from "../game/duel.js";
 import * as T from "three";
@@ -45,6 +47,64 @@ export function makeStage(host) {
     place = null,
     levelId = null;
   const post = makePost(scene);
+  const companion = makePassenger(),
+    circle = hoop(C.mint, 0.082, clubRadius);
+  // All eight paw prints use one geometry, one draw call and one pooled material.
+  const prints = tracks(),
+    pads = new T.InstancedMesh(
+      new T.CircleGeometry(1, 10),
+      mat(C.gold, true),
+      40,
+    ),
+    dot = new T.Object3D();
+  dot.rotation.x = -Math.PI / 2;
+  pads.frustumCulled = false;
+  pads.visible = false;
+  scene.add(pads, companion.g, circle);
+  function trail(job) {
+    pads.visible = !!job;
+    if (job) pads.material = mat(job.color, true);
+  }
+  function stamp(x, z, r) {
+    dot.position.set(x, 0.065, z);
+    dot.scale.set(r, r, 1);
+    dot.updateMatrix();
+    pads.setMatrixAt(pads.count++, dot.matrix);
+  }
+  function drawFriend(s) {
+    if (pads.visible) {
+      pads.count = 0;
+      for (const step of prints(s)) footprint(step, s.clock, reduced, stamp);
+      pads.instanceMatrix.needsUpdate = true;
+    }
+    const visitor = partner(s);
+    companion.g.visible = !!visitor;
+    circle.visible = visitor?.mode === "leading";
+    if (!visitor) return;
+    companion.dress(visitor.pet);
+    const riding = visitor.mode === "riding";
+    companion.g.scale.setScalar(riding ? 0.6 : 1.08);
+    if (riding)
+      companion.g.position.set(
+        tram.position.x - 1.58,
+        1.43,
+        tram.position.z + 1.09,
+      );
+    else {
+      const { x, z } = visitor.point;
+      circle.position.set(x, 0.083, z);
+      companion.g.position.set(
+        x,
+        !reduced && visitor.mode === "following"
+          ? 0.07 * Math.abs(Math.sin(s.clock * 6))
+          : 0,
+        z,
+      );
+    }
+    companion.tail.rotation.z = reduced
+      ? -0.4
+      : -0.54 + 0.33 * Math.sin(4 * s.clock);
+  }
   const cat = makeKeeper(),
     tram = makeTram();
   const passenger = makePassenger(),
@@ -268,6 +328,7 @@ export function makeStage(host) {
       s.lit === stationFor(s.line).route.length;
     tram.position.set((1 - s.train) ** 2 * 20, 0.06, -6.37);
     post.draw(s, reduced);
+    drawFriend(s);
     const pose = passengerPose(s);
     passenger.g.visible = !!pose;
     matinee.visible = pose?.mode === "waiting";
@@ -301,5 +362,5 @@ export function makeStage(host) {
     if (spark.visible) spark.position.set(p.x, 0.25, p.z);
     renderer.render(scene, camera);
   }
-  return { render, project, mode: "3D", paint: tram.paint };
+  return { render, project, mode: "3D", paint: tram.paint, trail };
 }

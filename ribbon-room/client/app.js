@@ -1,6 +1,7 @@
 import { slots, first, find, catalog, tones, colors, wear, paint, shuffle, cards, checks, claim, encode, decode, saveLook, restore, serialize, covered, matchSet } from '../core/studio.js';
 import { loadArt, render, thumbnail } from './art.js';
 import { storyMode } from './story.js';
+import { cafeCounter } from './counter.js';
 import { makeBook } from './album.js';
 
 const $ = id => document.getElementById(id);
@@ -60,8 +61,8 @@ function showRack(key, page) {
   const number=page ?? Math.floor((worn?.index||0)/6);
   const switcher=$('rack-page');
   switcher.hidden=rack.items.length<=6;
-  const labels={bows:['Bows','Flowers','Stars'],dresses:['Gala','Daywear'],
-    scenes:['Classic','Dates']}[key] || ['Classic','New'];
+  const labels={bows:['Bows','Flowers','Stars','Sweets'],dresses:['Gala','Daywear'],
+    scenes:['Classic','Dates','Town']}[key] || ['Classic','New'];
   const next=(number+1)%Math.ceil(rack.items.length/6);
   switcher.textContent=labels[next]+' ›';
   switcher.setAttribute('aria-label',`Show ${labels[next]} · ${rack.name}`);
@@ -291,6 +292,9 @@ async function start() {
   $('close').onclick = () => $('sheet').close();
   $('sheet').onclick = e => { if (e.target === $('sheet')) $('sheet').close(); };
   const chapter = storyMode({images, el, icon, button, printLook, sheet, showRack, current:()=>state.look});
+  const counter=cafeCounter({el,button,sheet,tryOn,current:()=>state.look,background:images.parlor});
+  $('cafe').prepend(thumbnail('bows','cherries'));
+  $('cafe').onclick=counter;
   const openBook=makeBook({state,el,button,printLook,tryOn,write,sheet,chapter});
   $('book').onclick=()=>openBook();
   window.addEventListener('hashchange',() => {

@@ -13,7 +13,7 @@ async function play(b,touch){
   p.on('pageerror',e=>errors.push(e.message));p.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
   await p.clock.install({time:new Date('2026-01-01T12:00:00Z')});await p.clock.pauseAt(new Date('2026-01-01T12:00:01Z'));
   const tap=async sel=>{const el=p.locator(sel+':visible').first();if(touch)await el.tap();else await el.click();};
-  const save=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('whisk-and-wyrm:v5:coder')));
+  const save=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('whisk-and-wyrm:v6:coder')));
   const s=g.fresh('coder');
   async function go(check,extra=0){
     let ms=0;while(!check(s)&&ms<4200000){g.advance(s,50);ms+=50;}
@@ -21,7 +21,7 @@ async function play(b,touch){
     assert.equal(await p.locator('#stage').getAttribute('data-scene'),s.mode);
   }
   await p.goto(base,{waitUntil:'domcontentloaded'});
-  assert.equal(await p.locator('.version').innerText(),'v1.0.0');
+  assert.equal(await p.locator('.version').innerText(),'v1.1.0');
   await tap('[data-cmd=choose][data-arg=coder]');await tap('#festival');
   assert.match(await p.locator('dialog').innerText(),/0\/12/);
   await tap('dialog [data-cmd=crew]');await tap('[data-cmd=invite][data-arg=wood]');g.invite(s,'wood');

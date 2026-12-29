@@ -10,6 +10,17 @@
    - [x] **1.7 Online crews.** Public waiting crews, no codes/accounts. Host launches, selects shared gear and leads travel; hand over when the host leaves. Bound clients, rooms, input rate, idle lifetime and frame sizes.
    - [x] **1.8 Play through.** Cover keyboard, touch, non-WebGL, purchases, two independent browser clients and host departure; ship from a verified revision without interrupting existing solo shifts. Document how to add content and what capacity was actually tested.
 
+## v1.4.0 · Pawprint Club
+
+- [x] **Ten jobs.** Each rescued cat invites the player to a different station. Use three ordered walk, dash, swing or note clues. Anyone in the crew can help. A job is optional: no score farming, no blocking bells and no rescuing a cat just by joining.
+- [x] **Cat Car.** Recognize existing rescue stamps, launch a job from a cat’s window or rescue result, and save completed jobs separately in solo and crew. A completed ride unlocks its wearable paw trail.
+- [x] **Read the route.** Show the guide cat and next action on both renderers, keep the ordinary target visible and make the job easy to track or skip. Respect reduced motion.
+- [x] **Ship.** Play from a real older save, verify separate clients and mobile controls, and deploy protocol 8 only when the depot is idle.
+
+**Local evidence:** a real v1.3.0 run kept its time, 2,533 points and four stamps after an in-place upgrade, including Biscuit’s invitation. Baker’s dozen finished in both 3D (4,231 points at reduced rendering density) and illustrated mode (4,256 points). Two independent illustrated clients took turns on the clues, boarded for 5,176 points each and restored crew badges without a guest rescue. Touch emulation covered four Cat Car sizes, restart and rotation. No physical device or sustained load test.
+
+**Live evidence:** [Pawprint Club v1.4.0](https://github.com/zhmiyan/zhnyr.dev/commit/3568e402352fc40ddd9b1a00ac2a1dff233c4b1d), bundle `v-d648ea17ffedc9de`, protocol 8. The clean export passed 143 tests. No waiting crews or established gameplay connections at the switch. All 46 assets and the entry matched over HTTPS. Opened the public shelf, Cat Car and Post on desktop and emulated touch. Two independent public clients completed Baker’s dozen together, earned 4,122 shared points each and kept their crew badge and trail after reload. The guest did not inherit the host’s rescue.
+
 ## v1.3.0 · Midnight Post
 
 - [x] **Cloudpost.** Reach Cloudpost Office as stop ten, bring Smudge aboard, and ride the new Night Mail ticket for its Airmail paint.

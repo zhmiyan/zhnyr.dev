@@ -14,6 +14,16 @@ Four seats per crew. The initial admission limits are 12 rooms and 48 connection
 
 `npm test` checks role trade-offs, kit changes, collectible drops, kiosk affordability/ownership, station rhythms, crew movement and revival, and four real socket clients including public-room removal on full/launch and host departure. `FULL_LINE=1 npm run test:browser` walks all ten solo stations; the touch path catches and delivers a note and chooses gear, then rotates and resumes. `npm run test:crew` boards the same tram with two independent browsers, chooses and buys shared gear, starts the next station and leaves in host-handoff order. A four-client test is not a sustained multi-crew load test; touch emulation is not a physical-phone benchmark.
 
+## Pawprint Club · v1.4.0
+
+Use protocol 8 for both pieces. For an upgrade from v1.3.0 (protocol 7), stage the package and production dependencies with the new `server/` and `game/` trees. Immediately before switching, check `/crews` is empty and there are **zero** established sockets on port 17961. Switch the private service first. Verify loopback `/health` reports 1.4.0 and protocol 8 before swapping the entry. Keep the v1.3.0 target and entry for rollback. Open solo tabs can finish; an old co-op client must reload.
+
+The job checks use the crew harness even in solo mode. Start from `npm run build`. Run one Chromium session at a time:
+
+- `CLUB=solo PAPER=1 npm run test:crew` rescues Biscuit through play, visits Apricot Café, completes his job and equips, reloads and removes the Shortbread trail. For 3D unset `PAPER`; `QA_DPR=0.55` reduces software rendering load without shrinking the CSS viewport.
+- `CLUB=crew PAPER=1 npm run test:crew` uses two independent contexts and a room it creates. The host walks, the guest swings and the host brings the note. Check equal receipts, crew badges and no borrowed rescue. Set `BASE` for the published build.
+- `CLUB=touch PAPER=1 npm run test:crew` checks the Cat Car at four screen sizes, reduced motion, rotation and restart. `PAPER=1 npm run test:browser` covers ordinary simultaneous movement and touch actions. Unset `CLUB` for the older crew checks.
+
 ## Midnight Post · v1.3.0
 
 Both browser and depot use protocol 7. Wait for an empty public directory **and** no established connections on the depot port before replacing the active server. Install the matching package, game, server and production dependencies; check version and protocol on loopback before swapping the entry. Keep the prior service target and HTML. The prior client was 1.2.0 and the previous compatible service was 1.1.0 (protocol 6).

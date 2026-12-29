@@ -51,3 +51,13 @@ First numbered release, following Chapter III. The story and freestyle dressing 
 - [x] Upgrade from real Chapter III browser data, including one earned ending and another paused romance. Use `npm run test:upgrade` with `PRIOR` and `npm run test:atelier` for the new controls. See the game README for test options.
 
 Release gate: compare the isolated packed build to the public client and exercise the shelf and new controls on desktop and touch emulation. Physical devices and Safari require separate checks.
+
+## v0.6.0 · A Sunday Special
+
+- [x] Open the Sugarbell counter from a fresh dressing room. Serve six orders from clues, retry a wrong layer, and keep the order stamps across refresh. Make and name a free recipe, print it and try on a coordinated look with one-step undo.
+- [x] Wear six new dyeable clips, use the Town backdrops and keep both outfit URL formats. Reuse the same topping artwork on the recipe and in the wardrobe.
+- [x] Continue all eight planetarium endings to Chapter IV with the same woman, her history and the player's constellation. Offer four outcomes per woman including a choice based on the actual worn clip. Keep read-skip out of the maker and tasting.
+- [x] Restore a partial recipe, revise the dessert from the tasting, rewind through the log and keep a double-sided café print in the album. Reopen a memory to play again without replacing its first saved version.
+- [x] Test v0.5.0 histories and a suspended date on the same origin, plus portrait and rotated touch inputs. See `test:upgrade` and `test:cafe` in README.
+
+Release gate: clean packed client, public version and shelf entry; verify a café order and the dated recipe on desktop and touch emulation. Physical-device testing remains separate.

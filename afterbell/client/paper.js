@@ -1,4 +1,6 @@
 // The same shift is playable without WebGL; only projection and paint change.
+import { partner, tracks, footprint } from "./paws.js";
+import { radius as clubRadius } from "../game/club.js";
 import { postPose } from "./post.js";
 import { passengerPose, drawPassenger } from "./passenger.js";
 import { trustRadius } from "../game/rescue.js";
@@ -14,7 +16,12 @@ export function frameFor(w, h, x) {
   return { k, cx: w / 2 - (pan * x) / edge.x };
 }
 export function paperStage(host) {
-  let tramPaint;
+  let tramPaint, ink;
+  const prints = tracks(),
+    still =
+      globalThis.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ??
+      true;
+  const stamp = (x, z, r) => oval(x, z, r, ink);
   const c = document.createElement("canvas");
   host.replaceChildren(c);
   const g = c.getContext("2d");
@@ -123,6 +130,8 @@ export function paperStage(host) {
         g.fillRect(p.x, p.y, 2, 2);
       }
     }
+    if (ink)
+      for (const step of prints(s)) footprint(step, s.clock, still, stamp);
     for (const [i, b] of route.entries()) {
       oval(b.x, b.z, 0.84, i < s.lit ? "#95edc6" : "#b78856");
       text(b.x, b.z + 0.22, b.mark, "#122f37", 0.5);
@@ -185,6 +194,16 @@ export function paperStage(host) {
       ]);
       dot(g, "#d84a5f", 0, 0.03, 0.12);
       g.restore();
+    }
+    const friend = partner(s);
+    if (friend?.point) {
+      const { x, z } = friend.point;
+      if (friend.mode === "leading") {
+        oval(x, z, clubRadius, "#122d36", true);
+        oval(x, z, clubRadius - 0.045, "#9bf2d5", true);
+      }
+      const pt = project(x, z, 0.46);
+      drawPassenger(g, friend.pet, pt.x, pt.y, Math.max(19, k * 1.22));
     }
     const pose = passengerPose(s);
     if (pose && pose.mode !== "riding") {
@@ -335,6 +354,10 @@ export function paperStage(host) {
           g.fillRect(b.x, b.y, 0.6 * k, 0.57 * k);
         }
       text(x, -6.2, "TRAM", "#fff3cb", 0.44);
+      if (friend?.mode === "riding") {
+        const a = project(x - 1.75, -6.63);
+        drawPassenger(g, friend.pet, a.x, a.y, Math.max(14, k * 0.74));
+      }
       if (pose?.mode === "riding") {
         const b = project(x + 1.75, -6.63);
         drawPassenger(g, pose.pet, b.x, b.y, Math.max(14, k * 0.74));
@@ -345,6 +368,9 @@ export function paperStage(host) {
     render,
     project,
     mode: "paper",
+    trail(job) {
+      ink = job ? hex(job.color) : null;
+    },
     paint(scheme) {
       tramPaint = scheme;
     },

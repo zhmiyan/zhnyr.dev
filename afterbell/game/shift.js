@@ -1,4 +1,5 @@
 import { stationFor, edge, gate, dist, limit } from "./station.js";
+import { follow } from "./club.js";
 import { unmask, guardian, exposed, curtainDown } from "./duel.js";
 import { dispatch, deliverMail } from "./post.js";
 import { meetStray, settleStray } from "./rescue.js";
@@ -239,6 +240,7 @@ function advance(s, actors, inputs, dt) {
   }
   if (s.phase !== "play") return;
   for (const a of live) swat(s, !!inputs[a.slot]?.swing, dt, a.p);
+  if (s.job) follow(s, live, motions);
   if (curtainDown(s, actors)) return;
   moths(s, dt, bodies);
   if (curtainDown(s, actors)) return;

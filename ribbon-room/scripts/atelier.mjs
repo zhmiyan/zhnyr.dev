@@ -43,7 +43,7 @@ async function visit(w,h,touch=false) {
     await hit('.shelf-games a[href="/ribbon-room/"]');await p.waitForURL(base);
   } else await p.goto(base,{waitUntil:'domcontentloaded',timeout:40000});
   await ready();
-  assert.match(await p.innerText('.brand'),/0[.]5[.]0/);
+  assert.match(await p.innerText('.brand'),/0[.]6[.]0/);
   await hit('#dress-now');
   assert.equal(await p.locator('.tab').count(),8);
   for (const [k,id] of [['tops','tux'],['bottoms','tailored'],['shoes','oxford'],['scenes','roof']]) {

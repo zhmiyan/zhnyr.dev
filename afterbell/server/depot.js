@@ -3,6 +3,7 @@ import pkg from "../package.json" with { type: "json" };
 import { randomBytes } from "node:crypto";
 import { performance } from "node:perf_hooks";
 import { WebSocketServer, WebSocket } from "ws";
+import { jobs, knownJob } from "../game/club.js";
 import { depart, onward, knownTour, tours } from "../game/express.js";
 import { tickCrew, seatView, choose } from "../game/shift.js";
 import { lines, limit } from "../game/station.js";
@@ -41,6 +42,7 @@ export function makeDepot({ origin = "", fallback } = {}) {
                   line: r.line,
                   rule: r.rule,
                   tour: r.tour,
+                  ...(r.job ? { job: r.job } : {}),
                   count: r.seats.size,
                 })),
         ),
@@ -83,6 +85,7 @@ export function makeDepot({ origin = "", fallback } = {}) {
         line: r.line,
         rule: r.rule,
         tour: r.tour,
+        job: r.job,
         host: r.host,
         you: c.slot,
         playing: !!r.state,
@@ -141,6 +144,7 @@ export function makeDepot({ origin = "", fallback } = {}) {
           line: r.line,
           rule: r.rule,
           tour: r.tour,
+          job: r.job,
           seats: [...r.seats.values()].map((c) => ({
             slot: c.slot,
             role: c.role,
@@ -149,6 +153,7 @@ export function makeDepot({ origin = "", fallback } = {}) {
     if (!shift) return;
     r.state = shift;
     r.line = shift.line;
+    r.job = shift.job?.id ?? "";
     for (const c of r.seats.values()) c.input = blank();
     info(r);
     frame(r);
@@ -208,16 +213,24 @@ export function makeDepot({ origin = "", fallback } = {}) {
           const tour = m.tour === undefined ? "" : m.tour;
           if (tour !== "" && !knownTour(tour))
             return fail("Unknown express ticket.");
+          const job = m.job === undefined ? "" : m.job;
+          if (job !== "" && (!knownJob(job) || tour))
+            return fail(
+              "Unknown job or conflicting ticket. Choose a local job.",
+            );
           if (rooms.size >= cap.rooms)
             return fail("The depot is full. Try another crew or play solo.");
           const n = {
             id: randomBytes(4).toString("hex"),
             tour,
-            line: tour
-              ? tours[tour].stops[0]
-              : Object.hasOwn(lines, m.line)
-                ? m.line
-                : "mothline",
+            job,
+            line: job
+              ? jobs[job].line
+              : tour
+                ? tours[tour].stops[0]
+                : Object.hasOwn(lines, m.line)
+                  ? m.line
+                  : "mothline",
             rule,
             host: 1,
             seats: new Map(),

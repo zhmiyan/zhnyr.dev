@@ -1,0 +1,74 @@
+/* Reuse the same sheets for the shift, album and downloadable keepsakes. */
+#stage[data-port=title][data-role] #shop{background-image:url('@@express.webp@@');background-position:58% 50%}
+#sky .lantern{opacity:.56;width:clamp(17px,3.7vmin,44px)}
+#sky .lantern:nth-child(even){display:none}
+.express-links{display:flex;justify-content:center;gap:.55em;margin-top:.9dvh;pointer-events:none}
+.mast .express-links button{margin:0;pointer-events:auto;min-height:44px;line-height:1}
+.mast .express-links #festival strong,.mast #rail strong{font-size:clamp(16px,2.9vmin,36px);line-height:1.12;padding:.33em 1.55em .45em;margin:0;letter-spacing:.02em}
+.mast #rail strong{background:#195958;color:#fff6c4;text-shadow:0 2px #15323b}
+.rider{display:inline-block;aspect-ratio:1;flex:none;vertical-align:middle;image-rendering:pixelated;background:url('@@riders.png@@') var(--x,0%) var(--y,0%)/400% 400% no-repeat}
+.rider.loco{--x:100%;--y:100%}
+[data-line=peach]{--view:url('@@peach.webp@@');--track:#934449;--focus:34%}
+[data-line=sea]{--view:url('@@sea.webp@@');--track:#165875;--focus:31%}
+[data-line=pine]{--view:url('@@pine.webp@@');--track:#4c3663;--focus:34%}
+[data-line=aurora]{--view:url('@@aurora.webp@@');--track:#145655;--focus:58%}
+#stage[data-role][data-port][data-line]:not([data-line=""]) #shop{background-image:var(--view);background-size:max(150vw,336dvh) 110%;background-position:var(--focus) 56%;animation:carriage 7s steps(68) both}
+/* Keep the windowsill and lamp posts still while scenery slides behind them. */
+#stage:not([data-line=""]) #shop::after{content:"";position:absolute;inset:0;background:url('@@coach.webp@@') center/100% 100% no-repeat}
+@keyframes carriage{from{background-position-x:calc(var(--focus) - 3%)}to{background-position-x:calc(var(--focus) + 4%)}}
+#stage[data-line]:not([data-line=""]) #light{background:transparent}
+#passenger{width:100%;position:relative;transform-origin:bottom;animation:breathe .83s steps(4) alternate infinite;filter:drop-shadow(0 var(--p) 0 #35193688)}
+#speech{font-family:Nunito,sans-serif;font-weight:800;cursor:default}
+#speech:enabled{cursor:pointer}#speech:enabled #guest-name{color:var(--track)}
+#speech:enabled:focus-visible{outline:3px solid white}
+#stage:not(.quiet) #speech:enabled:after{border-top-color:var(--cream)}
+#stage.quiet #speech{pointer-events:none}
+#panel:has(.album){scrollbar-gutter:auto}
+#panel:has(.album) #pages,#panel:has([data-cmd=guide]) #pages{scrollbar-width:auto;scrollbar-color:#955441 #f2d8a3}
+.rescue{z-index:2;position:absolute;bottom:23%;left:4%;display:flex;align-items:end;width:min(21vw,27dvh);filter:drop-shadow(0 3px 1px #231025aa);animation:rescue 1.65s steps(56) both}
+.rescue i{width:44%;transform:scaleX(-1)}.rescue i.loco{width:55%;transform:none;margin-left:-5%}
+@keyframes rescue{0%{translate:-27vw 0}28%{translate:0 -1vh}58%{translate:6vw 0}100%{translate:110vw -3vh}}
+/* Album: a single large ticket illustration, with a strip of passenger stamps. */
+.album{display:grid;gap:.65em;min-width:0;grid-template-columns:minmax(0,1fr);font-size:clamp(14px,1.9vmin,17px)}
+.tally,.rail-info{display:flex;gap:.4em;justify-content:space-between;align-items:center;line-height:1.22}
+.tally b,.rail-info b{font:700 1.2em/1.08 Pixel,monospace;color:var(--maroon)}
+.tally span,.rail-info span{text-align:right;color:#23554a;font-size:.93em}
+.lines,.rail-actions,.carriage{display:flex;gap:.33em}
+.lines button,.carriage button,.rail-actions button{flex:1;min-width:0}
+.route-tab{font-size:1.12em;color:var(--maroon);border-bottom:4px solid #bf8155;background:#f9daa0}
+.route-tab[aria-pressed=true]{background:#225b53;color:#fff7d5;border-color:#15363d}
+.rail-scene{isolation:isolate;overflow:hidden;aspect-ratio:1200/820;position:relative;width:100%;max-width:max(310px,48dvh);justify-self:center;background:var(--view) var(--focus) center/cover;image-rendering:pixelated;outline:3px solid var(--ink);outline-offset:-2px}
+.rail-hint{position:absolute;inset:0;display:flex;align-items:center;justify-content:end;flex-direction:column;color:var(--cream);text-align:center;padding:.85em;line-height:1.25;background:linear-gradient(transparent 24%,#26152a50 46%,#291327 96%)}
+.rail-hint .rider{height:48%;filter:brightness(0) drop-shadow(2px 0 0 #ffdb96) drop-shadow(-2px 0 0 #ffdb96)}
+.rail-hint h3{font-size:1.65em;margin:.28em 0 .1em;color:#ffdc84}
+#postcard{display:block;width:100%;height:100%;image-rendering:auto}
+#panel .seat{display:grid;justify-items:center;align-content:center;gap:.22em;border:2px solid #b16a46;background:#ffe1a9;padding:.3em .08em;font-size:1.05em;line-height:1.05;color:#452233}
+.seat .rider{width:min(85%,9dvh,74px);min-width:30px}
+#panel .seat[aria-pressed=true]{border-color:#1f534d;box-shadow:inset 0 0 0 2px #2f7661;background:#cce3a7}
+#panel .seat.gilded:not([aria-pressed=true]){background:#ffce5c}
+.seat small{font-size:.72em;letter-spacing:0;color:#653737}.seat.unmet .rider{filter:brightness(.18) sepia(1)}
+.rail-actions .plain{padding:.4em .14em;line-height:1.15}
+.rail-actions button:disabled:not([aria-pressed=true]){background:#efdbb7;border-color:#be9367;color:#714838}
+#print-card{display:grid;place-items:center;min-height:44px;text-decoration:none;background:#245d54;color:#fffbdb;line-height:1.15;text-align:center}
+#print-card[aria-disabled=true]{background:#6c4742}#print-card:focus-visible{outline:3px solid var(--cherry)}
+#panel .album .note{color:var(--maroon);padding:.4em .3em;border-bottom:2px dashed #c99461}
+@media(orientation:portrait){
+  .express-links{margin-top:.55dvh;gap:5px}.mast .express-links #festival strong,.mast #rail strong{font-size:clamp(14px,3.9vw,25px);padding:.35em 1.27em .43em;letter-spacing:0;border-width:2px}
+  #stage[data-role][data-port][data-line]:not([data-line=""]) #shop{background-size:248dvh 110%}
+  #stage[data-port=title][data-role] #shop{background-position:63% center}
+  .rescue{bottom:22%;width:28vw}
+}
+@media(max-width:375px){
+  .express-links{margin:0}.mast .express-links #festival strong,.mast #rail strong{font-size:13px}
+  #panel .seat{font-size:.9em}.seat small{font-size:.87em}
+  .rail-hint{font-size:.94em}.tally span{max-width:49%}
+}
+@media(max-height:540px) and (orientation:landscape){
+  .express-links{margin-top:0}.mast .express-links #festival strong,.mast #rail strong{font-size:clamp(14px,3.85dvh,20px);padding:.15em 1.45em .27em;border-width:2px}
+  #panel:has(.album){max-height:95dvh;padding:9px 14px}
+  .album{grid-template-columns:42% minmax(0,1fr);gap:.55em .74em}
+  .album .rail-scene{grid-area:2/1/5/2;align-self:start;max-width:100%}
+  .lines,.carriage,.rail-info,.rail-actions{grid-column:2}.tally,.album p,.album>[data-cmd=festival]{grid-column:1/-1}
+  #print-card{grid-area:5/1}.rail-hint{font-size:.85em;padding:.4em}.rail-hint h3{font-size:1.45em}.rail-hint .rider{height:40%}
+  .album .seat .rider{width:32px}.album .seat span{font-size:.9em}
+}

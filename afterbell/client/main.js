@@ -1,3 +1,6 @@
+import { jobs, actions, currentClue } from "../game/club.js";
+import { clueHeight } from "./paws.js";
+import { jobReceipt } from "./club.js";
 import { mailHUD, mailReceipt } from "./postbag.js";
 import { mountSignals, charge } from "./signals.js";
 import { masks, guardian } from "../game/duel.js";
@@ -37,6 +40,7 @@ function updatePaint() {
   colors = tours[id];
   paintPreview(id);
   view?.paint?.(colors);
+  view?.trail?.(jobs[book.trail()]);
 }
 
 const pins = favorites();
@@ -73,7 +77,10 @@ for (const l of Object.values(lines)) {
 for (const [id, tour] of Object.entries(tours))
   $("tour").add(new Option(tour.name, id));
 const selectedTour = () => ($("tour").hidden ? "" : $("tour").value);
-function service(id) {
+let selectedJob = "";
+function service(id, job = "") {
+  selectedJob =
+    !id && book.invited(job) && jobs[job].line === $("line").value ? job : "";
   show("line", !id);
   show("tour", !!id);
   const rush = !!tours[id]?.duel;
@@ -112,7 +119,16 @@ function lineLabel() {
   ruleLabel();
   const tour = tours[selectedTour()],
     l = stationFor($("line").value);
-  show("itinerary", !tour);
+  show("job-stub", !!selectedJob);
+  if (selectedJob) {
+    const j = jobs[selectedJob];
+    set("job-label", `${lines[selectedJob].stray.name} · ${j.title}`);
+    set(
+      "job-help",
+      `Follow the mint circles before the last bell. Board for ${j.trail} prints.`,
+    );
+  }
+  show("itinerary", !tour && !selectedJob);
   set(
     "line-hint",
     tour
@@ -147,9 +163,9 @@ function serviceStory() {
 mountPass(
   book,
   pins,
-  (id) => {
+  (id, job) => {
     $("line").value = id;
-    service("");
+    service("", job);
     $("start").focus();
   },
   (id) => {
@@ -157,7 +173,11 @@ mountPass(
     $("start").focus();
   },
 );
-$("line").onchange = lineLabel;
+$("line").onchange = () => service("");
+$("club-drop").onclick = () => {
+  service("");
+  $("line").focus();
+};
 for (const [id, r] of Object.entries(classes))
   $("role").add(new Option(r.name, id));
 try {
@@ -255,7 +275,7 @@ const titleCopy = {
     "Shelf numbers show how many tools you can afford.",
   ],
   menu: [
-    "MIDNIGHT POST · NIGHT LINE",
+    "PAWPRINT CLUB · NIGHT LINE",
     "Afterbell",
     "The last tram",
     "Dash through gold rings. Take notes to bells. After bell one, try delivering the blue letter.",
@@ -350,6 +370,12 @@ function sheet(m) {
   }
   receipt(s, m, book, priorTrip, updatePaint);
   mailReceipt(s, m);
+  jobReceipt($, s, m, book, (id) => {
+    exitToMenu();
+    $("line").value = jobs[id].line;
+    service("", id);
+    $("start").focus();
+  });
   show("setup", menu || m === "lobby");
   show("depot", m === "lobby" || m === "waiting");
   show("create", m === "lobby");
@@ -490,6 +516,20 @@ function sheet(m) {
     const rule = ruleFor(crew.rule);
     set("guide-copy", `${rule.name} · ×${rule.score} points. ${rule.detail}`);
   }
+  if (m === "paused" && s.job) {
+    const clue = currentClue(s);
+    set(
+      "story",
+      `${lines[s.job.id].stray.name} · ${s.job.marks.length}/3 · ` +
+        (clue
+          ? s.phase === "boarding"
+            ? "The tram is here. Try again next shift."
+            : `${actions[clue.action]} at the mint circle before the last bell.`
+          : "Board to collect your trail.") +
+        " " +
+        $("story").textContent,
+    );
+  }
   if (m === "shop" || m === "choice") displayTools(m, null, true);
   prefs();
   if (!menu && m !== "lobby" && m !== "waiting")
@@ -566,6 +606,7 @@ async function start() {
     snd.enable(!muted);
     await ensureView();
     s = depart({
+      job: selectedJob,
       tour: selectedTour(),
       role: $("role").value,
       line: $("line").value,
@@ -605,7 +646,7 @@ $("next").onclick = () => {
   s = next;
   if (!s.trip) {
     $("line").value = s.line;
-    lineLabel();
+    service("");
   }
   playing();
 };
@@ -700,14 +741,14 @@ function afterPurchase(id) {
   $("leave-shop").focus({ preventScroll: true });
 }
 $("leave-shop").onclick = continueShift;
-function pin(id, v) {
+function pin(id, v, margin = 38) {
   const e = $(id),
     w = innerWidth,
     h = innerHeight;
-  const x = limit(v.x, 38, w - 38),
+  const x = limit(v.x, margin, w - margin),
     y = limit(v.y, 35, h - 26);
   e.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-100%)`;
-  return v.x < 38 ? "← " : v.x > w - 38 ? "→ " : "";
+  return v.x < margin ? "← " : v.x > w - margin ? "→ " : "";
 }
 function paint() {
   const g = guide(s),
@@ -717,6 +758,17 @@ function paint() {
     returning = s.p.anchor && s.phase === "play";
   signals.draw(s, skill);
   mailHUD(s, view, pin, set);
+  const clue = currentClue(s),
+    marks = s.job?.marks.length;
+  show("job-marker", !!clue && s.phase === "play");
+  if (clue && s.phase === "play") {
+    const arrow = pin(
+      "job-marker",
+      view.project(clue.x, clue.z, clueHeight(view.mode)),
+      69,
+    );
+    set("job-marker", `${arrow}${marks + 1}/3 · ${actions[clue.action]}`);
+  }
   show("skill", s.phase === "play");
   $("skill").disabled = !s.p.hp || (!returning && left > 0);
   $("skill").classList.toggle("returning", !!returning);
@@ -741,7 +793,11 @@ function paint() {
     "line-label",
     (s.trip
       ? `★ ${s.trip.index + 1}/${tours[s.trip.id].stops.length} · `
-      : "") + stationFor(s.line).name.toUpperCase(),
+      : "") +
+      stationFor(s.line).name.toUpperCase() +
+      (s.job
+        ? ` · ${lines[s.job.id].stray.name} ${marks}/3${clue ? "" : " ✓"}`
+        : ""),
   );
   set("fares", s.fares + " fares");
   const night = ruleFor(s.rule),
@@ -932,6 +988,9 @@ function roster() {
         crew.id +
         " · " +
         (tours[crew.tour]?.name ?? stationFor(crew.line).name) +
+        (crew.job
+          ? ` · ${lines[crew.job].stray.name}: ${jobs[crew.job].title}`
+          : "") +
         " · " +
         ruleFor(crew.rule).name +
         " · " +
@@ -972,7 +1031,7 @@ async function refresh() {
     for (const r of list) {
       const b = document.createElement("button");
       b.dataset.join = r.id;
-      b.textContent = `Join ${tours[r.tour]?.name ?? stationFor(r.line).name} · ${ruleFor(r.rule).name} · ${r.count}/4 · ${r.id}`;
+      b.textContent = `Join ${tours[r.tour]?.name ?? stationFor(r.line).name}${r.job ? ` · ${lines[r.job].stray.name}’s job` : ""} · ${ruleFor(r.rule).name} · ${r.count}/4 · ${r.id}`;
       b.onclick = () => enter({ type: "join", id: r.id });
       $("rooms").append(b);
     }
@@ -987,6 +1046,7 @@ function enter(intent) {
   set("depot-note", "Connecting…");
   net.connect({
     ...intent,
+    job: selectedJob,
     tour: selectedTour(),
     role: $("role").value,
     line: $("line").value,
@@ -1027,7 +1087,7 @@ const net = online({
   room(m) {
     crew = m;
     $("line").value = m.line;
-    service(m.tour);
+    service(m.tour, m.job);
     $("rule").value = m.rule;
     best = m.tour
       ? book.ticket(m.tour, true).ms / 1000
