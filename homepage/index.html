@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <meta name="description" content="Miya’s little corner of the web: things to make, things to watch, and room to take it slow.">
+  <meta name="description" content="Miya’s little corner of the web: our animated short films and browser games.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://zhnyr.dev/">
   <meta property="og:title" content="Miya’s little corner">
-  <meta property="og:description" content="Merry Christmas from Miya’s little corner.">
+  <meta property="og:description" content="Our animated shorts and browser games, all in one little corner.">
   <title>Miya’s little corner · zhnyr.dev</title>
   <link rel="icon" type="image/svg+xml" href="/miya-cat.svg">
   <script>
@@ -74,7 +74,7 @@
     .theme:hover { background: var(--wash); }
     .intro {
       display: grid; grid-template-columns: minmax(0, 1.95fr) minmax(0, 1fr); align-items: center;
-      gap: clamp(16px, 5vw, 64px); padding: clamp(26px, 6vw, 76px) clamp(17px, 4vw, 44px);
+      gap: clamp(16px, 5vw, 64px); padding: clamp(22px, 3vw, 40px) clamp(17px, 4vw, 44px);
     }
     .kicker { margin: 0 0 .75rem; color: var(--accent); }
     h1 {
@@ -94,30 +94,45 @@
     .boop .small-type { margin-block: 4px 0; }
     .reply { min-height: 1.55rem; margin: 12px 0 0; color: var(--accent); font-weight: 700; }
     .shelf {
-      margin: 0 clamp(17px, 4vw, 44px); padding: 15px 0 17px;
-      display: grid; grid-template-columns: auto repeat(3, minmax(0, 1fr));
-      column-gap: clamp(10px, 2.2vw, 26px); row-gap: 11px; align-items: baseline;
-      border-top: 1px solid var(--edge); border-bottom: 1px solid var(--edge);
+      margin: 0 clamp(17px, 4vw, 44px); padding: 22px 0 25px;
+      border-block: 1px solid var(--edge); scroll-margin-top: 12px;
     }
-    .shelf h2 { margin: 0; color: var(--accent); }
-    .shelf p { margin: 0; color: var(--muted); font-size: .92rem; }
-    .shelf p span { display: block; color: var(--ink); font-weight: 700; }
-    .shelf a { color: var(--accent); text-underline-offset: .18em; }
-    .shelf-games p { display: grid; justify-items: start; gap: .18rem; }
-    @media (pointer: coarse) {
-      .shelf a { display: inline-flex; align-items: center; min-height: 44px; }
+    .shelf h2 { margin: 0 0 12px; color: var(--accent); }
+    .shelf h3 { margin: 0; font: 400 clamp(1.6rem, 3vw, 2rem)/1.18 Georgia, serif; letter-spacing: -.035em; }
+    .show-head { display: flex; align-items: center; justify-content: space-between; gap: 5px 14px; flex-wrap: wrap; margin-bottom: 12px; }
+    .show-head a { min-height: 44px; display: inline-flex; align-items: center; color: var(--accent); font-weight: 700; font-size: .93rem; text-underline-offset: .23em; }
+    .reels, .shelf-games { display: grid; align-items: start; gap: 17px clamp(12px, 2vw, 23px); }
+    .reels { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .shelf-games { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .shelf a.tile { text-decoration: none; display: block; color: var(--ink); font-size: .97rem; line-height: 1.32; font-weight: 700; text-wrap: pretty; }
+    .tile .still { display: block; position: relative; overflow: hidden; border: 1px solid var(--edge); margin-bottom: 8px; background: var(--wash); }
+    .still img { width: 100%; display: block; object-fit: cover; height: auto; aspect-ratio: 5 / 3; transition: transform .22s ease; }
+    .reels .still img { aspect-ratio: 16 / 10; }
+    .reels .still b { display: inline-flex; align-items: center; gap: .38em; position: absolute; left: 7px; bottom: 7px; font: 700 .76rem/1.1 "Courier New", monospace; background: #11231fef; color: #fff9eb; padding: 5px 8px; border-radius: 3px; }
+    .reels .still b::before { content: "▶"; font: .66rem/1 Arial, sans-serif; color: #ffdd91; }
+    .tile:is(:hover,:focus-visible) { color: var(--accent); text-decoration: underline; text-underline-offset: .23em; }
+    .tile:is(:hover,:focus-visible) img { transform: scale(1.04); }
+    .shelf .games-title { margin: 25px 0 15px; padding-top: 22px; border-top: 1px dashed var(--edge); }
+    @media (max-width: 735px) {
+      .shelf-games { grid-template-columns: repeat(2,minmax(0,1fr)); }
     }
     footer { padding-block: 18px; font-size: .83rem; }
     footer a { color: var(--accent); }
     @media (max-width: 620px) {
       .intro { grid-template-columns: 1fr; gap: 25px; }
       .boop { width: min(72%, 185px); }
-      .shelf { grid-template-columns: 1fr; }
-      .shelf p span { display: inline; margin-inline-end: .4rem; }
+      .shelf { padding-top: 17px; }
+      .reels { grid-template-columns: minmax(0,1fr); gap: 12px; }
+      .reels a.tile { display: grid; grid-template-columns: minmax(104px,40%) minmax(0,1fr); align-items: center; gap: 13px; }
+      .reels .still { margin: 0; }
+      .reels .still b { bottom: 4px; left: 4px; font-size: .75rem; padding: 4px 6px; }
+      .shelf .games-title { margin-top: 19px; padding-top: 18px; }
+      .show-head { margin-bottom: 8px; }
+      .show-head a { font-size: .875rem; }
       footer { flex-wrap: wrap; }
     }
     @media (prefers-reduced-motion: reduce) {
-      .boop, .boop:hover { transform: none; transition: none; }
+      .boop, .boop:hover, .tile .still img { transform: none; transition: none; }
     }
   </style>
 </head>
@@ -132,7 +147,7 @@
         <div>
           <p class="kicker small-type">a note from Miya · December</p>
           <h1 id="welcome">Merry <em>Christmas!</em></h1>
-          <p class="welcome">A home for little projects, anime nights, and whatever looks fun next. Come in, get comfy, and stay for a while.</p>
+          <p class="welcome">Here are the little films and games we’ve made together. Find a story, start a game, and stay a while.</p>
         </div>
         <div class="postmark">
           <button class="boop" id="boop" type="button" aria-label="Boop Miya’s cat mascot">
@@ -142,21 +157,60 @@
           <p class="reply" id="reply" role="status"></p>
         </div>
       </section>
-      <section class="shelf" aria-labelledby="shelf-title">
-        <h2 class="small-type" id="shelf-title">On the shelf</h2>
-        <p><span>To make</span> small web things</p>
-        <p><span>To watch</span> one more episode</p>
+      <section class="shelf" id="showcase" aria-labelledby="shelf-title">
+        <h2 class="small-type" id="shelf-title">Our showcase</h2>
+        <div class="show-head">
+          <h3 id="film-label">Animations</h3>
+          <a href="/animations/">All films &amp; cuts ↗</a>
+        </div>
+        <nav class="reels" aria-labelledby="film-label">
+          <a class="tile" href="/animations/#a-little-stray">
+            <span class="still"><img src="/animations/assets/art/A-Little-Stray.webp" alt="" width="480" height="300" style="object-position:50% 29%"><b aria-hidden="true">1:08</b></span>
+            <span>A Little Stray</span>
+          </a>
+          <a class="tile" href="/animations/#missing-pandesal">
+            <span class="still"><img src="/animations/assets/art/The-Missing-Pandesal.webp" alt="" width="480" height="300" style="object-position:50% 31%"><b aria-hidden="true">1:04</b></span>
+            <span>The Case of the Missing Pandesal</span>
+          </a>
+          <a class="tile" href="/animations/#beside-her">
+            <span class="still"><img src="/animations/assets/art/Beside-Her-v4.webp" alt="" width="480" height="300" style="object-position:50% 50%"><b aria-hidden="true">1:11</b></span>
+            <span>Beside Her</span>
+          </a>
+        </nav>
+        <h3 id="play-label" class="games-title">Games</h3>
         <nav class="shelf-games" aria-labelledby="play-label">
-          <p><span id="play-label">To play</span>
-            <a href="/night-shift/">Prop Hunt: Night Shift</a>
-            <a href="/bottle-cap-cup/">Bottle Cap Cup</a>
-            <a href="/lantern-divers/">Lantern Divers</a>
-            <a href="/afterbell/">Afterbell: The Last Tram</a>
-            <a href="/shellbound/">Shellbound</a>
-            <a href="/farlands/">Farlands</a>
-            <a href="/whisk-and-wyrm/">Whisk &amp; Wyrm</a>
-            <a href="/ribbon-room/">Ribbon Room</a>
-          </p>
+          <a class="tile" href="/night-shift/">
+            <span class="still"><img loading="lazy" width="480" height="288" alt="" src="/showcase/night-shift.webp"></span>
+            <span>Prop Hunt: Night Shift</span>
+          </a>
+          <a class="tile" href="/bottle-cap-cup/">
+            <span class="still"><img loading="lazy" width="480" height="288" alt="" src="/showcase/bottle-cap-cup.webp"></span>
+            <span>Bottle Cap Cup</span>
+          </a>
+          <a class="tile" href="/lantern-divers/">
+            <span class="still"><img loading="lazy" width="480" height="288" alt="" src="/showcase/lantern-divers.webp"></span>
+            <span>Lantern Divers</span>
+          </a>
+          <a class="tile" href="/afterbell/">
+            <span class="still"><img loading="lazy" width="480" height="288" alt="" src="/showcase/afterbell.webp"></span>
+            <span>Afterbell: The Last Tram</span>
+          </a>
+          <a class="tile" href="/shellbound/">
+            <span class="still"><img loading="lazy" width="480" height="288" alt="" src="/showcase/shellbound.webp"></span>
+            <span>Shellbound</span>
+          </a>
+          <a class="tile" href="/farlands/">
+            <span class="still"><img loading="lazy" width="480" height="288" alt="" src="/showcase/farlands.webp"></span>
+            <span>Farlands</span>
+          </a>
+          <a class="tile" href="/whisk-and-wyrm/">
+            <span class="still"><img loading="lazy" width="480" height="288" alt="" src="/showcase/whisk-and-wyrm.webp"></span>
+            <span>Whisk &amp; Wyrm</span>
+          </a>
+          <a class="tile" href="/ribbon-room/">
+            <span class="still"><img loading="lazy" width="480" height="288" alt="" src="/showcase/ribbon-room.webp"></span>
+            <span>Ribbon Room</span>
+          </a>
         </nav>
       </section>
     </main>
