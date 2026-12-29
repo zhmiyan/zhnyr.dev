@@ -1,5 +1,9 @@
 import {
   createElement,
+  Feather,
+  Sunrise,
+  CloudSun,
+  Orbit,
   Coffee,
   ChefHat,
   Flag,
@@ -86,6 +90,13 @@ import {
 } from 'lucide';
 export const $ = (sel) => document.querySelector(sel);
 const icons = {
+  sky: Feather,
+  heading: Compass,
+  dusk: Sunrise,
+  day: CloudSun,
+  night: Moon,
+  auroraLight: Sparkles,
+  beacon: Orbit,
   cafe: Coffee,
   chef: ChefHat,
   flag: Flag,

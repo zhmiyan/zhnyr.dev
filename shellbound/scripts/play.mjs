@@ -1,3 +1,4 @@
+import { skyCheck } from './sky.mjs';
 import { cafeCheck } from './cafe.mjs';
 import { moonCheck } from './moon.mjs';
 import { version } from './version.mjs';
@@ -36,7 +37,9 @@ async function open(width, height, touch = false) {
     deviceScaleFactor: Number(process.env.QA_DPR || 1),
     hasTouch: touch,
     isMobile: touch,
-    reducedMotion: ['motion', 'derby-motion', 'moon-motion'].includes(process.env.CHECK)
+    reducedMotion: ['motion', 'derby-motion', 'moon-motion', 'sky-motion'].includes(
+      process.env.CHECK,
+    )
       ? 'no-preference'
       : 'reduce',
   });
@@ -119,6 +122,8 @@ async function solo() {
 }
 try {
   const mode = process.env.CHECK || 'all';
+  if (['sky', 'sky-pair', 'sky-tour', 'sky-fit', 'sky-motion', 'sky-mail'].includes(mode))
+    await skyCheck({ open, ready, fit, fieldFit, shot, close }, mode);
   if (['cafe', 'cafe-pair'].includes(mode))
     await cafeCheck({ open, ready, shot, close, fit, fieldFit }, mode);
   if (['moon', 'moon-pair', 'moon-tour', 'moon-motion'].includes(mode))
@@ -174,6 +179,12 @@ try {
       'moon-pair',
       'cafe',
       'cafe-pair',
+      'sky',
+      'sky-pair',
+      'sky-tour',
+      'sky-fit',
+      'sky-motion',
+      'sky-mail',
       'moon-motion',
       'haven',
       'haven-pair',

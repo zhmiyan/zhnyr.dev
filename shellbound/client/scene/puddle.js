@@ -13,6 +13,18 @@ export function toque({ log, orb, box }) {
   box(0xffb727, 0, 0.065, 0.465, 0.139, 0.139, 0.031, 0.785);
 }
 const hats = {
+  aviator({ box, orb, log, rod }) {
+    orb(0x86482d, 0, 0.086, 0, 0.566, 0.294, 0.467);
+    log(0x562d22, 0, 0.097, 0, 0.555, 0.13, 0.473);
+    box(0xfcb447, 0, 0.16, 0.471, 0.257, 0.069, 0.051);
+    for (const s of [-1, 1]) {
+      orb(0xffc44a, s * 0.244, 0.159, 0.415, 0.209, 0.188, 0.089);
+      orb(0x194762, s * 0.244, 0.159, 0.48, 0.165, 0.141, 0.06);
+      orb(0x7adee5, s * 0.244, 0.193, 0.505, 0.131, 0.083, 0.053);
+      rod(0xf0ffff, [s * 0.243 - 0.079, 0.189, 0.563], [s * 0.243 - 0.021, 0.243, 0.56], 0.021);
+      orb(0x733922, s * 0.528, -0.062, 0.014, 0.091, 0.225, 0.235);
+    }
+  },
   chef: toque,
   sailor({ log, orb, rod }) {
     const navy = 0x203e65,
@@ -64,7 +76,7 @@ const hats = {
   },
 };
 
-export function puddle(parent, part, other, dye = 'classic', hat) {
+export function puddle(parent, part, other, dye = 'classic', hat, flying = false) {
   const {
     shell = other ? 0xae80c6 : 0xe47739,
     stripe = other ? 0xf1bbda : 0xffbd63,
@@ -72,7 +84,7 @@ export function puddle(parent, part, other, dye = 'classic', hat) {
   } = dyes[dye];
   const rng = random(70);
   part(parent, 'map', ({ orb, rod }) => {
-    orb(0x7d853f, 0.12, 0.08, 0, 4.26, 0.09, 1.75);
+    if (!flying) orb(0x7d853f, 0.12, 0.08, 0, 4.26, 0.09, 1.75);
     orb(cream, 0.1, 0.45, 0, 4.3, 0.56, 1.65);
     orb(skin, 0.08, 0.74, 0, 4.25, 0.67, 1.64);
     orb(skin, 2.9, 1.18, 0.2, 1.38, 0.87, 1.32, 0.54);

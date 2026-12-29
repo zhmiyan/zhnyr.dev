@@ -82,7 +82,7 @@ test('a v6 rescue migrates without charging or losing Purl; fresh homes have an 
   assert.deepEqual(h, {
     ...prior,
     version: 11,
-    air: { rings: [], lit: {}, dragon: null, wing: 'dawn', gifts: {}, dock: 'spire' },
+    air: { rings: [], letters: [], lit: {}, dragon: null, wing: 'dawn', gifts: {}, dock: 'spire' },
     cafe: { book: {}, awning: 'poppy' },
     moon: { routes: {}, spirit: null },
     derby: { records: {}, flag: null },
@@ -269,7 +269,15 @@ test('all 18 unique wishes are attainable and the final family unlocks Firefly d
       restore({
         ...prior,
         version: 11,
-        air: { rings: [], lit: {}, dragon: null, wing: 'dawn', gifts: {}, dock: 'spire' },
+        air: {
+          rings: [],
+          letters: [],
+          lit: {},
+          dragon: null,
+          wing: 'dawn',
+          gifts: {},
+          dock: 'spire',
+        },
         cafe: { book: {}, awning: 'poppy' },
         moon: { routes: {}, spirit: null },
         derby: { records: {}, flag: null },

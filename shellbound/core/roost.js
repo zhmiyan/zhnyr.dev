@@ -1,8 +1,10 @@
+import { postRun } from '../content/lost.js';
 import { islands, ports, rings, wings } from '../content/sky.js';
 import { check, lookup, spend } from './rules.js';
 import { optimal } from './sun.js';
 export const emptyAir = () => ({
   rings: [],
+  letters: [],
   lit: {},
   dragon: null,
   wing: 'dawn',
@@ -16,7 +18,11 @@ export const readyPort = (a, k) =>
     ? countLit(a) === ports.length
     : rings.every((r, i) => r.key !== k || a.rings.includes(i));
 export const ownsWing = (a, id) =>
-  wings[id].final ? !!a.lit.spire : countLit(a) >= wings[id].need;
+  wings[id].mail
+    ? a.letters.length === postRun.length
+    : wings[id].final
+      ? !!a.lit.spire
+      : countLit(a) >= wings[id].need;
 export const costume = (a) => ({
   wing: a.wing,
   dragon: a.dragon,
@@ -28,7 +34,10 @@ export function validAir(h) {
   const a = h.air;
   if (
     !plain(a) ||
-    Object.keys(a).length !== 6 ||
+    Object.keys(a).length !== 7 ||
+    !Array.isArray(a.letters) ||
+    !a.letters.every((k) => postRun.includes(k)) ||
+    new Set(a.letters).size !== a.letters.length ||
     !plain(a.lit) ||
     !plain(a.gifts) ||
     !Array.isArray(a.rings) ||

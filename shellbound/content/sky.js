@@ -167,5 +167,6 @@ export const wings = {
   rose: { name: 'Wild rose', color: 0xffc3d3, edge: 0xf34c8b, need: 1 },
   jade: { name: 'Kingfisher', color: 0x87ffe7, edge: 0x2185bc, need: 3 },
   nova: { name: 'Nightfall', color: 0x9d88fa, edge: 0xffda63, need: 6 },
+  paper: { name: 'Love letters', color: 0xfff8d9, edge: 0xe43f51, mail: true },
   prism: { name: 'Whalesong', color: 0xffeda3, edge: 0x37e2cf, final: true },
 };

@@ -9,6 +9,8 @@ import {
   Vector2,
   MathUtils,
 } from 'three';
+import { archipelago, encounter } from './archipelago.js';
+import { costume } from '../../core/roost.js';
 import { tearoom } from './tearoom.js';
 import { moonpond } from './moonpond.js';
 import { skyGuest } from '../../core/atlas.js';
@@ -106,19 +108,25 @@ export function mount(world, open) {
     const race = lens?.sprint;
     const boat = lens?.boat;
     const tray = lens?.tray;
-    const next = tray
-      ? 'cafe'
-      : boat
-        ? `drift:${boat.id}`
-        : race
-          ? `derby:${race.id}`
-          : garden
-            ? 'haven'
-            : roam
-              ? 'roam'
-              : camp
-                ? 'camp'
-                : walk?.id;
+    const air = lens?.dataset.lens === 'air',
+      portrait = lens?.portrait;
+    const next = air
+      ? 'air'
+      : portrait
+        ? `sky:${JSON.stringify(portrait)}`
+        : tray
+          ? 'cafe'
+          : boat
+            ? `drift:${boat.id}`
+            : race
+              ? `derby:${race.id}`
+              : garden
+                ? 'haven'
+                : roam
+                  ? 'roam'
+                  : camp
+                    ? 'camp'
+                    : walk?.id;
     if (next !== fieldId) {
       field?.dispose();
       field = null;
@@ -132,7 +140,12 @@ export function mount(world, open) {
       delete canvas.dataset.pond;
       delete canvas.dataset.drift;
       delete canvas.dataset.dish;
-      if (tray) field = tearoom(kit.part);
+      delete canvas.dataset.wilds;
+      delete canvas.dataset.flyX;
+      delete canvas.dataset.encounter;
+      if (air) field = archipelago(kit.part);
+      else if (portrait) field = encounter(kit.part, portrait);
+      else if (tray) field = tearoom(kit.part);
       else if (boat) field = moonpond(kit.part, boat.lake);
       else if (race) field = speedway(kit.part, race.course);
       else if (garden) field = planter(kit.part);
@@ -171,6 +184,7 @@ export function mount(world, open) {
       h.rider,
       h.derby?.flag ?? h.pennant,
       h.cafe?.awning ?? h.awning,
+      h.air ? costume(h.air) : h.flightKit,
       h.moon ? skyGuest(h) : h.sky,
       wearsCharm(h),
       h.beds.map((b) => b && [b.id, b.ready <= now]),
@@ -207,11 +221,12 @@ export function mount(world, open) {
   function render(timestamp) {
     frame = requestAnimationFrame(render);
     const elapsed = timestamp - last;
-    const roaming = fieldId === 'roam';
+    const roaming = fieldId === 'roam',
+      flying = fieldId === 'air';
     if (
       document.hidden ||
       !current ||
-      (!drag && elapsed < (roaming && dirty ? 16 : still ? 100 : 30))
+      (!drag && elapsed < ((roaming || flying) && dirty ? 16 : still ? 100 : 30))
     )
       return;
     // Idle behind a page, but never suppress a new world state or a ripening bed.
@@ -219,7 +234,14 @@ export function mount(world, open) {
     if (!dirty && reading && !lens && Date.now() + offset < at) return;
     if (!dirty && lens && !drag && elapsed < 46) return;
     if (
-      (!reading || roaming || fieldId === 'haven' || lens?.sprint || lens?.boat || lens?.tray) &&
+      (!reading ||
+        roaming ||
+        fieldId === 'haven' ||
+        lens?.sprint ||
+        lens?.boat ||
+        lens?.tray ||
+        flying ||
+        lens?.portrait) &&
       !still &&
       elapsed > 57 &&
       !document.hidden &&
@@ -246,12 +268,19 @@ export function mount(world, open) {
       field.frame(
         world.clientWidth,
         world.clientHeight,
-        roaming ? lens.survey : rect,
+        flying ? lens.voyage : roaming ? lens.survey : rect,
         time,
         still ? 1 : dt,
       );
       renderer.render(field.scene, field.camera);
-      if (lens.tray) {
+      if (flying) {
+        if (canvas.dataset.wilds !== field.scene.userData.key)
+          canvas.dataset.wilds = field.scene.userData.key;
+        const x = lens.voyage.me.x.toFixed(2);
+        if (canvas.dataset.flyX !== x) canvas.dataset.flyX = x;
+      } else if (lens.portrait) {
+        if (canvas.dataset.encounter !== fieldId) canvas.dataset.encounter = fieldId;
+      } else if (lens.tray) {
         const dish = field.scene.userData.dish;
         if (canvas.dataset.dish !== dish) canvas.dataset.dish = dish;
       } else if (lens.boat) {
@@ -330,6 +359,8 @@ export function mount(world, open) {
     });
     renderer.render(scene, camera);
     if (canvas.dataset.scene !== place) canvas.dataset.scene = place;
+    const dragon = current.home.air.dragon ?? 'none';
+    if (canvas.dataset.dragon !== dragon) canvas.dataset.dragon = dragon;
     const sky = current.home.moon.spirit ?? 'none';
     if (canvas.dataset.sky !== sky) canvas.dataset.sky = sky;
     const pennant = current.home.derby.flag ?? 'none';

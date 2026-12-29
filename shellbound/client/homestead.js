@@ -124,6 +124,7 @@ export function bag({ h, draft }) {
       : note('The beacon is lit. Your village has a story in every valley.'),
     link('Scout book', 'scoutbook', 'snail'),
     line(link('Snailhaven', 'haven', 'home'), link('Derby', 'derby', 'cup')),
+    line(link('Skywilds', 'sky', 'sky'), link('Flight log', 'hangar', 'book')),
     line(link('Honeybell Café', 'cafe', 'cafe'), link('Guestbook', 'guestbook', 'book')),
     line(link('Moonlit Drift', 'drift', 'Moon'), link('Sky atlas', 'atlas', 'Star')),
     line(link('Flower press', 'album', 'meadow'), link('Stories', 'stories', 'book')),

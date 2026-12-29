@@ -72,7 +72,7 @@ test('new café leaf preserves a v9 par course and a ready pantry, never silentl
   assert.deepEqual(h, {
     ...previous,
     version: 11,
-    air: { rings: [], lit: {}, dragon: null, wing: 'dawn', gifts: {}, dock: 'spire' },
+    air: { rings: [], letters: [], lit: {}, dragon: null, wing: 'dawn', gifts: {}, dock: 'spire' },
     cafe: blank,
   });
   assert.deepEqual(fresh(0).cafe, blank);

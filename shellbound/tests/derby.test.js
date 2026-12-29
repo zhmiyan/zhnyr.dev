@@ -93,7 +93,7 @@ test('the Derby keeps v7 gifts, passenger and dye intact; unreadable records nev
   assert.deepEqual(h, {
     ...previous,
     version: 11,
-    air: { rings: [], lit: {}, dragon: null, wing: 'dawn', gifts: {}, dock: 'spire' },
+    air: { rings: [], letters: [], lit: {}, dragon: null, wing: 'dawn', gifts: {}, dock: 'spire' },
     cafe: { book: {}, awning: 'poppy' },
     moon: { routes: {}, spirit: null },
     derby: empty,

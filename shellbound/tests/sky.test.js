@@ -67,7 +67,15 @@ const previous = {
   stats: { harvest: 2, fish: 0, ruins: 0 },
   beds: [{ id: 'potato', ready: 100 }, null, null],
 };
-const blank = { rings: [], lit: {}, dragon: null, wing: 'dawn', gifts: {}, dock: 'spire' };
+const blank = {
+  rings: [],
+  letters: [],
+  lit: {},
+  dragon: null,
+  wing: 'dawn',
+  gifts: {},
+  dock: 'spire',
+};
 test('the v10 café and supplies survive takeoff; forged routes, equipment and missing fields fail closed', () => {
   const h = restore(previous);
   assert.deepEqual(h, { ...previous, version: 11, air: blank });
@@ -198,7 +206,7 @@ test('from a fresh shell: all 18 rings, six rescues, upgrade a personal best, fi
   assert.equal(s.homes[0].air.lit.spire, optimal('spire'));
   s = act(s, 'wear', { id: 'aviator' });
   s = act(s, 'dye', { id: 'horizon' });
-  for (const id of Object.keys(wings)) s = act(s, 'plumes', { id });
+  for (const id of Object.keys(wings).filter((id) => id !== 'paper')) s = act(s, 'plumes', { id });
   const h = restore(s.homes[0]);
   assert.equal(h.air.wing, 'prism');
   assert.equal(h.air.dock, 'spire');
@@ -329,4 +337,27 @@ test('wing packets are budgeted by host time, never persist or leak a private jo
   a.leave();
   assert.equal(seen.b.home.bag.silk, 1);
   b.leave();
+});
+
+test('the six lost parcels are independent, physical finds. Each note unlocks a real pantry item only once', async () => {
+  const { parcels } = await import('../content/lost.js');
+  let s = launch(start());
+  const id = view(s, 0).airship.id;
+  assert.equal(Object.keys(parcels).length, 6);
+  assert.throws(() => act(s, 'recover', { id, key: 'first' }));
+  assert.throws(() => act(s, 'recover', { id, key: 'constructor' }));
+  assert.throws(() => act(s, 'plumes', { id: 'paper' }));
+  for (const [key, p] of Object.entries(parcels)) {
+    assert.ok(rings.every((r) => Math.hypot(r.x - p.x, r.z - p.z) > 2));
+    s = fly(s, p);
+    const old = s.homes[0].bag[p.item];
+    s = act(s, 'recover', { id, key });
+    assert.throws(() => act(s, 'recover', { id, key }));
+    assert.equal(restore(s.homes[0]).bag[p.item], old + 1);
+  }
+  s = act(s, 'plumes', { id: 'paper' });
+  const h = restore(s.homes[0]);
+  assert.equal(h.air.letters.length, 6);
+  assert.equal(h.air.wing, 'paper');
+  assert.throws(() => restore({ ...h, air: { ...h.air, letters: [] } }));
 });

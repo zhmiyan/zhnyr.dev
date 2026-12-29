@@ -74,7 +74,7 @@ test('v8 winners keep the earned flag, record and biscuit, with a blank star atl
   assert.deepEqual(h, {
     ...previous,
     version: 11,
-    air: { rings: [], lit: {}, dragon: null, wing: 'dawn', gifts: {}, dock: 'spire' },
+    air: { rings: [], letters: [], lit: {}, dragon: null, wing: 'dawn', gifts: {}, dock: 'spire' },
     cafe: { book: {}, awning: 'poppy' },
     moon: empty,
   });

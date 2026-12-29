@@ -21,7 +21,13 @@ import { derby, cups, derbyKey } from './derby.js';
 import { drift, atlas } from './moon.js';
 import { driftKey } from './paddle.js';
 import { cafe, guestbook, cafeKey } from './cafe.js';
+import { sky, hangar, roost, starKey, letters } from './skywilds.js';
+import { helm } from './helm.js';
 const pages = {
+  sky,
+  hangar,
+  letters,
+  roost,
   cafe,
   guestbook,
   drift,
@@ -59,6 +65,10 @@ const pages = {
   menu,
 };
 const titles = {
+  sky: 'The Skywilds',
+  hangar: 'Flight log',
+  letters: 'Morrow’s mail',
+  roost: 'Dragon roost',
   cafe: 'Honeybell Café',
   guestbook: 'Café guestbook',
   drift: 'Moonlit Drift',
@@ -124,14 +134,14 @@ function notify(text) {
   node.textContent = text;
   timer = setTimeout(() => (node.textContent = node.dataset.feedback ?? ''), 3200);
 }
-function stopRoam(push = true) {
+function stopSteering(push = true) {
   if (!ranger) return;
   const previous = ranger;
   ranger = null;
   previous.dispose(push);
 }
 function dismiss() {
-  stopRoam();
+  stopSteering();
   dialog.close();
   scene?.focus(null);
   delete dialog.dataset.focus;
@@ -142,7 +152,7 @@ function dismiss() {
   message.textContent = '';
 }
 function show(id) {
-  stopRoam();
+  stopSteering();
   if (id === 'haven' && current === 'roam' && state.roam?.end) {
     draft.plot = state.roam.place;
     draft.zoom = false;
@@ -160,6 +170,7 @@ function show(id) {
   else renderPage();
   if (!dialog.open) dialog.showModal();
   body.scrollTop = 0;
+  if (id === 'sky' && !state.airship) send({ type: 'takeOff' });
   if (id === 'roam' && !state.roam) send({ type: 'scout', place: state.home.place, after: 0 });
   if (id === 'walk' && (!state.walk || state.walk.end))
     send({ type: 'walk', place: state.home.place });
@@ -178,8 +189,8 @@ function focusScene() {
 }
 function renderPage() {
   if (!current || !state || !pages[current]) return;
-  if (current === 'roam' && ranger?.sync(state)) return;
-  stopRoam(false);
+  if ((current === 'roam' || current === 'sky') && ranger?.sync(state)) return;
+  stopSteering(false);
   const scroll = body.scrollTop,
     focus = [...body.querySelectorAll('button,select')].indexOf(document.activeElement);
   body.replaceChildren(
@@ -196,6 +207,8 @@ function renderPage() {
   );
   const field = body.querySelector('[data-lens=roam]');
   if (field) ranger = scouting(field, state, send, draft, () => scene?.invalidate());
+  const air = body.querySelector('[data-lens=air]');
+  if (air) ranger = helm(air, state, send, draft, () => scene?.invalidate());
   focusScene();
   body.scrollTop = scroll;
   if (focus >= 0) body.querySelectorAll('button,select')[focus]?.focus({ preventScroll: true });
@@ -303,10 +316,16 @@ async function display() {
   }
 }
 function update(next) {
+  if (next.kind === 'wind') {
+    if (!state || state.airship?.id !== next.airship.id) return;
+    state.airship = next.airship;
+    if (current === 'sky') ranger?.sync(state);
+    return;
+  }
   if (next.kind === 'motion') {
     if (!state || state.roam?.id !== next.roam.id) return;
     state.roam = next.roam;
-    if (ranger) ranger.sync(state);
+    if (current === 'roam' && ranger) ranger.sync(state);
     else draft.pilot?.accept(next.roam, state.seat);
     return;
   }
@@ -330,7 +349,10 @@ function update(next) {
   paint();
   renderPage();
   notify(withdrawn ? 'The trade was withdrawn.' : next.notice);
-  if (current === 'cafe' && next.tray?.prize && !prior?.tray?.prize) chime([740, 990]);
+  if (current === 'sky' && next.airship?.result && !prior?.airship?.result) chime([659, 988]);
+  else if (current === 'sky' && prior && next.home.air.rings.length > prior.home.air.rings.length)
+    chime([784]);
+  else if (current === 'cafe' && next.tray?.prize && !prior?.tray?.prize) chime([740, 990]);
   else if (
     current === 'drift' &&
     next.boat?.path &&
@@ -353,7 +375,7 @@ function update(next) {
   else if (next.notice) chime(travel ? [392, 494, 587, 784] : [659, 880]);
 }
 function leave(why) {
-  stopRoam(false);
+  stopSteering(false);
   dismiss();
   busy = false;
   session?.close();
@@ -446,6 +468,7 @@ setInterval(() => {
   }
 }, 140);
 $('#cafe').prepend(icon('cafe'));
+$('#sky').prepend(icon('sky'));
 $('#drift').prepend(icon('Moon'));
 $('#derby').prepend(icon('cup'));
 $('#haven').prepend(icon('home'));
@@ -480,6 +503,7 @@ document.addEventListener('click', (e) => {
   if (id && state) show(id);
 });
 document.addEventListener('keydown', (e) => {
+  if (current === 'sky') starKey(e, body);
   if (current === 'cafe') cafeKey(e, body);
   if (current === 'drift') driftKey(e, body);
   if (current === 'derby') derbyKey(e, body);

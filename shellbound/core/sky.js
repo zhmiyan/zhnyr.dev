@@ -1,3 +1,4 @@
+import { parcels, postRun } from '../content/lost.js';
 import { islands, rings } from '../content/sky.js';
 import { items } from '../content/world.js';
 import { check, lookup } from './rules.js';
@@ -73,6 +74,18 @@ export const sailing = {
     const item = goods[r.key];
     h.bag[item]++;
     return `+1 ${items[item]}`;
+  },
+  recover(s, i, { id, key }) {
+    const p = flying(s, i, id),
+      parcel = lookup(parcels, key),
+      h = s.homes[i];
+    check(
+      !h.air.letters.includes(key) && distance(p, parcel) <= 1.49,
+      'Come alongside the mail balloon.',
+    );
+    h.air.letters.push(key);
+    h.bag[parcel.item]++;
+    return `+1 ${items[parcel.item]} · ${h.air.letters.length === postRun.length ? 'Love letters wings!' : 'Letter saved in Log'}`;
   },
   tune(s, i, { id, key }) {
     const p = flying(s, i, id),

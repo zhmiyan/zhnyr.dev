@@ -1,5 +1,7 @@
 import { skyGuest } from '../../core/atlas.js';
 import { floatOver } from './sky.js';
+import { alongside } from './dragons.js';
+import { costume } from '../../core/roost.js';
 import { charm } from './charm.js';
 import { pennant } from './pennant.js';
 import { passenger } from './hatchling.js';
@@ -54,13 +56,13 @@ function garden(deck, part, h, now) {
     }
   });
 }
-export function village(parent, part, h, other, x, now) {
+export function village(parent, part, h, other, x, now, flying = false) {
   const rng = random(26),
     body = new Group();
   parent.add(body);
   body.position.x = x;
   body.userData.neighbor = other;
-  const head = puddle(body, part, other, h.dye, h.hat),
+  const head = puddle(body, part, other, h.dye, h.hat, flying),
     deck = new Group();
   body.add(deck);
   deck.position.y = 4.25;
@@ -104,6 +106,7 @@ export function village(parent, part, h, other, x, now) {
   });
   const butterfly = garland(deck, part, h);
   const rider = passenger(deck, part, h.rider);
+  const drake = !flying ? alongside(deck, part, h.air ? costume(h.air) : h.flightKit) : null;
   const hover = floatOver(deck, part, h.moon ? skyGuest(h) : h.sky);
   const wave = pennant(deck, part, h.derby?.flag ?? h.pennant);
   cottage(deck, part);
@@ -135,6 +138,7 @@ export function village(parent, part, h, other, x, now) {
     rider?.(time);
     wave?.(time);
     hover?.(time);
+    drake?.(time);
     if (wheel) wheel.rotation.z = time * 0.72;
   };
 }

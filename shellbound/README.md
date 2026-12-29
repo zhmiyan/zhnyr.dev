@@ -1,6 +1,6 @@
 # Shellbound
 
-A small traveling village on a giant snail. **v1.9.0 · Honeybell Café.** [Milestones and resume point](ROADMAP.md) · route `/shellbound/`.
+A small traveling village on a giant snail. **v2.0.0 · The Skywilds.** [Milestones and resume point](ROADMAP.md) · route `/shellbound/`.
 
 ## Module boundaries
 
@@ -127,6 +127,28 @@ Tap **Café** on the village rail. No building required. Pick a request, then **
 - **Play together → Build bridge → Café → Invite**. The other cook opens Café and taps **Tie on apron**. Each must choose at least one final layer. Either can taste. Only the inviter can serve, spending one ingredient even on shared repeats. Tips and stars are personal and committed together. Leaving hands the remaining cook a private tray. They can serve from their own bag or discard it. A replacement does not inherit the ticket. Finished orders, hats, colors and dyes persist, not unfinished trays.
 
 `content/cafe.js` defines the menu. Keep ticket IDs and pantry groups stable. `core/cafe.js` checks seats, turns and payment. `core/guestbook.js` owns stamp upgrades, perks and journal v10 validation. Run `CHECK=cafe` for a fresh kitchen through tasting, harvest, three orders, hat, awning and reload; `FLAT=1 CHECK=cafe` also exercises nine viewport sizes. `FLAT=1 CHECK=cafe-pair` checks shared layers, host-only spending and both books after a host exit.
+
+## The Skywilds · v2.0.0
+
+Tap **Skywilds** from your village. No building, ticket, fuel or profile reset is needed. Fly the village you decorated, not a different save. The flight starts at Bellspire or the last island where you completed a beacon. Close the sky and return at any time in the current session. Reopening the game returns you to the last lit checkpoint with all collected rings, letters, bonds, outfits and records. Positions and unfinished puzzles are not saved.
+
+### Flight and beacons
+
+- Drag anywhere, use the stick, tap a point in open sky, or steer with WASD / arrows. Choose a flag under **Map** (M). **Fly trail** (E) follows that island’s remaining gold rings automatically. Steer to interrupt it. Each of the 18 rings awards a regional material once. Day, dusk and night are local views; Bellspire’s ending adds the aurora.
+- Get all three rings on one trail and fly to its island. **Tune beacon** (E) opens nine stars. Light every star: a press changes the chosen star and its side (+) or diagonal (×) neighbors. Hints (H) show the next press on a shortest route from here. Number keys 1–9 go from top left to bottom right. Reset restores the starting pattern. First light gives two pearls and a dragon, first par gives a silk. Each cleared outer island speeds up flight. Bring all six lights back to Bellspire for the last board, five pearls and the ending. Free flight and improved records remain available.
+- **Play together → Build bridge → Skywilds**. Each player steers and collects their own rings. Tune the same island together and take at least one press each before the final light. Only participating pilots receive personal rewards. The server commits both saves together. A departed pilot loses contribution credit; the other keeps the current pattern. Replacements must gather their own rings and participate. Without a bridge, the two pilots cannot see or join each other’s flight.
+
+### The log
+
+- **Log → Dragon roost.** Visit a dragon, call it to fly with you or let it rest. It does not displace your companion, passenger or spirit. Each of the 18 gifts uses a real village supply, adds a heart and a little cruise speed, and earns a star biscuit. A fully bonded dragon wears a golden crest. The first hatchling follows you automatically. You can also tap your dragon at home.
+- **Morrow’s lost mail.** Use the clues in Log, look for the red envelopes on the chart, then steer off the gold paths to the balloons. Six letters carry six actual kitchen treats. Read the letters again in Log. Find all six for Love letters wings.
+- **Wings & keepsakes** holds Daybreak, Wild rose, Kingfisher, Nightfall, Whalesong and Love letters. Wear the Cloud pilot hat after three beacons. First horizon dye requires Bellspire. Dragon opal requires every heart. Cosmetic choices never change handling.
+
+### Extending and testing the sky
+
+Journal v11 adds `air`. Keep ring indices, island IDs, past beacon patterns and gift sequences stable. `content/sky.js` and `content/lost.js` hold the campaign; `core/airspace.js` and `core/sun.js` implement shared flight physics and star boards. `core/sky.js` owns proximity, participation and receipts; `core/roost.js` validates and upgrades the ledger. `soar` reuses the bounded movement packet and local prediction journal, not the resource update path. Never accept client positions, timers or credit. `client/helm.js` supplies one projection to the camera, controls and fallback. The WebGL stage reuses village models and the current renderer. No additional canvas per island.
+
+`CHECK=sky` covers a first night route, reset, hatch, feeding, wing and restore. `FLAT=1 CHECK=sky-fit` exercises nine sizes. `CHECK=sky-motion` checks a live keypress, rendered movement and stop. `FLAT=1 CHECK=sky-mail` verifies stick cancellation, manual mail pickup and restore. `FLAT=1 CHECK=sky-tour` checks every beacon, outfit and ending from a fresh profile via visible hints. `FLAT=1 CHECK=sky-pair` checks two pilots, shared credit, interrupted duet and independent reloads. Keep `CHECK=crew`, `CHECK=scout` and older journal fixtures when changing transport.
 
 ## Operations
 
