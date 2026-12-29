@@ -1,6 +1,16 @@
-# Farlands · v0.9.0
+# Farlands · v0.10.0
 
 [Play Windmill Vale](https://zhnyr.dev/farlands/) — an original browser sandbox for shared walks and foraging. A small bounded meadow, not the entire planned world. Walk the path toward the moving sails. Pick a sunberry, dewplum and bellpear in any order for a flower wreath. The hat remembers discoveries even if you eat the fruit. A bush is shared and grows back; a bag and its Gathering XP are personal.
+
+## v0.10.0 · Honeyfield
+
+Open **J** or **Satchel → Honeyfield** and press **Pin Honeyfield**. Follow the gold path south. At the beds, press **E** or tap **Tend**. No deed or copper required. The map also finds the garden by vegetable name, and Mara can point you there.
+
+- Choose a bed in the scene or journal. Ruby radishes and Honey carrots are free at Farming 1. Water once per planting to halve the *remaining* time. Crops grow while you're away, never wilt, and wait for you to pick them. A full stack leaves the crop in place. Bank or eat some and return.
+- Two Ruby radish harvests earn Farming 2, the **Bloom bonnet** and Sunset tomatoes. The vines give two separate harvests. Moon pumpkins open at Farming 3. Harvest each of the four vegetables to unlock the **Harvest basket**. Wear rewards in the wardrobe (**T**). Farming is independent of Cooking and caps at 100.
+- At the field, open **Neighbors → Allow help on my beds**. Another gardener standing there can pollinate a growing bed once per harvest. The grower gets one extra vegetable. Helpers cannot pick, water or take your produce. Visits close when you leave the field or disconnect. A workshop planter lets its owner tend the *same* beds at home, without enabling visits or adding more slots.
+- Eat, bank or deliver produce. Two radishes make **Quick pickles** at a fire. Try Glazed roots with a sunberry, a Sprat skillet with a tomato and a fish, or Moon bisque at a stove. Track a missing ingredient from Nell’s order slip. The recipe book scrolls independently of the cooking controls.
+- Refresh old tabs for protocol 9. Your existing browser character keeps their progress. The seed cards are original illustrations; the beds, shoots and ripe crops are 3D models in the live scene.
 
 ## v0.9.0 · Wayfinder
 
@@ -86,6 +96,8 @@ Node 24+, npm, WebGL 2. In `farlands/` run `npm ci` and `npm start`. Open **http
 
 ## Verification
 
+- `npm run test:garden` — follow the map, tend the field, reload during growth, pick, wear the bonnet, cook and sell. Local desktop also exchanges visits with a second connected traveler. `TOUCH=1` tests touch interactions and phone/tablet rotations with keyboard walking. `BASE=https://zhnyr.dev/farlands/` enters via the public shelf and checks a private planting, actual harvest and reload only, with no land claims or shared order spending.
+- `npm run test:garden-crew` — two independent sessions, consent, concurrent gardens, actual elapsed growth, no duplicate payout across two cold restarts. `npm run test:turnip` adds a seed, item and order in a private catalog after earning an existing home planter, harvests in town and checks the journal on reload.
 - `npm run test:map` — Playwright with a single WebGL player and a separate local socket visitor. Checks the actual water pixels and pier positions, group-free zoom, player heading, the hidden renderer, landing a pin, persistence, search and a walk to the fishing journal. `TOUCH=1` checks native touch and pinch in emulation plus six phone/tablet rotations, with keyboard walking. `BASE=https://zhnyr.dev/farlands/` enters through the live game shelf without harvesting, buying or claiming land. On a software renderer, `QA_CPU=1` allows Chromium to composite 2D separately; it does not disable WebGL. Use the shared-host limits below and run one trip at a time.
 
 - `npm run test:fish` — real journal, cancel, hook, pull, record, mastery, recipe, order, wardrobe and reload. `TOUCH=1` uses taps and phone/tablet rotations with keyboard walking. `BASE=https://zhnyr.dev/farlands/` follows the public shelf, cancels a cast and lands one personal fish on a new profile. It does not harvest shared fruit or spend a public order.

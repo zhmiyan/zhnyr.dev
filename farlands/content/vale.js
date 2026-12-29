@@ -1,4 +1,5 @@
 // IDs are durable save keys. New fruit can reuse every rule below.
+import { field, garden, harvest, gardenRecipes, produceOrders } from './garden.js';
 import { hearth, dishes } from './hearth.js';
 import { threads } from './threads.js';
 import { gestures } from './gestures.js';
@@ -7,13 +8,19 @@ import { workshop } from './workshop.js';
 import { fishing, catches, piers } from './stillwater.js';
 export const vale = {
   workshop,
-  market,
+  market: { ...market, orders: { ...market.orders, ...produceOrders } },
   gestures,
   threads,
   ...hearth,
   fishing,
-  stations: [...hearth.stations, ...piers],
-  activities: { ...hearth.activities, fish: { label: 'Fishing', doing: 'Fishing' } },
+  garden,
+  recipes: { ...hearth.recipes, ...gardenRecipes },
+  stations: [...hearth.stations, ...piers, field],
+  activities: {
+    ...hearth.activities,
+    farm: { label: 'Garden' },
+    fish: { label: 'Fishing', doing: 'Fishing' },
+  },
   region: { name: 'Windmill Vale', zone: 'Blue', spawn: { x: 0, z: 6 }, reach: 2.85, radius: 112 },
   stats: {
     hp: {
@@ -39,6 +46,7 @@ export const vale = {
     thirst: { label: 'Thirst', start: 54, max: 100, drain: 0.06, color: '#77dcec' },
   },
   skills: {
+    farming: { label: 'Farming', cap: 100, first: 30, increment: 10 },
     fishing: { label: 'Fishing', cap: 100, first: 30, increment: 10 },
     construction: { label: 'Construction', cap: 100, first: 30, increment: 10 },
     commerce: { label: 'Commerce', cap: 100, first: 30, increment: 10 },
@@ -48,6 +56,7 @@ export const vale = {
   items: {
     ...dishes,
     ...catches,
+    ...harvest,
     sunberry: {
       name: 'Sunberry',
       color: '#ff4557',

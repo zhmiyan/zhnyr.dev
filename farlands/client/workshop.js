@@ -289,6 +289,9 @@ export function workshops(book, send, open, hearth, sketch, announce) {
           : t.piece
             ? 'Pack a piece to reuse it on another tile.'
             : 'Choose furniture above. The middle aisle stays clear. Squares 7–9 face the street.';
+      if (part === 'box')
+        $('piece-help').textContent =
+          'A private shortcut to your Honeyfield beds. Place on a side square, then use E at the planter.';
       if (r.helper) $('piece-help').textContent = 'Decorator pass · turn or paint only.';
     }
     textCaption(

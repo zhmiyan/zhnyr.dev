@@ -113,6 +113,28 @@ function head(s, { face, hair }, { skin, shade, trim }) {
     );
 }
 function headwear(s, { hat }, { shade, coat, trim }) {
+  if (hat === 'bloom') {
+    s.add('disc', '#fdc674', 0, 1.567, 0, 0.51, 0.055, 0.47)
+      .add('oval', '#e69d48', 0, 1.61, 0, 0.361, 0.204, 0.346)
+      .add('pole', '#357865', 0, 1.651, 0, 0.361, 0.068, 0.337);
+    for (let i = -2; i <= 2; i++) {
+      const a = i * 0.49,
+        x = 0.35 * Math.sin(a),
+        z = -0.35 * Math.cos(a);
+      for (let j = 0; j < 5; j++) {
+        const b = j * Math.PI * 0.4;
+        s.add(
+          'bud',
+          i % 2 ? milk : '#ff8772',
+          x + 0.056 * Math.cos(b),
+          1.673 + 0.057 * Math.sin(b),
+          z,
+          0.043,
+        );
+      }
+      s.add('bud', gold, x, 1.679, z - 0.035, 0.041);
+    }
+  }
   if (hat === 'angler') {
     s.add('disc', '#295657', 0, 1.565, 0, 0.481, 0.066, 0.431)
       .add('skirt', '#427a68', 0, 1.697, 0, 0.352, 0.23, 0.32)
@@ -336,6 +358,40 @@ function clothes(s, { cut }, { coat, trim, boots }) {
     );
 }
 function pack(s, { back }, { trim, coat, boots }) {
+  if (back === 'bushel') {
+    s.add('box', '#b76930', 0, 0.77, 0.383, 0.61, 0.45, 0.32);
+    for (let i = 0; i < 5; i++)
+      s.add('box', i % 2 ? '#cd7d39' : '#edaf5d', 0, 0.579 + i * 0.095, 0.636, 0.063, 0.355);
+    for (const k of sides) {
+      s.add('box', leather, k * 0.207, 0.769, 0.562, 0.055, 0.493, 0.039).add(
+        'bud',
+        gold,
+        k * 0.207,
+        0.862,
+        0.591,
+        0.035,
+      );
+      s.add('oval', '#5c9d59', k * 0.226, 1.129, 0.435, 0.052, 0.17, 0.062, 0, 0, -k * 0.52);
+    }
+    s.add('oval', '#d83941', -0.133, 1.034, 0.419, 0.109, 0.11, 0.119).add(
+      'cone',
+      '#f59728',
+      0.109,
+      1.066,
+      0.417,
+      0.087,
+      0.34,
+      0.092,
+      0,
+      0,
+      2.73,
+    );
+    for (let j = 0; j < 6; j++) {
+      const a = (j * Math.PI) / 3;
+      s.add('bud', milk, 0.081 * Math.sin(a), 0.791 + 0.081 * Math.cos(a), 0.592, 0.055);
+    }
+    s.add('bud', gold, 0, 0.791, 0.624, 0.055);
+  }
   if (back === 'fin') {
     s.add('skirt', '#31567c', 0, 0.723, 0.318, 0.35, 0.71, 0.132, -0.18).add(
       'skirt',

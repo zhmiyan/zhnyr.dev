@@ -8,6 +8,12 @@ Run `npm version <version> --no-git-tag-version --ignore-scripts`, update the lo
 
 Browser journeys should call `checkRelease(page, tap)` from `scripts/trip.mjs` to check the loading label and the visible guide footer against `package.json`. Keep the protocol check separate: client-only patches need not change the room protocol.
 
+## Growing the catalog
+
+A crop needs a stable edible item in `harvest` and an entry in `garden.seeds` (`content/garden.js`). Use an existing 3D form (`root`, `taper`, `vine`, `gourd`) and illustration slot. Optional recipes and orders use that same key. Do not expand the original four-crop reward album automatically; it is an earned wardrobe entitlement. See `scripts/turnip.mjs` for an isolated, content-only addition on a saved profile. Run `test:garden-crew` on a disposable room before changing deadlines, visit permissions or payouts.
+
+Test touch actions through the real browser. A station opens on pointer-down, so an unhandled compatibility click can press a second button inside the new dialog. Run `TOUCH=1 npm run test:market` and `TOUCH=1 npm run test:hearth`. Check Close, quantity and Cook before a locator can scroll, including a narrow phone and short landscape.
+
 ## Implementation
 
 Use Node 24 and plain ES modules. Keep authored definitions serializable and validate at startup. Pick stable, descriptive lowercase IDs; never reuse a released ID. Increment the save schema and add a fixture before a breaking change. Server rules have final say. Never grant rewards from an animation or trust a duration from the client.

@@ -24,6 +24,11 @@ test('the parcel pack, copper coronet and earned plume have distinct wearable ge
     assert.ok(part.length > plain.length);
   assert.notDeepEqual(pattern('coronet'), pattern('plume'));
 });
+test('flower bonnet and the harvest basket have their own visible geometry', () => {
+  assert.ok(pattern('bloom').length > pattern('straw').length);
+  assert.ok(pattern('bare', 'bushel').length > pattern('bare', 'pack').length);
+  assert.notDeepEqual(pattern('bloom'), pattern('angler'));
+});
 test('the fishing journal rewards are modeled separately from the free clothing', () => {
   assert.ok(pattern('angler').length > pattern().length);
   assert.ok(pattern('bare', 'fin').length > pattern().length);

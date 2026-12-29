@@ -193,7 +193,7 @@ try {
   const log = await p.evaluate(() => snap.me.angles);
   await p.reload();
   await ready();
-  assert.equal(await p.evaluate(() => snap.protocol), 8);
+  assert.equal(await p.evaluate(() => snap.protocol), 9);
   assert.deepEqual(await p.evaluate(() => snap.me.angles), log);
   assert.equal(await p.evaluate(() => snap.me.bag.sprat), 1);
   if (app)

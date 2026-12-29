@@ -2,6 +2,7 @@ import { project } from './chart.js';
 import { compass, people, ribbon } from './relief.js';
 const ns = 'http://www.w3.org/2000/svg';
 export const paints = {
+  garden: '#486b30',
   market: '#af542a',
   pier: '#0e647e',
   fire: '#bc4927',

@@ -244,6 +244,7 @@ export const hearth = {
         ['Where’s the well?', 'well'],
         ['Who buys my harvest?', 'market'],
         ['Where can I fish?', 'pond'],
+        ['Show me the garden', '@honeyfield'],
       ],
     },
     sleep: {

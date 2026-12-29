@@ -41,6 +41,7 @@ export function quilt(lot, row) {
 }
 export function usable(lot, row, p, site, id) {
   if (!row) return false;
+  if (site.kind === 'planter' && !(id === undefined ? row.mine : row.owner === id)) return false;
   const allowed = resident(row, id);
   if (!row.cottage) return allowed || row.open;
   const section = room(lot, p);

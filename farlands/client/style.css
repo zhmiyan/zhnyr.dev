@@ -4,6 +4,7 @@
 @import url('./cottage.css');
 @import url('./fishing.css');
 @import url('./atlas.css');
+@import url('./garden.css');
 #decision #wear:disabled{background:#826742;color:#fff9e8;cursor:wait}
 @font-face {
   font-family: Field;
@@ -1120,6 +1121,92 @@ dd {
   #bars .vital {
     line-height: 1.25;
   }
+}
+/* The recipe book scrolls independently. Adding a recipe must never move Cook off-screen. */
+#bag[open]:has(#panel:not([hidden]) .cookbook) {
+  display: flex;
+  flex-direction: column;
+  width: min(746px, 96vw);
+  height: min(476px, 94dvh);
+  max-height: 94dvh;
+  padding: 18px 22px 20px;
+  overflow: hidden;
+}
+#bag:has(#panel:not([hidden]) .cookbook) footer { display: none; }
+#bag:has(#panel:not([hidden]) .cookbook) #heading { margin: 3px 0 12px; }
+#panel:has(.cookbook) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  flex: 1;
+  min-height: 0;
+  gap: 20px;
+}
+.cookbook, .servings {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+}
+#panel .cookbook .recipes, .recipe-card {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #967449 transparent;
+  touch-action: pan-y;
+}
+#panel .cookbook .recipes {
+  position: relative;
+  align-content: start;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  margin: 0;
+  padding: 1px 4px 3px 1px;
+}
+#panel .cookbook .recipes button { padding: 5px; transition: none; }
+#panel .cookbook button:focus-visible { outline-offset: -3px; }
+#panel .cookbook .rest { margin: 0 0 8px; }
+.cookbook p, .recipe-card p { margin: 0 0 7px; color: #774422; }
+.recipe-card {
+  padding: 15px 17px;
+  background: #fff8e8;
+  border: 1px solid #d4b681;
+  border-radius: 5px 19px;
+}
+.recipe-card h2 { margin: 0 0 4px; }
+.recipe-card .perks { margin-bottom: 16px; color: #285e44; font-weight: 800; }
+.servings .quantity { margin-top: 10px; }
+#panel #make { padding: 6px; text-wrap: balance; }
+@media (max-width: 549px) {
+  #bag[open]:has(#panel:not([hidden]) .cookbook) { height: min(720px, 95dvh); padding: 12px 13px; }
+  #panel:has(.cookbook) {
+    grid-template-columns: 100%;
+    grid-template-rows: minmax(0, 1fr) minmax(0, clamp(171px, 35dvh, 237px));
+    gap: 10px;
+  }
+  .recipe-card { padding: 9px 13px; }
+  .recipe-card .perks { margin: 0 0 6px; }
+  .recipe-card h2 { font-size: 20px; margin: 0; }
+  .recipe-card p { margin-bottom: 3px; }
+  .recipe-card .needs div { padding-block: 2px; font-size: 14px; }
+  .servings .quantity { margin-top: 6px; }
+}
+@media (max-height: 485px), (max-width: 370px) {
+  #bag[open]:has(#panel:not([hidden]) .cookbook) { padding: 9px 12px; }
+  #bag:has(#panel:not([hidden]) .cookbook) #heading { font-size: 22px; margin: 0 0 6px; }
+  #bag:has(#panel:not([hidden]) .cookbook) #close { right: 8px; top: 7px; }
+  #panel:has(.cookbook) { gap: 9px; }
+  #panel .cookbook .rest { margin-bottom: 4px; padding: 3px 6px; }
+  #panel .cookbook .recipes button { font-size: 13px; }
+  .cookbook p { margin-bottom: 4px; }
+  .recipe-card { padding: 6px 9px; }
+  .recipe-card h2 { margin: 0; font-size: 19px; }
+  .recipe-card .perks { margin: 0 0 5px; font-size: 13px; }
+  .recipe-card p { margin-bottom: 2px; }
+  .recipe-card .needs div { padding-block: 2px; font-size: 14px; }
+  .servings .quantity { margin-top: 5px; }
+  #panel #make { padding: 4px; font-size: 13px; }
 }
 @media (prefers-reduced-motion: reduce) {
   button {

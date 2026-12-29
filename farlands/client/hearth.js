@@ -61,6 +61,7 @@ export function hearthUI(book, send, open, announce, clearOrder, notes) {
       s.name,
       `Cooking · Lv. ${skill.level}  /  ${skill.max ? 'Mastered' : `${skill.points} of ${skill.need} XP`}`,
     );
+    const list = el('div', undefined, 'cookbook');
     if (s.actions.includes('rest')) {
       const b = button(
         'Sit by the fire  ·  Restore HP, MP & sleep',
@@ -68,12 +69,13 @@ export function hearthUI(book, send, open, announce, clearOrder, notes) {
         'answer rest',
       );
       b.dataset.do = 'rest';
-      panel.append(b);
+      list.append(b);
     }
     const recipes = Object.entries(book.recipes).filter(([, r]) => r.stations.includes(s.kind));
     const tabs = el('div', undefined, 'recipes'),
       detail = el('div', undefined, 'servings');
-    panel.append(el('p', 'Choose a recipe', 'eyebrow'), tabs, detail);
+    list.append(el('p', `Choose a recipe · ${recipes.length}`, 'eyebrow'), tabs);
+    panel.append(list, detail);
     function choose(id) {
       const r = book.recipes[id],
         output = book.items[r.output],
@@ -123,7 +125,8 @@ export function hearthUI(book, send, open, announce, clearOrder, notes) {
               : 'Missing ingredients';
       }
       bar.append(less, number, more, make);
-      detail.replaceChildren(
+      const card = el('div', undefined, 'recipe-card');
+      card.append(
         el('h2', output.name),
         el(
           'div',
@@ -132,8 +135,8 @@ export function hearthUI(book, send, open, announce, clearOrder, notes) {
         ),
         el('p', 'On hand / needed', 'eyebrow'),
         needs,
-        bar,
       );
+      detail.replaceChildren(card, bar);
       paint();
     }
     for (const [id, r] of recipes) {
@@ -150,6 +153,10 @@ export function hearthUI(book, send, open, announce, clearOrder, notes) {
         ) ||
         recipes[0])[0],
     );
+    // Reveal the tracked dish inside the book without scrolling the whole sheet.
+    const current = tabs.querySelector('[aria-pressed=true]');
+    if (current.offsetTop + current.offsetHeight > tabs.clientHeight)
+      tabs.scrollTop = current.offsetTop + current.offsetHeight - tabs.clientHeight;
   }
   function interact(s, preferred) {
     if (s.actions.includes('cook')) kitchen(s, preferred);

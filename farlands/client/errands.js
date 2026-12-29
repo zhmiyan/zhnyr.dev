@@ -1,7 +1,7 @@
 import { distance, progress } from '../core/harvest.js';
 import { vault } from '../core/market.js';
 // Directions for one serving. No reservation: the board stays shared during the trip.
-export function errand(book, me, key, sites, delays) {
+export function errand(book, me, key, sites, delays, now = 0) {
   const stall = book.stations.find((s) => s.id === book.market.station);
   const bag = me.bag,
     bank = vault(book, me);
@@ -22,6 +22,24 @@ export function errand(book, me, key, sites, delays) {
       .filter((s) => s.actions.includes('cook') && r.stations.includes(s.kind))
       .sort((a, b) => distance(me.pos, a) - distance(me.pos, b))[0];
     return { target, step: 'Cook', recipe: recipe[0] };
+  }
+  const crop = missing.find((k) => Object.hasOwn(book.garden.seeds, k));
+  if (crop) {
+    const spec = book.garden.seeds[crop],
+      planted = (me.farm?.beds ?? []).filter((b) => b?.seed === crop);
+    const task = planted.length
+      ? planted.some((b) => b.due <= now)
+        ? 'Harvest'
+        : 'Growing'
+      : 'Plant';
+    return {
+      target: book.stations.find((s) => s.id === book.garden.station),
+      crop,
+      step:
+        progress(book.skills.farming, me.xp.farming).level < spec.level
+          ? `Needs Farming ${spec.level}`
+          : `${task} ${book.items[crop].name}`,
+    };
   }
   const fish = missing.find((k) => Object.hasOwn(book.fishing.species, k));
   if (fish) {

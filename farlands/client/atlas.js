@@ -445,7 +445,7 @@ export function atlas(book, world, index, notes, hearth, market, open, street) {
     for (const b of layerBar.children)
       b.setAttribute('aria-pressed', String(b.dataset.layer === tab));
     if (!locate) return;
-    const center = { village: [0, -12, 35, 39], homes: [29, 2.5, 49, 28], fish: [-20, 5, 32, 32] }[
+    const center = { village: [0, -1, 41, 62], homes: [29, 2.5, 49, 28], fish: [-20, 5, 32, 32] }[
       id
     ];
     if (center) {

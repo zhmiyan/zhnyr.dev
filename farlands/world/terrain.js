@@ -1,3 +1,4 @@
+import { field } from '../content/garden.js';
 import { bank, flooded, shore } from './pond.js';
 import { refused } from './cottage.js';
 import { lots } from '../content/workshop.js';
@@ -21,6 +22,12 @@ const hill = (x, z) =>
 // Feather the mill square into the meadow. Floors and their approaches share an elevation.
 export function height(x, z) {
   const natural = hill(x, z);
+  const edge = Math.max(Math.abs(x - field.x) - field.w / 2, Math.abs(z - field.z) - field.d / 2);
+  if (edge < 2) {
+    const t = Math.max(0, (edge - 0.38) / 1.62),
+      flat = hill(field.x, field.z);
+    return flat + (natural - flat) * t * t * (3 - 2 * t);
+  }
   for (const l of lots) {
     const d = Math.max(Math.abs(x - l.x), Math.abs(z - l.z));
     if (d > 3.95) continue;
@@ -120,6 +127,9 @@ export function makeWorld(book) {
         // Keep the initial westbound view out of the pine canopy. Filter
         // after seeding to preserve other scenic and harvest positions.
         !(t.x <= 0 && t.x >= -14 && t.z > 5 && t.z < 10.7) &&
+        // Keep the garden lens clear without rerolling any resource slots.
+        !(Math.abs(t.x - field.x) < 5.5 && t.z > field.z && t.z < field.z + 10.5) &&
+        distance(t, field) > 5.2 &&
         shore(t.x, t.z) > 2 &&
         !nearLot(t.x, t.z, 4.1) &&
         !street(t.x, t.z) &&

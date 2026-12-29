@@ -1,5 +1,13 @@
 # Farlands · release ledger
 
+## v0.10.0 · Honeyfield
+
+Make farming playable without buying a deed. Give each traveler three personal beds on the south lane, four illustrated crops, a water action, an offline growth clock and room for help from another gardener. Connect the harvest to recipes, Nell, Wayfinder, a home planter and milestone clothing. Verify real timing, stale actions, consent, first harvest, restart, touch, bedroom privacy and the public route. No crop decay, paid seeds, idle auto-harvest or land claims in live QA.
+
+- Harvest two watered radish beds, earn the Bloom bonnet and first vine, turn a pair into pickles and complete a tracked delivery. Match the bag, wardrobe, XP and copper after reload. Unlock the basket from four distinct crops, not a purchase.
+- Reopen an older furnished home. Sow through its existing planter, restart the room and pick at Honeyfield. Confirm a visitor cannot use the planter. Have two present players help each other once per crop; leaving revokes the invitation.
+- Also revisit cooking: separate the scrollable recipes from the action bar and stop a touch that opens a station from pressing Cook underneath it. Check portrait and short landscape before auto-scroll.
+
 ## v0.9.0 · Wayfinder
 
 Replace the Village list with a full-screen, north-up map of the real valley and a live minimap. Make the player, heading, relative distances, sites, water, streets and doors understandable before choosing a destination. Let the player pan, zoom, filter, search and save their own pins. Trace a walkable course using current collision geometry without moving the player. Keep existing order tracking, pier directions, lots, keyboard, mouse and touch. Prove it with a real trip, not just a screenshot. Client release; keep room protocol 8 and all old saves.

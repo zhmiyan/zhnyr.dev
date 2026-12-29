@@ -32,7 +32,7 @@ export function fixtures(book, lot, plot) {
             ...shape(book, lot, i, tile.piece),
             id: `work:${lot.id}:${plot.rev}:${i}`,
             lot: lot.id,
-            kind: o.action === 'cook' ? 'stove' : 'bench',
+            kind: o.action === 'farm' ? 'planter' : o.action === 'cook' ? 'stove' : 'bench',
             actions: [o.action],
             name: o.label,
             reach: 2.45,
@@ -90,7 +90,8 @@ export function validateRow(book) {
     );
     if (s.w !== undefined || s.d !== undefined)
       ok(s.w > 0 && s.w <= 1.7 && s.d > 0 && s.d <= 1.7, key);
-    if (s.action) ok(['cook', 'rest'].includes(s.action) && !!book.activities[s.action], key);
+    if (s.action)
+      ok(['cook', 'rest', 'farm'].includes(s.action) && !!book.activities[s.action], key);
   }
   return book;
 }

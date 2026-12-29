@@ -9,6 +9,7 @@ import { inside, room } from '../world/cottage.js';
 import { fixtures } from '../world/street.js';
 import { streetView } from './worksite.js';
 import { waylights } from './waylights.js';
+import { honeyfield } from './honeyfield.js';
 import { stillwater } from './pond.js';
 import { hamlet } from './hamlet.js';
 import { timeOfDay, roomAt } from '../world/village.js';
@@ -28,6 +29,7 @@ export function createView(host, book) {
   const mirror = fittingMirror(book, renderer);
   const scene = new T.Scene(),
     cam = new T.PerspectiveCamera(60, 1, 0.055, 420);
+  const farm = honeyfield(book, scene);
   const pond = stillwater(scene),
     trail = waylights(scene);
   const street = streetView(book, scene, renderer);
@@ -145,8 +147,9 @@ export function createView(host, book) {
     return { left: (point.x + 1) * 50, top: (1 - point.y) * 50 };
   }
   function draw(state, controls, dt, now, spot, reach, route = []) {
-    trail(route);
-    focus(spot, now);
+    const gardening = farm.focused();
+    trail(gardening ? [] : route);
+    focus(gardening ? null : spot, now);
     const { me, number, others, delays } = state;
     const day = timeOfDay(state.skyTime, book.cycleMs);
     const lit = day.light;
@@ -185,7 +188,8 @@ export function createView(host, book) {
         figures.set(p.number, avatar);
       }
       const avatar = figures.get(p.number);
-      avatar.model.visible = p.number === number ? !first : distance(me.pos, p.pos) > 0.48;
+      avatar.model.visible =
+        !gardening && (p.number === number ? !first : distance(me.pos, p.pos) > 0.48);
       let site = p.activity && book.stations.find((s) => s.id === p.activity.id);
       if (!site && p.activity?.id.startsWith('work:')) {
         const l = book.workshop.lots.find((l) => l.id === p.activity.id.split(':')[1]);
@@ -269,8 +273,10 @@ export function createView(host, book) {
     if (host.dataset.workshops !== homes) host.dataset.workshops = homes;
     const lines = String(pond(state, now, reduce));
     if (host.dataset.lines !== lines) host.dataset.lines = lines;
+    farm.draw(state, now, reduce, gardening);
     mirror.paint();
-    renderer.render(scene, cam);
+    if (gardening) farm.render(renderer);
+    else renderer.render(scene, cam);
     if (!last) last = now;
     if (++frames >= 32) {
       const ms = (now - last) / frames;

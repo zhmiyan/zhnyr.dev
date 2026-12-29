@@ -3,11 +3,11 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-    <title>Farlands · Wayfinder</title>
+    <title>Farlands · Honeyfield</title>
     <meta name="theme-color" content="#183d38" />
     <meta
       name="description"
-      content="Explore Windmill Vale with a live map, mark your favorite places and follow a trail to either pier, the inn or a friend’s cottage."
+      content="Grow vegetables, pollinate a neighbor’s plants, cook with your catch and deliver fresh crops in Windmill Vale."
     />
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="./ui/dev/client/style.css" />
@@ -21,6 +21,7 @@
       <symbol id="sg-plot" viewBox="0 0 24 24">
         <path d="M2 11 12 3l10 8M5 9v12h14V9M10 21v-7h4v7" />
       </symbol>
+      <symbol id="sg-garden" viewBox="0 0 24 24"><path d="M12 21v-8M4 21h16M12 14C6 15 3 12 3 6c6 0 9 3 9 8Zm0-3c0-5 4-9 10-9 0 6-4 10-10 9Z"/></symbol>
       <symbol id="sg-pier" viewBox="0 0 24 24">
         <path
           d="M2 6 8 10C12 4 18 7 22 12 18 17 12 20 8 14L2 18l2-6-2-6ZM17 11h.4M10 8l1-4 5 3M10 16l1 4 5-3"
@@ -174,7 +175,7 @@
         <svg class="rose"><use href="#rose" /></svg>
         <div class="wordmark">Farlands</div>
         <p id="message">Opening Windmill Vale…</p>
-        <button id="retry" hidden>Try again</button><small>v0.9.0</small>
+        <button id="retry" hidden>Try again</button><small>v0.10.0</small>
       </div>
       <dialog id="bag" aria-labelledby="heading">
         <button id="close" aria-label="Close">×</button>
@@ -261,6 +262,7 @@
           <div id="map-message" role="status" hidden></div>
         </section>
         <section id="items">
+          <button id="garden-book"><svg><use href="#sg-garden"/></svg><span>Honeyfield</span><b id="garden-count"></b></button>
           <button id="fish-book"><span>Fishing journal</span><b id="fish-count"></b></button>
           <button id="market-link">
             <span>Market &amp; bank <small>Browse orders or follow one</small></span
@@ -269,6 +271,60 @@
           <div id="contents"></div>
           <p id="bagmsg" aria-live="polite"></p>
           <div id="reward"></div>
+        </section>
+        <section id="garden" hidden>
+          <div id="garden-lens" aria-label="Live garden · choose a bed" hidden>
+            <button type="button" data-soil="0" aria-label="Look at bed 1">1</button>
+            <button type="button" data-soil="1" aria-label="Look at bed 2">2</button>
+            <button type="button" data-soil="2" aria-label="Look at bed 3">3</button>
+          </div>
+          <div id="garden-page">
+            <div id="garden-top">
+              <div id="farm-eyebrow"></div>
+              <h2>Honeyfield</h2>
+              <div id="garden-level">
+                <b id="farm-level"></b
+                ><progress id="farm-progress" value="0" max="30" aria-label="Farming progress"></progress
+                ><span id="farm-xp"></span>
+              </div>
+            </div>
+            <nav id="garden-tabs" aria-label="Garden pages">
+              <button id="garden-mine">My beds</button><button id="garden-visits">Neighbors</button>
+            </nav>
+            <div id="garden-personal">
+              <div id="bed-strip" aria-label="Select a bed"></div>
+              <div id="garden-scroll" tabindex="0">
+                <div id="seed-title">
+                  <span id="seed-label">Choose a seed</span><b id="picked-count"></b>
+                </div>
+                <div id="seed-rack"></div>
+                <div id="sprig">
+                  <span id="crop-art" aria-hidden="true"></span>
+                  <div>
+                    <h3 id="crop-name"></h3>
+                    <div id="crop-facts"></div>
+                  </div>
+                </div>
+                <progress id="grow-progress" max="1" value="0" aria-label="Growth" hidden></progress>
+                <div id="crop-use"></div>
+                <div id="crop-stamps" aria-label="Harvest counts"></div>
+                <div id="harvest-stamp"></div>
+              </div>
+              <div id="garden-foot">
+                <button id="garden-act"></button><button id="pin-field">Pin Honeyfield</button>
+              </div>
+            </div>
+            <div id="neighbor-page" hidden>
+              <h3>Bee visits</h3>
+              <p>
+                Allow nearby gardeners to see your plants and pollinate each growing bed once. You keep the
+                harvest and get an extra vegetable. Leaving Honeyfield closes visits.
+              </p>
+              <button id="garden-share" aria-pressed="false"></button>
+              <div id="helpers"></div>
+            </div>
+            <div id="garden-note" role="status" aria-live="polite"></div>
+          </div>
         </section>
         <section id="creel" hidden>
           <div id="fish-bar"><strong id="fish-rank"></strong><b id="album"></b></div>
@@ -446,6 +502,8 @@
               H or Map → Workshop Row. Follow a lot and press E. Claim for 2 copper, then expand
               from the center. Q switches between a plot and its bench or stove.
             </dd>
+            <dt>Farm</dt>
+            <dd>J or Satchel → Honeyfield to check your beds. Pin the garden on the south lane, walk up and press E. Plant for free. Water once to halve the remaining time. Crops grow offline and never wilt. Visitors may pollinate for one extra vegetable when you allow help. Use your own workshop planter to tend the same beds at home.</dd>
             <dt>Fish</dt>
             <dd>
               F or Satchel → Fishing journal. Pin a pier, step onto the boards and choose a reusable
@@ -472,7 +530,7 @@
             this browser's cookie.
           </p>
         </section>
-        <footer>Farlands &nbsp; / &nbsp; v0.9.0</footer>
+        <footer>Farlands &nbsp; / &nbsp; v0.10.0</footer>
       </dialog>
     </main>
     <noscript>Farlands requires JavaScript and WebGL 2.</noscript>

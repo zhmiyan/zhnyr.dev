@@ -32,6 +32,14 @@ export function places(book, index, notes, state) {
       rank = 0;
     }
     if (s.kind === 'market' || s.kind === 'keeper') rank = 1;
+    if (s.kind === 'garden') {
+      icon = 'garden';
+      rank = 2;
+      type = 'Farming';
+      detail = `Three personal beds · ${Object.keys(book.garden.seeds)
+        .map((k) => book.items[k].name)
+        .join(', ')}. Free seeds. No deed needed.`;
+    }
     if (s.kind === 'pier') {
       tab = 'fish';
       type = 'Fishing pier';
@@ -87,8 +95,13 @@ export function places(book, index, notes, state) {
     };
   });
 }
-export const status = (entry, state) =>
-  entry.tab === 'forage' ? forageState(entry.s, state) : entry.type;
+export function status(entry, state) {
+  if (entry.s.kind === 'garden') {
+    const planted = state.me.farm?.beds.filter(Boolean) ?? [];
+    return `Farming · ${planted.filter((b) => b.due <= state.now).length} ready · ${3 - planted.length} empty`;
+  }
+  return entry.tab === 'forage' ? forageState(entry.s, state) : entry.type;
+}
 export function search(all, query, me) {
   const q = query.toLowerCase().trim().replaceAll("'", '’');
   const score = (a) => (a.name.toLowerCase().startsWith(q) ? 0 : 300) + distance(me, a.s);

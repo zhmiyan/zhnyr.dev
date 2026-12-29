@@ -2,6 +2,28 @@ import assert from 'node:assert/strict';
 import { trip } from './trip.mjs';
 const { app, browser, p, shot, move, wait, tap, ready, action, daylight, errors, base, mobile } =
   await trip();
+async function kitchenFits() {
+  // A locator can automatically scroll a clipped control into view. Check first.
+  const faults = await p.evaluate(() => {
+    const box = document.querySelector('#bag').getBoundingClientRect();
+    return [...document.querySelectorAll('#close, .quantity button')]
+      .filter((el) => {
+        const r = el.getBoundingClientRect();
+        const at = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+        return (
+          r.height < 43.99 ||
+          r.width < 43.99 ||
+          !el.contains(at) ||
+          r.bottom > box.bottom + 1 ||
+          r.top < box.top - 1 ||
+          r.left < box.left - 1 ||
+          r.right > box.right + 1
+        );
+      })
+      .map((el) => el.id || el.textContent);
+  });
+  assert.deepEqual(faults, [], 'Keep cooking and close controls on screen');
+}
 async function route() {
   await p.goto(base);
   await ready();
@@ -42,6 +64,7 @@ async function route() {
   await wait(() => snap.me.bag.dewplum === 2);
   await move('x', -0.94);
   await action('common');
+  await kitchenFits();
   await shot('recipes');
   if (process.env.BATCH) {
     await tap('[data-recipe=roast]');
@@ -103,6 +126,18 @@ async function route() {
   await wait(() => snap.me.xp.cooking === 30);
   await action('oven');
   assert.equal(await p.locator('[data-recipe=tart]').getAttribute('data-locked'), 'false');
+  await kitchenFits();
+  if (mobile) {
+    for (const [width, height] of [
+      [320, 568],
+      [568, 320],
+      [844, 390],
+      [390, 844],
+    ]) {
+      await p.setViewportSize({ width, height });
+      await kitchenFits();
+    }
+  }
   await shot('stove');
   await tap('#close');
   await p.reload();

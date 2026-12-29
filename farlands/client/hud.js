@@ -7,6 +7,7 @@ import { atlas } from './atlas.js';
 import { chart, notebook } from './chart.js';
 import { guide, length } from './course.js';
 import { labelFor } from './landmarks.js';
+import { gardenUI } from './garden.js';
 import { fishingUI } from './fishing.js';
 import { shore } from '../world/pond.js';
 import { marketUI } from './market.js';
@@ -19,8 +20,12 @@ function node(tag, text, css) {
   if (css) el.className = css;
   return el;
 }
-function fruit(item, known) {
+function fruit(item, known, seed) {
   const f = node('span', undefined, `fruit ${item.shape}${known ? '' : ' unknown'}`);
+  if (seed) {
+    f.classList.add('seed-art');
+    f.style.setProperty('--crop', `${(seed.art * 100) / 3}%`);
+  }
   f.style.setProperty('--tone', item.color);
   f.title = item.name;
   return f;
@@ -49,6 +54,7 @@ export function interfaceFor(book, send, world, preview, sketch) {
   const row = workshops(book, send, open, hearth, sketch, announce);
   const market = marketUI(book, send, open, hearth, announce, sites, fruit);
   const fishing = fishingUI(book, send, open, hearth, market);
+  const garden = gardenUI(book, send, open, hearth, market, row, announce);
   const map = atlas(book, world, index, notes, hearth, market, open, () => row.directory());
   let nearby = [],
     preferred;
@@ -59,7 +65,7 @@ export function interfaceFor(book, send, world, preview, sketch) {
     snapshot;
   $('location').textContent = book.region.name;
   for (const [id, s] of Object.entries(book.skills)) {
-    if (id === 'construction' || id === 'fishing') continue;
+    if (id === 'construction' || id === 'fishing' || id === 'farming') continue;
     const line = node('b'),
       label = node('span'),
       xp = track();
@@ -94,6 +100,7 @@ export function interfaceFor(book, send, world, preview, sketch) {
     $('wear').disabled = !!command;
     $('wear').textContent = command?.type === 'dress' ? 'Saving…' : command ? 'Waiting…' : 'Wear';
     fishing.waiting(command);
+    garden.waiting(command);
     row.busy(command);
     market.waiting(command);
     if (command?.type === 'pick') reachStart = performance.now();
@@ -110,6 +117,7 @@ export function interfaceFor(book, send, world, preview, sketch) {
   }
   function event(m, request) {
     style.receipt(m, request);
+    if (request?.type === 'farm') return garden.receipt(m);
     if (request?.type === 'build') return row.receipt(m);
     if (request?.type === 'trade') return market.receipt(m, request);
     if (request?.type === 'accept' && m.type === 'notice') {
@@ -160,7 +168,7 @@ export function interfaceFor(book, send, world, preview, sketch) {
             : item.effects.map((e) => `+${e.amount} ${book.stats[e.stat].label}`).join(' · '),
         ),
       );
-      line.append(fruit(item, me.found.includes(id)), info);
+      line.append(fruit(item, me.found.includes(id), book.garden.seeds[id]), info);
       if (amount && !item.raw) {
         const button = node('button', 'Eat');
         button.dataset.eat = id;
@@ -225,6 +233,7 @@ export function interfaceFor(book, send, world, preview, sketch) {
       const action = selected.actions?.[0];
       $('pick').lastElementChild.textContent = action
         ? {
+            farm: `Tend · ${selected.name}`,
             fish: `Fish · ${selected.name}`,
             workshop: `Build · ${selected.name}`,
             rest: 'Sit on bench',
@@ -250,6 +259,7 @@ export function interfaceFor(book, send, world, preview, sketch) {
     fishing.sync(state);
     map.update(state);
     row.sync(state);
+    garden.sync(state);
     interaction(state, pos);
     snapshot = state;
     const { me, others } = state;
@@ -265,7 +275,7 @@ export function interfaceFor(book, send, world, preview, sketch) {
       stats[id].meter.set(me.stats[id] / s.max);
     }
     for (const [id, s] of Object.entries(book.skills)) {
-      if (id === 'construction' || id === 'fishing') continue;
+      if (id === 'construction' || id === 'fishing' || id === 'farming') continue;
       const { level, points, need, max } = progress(s, me.xp[id]);
       const row = skillRows[id];
       row.label.textContent = `Lv. ${level}`;
@@ -282,6 +292,10 @@ export function interfaceFor(book, send, world, preview, sketch) {
     }
     if (selected?.actions) {
       clear();
+      if (selected.actions.includes('farm')) {
+        garden.show(selected);
+        return;
+      }
       if (selected.kind === 'pier') {
         fishing.show(selected);
         return;
@@ -303,6 +317,7 @@ export function interfaceFor(book, send, world, preview, sketch) {
   }
   function open(page) {
     clear();
+    dialog.classList.toggle('growing', page === 'garden');
     dialog.classList.toggle('mapping', page === 'atlas');
     dialog.classList.toggle('fishing', page === 'creel');
     dialog.classList.toggle('studio', page === 'studio');
@@ -316,6 +331,7 @@ export function interfaceFor(book, send, world, preview, sketch) {
       'social',
       'exchange',
       'shop-plan',
+      'garden',
       'creel',
       'atlas',
     ])
@@ -332,7 +348,8 @@ export function interfaceFor(book, send, world, preview, sketch) {
       dialog.close();
       return;
     }
-    if (page === 'creel') fishing.show();
+    if (page === 'garden') garden.show();
+    else if (page === 'creel') fishing.show();
     else if (page === 'street') row.directory();
     else if (page === 'places') map.show();
     else open(page);
@@ -344,6 +361,9 @@ export function interfaceFor(book, send, world, preview, sketch) {
   $('quest').onclick = () => (market.tracked() ? market.show() : toggle('items'));
   $('help').onclick = () => toggle('guide');
   $('close').onclick = () => dialog.close();
+  // Touch opens a station on press, even while steering. Suppress the later
+  // compatibility click: after the modal opens it can land on a purchase or Cook.
+  $('pick').addEventListener('touchstart', (e) => e.preventDefault(), { passive: false });
   $('pick').onpointerdown = (e) => {
     if (e.pointerType === 'touch') {
       e.preventDefault();

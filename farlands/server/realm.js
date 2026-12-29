@@ -1,3 +1,4 @@
+import { gardens } from './garden.js';
 import { angling } from './angling.js';
 import { distance, drain, eat, forage } from '../core/harvest.js';
 import { current, dress, equip, recall, wreath } from '../core/threads.js';
@@ -17,6 +18,7 @@ export function realm(book, store, clock = () => performance.now(), skyClock) {
   const rods = angling(book, store, clock);
   const land = deeds(book, store, players, map);
   const market = counter(book, store);
+  const garden = gardens(book, store, players, land.station);
   const jobs = activities(book, store, players, clock, land.station);
   const social = gestures(book, players, clock, land.section);
   let serial = 0,
@@ -60,6 +62,7 @@ export function realm(book, store, clock = () => performance.now(), skyClock) {
     for (const actor of players.values()) {
       if (at >= actor.stride.until) actor.moving = false;
       if (advance) actor.player = drain(book, actor.player, 1);
+      garden.depart(actor);
       social.settle(actor);
       jobs.settle(actor, at);
       if (save) store.save(actor.id, actor.player);
@@ -73,6 +76,7 @@ export function realm(book, store, clock = () => performance.now(), skyClock) {
     if (type === 'walk') {
       if (!walk(map.forTraveler(actor.id), actor, command, clock())) return { type: 'resync' };
       if (command.spans.some(([x, z]) => x || z)) {
+        garden.depart(actor);
         jobs.cancel(actor);
         social.clear(actor);
       }
@@ -80,6 +84,11 @@ export function realm(book, store, clock = () => performance.now(), skyClock) {
     }
     if (['emote', 'invite', 'accept', 'decline', 'stopGesture'].includes(type))
       return social.act(actor, command, now);
+    if (type === 'farm') {
+      const event = garden.act(actor, command, now);
+      if (event.type === 'notice') social.clear(actor);
+      return event;
+    }
     if (type === 'cast') {
       const event = rods.cast(actor, command);
       if (event.type === 'started') social.clear(actor);
@@ -184,7 +193,8 @@ export function realm(book, store, clock = () => performance.now(), skyClock) {
       type: 'state',
       ack: actor.stride.ack,
       skyTime: skyClock ? skyClock() : now,
-      protocol: 8,
+      protocol: 9,
+      ...garden.view(actor, now),
       plots: land.view(actor),
       orders: market.orders(now),
       activity: jobs.pose(actor, true),

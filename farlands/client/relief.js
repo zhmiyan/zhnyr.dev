@@ -337,6 +337,24 @@ function details(c, book, plots, art) {
     } else house(c, b.x, b.z, b.w, b.d, b.roof);
   }
   for (const s of book.stations) {
+    if (s.kind === 'garden') {
+      rect(c, s.x - s.w / 2, s.z - s.d / 2, s.w, s.d, '#f6c479');
+      for (let i = -1; i <= 1; i++) {
+        const x = s.x + i * 2.22;
+        rect(c, x - 0.98, s.z - 1.42, 1.96, 2.84, '#80452b');
+        for (const z of [-1, 0, 1])
+          for (const offset of [-0.43, 0.43]) {
+            dot(c, x + offset, s.z + z, 0.36, '#76ad4e');
+            dot(
+              c,
+              x + offset - 0.05,
+              s.z + z - 0.1,
+              0.17,
+              ['#ef6556', '#ffbb5c', '#83d6b1'][i + 1],
+            );
+          }
+      }
+    }
     if (art && ['market', 'fire', 'well'].includes(s.kind)) {
       const size = s.kind === 'market' ? 4.6 : s.kind === 'well' ? 3.2 : 2.4;
       dot(c, s.x + 0.2, s.z + 0.14, size * 0.47, '#3f35224a', size * 0.26);

@@ -1,3 +1,4 @@
+import { validateGarden } from './garden.js';
 import { validateFishing } from './fishing.js';
 import { validateRow } from '../world/street.js';
 import { validateMarket } from './market.js';
@@ -51,7 +52,9 @@ export function validate(book) {
   }
   for (const id of book.collection.goal)
     require(Object.values(book.plants).some((p) => p.item === id), id);
-  return validateFishing(validateRow(validateThreads(validateMarket(validateHearth(book)))));
+  return validateGarden(
+    validateFishing(validateRow(validateThreads(validateMarket(validateHearth(book))))),
+  );
 }
 
 export function drain(book, player, seconds) {

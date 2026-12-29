@@ -48,7 +48,7 @@ export function marketUI(book, send, open, hearth, announce, sites, fruit) {
   const onSite = () => reachable(state.me.pos, stall, book.buildings);
   const ready = () => onSite() && !state.activity;
   function updateRoute() {
-    route = tracked ? errand(book, state.me, tracked, sites, state.delays) : null;
+    route = tracked ? errand(book, state.me, tracked, sites, state.delays, state.now) : null;
     $('following').hidden = !route;
     $('targets').hidden = $('task').hidden = !!route;
     if (route) {
@@ -96,7 +96,7 @@ export function marketUI(book, send, open, hearth, announce, sites, fruit) {
         const btn = node('button'),
           label = node('span', name(k));
         btn.dataset.stock = k;
-        if (tab !== 'shop') btn.append(fruit(items[k], true));
+        if (tab !== 'shop') btn.append(fruit(items[k], true, book.garden.seeds[k]));
         label.append(node('small'));
         btn.append(label, node('b'));
         btn.onclick = () => choose(k);
@@ -176,8 +176,12 @@ export function marketUI(book, send, open, hearth, announce, sites, fruit) {
       const spec = market.orders[key],
         r = orders[key];
       const recipe = Object.values(book.recipes).find((c) => c.output === key);
-      const catchInfo = book.fishing.species[key];
-      text('stationery', `${catchInfo ? 'Fishmonger' : 'Vale bakery'}  /  Lot ${r.lot}`);
+      const plant = book.garden.seeds[key],
+        catchInfo = book.fishing.species[key];
+      text(
+        'stationery',
+        `${plant ? 'Farm stand' : catchInfo ? 'Fishmonger' : 'Vale bakery'}  /  Lot ${r.lot}`,
+      );
       text('pitch', spec.note);
       line(
         'Shared order',
@@ -196,9 +200,11 @@ export function marketUI(book, send, open, hearth, announce, sites, fruit) {
             .join(
               ' + ',
             )}${locked ? ` · Requires ${book.skills[recipe.skill].label} ${recipe.level}` : ''}`
-        : catchInfo
-          ? `${book.stations.find((s) => s.id === catchInfo.pier).name} · ${catchInfo.fly} · Fishing ${catchInfo.level}`
-          : 'Pick in the vale or withdraw from your bank.';
+        : plant
+          ? `Honeyfield · Farming ${plant.level} · ${plant.ms / 1000}s · ${plant.yield} per harvest`
+          : catchInfo
+            ? `${book.stations.find((s) => s.id === catchInfo.pier).name} · ${catchInfo.fly} · Fishing ${catchInfo.level}`
+            : 'Pick in the vale or withdraw from your bank.';
       disabled = maximum < 1;
       quantity = Math.min(quantity, maximum || 1);
       line(`${quantity} × ${spec.price} copper`, `+${quantity * spec.xp} Commerce XP`);

@@ -2,6 +2,10 @@
 
 An original classless fantasy life sandbox. A trade, a journey or making a home should be as legitimate a career as fighting. Discover the people who live down the street.
 
+## v0.10.0 · Honeyfield
+
+A traveler can plant breakfast, spend the wait fishing and return to a ripe bed. Start with three personal beds on a shared lane so an early landowner cannot reserve the only garden. A friend can add one vegetable, never take the harvest. Watering saves time; missing a day costs nothing. Two picks unlock a tomato vine and a flowered bonnet. The full harvest album earns a basket to wear. A home planter saves a walk without buying more production. The field does not simulate seasons, soil exhaustion or unattended repeat harvests.
+
 ## v0.9.0 · Wayfinder
 
 A traveler should be able to see where the inn sits in relation to the mill, the pond and home before choosing where to go. The map is a spatial view first. Search, layers and clustered markers help with crowded places. Favorite spots are private, named pins. A gold course and a small compass let travelers stay in the world rather than repeatedly opening the map. The map does not teleport anyone, show hidden travelers or reveal distant harvest readiness. It depicts the current Blue zone, not speculative regions.
@@ -36,7 +40,7 @@ Walk into a blue-zone meadow in third person, zoom to your eyes, and forage a sm
 
 ## Design targets, not shipped features
 
-- Independent masteries up to 100: farming, refining, crafting, hunting and PvP to join gathering, cooking, fishing, commerce and construction, with milestone cosmetics, techniques and emotes. Classless builds; equipment and named loadouts instead of a locked profession.
+- Independent masteries up to 100: refining, crafting, hunting and PvP to join gathering, cooking, fishing, farming, commerce and construction, with milestone cosmetics, techniques and emotes. Classless builds; equipment and named loadouts instead of a locked profession.
 - Add combat and spell uses for HP and MP later. Keep recovery gentle and preserve offline protection.
 - Stream chunks independently of blue/yellow/red/black zone policy. Detailed risk and loss rules are undecided. Permanent repeatable encounters including non-combat challenges before seasonal events.
 - More bank branches, tabs, favorites, presets, warehouses, guild and property storage. Consider local bulk receipts, player commissions and variable demand.

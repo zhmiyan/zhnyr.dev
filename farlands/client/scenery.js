@@ -1,5 +1,6 @@
 import * as T from '../vendor/three.module.js';
 import { size, height, lane, random, mill } from '../world/terrain.js';
+import { field } from '../content/garden.js';
 import { nearLot, street } from '../world/street.js';
 import { ground as bedHeight, shore } from '../world/pond.js';
 import { roomAt } from '../world/village.js';
@@ -100,7 +101,14 @@ function ground(b, chunk, rnd) {
       z = z0 + rnd() * size,
       y = height(x, z),
       d = abs(x - lane(z));
-    if (shore(x, z) < 0.88 || roomAt({ x, z }) || nearLot(x, z, 2.8) || street(x, z)) continue;
+    if (
+      (Math.abs(x - field.x) < 4 && Math.abs(z - field.z) < 2.2) ||
+      shore(x, z) < 0.88 ||
+      roomAt({ x, z }) ||
+      nearLot(x, z, 2.8) ||
+      street(x, z)
+    )
+      continue;
     if (d < 1.3) {
       if (rnd() < 0.22) b.add('bud', '#d3ac73', x, y + 0.018, z, 0.1, 0.04, 0.07);
       continue;

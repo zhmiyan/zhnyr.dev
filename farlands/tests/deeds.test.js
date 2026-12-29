@@ -64,7 +64,7 @@ function setup(t) {
 }
 test('one permanent deed per traveler; simultaneous claims, lost receipts and disk failures never double-charge', (t) => {
   const { a, c, world, db, file, change, view } = setup(t);
-  assert.equal(world.snapshot(a, 0).protocol, 8);
+  assert.equal(world.snapshot(a, 0).protocol, 9);
   assert.equal(view(a).rev, 0);
   assert.equal(change(a, 'claim').type, 'notice');
   assert.equal(change(c, 'claim', { rev: 0 }).type, 'error');

@@ -17,10 +17,10 @@ export function bounds(v, r) {
   return { ...v, k, x: clamp(v.x, -r, r), z: clamp(v.z, -r, r) };
 }
 export const normalScale = (v) =>
-  Math.min(17, Math.max(v.h > v.w ? 7.25 : 5.3, Math.min(v.w / 71, v.h / 62)));
+  Math.min(17, Math.max(v.h > v.w ? 7.25 : 5.3, Math.min(v.w / 71, v.h / 73)));
 export function framing({ w, h }, pos, radius) {
   const k = normalScale({ w, h }),
-    v = { w, h, x: w < 660 ? -7 : 5, z: -4, k };
+    v = { w, h, x: w < 660 ? -7 : 5, z: -2, k };
   const p = project(v, pos);
   const inFrame = p.x > w * 0.16 && p.x < w * 0.8 && p.y > h * 0.26 && p.y < h * 0.74;
   return bounds(inFrame ? v : { ...v, ...pos }, radius);

@@ -37,7 +37,7 @@ export const workshop = {
     window: { label: 'Flower window', cost: 2, form: 'window', edge: true, w: 1.7, d: 0.14 },
     bench: { label: 'Rest bench', cost: 2, form: 'bench', w: 1.3, d: 0.6, action: 'rest' },
     stove: { label: 'Brick stove', cost: 4, form: 'stove', w: 1.08, d: 0.85, action: 'cook' },
-    box: { label: 'Planter', cost: 1, form: 'box', w: 1.18, d: 0.54 },
+    box: { label: 'Planter', cost: 1, form: 'box', w: 1.18, d: 0.54, action: 'farm' },
     rug: { label: 'Woven rug', cost: 1, form: 'rug' },
     lamp: { label: 'Lantern', cost: 2, form: 'lamp', w: 0.34, d: 0.34 },
   },

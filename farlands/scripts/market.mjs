@@ -87,9 +87,9 @@ try {
     await tap('#close');
     await p.reload();
     await ready();
-    assert.equal(await p.evaluate(() => snap.protocol), 8);
+    assert.equal(await p.evaluate(() => snap.protocol), 9);
     console.log(
-      'LIVE: shelf, v0.9.0, remote preview, guided walk, bank and shop, protocol 8 reload.',
+      'LIVE: shelf, v0.10.0, remote preview, guided walk, bank and shop, protocol 9 reload.',
     );
   } else {
     await tap('#track-order');
@@ -110,7 +110,17 @@ try {
     await action('brook-east');
     await wait(() => snap.me.bag.sunberry === 2);
     await move('z', -7.2);
+    // Pressing a station opens the sheet on touch-down. Lifting the same finger
+    // must not click whatever button appeared beneath it, even if the UI moved.
+    if (mobile)
+      await p.evaluate(() => {
+        window.sheetClicks = 0;
+        document.querySelector('#bag').addEventListener('click', () => window.sheetClicks++, true);
+      });
     await action('orchard');
+    if (mobile)
+      assert.equal(await p.evaluate(() => window.sheetClicks), 0, 'tap leaked into the menu');
+    assert.ok(await p.locator('#make').isVisible(), 'opening the fire must not submit the recipe');
     assert.equal(await p.locator('[data-recipe=tea]').getAttribute('aria-pressed'), 'true');
     await tap('#make');
     await wait(() => snap.me.bag.tea === 1);

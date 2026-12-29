@@ -1,0 +1,663 @@
+#bag .fruit.seed-art {
+  background: url('./seeds.webp') var(--crop) center/400% 100% no-repeat;
+  width: var(--s);
+  height: var(--s);
+  border-radius: 0;
+  box-shadow: none;
+  transform: none;
+}
+#bag .fruit.seed-art:before,
+#bag .fruit.seed-art:after {
+  display: none;
+}
+#items #garden-book {
+  width: 100%;
+  padding: 9px 13px;
+  border-radius: 12px 5px;
+  box-shadow: none;
+  margin-bottom: 7px;
+  background: #355c33;
+  color: #fff9dc;
+}
+#garden-book span {
+  margin-right: auto;
+}
+#garden-count {
+  color: #ffe49a;
+  font-size: 14px;
+}
+#bag.growing[open] {
+  --primary: #244f3a;
+  --honey: #ffda7a;
+  --beet: #973e27;
+  --paper: #fff5db;
+  --line: #d4bd89;
+  --berry: #f2dfb8;
+  --space: clamp(14px, 2vw, 26px);
+  width: min(500px, 96vw);
+  max-width: none;
+  height: min(670px, 96dvh);
+  max-height: none;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: var(--paper);
+  border-radius: 6px 25px 6px 6px;
+  color: var(--primary);
+  touch-action: pan-y;
+}
+#bag.growing #player,
+#bag.growing footer {
+  display: none;
+}
+#bag.growing #heading {
+  position: absolute;
+  clip-path: inset(50%);
+  height: 1px;
+  width: 1px;
+  margin: 0;
+}
+#bag.growing #close {
+  z-index: 3;
+  top: max(12px, env(safe-area-inset-top));
+  right: max(12px, env(safe-area-inset-right));
+  color: #fff5dc;
+  background: #1a4839;
+  border: 1px solid #d2b271;
+  box-shadow: 0 2px #0f2f21b0;
+}
+#bag.growing.at-field[open] {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  margin: 0;
+  background: none;
+  box-shadow: none;
+  border-radius: 0;
+  display: block;
+  overflow: hidden;
+}
+#bag.growing.at-field::backdrop {
+  background: transparent;
+}
+body:has(#bag.growing.at-field[open]) :is(#hud, #shade, #labels) {
+  visibility: hidden;
+}
+#garden {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+  height: 100%;
+  grid-template-rows: minmax(0, 1fr);
+  font:
+    740 15px/1.32 Trail,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.at-field #garden {
+  grid-template-columns: minmax(0, 1fr) clamp(364px, 39vw, 500px);
+}
+#garden button {
+  font:
+    800 15px/1.16 Trail,
+    sans-serif;
+  box-shadow: none;
+  transition: none;
+  transform: none;
+  border-radius: 6px 15px;
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  min-height: 44px;
+  min-width: 44px;
+  color: var(--primary);
+  background: #fffcf0;
+  touch-action: manipulation;
+}
+#garden button:enabled:hover:not([aria-pressed='true']) {
+  background: #fae7b8;
+}
+#garden button:focus-visible {
+  outline: 2px solid var(--beet);
+  outline-offset: -3px;
+}
+#garden button:disabled {
+  color: #745c38;
+  background: #e9d6ad;
+  cursor: default;
+}
+#garden button[aria-pressed='true'] {
+  background: var(--primary);
+  color: var(--paper);
+  border-color: var(--primary);
+}
+#garden-lens {
+  position: relative;
+  overflow: hidden;
+  min-width: 0;
+  min-height: 0;
+  box-shadow: inset 0 0 68px #142e2842;
+  touch-action: none;
+}
+#garden-lens button {
+  position: absolute;
+  translate: -50% -50%;
+  padding: 0;
+  width: 44px;
+  height: 44px;
+  font: 650 21px Field;
+  box-shadow: 0 3px 6px #2c1d224d;
+  background: #194536e6;
+  border: 2px solid #ffefb5;
+  color: #fff6db;
+  border-radius: 50%;
+}
+#garden-lens button:is([aria-pressed='true'], :enabled:hover) {
+  background: var(--honey);
+  color: #422a16;
+  border-color: #743e24;
+}
+#garden-lens button.ready:after {
+  content: '';
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid #fff5ba;
+  background: #d94d21;
+}
+#garden-page {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  background: var(--paper);
+  padding: var(--space) var(--space) max(12px, env(safe-area-inset-bottom));
+  border-top: 6px solid #497746;
+  min-height: 0;
+  min-width: 0;
+  box-shadow: -3px 0 16px #203c2d33;
+  overflow: hidden;
+}
+.at-field #garden-page {
+  padding-top: max(18px, env(safe-area-inset-top));
+  padding-right: max(var(--space), env(safe-area-inset-right));
+  box-shadow: inset 4px 0 #d1b673;
+}
+#garden-top h2 {
+  font:
+    600 clamp(32px, 3.3vw, 42px) / 1.13 Field,
+    serif;
+  margin: 4px 0 10px;
+  letter-spacing: -0.055em;
+}
+#farm-eyebrow,
+#seed-label {
+  color: var(--beet);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font:
+    900 12px/1.2 Trail,
+    sans-serif;
+}
+#garden-level,
+#seed-title {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 14px;
+}
+#farm-xp {
+  font-size: 13px;
+}
+#garden progress {
+  flex: 1;
+  width: 100%;
+  height: 8px;
+  appearance: none;
+  border: 0;
+  border-radius: 9px;
+  background: #e5cf9c;
+  overflow: hidden;
+  accent-color: #458155;
+}
+#garden progress::-webkit-progress-bar {
+  background: #e5cf9c;
+}
+#garden progress::-webkit-progress-value {
+  background: #458155;
+}
+#garden-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+  background: #efdeb4;
+  border-radius: 26px;
+  padding: 3px;
+}
+#garden-tabs button {
+  border-radius: 23px;
+  background: none;
+  border: 0;
+  font-size: 14px;
+}
+#garden-personal {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  min-height: 0;
+  flex: 1;
+}
+#bed-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+#bed-strip button,
+#seed-rack button {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: center;
+}
+#bed-strip button {
+  border-bottom: 3px solid #cfa769;
+}
+#bed-strip button b {
+  font:
+    640 19px/1.2 Field,
+    serif;
+}
+#garden button small {
+  font:
+    800 12px/1.25 Trail,
+    sans-serif;
+  white-space: nowrap;
+}
+#garden button[aria-pressed='true'] small {
+  color: var(--honey);
+}
+#bed-strip button.ready:not([aria-pressed='true']) {
+  border-color: #ce8728;
+  background: #ffe293;
+  color: #5e3019;
+}
+#garden-scroll,
+#neighbor-page {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  scrollbar-width: thin;
+  scrollbar-color: #aa9872 transparent;
+}
+#garden-scroll:focus-visible {
+  outline: 1px dashed #b78953;
+  outline-offset: 1px;
+}
+#picked-count {
+  font-size: 13px;
+  color: #946126;
+}
+#seed-rack {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  touch-action: pan-x pan-y;
+  padding-block: 7px;
+}
+#seed-rack button {
+  flex: 1 0 21%;
+  padding: 7px 3px;
+  min-width: 68px;
+  font-size: 14px;
+}
+#seed-rack button b {
+  text-transform: capitalize;
+  font-weight: 880;
+}
+#seed-rack .locked:not([aria-pressed='true']) {
+  background: #f0e3c8;
+  color: #755437;
+}
+#seed-rack .locked i {
+  filter: saturate(0.55);
+}
+.seed-art {
+  display: block;
+  flex: none;
+  width: clamp(48px, 4.9vw, 68px);
+  aspect-ratio: 1;
+  background: url('./seeds.webp') var(--crop) center/400% 100% no-repeat;
+  pointer-events: none;
+}
+#sprig {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin: 10px 0 5px;
+  min-width: 0;
+}
+#crop-art {
+  width: clamp(74px, 8.2vw, 115px);
+}
+#garden h3 {
+  font:
+    620 clamp(22px, 2.1vw, 29px) / 1.14 Field,
+    serif;
+  letter-spacing: -0.035em;
+  margin: 0 0 4px;
+}
+#crop-facts {
+  color: #285f49;
+  font: 840 14px/1.33 Trail;
+}
+#crop-use {
+  color: #795136;
+  font: 740 14px Trail;
+  margin: 6px 0;
+}
+#grow-progress {
+  margin-top: 10px;
+  display: block;
+}
+#crop-stamps {
+  display: flex;
+  justify-content: space-evenly;
+  gap: 6px;
+  margin: 10px 0 6px;
+  padding-top: 10px;
+  border-top: 1px dashed #c7a76e;
+}
+#crop-stamps span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  flex: 1;
+  color: #274d38;
+  font: 890 14px Trail;
+  background: #e3edc5;
+  border-radius: 24px 8px;
+  padding: 3px 6px;
+}
+#crop-stamps span[data-count='0'] {
+  background: #f3e5c1;
+  color: #705b36;
+}
+#crop-stamps span[data-count='0'] i {
+  filter: grayscale(1);
+  opacity: 0.62;
+}
+#crop-stamps .seed-art {
+  width: 35px;
+}
+#harvest-stamp {
+  margin-top: 4px;
+  padding: 3px 0;
+  font:
+    570 16px/1.37 Field,
+    serif;
+  color: #77503a;
+}
+#garden-foot {
+  margin-top: auto;
+}
+#garden-foot button,
+#garden-share {
+  width: 100%;
+}
+#garden-foot button:enabled,
+#garden #garden-share {
+  min-height: 47px;
+  font-size: 17px;
+  border-radius: 16px 5px;
+  background: #1e5944;
+  border-color: #144a39;
+  color: var(--paper);
+  box-shadow: inset 0 -3px #143b31;
+}
+#garden #garden-share[aria-pressed='true'] {
+  background: #983e2b;
+  color: #fff9e3;
+  border-color: #743626;
+}
+#garden #garden-act[data-op='harvest']:enabled {
+  background: #efb34a;
+  color: #452b13;
+  border-color: #c38b27;
+  box-shadow: inset 0 -3px #c47b24;
+}
+#garden-foot button:enabled:hover,
+#garden #garden-share:enabled:hover {
+  filter: brightness(1.14);
+}
+#garden-note {
+  min-height: 35px;
+  color: #555d38;
+  font:
+    780 13px/1.25 Trail,
+    sans-serif;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+#neighbor-page p {
+  font: 650 15px/1.4 Trail;
+  margin: 5px 0 13px;
+  color: #665339;
+}
+#helpers {
+  margin-top: 12px;
+}
+#helpers article {
+  padding: 12px 0;
+  border-top: 1px dashed var(--line);
+}
+#helpers button {
+  margin-top: 5px;
+  display: flex;
+  justify-content: space-between;
+  text-align: left;
+  width: 100%;
+  font-size: 14px;
+}
+#helpers article > b {
+  font: 610 19px Field;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 700px) and (orientation: portrait) {
+  .at-field #garden {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: clamp(143px, 35dvh, 43vw) minmax(0, 1fr);
+  }
+  .at-field #garden-page {
+    box-shadow: none;
+    border-top-width: 4px;
+    padding-top: 12px;
+  }
+  #bag.growing.at-field #close {
+    top: max(8px, env(safe-area-inset-top));
+    right: 9px;
+  }
+  #bag.growing[open] {
+    --space: 14px;
+  }
+  #garden-page {
+    gap: 9px;
+  }
+  #garden-personal {
+    gap: 8px;
+  }
+  #garden-top h2 {
+    font-size: 30px;
+    margin: 0 0 4px;
+  }
+  #farm-eyebrow {
+    font-size: 10px;
+  }
+  #bed-strip button b {
+    font-size: 16px;
+  }
+  #bed-strip button {
+    padding: 6px 4px;
+  }
+  #garden-tabs {
+    padding: 2px;
+  }
+  #seed-rack {
+    gap: 4px;
+  }
+  #seed-rack button {
+    font-size: 13px;
+  }
+  #seed-rack .seed-art {
+    width: 48px;
+  }
+  #garden-note {
+    font-size: 12px;
+    min-height: 29px;
+  }
+  #crop-art {
+    width: 73px;
+  }
+  #harvest-stamp {
+    font-size: 14px;
+  }
+}
+@media (max-height: 680px), (orientation: portrait) and (max-width: 700px) and (max-height: 780px) {
+  #garden-page,
+  #bag.growing.at-field #garden-page {
+    gap: 6px;
+    padding: 10px 12px max(7px, env(safe-area-inset-bottom));
+  }
+  #garden-personal {
+    gap: 6px;
+  }
+  #farm-eyebrow {
+    display: none;
+  }
+  #garden-top h2 {
+    font-size: 24px;
+    margin: 0 0 3px;
+  }
+  #garden-level {
+    font-size: 13px;
+    margin-right: 46px;
+  }
+  #garden-tabs {
+    padding: 0;
+  }
+  #bed-strip button {
+    padding: 3px 5px;
+    border-width: 1px;
+  }
+  #bed-strip button b {
+    font-size: 15px;
+  }
+  #bed-strip button small {
+    font-size: 11px;
+  }
+  #seed-rack {
+    gap: 4px;
+    padding-block: 4px;
+  }
+  #seed-rack button {
+    min-width: 65px;
+    font-size: 12px;
+    padding: 3px;
+  }
+  #seed-rack .seed-art {
+    width: 35px;
+  }
+  #garden-note {
+    font-size: 12px;
+    min-height: 27px;
+  }
+  #sprig {
+    margin: 5px 0;
+  }
+  #crop-art {
+    width: 54px;
+  }
+  #garden h3 {
+    font-size: 20px;
+  }
+  #crop-facts,
+  #crop-use,
+  #harvest-stamp {
+    font-size: 13px;
+  }
+  #garden-foot button {
+    font-size: 15px;
+  }
+  #bag.growing #close {
+    top: 7px;
+    right: 8px;
+  }
+}
+@media (orientation: landscape) and (max-height: 509px) {
+  .at-field #garden {
+    grid-template-columns: minmax(0, 1fr) clamp(294px, 45vw, 390px);
+  }
+  #bag.growing.at-field #close {
+    left: 9px;
+    right: auto;
+    top: 8px;
+  }
+  #garden-top {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+  #garden-top h2 {
+    font-size: 21px;
+    margin: 0;
+  }
+  #garden-level {
+    flex: 1;
+    margin: 0;
+    font-size: 12px;
+  }
+  #farm-xp {
+    font-size: 11px;
+  }
+  #bag.growing:not(.at-field) #garden-top {
+    padding-right: 44px;
+    min-height: 42px;
+  }
+  #garden-level progress {
+    height: 5px;
+  }
+  #seed-rack button {
+    min-width: 59px;
+  }
+  #garden-page,
+  #bag.growing.at-field #garden-page {
+    padding: 7px 10px;
+    gap: 4px;
+    border-top-width: 2px;
+  }
+  #garden-personal {
+    gap: 4px;
+  }
+  #garden-tabs button {
+    font-size: 13px;
+  }
+  #garden-note {
+    min-height: 16px;
+    font-size: 11.5px;
+  }
+  #seed-title {
+    font-size: 12px;
+  }
+  #seed-label {
+    font-size: 11px;
+  }
+}
