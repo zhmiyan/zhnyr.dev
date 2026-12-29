@@ -15,9 +15,11 @@
 - [x] **Two garden stops.** Visit Lilypond Landing and Glimmer Grove. Rescue Dew and Clover, collect their letters and take their Cat Car jobs. Meet the Glowmoth and the Monarch.
 - [x] **Lantern pairs.** Light both ends of a timed link by racing across the platform or splitting a crew. Allow boarding without a link. No repeated awards. Take the Firefly Express from Lantern Pier for Honeydew paint.
 - [x] **Fern.** Plant a temporary field of light with a team dash benefit. Draw the field, lamps, countdown and scenery on both renderers, including reduced motion.
-- [ ] **Release.** Check saves, touch controls, the express route, separate crew clients and a clean package. Only switch protocol 9 with an idle depot.
+- [x] **Release.** Check saves, touch controls, the express route, separate crew clients and a clean package. Only switch protocol 9 with an idle depot.
 
 **Local evidence:** an actual v1.4.0 rescue kept its time, 2,532 points, four stamps and Biscuit invitation. Fern rescued Dew in illustrated mode (4,281 pts) and Clover in 3D (4,249 pts at reduced rendering density). Two independent illustrated clients lit opposite lanterns and each received 3,743 points. A three-star Firefly Express run finished in 60.033 seconds with 11,019 points, all three rescues and all three links. Honeydew and the stamps survived reload. Emulated touch covered Foxfire while steering, rotation and restart. No physical phone or sustained load benchmark.
+
+**Live evidence:** [Firefly Festival v1.5.0](https://github.com/zhmiyan/zhnyr.dev/commit/44a8f6c656300927f6a79fc25e3495b3a0ade863), bundle `v-4433e5cdb7c6b968`, protocol 9. The clean export passed 160 tests. The depot had no waiting crews or established gameplay sockets at switchover. All 50 assets and the entry matched over HTTPS. Opened the public shelf, Cats and Post on desktop and emulated touch, cast Foxfire at Lilypond and resumed. Two independent illustrated browsers lit opposite lamps, rescued Dew and boarded without losing a heart. Both restored the crew stamp and scored 4,110 points each without earning solo credit.
 
 ## v1.4.0 · Pawprint Club
 
