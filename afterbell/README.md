@@ -1,4 +1,4 @@
-# Afterbell · One More Stop · v1.6.0
+# Afterbell · Clockwork Workshop · v1.7.0
 
 **[Play Afterbell](https://zhnyr.dev/afterbell/)** solo or with **2–4 online keepers**. Dash through an outgoing sound ring to catch a note; carry it to the marked bell. The last bell calls the tram. In a crew, every standing keeper must reach the doors.
 

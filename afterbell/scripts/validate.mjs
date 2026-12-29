@@ -1,3 +1,4 @@
+import { pairs } from "../game/workshop.js";
 import { sand, firstStop, lastStop, risks } from "../game/overtime.js";
 import { jobs as club, actions } from "../game/club.js";
 import { letters } from "../game/post.js";
@@ -17,6 +18,7 @@ export function validate({
   post = letters,
   jobs = club,
   clocks = sand,
+  blueprints = pairs,
 } = {}) {
   const positive = (n) => Number.isFinite(n) && n > 0;
   const list = (a) => Array.isArray(a) && a.length > 0;
@@ -89,11 +91,19 @@ export function validate({
     link(effects, skill.effect, id);
     assert.ok(positive(skill.cooldown) && positive(skill.radius), id);
     if (
-      ["stun", "shield", "sprint", "parry", "address", "foxfire"].includes(
-        skill.effect,
-      )
+      [
+        "stun",
+        "shield",
+        "sprint",
+        "parry",
+        "address",
+        "foxfire",
+        "deploy",
+      ].includes(skill.effect)
     )
       assert.ok(positive(skill.duration), id);
+    if (skill.effect === "deploy")
+      assert.ok(["sentry", "double"].includes(skill.kind), id);
     if (skill.effect === "heal")
       assert.ok(positive(skill.amount) && Number.isInteger(skill.amount), id);
   }
@@ -107,6 +117,22 @@ export function validate({
   }
   for (const [id, item] of Object.entries(upgrades))
     assert.ok(positive(item.price) && typeof item.apply === "function", id);
+  const parts = new Set();
+  for (const [id, b] of Object.entries(blueprints)) {
+    assert.ok(
+      /^[a-z][a-z0-9]*$/.test(id) &&
+        b?.name &&
+        b.detail &&
+        Array.isArray(b.items) &&
+        b.items.length === 2,
+      `pair ${id}`,
+    );
+    for (const part of b.items) {
+      link(upgrades, part, `pair ${id}`);
+      assert.ok(!parts.has(part), `pair ${id}: repeated part`);
+      parts.add(part);
+    }
+  }
   for (const [id, line] of Object.entries(lines)) {
     assert.equal(line.id, id);
     assert.ok(

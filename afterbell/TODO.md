@@ -10,6 +10,13 @@
    - [x] **1.7 Online crews.** Public waiting crews, no codes/accounts. Host launches, selects shared gear and leads travel; hand over when the host leaves. Bound clients, rooms, input rate, idle lifetime and frame sizes.
    - [x] **1.8 Play through.** Cover keyboard, touch, non-WebGL, purchases, two independent browser clients and host departure; ship from a verified revision without interrupting existing solo shifts. Document how to add content and what capacity was actually tested.
 
+## v1.7.0 · Clockwork Workshop
+
+- [ ] **Two keepers.** Mica's wind-up sentry hits nearby moths; Echo's double attracts ordinary moths without distracting guardians. One device per owner. Obey masks, loot limits, timeouts, knockouts and crew departure.
+- [ ] **Six gear pairs.** Earn both pieces normally in either order, activate the bonus across the crew, and reconstruct it when gear travels. No extra fare cost.
+- [ ] **Workshop.** Pin both pieces from Plan kit, identify completing purchases and track boarded pairs in separate solo and crew collections. Draw both devices in 3D and illustrated mode.
+- [ ] **Ship.** Verify both keepers in play, mobile, co-op, old saves, clean package, idle protocol 11 switch and live release.
+
 ## v1.6.0 · One More Stop
 
 - [x] **Overtime.** Start at Mothline Yard. Board for a choice between banking, a roomier route or a risky rule and bonus. No repeat stops. Carry gear and four fares, bank automatically after six stops and keep prior records on a loss.

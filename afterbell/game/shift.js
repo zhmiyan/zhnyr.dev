@@ -1,4 +1,6 @@
 import { stationFor, edge, gate, dist, limit } from "./station.js";
+import { onCatch, onBell } from "./workshop.js";
+import { devices } from "./devices.js";
 import { wind, bellSeconds, collectSand, closeLeg } from "./overtime.js";
 import { linkLights } from "./fireflies.js";
 import { follow } from "./club.js";
@@ -108,6 +110,7 @@ function delivery(s, a) {
     for (const ally of s.crew ?? [s]) ally.p.skillCool = 0;
     s.events.push("encore");
   }
+  for (const ally of s.crew ?? [s]) onBell(ally.p);
   s.events.push("bell");
   if (s.lit === route.length) {
     s.phase = "boarding";
@@ -117,7 +120,7 @@ function delivery(s, a) {
   else if (s.lit === 2) s.phase = "shop";
 }
 // Both runtimes use exactly one world step per tick, regardless of crew size.
-function walk(s, p, i, dt, carry) {
+function walk(s, p, i, dt, carry, loaded) {
   const was = { x: p.x, z: p.z };
   let x = Number(i.x) || 0,
     z = Number(i.z) || 0;
@@ -126,13 +129,14 @@ function walk(s, p, i, dt, carry) {
     x /= len;
     z /= len;
   }
-  p.cool = Math.max(0, p.cool - dt);
+  p.cool = Math.max(0, p.cool - dt * (loaded && p.stats.buckle ? 1.5 : 1));
   p.guard = Math.max(0, p.guard - dt);
   if (i.dash && p.cool <= 0) {
     if (len > 0.05) {
       p.fx = x / Math.min(1, len);
       p.fz = z / Math.min(1, len);
     }
+    if (p.stats.gyro) p.rest = 0;
     p.dash = 0.22;
     if (p.stats.comet) p.trail = [];
     p.cool = p.stats.cool;
@@ -176,7 +180,7 @@ function advance(s, actors, inputs, dt) {
     stepSkill(s, a.p, bodies, inputs[a.slot]?.skill === true, dt);
   tendFires(s, actors, dt);
   const motions = live.map((a) =>
-    walk(s, a.p, inputs[a.slot] || {}, dt, a.note ? night.carry : 1),
+    walk(s, a.p, inputs[a.slot] || {}, dt, a.note ? night.carry : 1, a.note),
   );
   for (const a of actors) {
     if (a.p.hp > 0) continue;
@@ -189,6 +193,7 @@ function advance(s, actors, inputs, dt) {
       s.events.push("revive");
     }
   }
+  devices(s, actors);
   if (curtainDown(s, actors)) return;
   if (s.phase === "boarding") {
     s.train = Math.min(1, s.train + dt / 0.95);
@@ -226,6 +231,7 @@ function advance(s, actors, inputs, dt) {
         catchBand(dist(m.was, source), dist(a.p, source), prev, r.r, m.fast)
       ) {
         a.note = true;
+        onCatch(a.p, s.lit);
         if (a.p.stats.fox) a.p.haste = Math.max(a.p.haste, a.p.stats.fox);
         if (a.p.stats.milk) a.p.guard = Math.max(a.p.guard, a.p.stats.milk);
         r.spent = true;

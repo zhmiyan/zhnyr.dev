@@ -1,8 +1,29 @@
+import { deploy } from "./devices.js";
 import { classes } from "./loadout.js";
 import { dist, edge, limit } from "./station.js";
 import { hit } from "./combat.js";
 
 export const skills = {
+  sentry: {
+    name: "Sentry",
+    kind: "sentry",
+    detail:
+      "Place a turret for 5s. It hits the nearest exposed moth within 4.25 m once a second.",
+    radius: 4.25,
+    cooldown: 10,
+    duration: 5,
+    effect: "deploy",
+  },
+  double: {
+    name: "Double",
+    kind: "double",
+    detail:
+      "Leave a decoy for 5s. It draws new attacks from ordinary moths within 6 m. Step away!",
+    radius: 6,
+    cooldown: 8,
+    duration: 5,
+    effect: "deploy",
+  },
   foxfire: {
     name: "Foxfire",
     detail:
@@ -84,6 +105,7 @@ export const skills = {
 };
 export const skillFor = (role) => skills[classes[role].skill];
 export const effects = {
+  deploy,
   foxfire(s, p, allies, skill) {
     p.fire = { x: p.x, z: p.z, until: s.clock + skill.duration };
   },

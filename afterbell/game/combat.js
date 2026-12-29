@@ -35,7 +35,10 @@ export function hurt(s, p, foe) {
     p.savedAt = s.clock;
     s.events.push("nine");
   }
-  if (!p.hp) delete p.anchor;
+  if (!p.hp) {
+    delete p.anchor;
+    delete p.device;
+  }
   p.hitAt = s.clock;
   const slot = s.crew ? s.crew.find((a) => a.p === p)?.slot : 0;
   loseEscort(s, slot);
@@ -74,6 +77,7 @@ export function hit(s, e, p) {
       award(s, guardianBonus, false);
     }
     s.swats++;
+    if (p.stats?.watch) p.guard = Math.max(p.guard, 0.75);
     if (p.stats?.owl) p.skillCool = Math.max(0, p.skillCool - p.stats.owl);
     if (s.legKills < killCap) {
       s.legKills++;
@@ -109,7 +113,11 @@ export function swat(s, pressed, dt, p = s.p) {
         z = e.z - p.z,
         d = Math.hypot(x, z),
         reach = p.stats.reach;
-      if (d > reach || (d > 0.6 && (x * p.sx + z * p.sz) / d < -0.12)) continue;
+      if (
+        d > reach ||
+        (!p.stats.orbit && d > 0.6 && (x * p.sx + z * p.sz) / d < -0.12)
+      )
+        continue;
       const opening = p.stats.tiger && e.hp === (e.maxHp ?? species[e.kind].hp);
       hit(s, e, p);
       if (opening) hit(s, e, p);

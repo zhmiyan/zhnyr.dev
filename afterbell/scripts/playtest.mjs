@@ -79,7 +79,7 @@ async function newPage(w, h, touch = false, flat = false) {
       document.querySelector("#role-hint")?.textContent &&
       document.querySelector("#role")?.options.length,
   );
-  assert.equal(await p.locator("#release").innerText(), "v1.6.0");
+  assert.equal(await p.locator("#release").innerText(), "v1.7.0");
   return [p, c];
 }
 const vis = (p, id) => p.locator("#" + id).isVisible(),
@@ -137,7 +137,7 @@ async function checkKitSelection(p) {
       const box = range.getClientRects()[0];
       return { x: box.left + 3, y: box.top + box.height / 2 };
     });
-  assert.equal(await p.locator("#shelves button:visible").count(), 5);
+  assert.equal(await p.locator("#shelves button:visible").count(), 6);
   await p.locator("#shelf-masks").click();
   assert.ok(await p.locator("#fox").isVisible());
   assert.ok(await p.locator("#tiger").isVisible());

@@ -1,6 +1,7 @@
 import { dist, limit, edge, stationFor } from "./station.js";
 import { species, attackFor } from "./bestiary.js";
 import { ruleFor } from "./rules.js";
+import { lure } from "./devices.js";
 import { hurt } from "./combat.js";
 const arrivals = [
   [-8.3, -2],
@@ -54,7 +55,11 @@ function approach(s, e, target, move, dt) {
   if (d <= move.range) {
     e.mode = "warn";
     e.t = move.windup;
-    if (move.lock) e.track = s.crew?.find((a) => a.p === target)?.slot ?? 0;
+    if (move.lock)
+      e.track =
+        target.kind === "double"
+          ? null
+          : (s.crew?.find((a) => a.p === target)?.slot ?? 0);
     const mark = move.at === "self" ? e : target;
     e.markX = mark.x;
     e.markZ = mark.z;
@@ -77,11 +82,13 @@ export function moths(s, dt, players = [s.p]) {
     const move = attackFor(e);
     e.t -= dt;
     if (e.mode === "drift") {
-      const target = players.reduce(
-        (best, p) =>
-          p.hp > 0 && (!best || dist(p, e) < dist(best, e)) ? p : best,
-        null,
-      );
+      const target =
+        lure(e, players) ??
+        players.reduce(
+          (best, p) =>
+            p.hp > 0 && (!best || dist(p, e) < dist(best, e)) ? p : best,
+          null,
+        );
       if (target) approach(s, e, target, move, dt);
     } else if (
       e.mode === "warn" &&
