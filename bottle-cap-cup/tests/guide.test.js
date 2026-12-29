@@ -27,3 +27,11 @@ test("dotted range guide agrees with a free shot but stops short of predicting c
     assert.equal(T.guide(caps, 0, i, a, 1).blocked, true);
   }
 });
+
+test("the first-contact marker distinguishes the boss from a blocking pearl and respects Burst", async () => {
+  const { field } = await import("../core/sea.js");
+  const sight = (skill) =>
+    T.guide(T.spawn(1), 0, 10, 0, 0.86, field(T.TABLES[10], 2, skill));
+  assert.equal(sight("plain").contact, "pearl");
+  assert.equal(sight("burst").contact, "boss");
+});

@@ -1,3 +1,4 @@
+import { counter, hud } from "./hunt.js";
 import { timetable, gameName, runTip, ticket, stopNumber } from "./express.js";
 import {
   FLAVORS,
@@ -33,13 +34,42 @@ const scene = board($("board"), {
     text("angle-out", `${a}°`);
     text("power-out", `${p}%`);
   },
-  onFlick: (v) => action("flick", v),
+  onFlick: (v) =>
+    action("flick", state?.raid ? { ...v, skill: hunt.skill } : v),
+  onSpot: (pos) => send({ type: "spot", turn: state.turn, ...pos }),
+  onImpact: (hit) => chime(hit.bank ? 740 : 300, 0.21),
   onPick: (e) => {
     chime(890 + e.star * 135, 0.125);
   },
 });
-const pass = timetable(preview);
+const hunt = counter(scene);
+const pass = timetable(preview, hunt.unlocked);
+$("hunt").onclick = () => {
+  if (state || busy) return;
+  stopDirectory();
+  show("lobby", false);
+  show("dock", true);
+  text("notice", "");
+  document.body.className = "map";
+  hunt.open(pass.foil);
+  window.scrollTo(0, 0);
+  document.querySelector(".paper").scrollTop = 0;
+};
+$("port-back").onclick = () => {
+  if (!busy) render(null);
+};
+$("hunt-solo").onclick = () => enter({ type: "boss", layout: hunt.layout });
+$("hunt-party").onclick = () => enter({ type: "create", layout: hunt.layout });
+$("port").onclick = () => {
+  $("leave").click();
+  $("hunt").click();
+};
 function preview(layout, foil) {
+  if (!$("lobby").hidden) {
+    hunt.welcome(foil);
+    return;
+  }
+  hud(null);
   const t = TABLES[layout];
   text("layout-name", t.name);
   text("board-mode", `STAR RUN · STOP ${stopNumber(layout)}`);
@@ -64,14 +94,17 @@ $("replay").onclick = () => {
   const end = () => {
     stopReplay();
     scene.set(state);
+    hud(state);
     text(
       "board-mode",
       "FINAL · " +
-        (state.mode === "party"
-          ? gameName(state.layout).toUpperCase()
-          : state.mode === "run"
-            ? "STAR RUN"
-            : "SOLO"),
+        (state.raid
+          ? "BOSS HUNT"
+          : state.mode === "party"
+            ? gameName(state.layout).toUpperCase()
+            : state.mode === "run"
+              ? "STAR RUN"
+              : "SOLO"),
     );
   };
   if (replayTimer !== null) return end();
@@ -80,6 +113,7 @@ $("replay").onclick = () => {
     if (i === film.length) return end();
     const frame = film[i++];
     text("board-mode", `REPLAY · ${i}/${film.length}`);
+    hud(frame);
     scene.set({ ...frame, now: frame.started });
     replayTimer = setTimeout(play, frame.trace.duration + 260);
   }
@@ -164,8 +198,9 @@ function action(type, val = {}) {
 function controls() {
   const mine = state?.phase === "aim" && state.active === state.you;
   show("turn-tools", !!mine);
-  show("hold", state?.mode === "party");
+  show("hold", state?.mode === "party" && !state.raid);
   const blocked = !mine || pendingTurn === state?.turn;
+  hunt.power(state, blocked);
   for (const id of ["launch", "hold", "power", "angle"])
     $(id).disabled = blocked;
 }
@@ -186,7 +221,18 @@ $("sound").onclick = () => {
 };
 function setBusy(b) {
   busy = b;
-  for (const id of ["star-run", "foils", "depart", "back"]) $(id).disabled = b;
+  for (const bt of $("monsters").children) bt.disabled = b;
+  for (const id of [
+    "hunt",
+    "hunt-solo",
+    "hunt-party",
+    "port-back",
+    "star-run",
+    "foils",
+    "depart",
+    "back",
+  ])
+    $(id).disabled = b;
   for (const bttn of $("stops").children) bttn.disabled = b;
   $("solo").disabled = b;
   $("create").disabled = b;
@@ -215,6 +261,20 @@ function enter(msg) {
   ws.onmessage = (e) => {
     if (ws !== socket) return;
     const v = JSON.parse(e.data);
+    if (v.spot) {
+      const spot = v.spot;
+      if (state?.phase === "aim" && state.turn === spot.turn) {
+        scene.spot(spot);
+        show("spot-message", true);
+        text(
+          "spot-message",
+          spot.seat === state.you
+            ? "You marked a spot for the crew."
+            : `P${spot.seat + 1} marked a spot on the board.`,
+        );
+      }
+      return;
+    }
     setBusy(false);
     if (v.error) {
       pendingTurn = "";
@@ -305,7 +365,8 @@ function seatRows(id, s) {
         const stars = s.owners.filter((k) => k === i).length;
         small.textContent = `${stars}★ + ${score(s.caps[i], s.layout)} ring${s.phase === "result" ? "" : ` · ${n} left`}`;
       }
-      amount.textContent = `${s.scores[i]} pt`;
+      if (s.raid) small.textContent = `${s.used[i]} used`;
+      amount.textContent = `${s.scores[i]} ${s.raid ? "dmg" : "pt"}`;
       li.append(small, amount);
     } else if (i === 0) {
       amount.textContent = "HOST";
@@ -326,7 +387,10 @@ function clock() {
       (state.deadline - state.now - (performance.now() - stamp)) / 1000,
     ),
   );
-  text("clock", `${left}s on this turn · timeout holds position`);
+  text(
+    "clock",
+    `${left}s on this turn · ${state.raid ? "timeout costs a life" : "timeout holds position"}`,
+  );
 }
 setInterval(clock, 450);
 function render(s) {
@@ -349,7 +413,9 @@ function render(s) {
   if (!s || phase === "waiting" || (s.turn?.endsWith(":0") && phase === "aim"))
     film = [];
   if (phase === "rolling" && film.at(-1)?.turn !== s.turn) film.push(s);
+  show("spot-message", false);
   show("map", false);
+  show("dock", false);
   if (
     !prev ||
     !s ||
@@ -366,6 +432,10 @@ function render(s) {
   show("game", phase === "aim" || phase === "rolling");
   show("result", phase === "result");
   show("leave", !!s);
+  hud(s);
+  for (const id of ["catch", "trophy", "port"]) show(id, false);
+  text("launch", "Flick cap");
+  text("scores-name", s?.raid ? "Crew damage" : "Score slip");
   text(
     "objective",
     sky
@@ -389,10 +459,11 @@ function render(s) {
   );
   scene.set(s);
   controls();
+  hunt.arm("plain");
   clock();
   if (!s) {
     pass.refresh();
-    preview(pass.layout, pass.foil);
+    hunt.welcome(pass.foil);
     refresh();
     return;
   }
@@ -412,13 +483,20 @@ function render(s) {
       "seat-note",
       `${s.players}/4 seats · you are ${FLAVORS[s.you].name}. Anyone in the lobby can join.`,
     );
+    if (TABLES[s.layout].boss)
+      text(
+        "rules",
+        `${TABLES[s.layout].name} · Co-op. Take turns firing one cap. Share three lives, Fizz and ${TABLES[s.layout].shots} flicks. Everyone wins together.`,
+      );
     seatRows("seated", s);
     show("start", s.you === 0);
     $("start").disabled = s.players < 2;
     text(
       "wait-help",
       s.you === 0
-        ? "Start with two to four caps. Everyone gets three turns."
+        ? TABLES[s.layout].boss
+          ? "Start once your crew is aboard."
+          : "Start with two to four caps. Everyone gets three turns."
         : "The host starts once everyone is seated.",
     );
     return;
@@ -436,6 +514,15 @@ function render(s) {
     show("schedule", run);
     show("retry", !party);
     show("replay", film.length > 0);
+    if (s.raid) {
+      hunt.result(s);
+      seatRows("final-scores", s);
+      if (lastResult !== s.turn) {
+        lastResult = s.turn;
+        chime(s.winners.length ? 810 : 145, 0.24);
+      }
+      return;
+    }
     text("board-mode", "FINAL · " + mode);
     const winners = s.winners.map((i) => FLAVORS[i].name);
     const points = s.scores[s.you];
@@ -502,6 +589,17 @@ function render(s) {
     }
     return;
   }
+  if (s.raid) {
+    hunt.announce(s);
+    show("scores-name", party);
+    show("scores", party);
+    seatRows("scores", s);
+    if (phase === "rolling" && lastRoll !== s.turn) {
+      lastRoll = s.turn;
+      chime(s.trace.skill === "plain" ? 380 : 690);
+    }
+    return;
+  }
   const mine = s.you === s.active;
   const cap = FLAVORS[s.active].name;
   text(
@@ -564,7 +662,7 @@ function stopDirectory() {
 }
 async function refresh() {
   stopDirectory();
-  if (state || document.hidden || !$("map").hidden) return;
+  if (state || document.hidden || !$("map").hidden || !$("dock").hidden) return;
   const req = new AbortController();
   pending = req;
   const timeout = setTimeout(() => req.abort(), 6000);

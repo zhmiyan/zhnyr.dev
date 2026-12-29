@@ -11,7 +11,8 @@ const $ = (id) => document.getElementById(id),
   KEY = "bottle-cap-cup:express-v1";
 const indexOfStop = (i) => i - CLASSIC.length;
 export const stopNumber = (i) => String(indexOfStop(i) + 1).padStart(2, "0");
-export const gameName = (i) => (TABLES[i].stars ? "Star Scramble" : "Classic");
+export const gameName = (i) =>
+  TABLES[i].boss ? "Co-op Hunt" : TABLES[i].stars ? "Star Scramble" : "Classic";
 export const runTip = [
   "Pull down to shoot up. The dotted line ends at your landing spot. An × marks a collision instead.",
   "Tap the star on the bend, then set the power until the ghost cap rests on it.",
@@ -20,14 +21,14 @@ export const runTip = [
   "Angle past the coffee cup. You can collect the three stars in any order.",
   "The last train is waiting. Plan where you’ll stop, not just which stars you’ll touch.",
 ];
-export function timetable(preview) {
+export function timetable(preview, unlocked) {
   let card = restore(),
     selected = CLASSIC.length,
     canSave = true;
   function read() {
     try {
       const raw = localStorage.getItem(KEY);
-      if (raw && canSave) card = restore(raw);
+      if (raw && canSave) card = restore(raw, unlocked());
     } catch {
       canSave = false;
     }
@@ -41,13 +42,14 @@ export function timetable(preview) {
   }
   function refresh() {
     read();
-    const count = stamps(card);
+    const count = stamps(card),
+      pearl = unlocked();
     $("stamp-count").textContent = `${count} / ${STOPS.length}`;
     $("foils").replaceChildren(
-      ...FOILS.map(({ needs, name, mark }, i) => {
-        const locked = count < needs;
+      ...FOILS.map(({ needs, name, mark, sea }, i) => {
+        const locked = sea ? !pearl : count < needs;
         const option = new Option(
-          `${mark || ""} ${name}${locked ? " · " + needs + " stamps" : ""}`,
+          `${mark || ""} ${name}${locked ? (sea ? " · Boss Hunt" : " · " + needs + " stamps") : ""}`,
           String(i),
         );
         option.disabled = locked;
@@ -60,7 +62,7 @@ export function timetable(preview) {
       ? "Storage unavailable. Stamps last until you close this page."
       : next
         ? `${count}/${STOPS.length} stamped · ${next.name} finish at ${next.needs} ${next.needs === 1 ? "stamp" : "stamps"}.`
-        : "Every stop stamped. All three finishes unlocked!";
+        : "Every stop stamped. All three rail finishes unlocked!";
     const first = STOPS.findIndex((t) => !card.best[t.id]);
     selected = CLASSIC.length + Math.max(0, first);
   }
@@ -114,7 +116,9 @@ export function timetable(preview) {
   $("foils").onchange = () => {
     const chosen = Number($("foils").value);
     read();
-    if (FOILS[chosen]?.needs <= stamps(card)) {
+    if (
+      FOILS[chosen]?.sea ? unlocked() : FOILS[chosen]?.needs <= stamps(card)
+    ) {
       card.foil = chosen;
       save();
       preview(selected, chosen);
@@ -137,7 +141,7 @@ export function timetable(preview) {
 
 // Compose a pocket-size souvenir from the actual artwork and settled receipt.
 export async function ticket(s) {
-  const art = $("mascots");
+  const art = $("stamp-art");
   await art.decode();
   const canvas = document.createElement("canvas");
   canvas.width = 1080;

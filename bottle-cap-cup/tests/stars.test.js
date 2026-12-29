@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { boot, simulate } from "../core/physics.js";
 import { Match } from "../core/match.js";
-import { TABLES, spawn, score } from "../core/table.js";
+import { TABLES, spawn, score, FIRST_BOSS } from "../core/table.js";
 await boot();
 const sky = 3;
 function shot(deg, pct) {
@@ -104,7 +104,7 @@ test("Star Scramble: whoever touches owns the bonus, including a rival you bump.
 });
 
 test("Scramble spreads five stars around every table without a straight opening sweep", () => {
-  for (let layout = sky; layout < TABLES.length; layout++) {
+  for (let layout = sky; layout < FIRST_BOSS; layout++) {
     const g = new Match(4, "party", 0, layout);
     assert.equal(g.owners.length, 5);
     assert.equal(new Match(1, "run", 0, layout).owners.length, 3);

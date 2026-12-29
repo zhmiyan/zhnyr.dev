@@ -9,24 +9,24 @@
     <meta name="theme-color" content="#081f2e" />
     <meta
       name="description"
-      content="Flick a crimped soda cap across a café table. Play solo, or challenge a public table of friends."
+      content="Flick caps at sea monsters solo or in a crew of up to four. Play Star Run, Star Scramble or the original café tables."
     />
     <meta
       property="og:image"
-      content="https://zhnyr.dev/bottle-cap-cup/v1.1.0/twins.webp"
+      content="https://zhnyr.dev/bottle-cap-cup/v1.2.0/sail.webp"
     />
-    <title>Bottle Cap Cup · Star Soda Express</title>
+    <title>Bottle Cap Cup · Soda Sea Showdown</title>
     <link rel="icon" href="data:," />
-    <link rel="preload" as="image" href="./v1.1.0/bay.webp" />
-    <link rel="stylesheet" href="./v1.1.0/style.css" />
-    <script type="module" src="./v1.1.0/main.js"></script>
+    <link rel="preload" as="image" href="./v1.2.0/bay.webp" />
+    <link rel="stylesheet" href="./v1.2.0/style.css" />
+    <script type="module" src="./v1.2.0/main.js"></script>
   </head>
   <body class="lobby">
     <main>
       <header>
         <b class="brand"><span aria-hidden="true">✹</span> COASTER CLUB</b
         ><span class="edition"
-          >STAR SODA EXPRESS <b id="version">v1.1.0</b></span
+          >SODA SEA SHOWDOWN <b id="version">v1.2.0</b></span
         ><button class="plain" id="leave" hidden>Leave table</button>
       </header>
       <div class="cabinet">
@@ -44,6 +44,17 @@
             ><canvas id="metal" aria-hidden="true"></canvas
             ><canvas id="marks" aria-hidden="true"></canvas>
           </div>
+          <div id="raid-hud" hidden aria-live="polite">
+            <span id="hp-text"></span
+            ><meter
+              id="hp"
+              min="0"
+              max="1"
+              value="1"
+              aria-label="Boss health"
+            ></meter>
+            <span id="life"></span><span id="fizz"></span>
+          </div>
           <div class="legend">
             <span id="objective" role="status">Coaster rings</span
             ><b>1 <i>outer</i></b
@@ -55,27 +66,31 @@
           <div class="stripe"></div>
           <div class="paper-in">
             <section id="lobby">
-              <p class="kicker">COASTER CLUB &nbsp; / &nbsp; NIGHT SERVICE</p>
+              <p class="kicker">COASTER CLUB &nbsp; / &nbsp; SODA SEA</p>
               <h1>Bottle <em>Cap</em> Cup<span>.</span></h1>
               <img
                 class="twins"
                 id="mascots"
-                alt="Two soda-shop kittens flick a cherry cap into the night sky"
-                src="./v1.1.0/twins.webp"
+                alt="Two kittens launch a bottle cap from a speedboat at a bubble tea octopus"
+                src="./v1.2.0/sail.webp"
                 width="1200"
                 height="600"
               />
               <div class="menu">
-                <button id="star-run" class="primary">
+                <button id="hunt" class="primary">
+                  Boss Hunt <small id="hunt-count">SOLO + CO-OP</small
+                  ><span aria-hidden="true">↗</span>
+                </button>
+                <button id="star-run">
                   Star Run <small id="stamp-count">0 / 6</small
                   ><span aria-hidden="true">↗</span>
                 </button>
-                <button id="solo">Play solo</button
+                <button id="solo">Classic solo</button
                 ><button id="create">Create party table</button>
               </div>
               <p class="small" id="pitch">
-                Catch three stars and land on the coaster. Pick Star Scramble at
-                a party table to race friends.
+                Take on a sea monster together, catch stars on the night train,
+                or play the original café tables.
               </p>
               <label for="foils"
                 >Cap finish
@@ -86,6 +101,25 @@
                 Checking for open seats…
               </p>
               <ul id="tables" class="rows" aria-label="Open party tables"></ul>
+            </section>
+            <section id="dock" hidden>
+              <p class="kicker">SODA SEA / SOLO + CO-OP</p>
+              <h2>Boss Hunt</h2>
+              <p>
+                Tap the monster to aim. Bounce off a rail or spring for a harder
+                hit. Three misses sink the boat.
+              </p>
+              <div id="monsters" aria-label="Bosses"></div>
+              <p id="brief"></p>
+              <div class="buttons">
+                <button id="hunt-solo" class="primary">Hunt solo</button
+                ><button id="hunt-party">Create co-op</button>
+              </div>
+              <p id="rewards" class="small"></p>
+              <div class="buttons">
+                <button id="port-back">Back</button
+                ><button id="print-best" hidden>Save best card ↓</button>
+              </div>
             </section>
             <section id="map" hidden>
               <p class="kicker">STAR SODA EXPRESS &nbsp; / &nbsp; SOLO</p>
@@ -145,7 +179,12 @@
                   <button id="launch" class="primary">Flick cap</button
                   ><button id="hold" hidden>Hold position</button>
                 </div>
+                <div id="powers" hidden>
+                  <button id="burst" aria-pressed="false">Burst</button>
+                  <button id="mend" aria-pressed="false">Mend</button>
+                </div>
               </div>
+              <p id="spot-message" class="small" role="status" hidden></p>
               <p id="clock" class="small"></p>
               <p class="small" id="tip"></p>
               <h2 class="sub" id="scores-name">Score slip</h2>
@@ -157,9 +196,10 @@
                 class="twins"
                 id="stamp-art"
                 alt=""
-                src="./v1.1.0/twins.webp"
+                src="./v1.2.0/twins.webp"
                 hidden
               />
+              <img id="catch" width="120" height="120" alt="" hidden />
               <h2 id="verdict"></h2>
               <p id="summary"></p>
               <ol id="final-scores" class="rows"></ol>
@@ -169,7 +209,9 @@
                 ><button id="retry" hidden>Retry</button>
               </div>
               <div class="buttons extras">
-                <button id="replay" hidden>Watch replay</button
+                <button id="trophy" hidden>Save card ↓</button
+                ><button id="port" hidden>Bosses</button
+                ><button id="replay" hidden>Watch replay</button
                 ><button id="ticket" hidden>Save ticket ↓</button
                 ><button id="schedule" hidden>All stops</button>
               </div>

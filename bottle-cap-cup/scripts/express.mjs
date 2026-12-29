@@ -55,7 +55,7 @@ async function device(width, height, touch = false) {
     await p.waitForURL(entry);
   } else await p.goto(entry);
   assert.ok(await p.isVisible("#version"));
-  assert.equal(await p.innerText("#version"), "v1.1.0");
+  assert.equal(await p.innerText("#version"), "v1.2.0");
   await p.waitForFunction(
     () =>
       document.body.classList.contains("lobby") &&
@@ -351,7 +351,7 @@ try {
     executablePath: CHROMIUM_EXECUTABLE_PATH,
     args: [
       "--disable-dev-shm-usage",
-      ...(CHECK === "metal"
+      ...(["metal", "hunt-metal"].includes(CHECK)
         ? ["--enable-unsafe-swiftshader", "--use-angle=swiftshader"]
         : ["--disable-gpu", "--disable-webgl"]),
     ],
@@ -359,7 +359,20 @@ try {
   if (CHECK === "tour" || CHECK === "metal") await tour();
   else if (CHECK === "party") await party();
   else if (CHECK === "touch") await touch();
-  else throw Error("unknown check");
+  else if (CHECK.startsWith("hunt")) {
+    const { hunt } = await import("./hunt.mjs");
+    await hunt({
+      CHECK,
+      device,
+      latest,
+      wait,
+      launch,
+      slider,
+      out,
+      pause,
+      capture,
+    });
+  } else throw Error("unknown check");
   assert.deepEqual(issues, []);
   console.log(CHECK, "PASS", issues);
 } finally {

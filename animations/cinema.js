@@ -47,6 +47,12 @@
     }
     $('save').href = $('direct').href = film.href;
     $('save').download = film.getAttribute('href').split('/').pop();
+    const edition = $('edition');
+    if (edition) {
+      edition.hidden = !film.dataset.edition;
+      if (film.dataset.edition) edition.href = film.dataset.edition;
+      else edition.removeAttribute('href');
+    }
     showCover();
   }
 

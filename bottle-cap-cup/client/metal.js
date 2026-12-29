@@ -82,12 +82,13 @@ export function metalCaps(canvas, onLost) {
     size(w, h) {
       renderer.setSize(w, h, false);
     },
-    draw(points, spin) {
+    draw(points, spin, cannonSeat = null) {
       caps.forEach((g, i) => {
-        g.visible = i < points.length;
+        const slot = cannonSeat === null ? i : 0;
+        g.visible = cannonSeat === null ? i < points.length : i === cannonSeat;
         if (g.visible) {
-          g.position.set(points[i][0], H - points[i][1], 0);
-          g.rotation.z = -(spin[i] || 0);
+          g.position.set(points[slot][0], H - points[slot][1], 0);
+          g.rotation.z = -(spin[slot] || 0);
         }
       });
       renderer.render(scene, camera);
