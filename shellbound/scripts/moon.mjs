@@ -80,10 +80,10 @@ async function tour(p, { shot, close }) {
     await p.tap('#md-shore');
   }
   await p.tap('[data-panel=atlas]:visible');
-  await wait(p, '[data-sky=whale]');
+  await wait(p, 'button[data-sky=whale]');
   assert.equal(await p.locator('[data-crowned=yes]').count(), 6);
-  await p.tap('[data-sky=whale]');
-  await wait(p, '[data-sky=whale][aria-pressed=true]');
+  await p.tap('button[data-sky=whale]');
+  await wait(p, 'button[data-sky=whale][aria-pressed=true]');
   await p.waitForSelector('#message:empty', { state: 'attached' });
   await p.locator('.md-lore summary').first().tap();
   await wait(p, '.md-lore[open] p');
@@ -94,7 +94,7 @@ async function tour(p, { shot, close }) {
   await p.tap('#solo');
   await p.tap('#drift');
   await p.tap('dialog [data-panel=atlas]');
-  await wait(p, '[data-sky=whale][aria-pressed=true]');
+  await wait(p, 'button[data-sky=whale][aria-pressed=true]');
   await wait(p, '[data-act=dye][data-id=eclipse]:disabled');
   console.log('Twelve par routes, six crowns, both dyes, Pipkin and Solar eclipse restored.');
 }
@@ -156,7 +156,7 @@ async function pair(a, { ready, open, close, shot, fieldFit }) {
     await create(p);
     await p.tap('#drift');
     await p.tap('dialog [data-panel=atlas]');
-    await wait(p, `[data-sky=moth][data-crowned=${crown}][aria-pressed=true]`);
+    await wait(p, `button[data-sky=moth][data-crowned=${crown}][aria-pressed=true]`);
     await p.close();
   }
   console.log(
@@ -241,10 +241,10 @@ export async function moonCheck(ctx, mode) {
   await shot(p, 'returned');
   assert.match(await p.innerText('.md-receipt'), /silk/i);
   await p.tap('dialog [data-panel=atlas]');
-  await wait(p, '[data-sky=moth][aria-pressed=true]');
-  await p.tap('[data-sky=moth]');
-  await wait(p, '[data-sky=moth][aria-pressed=false]');
-  await p.tap('[data-sky=moth]');
+  await wait(p, 'button[data-sky=moth][aria-pressed=true]');
+  await p.tap('button[data-sky=moth]');
+  await wait(p, 'button[data-sky=moth][aria-pressed=false]');
+  await p.tap('button[data-sky=moth]');
   await close(p);
   await p.reload();
   await p.tap('#solo');

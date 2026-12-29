@@ -1,3 +1,5 @@
+import { skyGuest } from '../../core/atlas.js';
+import { floatOver } from './sky.js';
 import { charm } from './charm.js';
 import { pennant } from './pennant.js';
 import { passenger } from './hatchling.js';
@@ -102,6 +104,7 @@ export function village(parent, part, h, other, x, now) {
   });
   const butterfly = garland(deck, part, h);
   const rider = passenger(deck, part, h.rider);
+  const hover = floatOver(deck, part, h.moon ? skyGuest(h) : h.sky);
   const wave = pennant(deck, part, h.derby?.flag ?? h.pennant);
   cottage(deck, part);
   garden(deck, part, h, now);
@@ -130,6 +133,7 @@ export function village(parent, part, h, other, x, now) {
     butterfly?.(time);
     rider?.(time);
     wave?.(time);
+    hover?.(time);
     if (wheel) wheel.rotation.z = time * 0.72;
   };
 }

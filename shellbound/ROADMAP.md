@@ -62,8 +62,8 @@ Read this and [README](README.md) first. Keep this as the **one** progress file.
 
 ## Moonlit Drift · v1.8.0
 - [x] S33 · `d22380d` Journal v9 replays completed stroke records and preserves the v8 Derby pennant. Twelve lakes checked for par and safe returns, six spirits, two dyes. Alternating strokes, stale input, joint payout retry, undo, departure and replacement covered.
-- [x] S34 · Drift on the village rail. Illustrated browser checks: all twelve par voyages, both dyes and six crowns, a bridged pair and a survivor landing alone. Tested swipe, cancel, undo and keys. One shared title assertion now covers every browser journey.
-- [ ] S35 · Full-screen 3D lake and paper boat. Check rotation, normal and reduced motion, two kitten seats and equip a floating friend on Puddle.
+- [x] S34 · `255de3e` Drift on the village rail. Illustrated browser checks: all twelve par voyages, both dyes and six crowns, a bridged pair and a survivor landing alone. Tested swipe, cancel, undo and keys. One shared title assertion now covers every browser journey.
+- [x] S35 · 3D paper boat and night garden. Checked all projected cells, motion, two kitten seats, portal, full solo voyage in reduced motion and a separate moving glide. Wick flew above Puddle after reload.
 - [ ] S36 · Clean export, check save migration and quiet switch, verify assets, solo, pair, trade, homepage and push.
 
 ## Decisions
