@@ -1,6 +1,17 @@
-# Farlands · v0.5.0
+# Farlands · v0.6.0
 
 [Play Windmill Vale](https://zhnyr.dev/farlands/) — an original browser sandbox for shared walks and foraging. A small bounded meadow, not the entire planned world. Walk the path toward the moving sails. Pick a sunberry, dewplum and bellpear in any order for a flower wreath. The hat remembers discoveries even if you eat the fruit. A bush is shared and grows back; a bag and its Gathering XP are personal.
+
+## v0.6.0 · Workshop Row
+
+Press **H** or **M / Village → Workshop Row** to choose an address. Follow the marker east and use **E / the gold prompt** when you arrive. The list is a snapshot, not a reservation. The eight plots are part of the shared world, not private instances. Deeds stay claimed offline and are tied to the existing browser cookie; changing a name or sharing a name does not transfer them. Refresh older tabs for protocol 6.
+
+**First project for 5 copper:** sell one sunberry at Nell’s Exchange. Claim an empty plot for 2 copper. Your center square (5) is included. Build an oak floor on square 4 (1 copper), then choose a Rest bench (2 copper) there. Close the drawing desk, approach the bench and press E. Q cycles the available interactions. You can still use the village fires and inn without owning land.
+
+- Tap the 3D ground or use the numbered squares, working from the back of the plot toward the street. Add floors edge-to-edge. Walls and windows face the outer edge; corners offer two directions. Keep the center aisle open. Choose a finish and turn the piece in the private preview before confirming. Stand clear of solid pieces while placing them.
+- A new piece earns 5 Construction XP per copper. The deed itself, styling and unpacking earn none. At Construction 2, **T → Outfit → Carpenter** unlocks a leather tool apron. Construction progress is on the drawing desk, not a fourth bar over the field.
+- **Pack** removes the topmost piece to a private crate. Placing that kind again uses the crate first. A connected floor without anything on it can be packed unless doing so would strand another tile. Stoves work like the copper stove; benches offer a short rest. **Guests → Pack up & move** returns extra floors and pieces, gives up the plot and does not refund the deed or center tile.
+- Everyone can walk through the street. The owner can open the bench and stove to guests and give one nearby visitor a decorator pass. A decorator can only turn or repaint existing pieces. Revoke at the desk; the pass also ends on either disconnect. Signed names are labels, not unique accounts.
 
 ## v0.5.0 · Market Day
 
@@ -44,6 +55,9 @@ Node 24+, npm, WebGL 2. In `farlands/` run `npm ci` and `npm start`. Open **http
 - Guest identity uses a path-scoped HttpOnly cookie. Keep it to resume; clearing site data, a different browser or a private window means a new traveler. No account linking yet. A brief outage pauses input and retries the same profile. When disconnected for longer, use Try again. The field guide (`?`) displays a round-trip sample, including browser scheduling delay. Progress saves on each accepted action; position and vitals checkpoint periodically and on disconnect. These meters only decrease while online and have no death penalty.
 
 ## Verification
+
+- `npm run test:row` — earn copper, try an unsupported floor, build, rotate and dye a corner window, fit a stove, change guest access, reload and cook on the placed stove. `TOUCH=1` taps on phone and tablet layouts with keyboard walking. `BASE=https://zhnyr.dev/farlands/` enters via the shelf and looks at Alder without buying public land or harvesting.
+- `npm run test:row-crew` — two real profiles earn money, contend for Birch and share a temporary decorating right. Cross the chunk seam, restart, verify ownership and revoked access, then pack up. Use the private runner, never a public lot.
 
 - `npm run test:market` — follow a tea order, pick, cook, deposit, reload, withdraw, deliver, buy and wear a parcel pack and mastery hat. `TOUCH=1` uses touch controls for interactions, keyboard walking and phone/tablet rotation. `BASE=https://zhnyr.dev/farlands/` uses a fresh profile on the real public shelf and checks walking, preview, bank and shop without spending a shared order.
 - `npm run test:market-crew` — two real sockets pick separate berries and race one shared hand-in, then reopen both profiles after a server restart.

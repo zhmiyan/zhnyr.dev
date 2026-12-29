@@ -103,6 +103,7 @@ export const threads = {
       festival: { label: 'Festival' },
       sailor: { label: 'Sailor' },
       apron: { label: 'Baker' },
+      wright: { label: 'Carpenter', requires: { skill: 'construction', level: 2 } },
       star: { label: 'Stargazer' },
       ranger: { label: 'Ranger', requires: { skill: 'gathering', level: 2 } },
     }),

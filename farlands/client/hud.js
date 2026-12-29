@@ -1,6 +1,7 @@
 import { distance, progress, crowned } from '../core/harvest.js';
 import { studio } from './studio.js';
 import { wreath } from '../core/threads.js';
+import { workshops } from './workshop.js';
 import { marketUI } from './market.js';
 import { hearthUI } from './hearth.js';
 import { reachable, roomAt, approach } from '../world/village.js';
@@ -25,13 +26,21 @@ function track(color) {
   return { bar, set: (f) => (fill.style.width = `${Math.max(0, Math.min(100, f * 100))}%`) };
 }
 
-export function interfaceFor(book, send, sites, preview) {
+export function interfaceFor(book, send, sites, preview, sketch) {
   const style = studio(book, send, preview);
   const skillRows = {},
     stats = {},
     markers = new Map(),
     dialog = $('bag');
-  const hearth = hearthUI(book, send, open, announce, () => market.clear());
+  const hearth = hearthUI(
+    book,
+    send,
+    open,
+    announce,
+    () => market.clear(),
+    () => row.directory(),
+  );
+  const row = workshops(book, send, open, hearth, sketch, announce);
   const market = marketUI(book, send, open, hearth, announce, sites, fruit);
   let nearby = [],
     preferred;
@@ -42,6 +51,7 @@ export function interfaceFor(book, send, sites, preview) {
     snapshot;
   $('location').textContent = book.region.name;
   for (const [id, s] of Object.entries(book.skills)) {
+    if (id === 'construction') continue;
     const line = node('b'),
       label = node('span'),
       xp = track();
@@ -73,6 +83,7 @@ export function interfaceFor(book, send, sites, preview) {
     reachStart = -Infinity;
   function waiting(command) {
     pending = command;
+    row.busy(command);
     market.waiting(command);
     if (command?.type === 'pick') reachStart = performance.now();
     for (const button of document.querySelectorAll('[data-eat]')) {
@@ -88,6 +99,7 @@ export function interfaceFor(book, send, sites, preview) {
   }
   function event(m, request) {
     style.receipt(m, request);
+    if (request?.type === 'build') return row.receipt(m);
     if (request?.type === 'trade') return market.receipt(m, request);
     if (request?.type === 'accept' && m.type === 'notice') {
       clearTimeout(toastTimer);
@@ -166,10 +178,15 @@ export function interfaceFor(book, send, sites, preview) {
     nearby = [
       ...ripe.filter((s) => d(s) <= book.region.reach),
       ...book.stations.filter((s) => reachable(pos, s)),
+      ...row.targets(pos),
     ].sort((a, b) => d(a) - d(b));
     const pin = market.route()?.target ?? hearth.pinned();
     const priority =
-      pin && (market.tracked() || pin.kind === 'market') && nearby.includes(pin) ? pin : null;
+      pin &&
+      (market.tracked() || pin.kind === 'market' || pin.kind === 'plot') &&
+      nearby.includes(pin)
+        ? pin
+        : null;
     if (!nearby.includes(preferred)) preferred = null;
     selected = preferred || priority || nearby[0];
     const natural = room
@@ -188,6 +205,8 @@ export function interfaceFor(book, send, sites, preview) {
       const action = selected.actions?.[0];
       $('pick').lastElementChild.textContent = action
         ? {
+            workshop: `Build · ${selected.name}`,
+            rest: 'Sit on bench',
             cook: selected.name,
             talk: `Talk to ${selected.name}`,
             drink: 'Drink water',
@@ -207,6 +226,7 @@ export function interfaceFor(book, send, sites, preview) {
     hearth.sync(state);
     style.sync(state);
     market.sync(state);
+    row.sync(state);
     interaction(state, pos);
     snapshot = state;
     const { me, others } = state;
@@ -222,6 +242,7 @@ export function interfaceFor(book, send, sites, preview) {
       stats[id].meter.set(me.stats[id] / s.max);
     }
     for (const [id, s] of Object.entries(book.skills)) {
+      if (id === 'construction') continue;
       const { level, points, need, max } = progress(s, me.xp[id]);
       const row = skillRows[id];
       row.label.textContent = `Lv. ${level}`;
@@ -237,6 +258,11 @@ export function interfaceFor(book, send, sites, preview) {
     }
     if (selected?.actions) {
       clear();
+      if (selected.kind === 'plot') {
+        market.clear();
+        row.show(selected);
+        return;
+      }
       if (selected.kind === 'market') {
         hearth.clearPin();
         market.show();
@@ -251,7 +277,8 @@ export function interfaceFor(book, send, sites, preview) {
     clear();
     dialog.classList.toggle('studio', page === 'studio');
     dialog.classList.toggle('market', page === 'exchange');
-    for (const id of ['items', 'guide', 'panel', 'studio', 'social', 'exchange'])
+    dialog.classList.toggle('builder', page === 'shop-plan');
+    for (const id of ['items', 'guide', 'panel', 'studio', 'social', 'exchange', 'shop-plan'])
       $(id).hidden = page !== id;
     $('heading').textContent = page === 'items' ? 'Satchel' : 'Field guide';
     $('player').textContent = `${snapshot.me.name} / ${book.region.zone} zone`;
@@ -265,7 +292,8 @@ export function interfaceFor(book, send, sites, preview) {
       dialog.close();
       return;
     }
-    if (page === 'places') hearth.directory();
+    if (page === 'street') row.directory();
+    else if (page === 'places') hearth.directory();
     else open(page);
   }
   $('wardrobe').onclick = () => toggle('studio');

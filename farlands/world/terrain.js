@@ -1,3 +1,5 @@
+import { lots } from '../content/workshop.js';
+import { solids, fit, nearLot, street } from './street.js';
 import { blocked } from './village.js';
 import { buildings } from '../content/hearth.js';
 import { distance } from '../core/harvest.js';
@@ -17,6 +19,12 @@ const hill = (x, z) =>
 // Feather the mill square into the meadow. Floors and their approaches share an elevation.
 export function height(x, z) {
   const natural = hill(x, z);
+  for (const l of lots) {
+    const d = Math.max(Math.abs(x - l.x), Math.abs(z - l.z));
+    if (d > 3.95) continue;
+    const t = Math.min(1, Math.max(0, d - 2.95));
+    return hill(l.x, l.z) + (natural - hill(l.x, l.z)) * t * t * (3 - 2 * t);
+  }
   for (const b of buildings) {
     const d = Math.max(Math.abs(x - b.x) - b.w / 2, Math.abs(z - b.z) - b.d / 2);
     if (d >= 3.5) continue;
@@ -107,9 +115,12 @@ export function makeWorld(book) {
   for (const chunk of chunks.values())
     chunk.trees = chunk.trees.filter(
       (t) =>
+        !nearLot(t.x, t.z, 4.1) &&
+        !street(t.x, t.z) &&
         !book.buildings.some(
           (b) => Math.abs(t.x - b.x) < b.w / 2 + 2.3 && Math.abs(t.z - b.z) < b.d / 2 + 2.6,
-        ) && !book.stations.some((s) => distance(t, s) < 2.4),
+        ) &&
+        !book.stations.some((s) => distance(t, s) < 2.4),
     );
   function around(pos, n = 1) {
     const area = neighbors(pos, n)
@@ -117,7 +128,19 @@ export function makeWorld(book) {
       .filter(Boolean);
     return { sites: area.flatMap((c) => c.sites), trees: area.flatMap((c) => c.trees) };
   }
+  let solid = [],
+    signature;
+  function applyPlots(plots = {}) {
+    const key = book.workshop.lots
+      .map((l) => (plots[l.id]?.tiles ? plots[l.id].rev : '-'))
+      .join('/');
+    if (key === signature) return;
+    solid = book.workshop.lots.flatMap((l) => solids(book, l, plots[l.id]));
+    signature = key;
+  }
+  const obstructs = (x, z, pad) => solid.some((s) => fit(s, { x, z }, pad));
   function canStand(x, z) {
+    if (obstructs(x, z)) return false;
     if (blocked(x, z, book)) return false;
     if (!(Math.hypot(x, z) <= radius) || distance({ x, z }, mill) < mill.r + 0.27) return false;
     for (const id of neighbors({ x, z }, 1)) {
@@ -147,6 +170,8 @@ export function makeWorld(book) {
     chunks,
     sites,
     around,
+    applyPlots,
+    obstructs,
     step,
     canStand,
     recover,

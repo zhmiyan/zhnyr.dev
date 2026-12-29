@@ -1,0 +1,407 @@
+/* A carpenter's drawing desk. The preview and the committed world share
+   geometry; the desk never covers the world with a second live renderer. */
+#bag.builder {
+  width: min(862px, 96vw);
+  max-width: 96vw;
+  height: min(578px, 94dvh);
+  max-height: 94dvh;
+  overflow: hidden;
+  padding: 20px 23px 16px;
+  border-top: 6px solid #438373;
+}
+#bag.builder[open] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+}
+#bag.builder footer,
+#bag.builder #player {
+  display: none;
+}
+#bag.builder #heading {
+  font:
+    620 31px/1.25 Field,
+    serif;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin: 0 0 4px;
+  padding-right: 51px;
+}
+#shop-plan {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  min-height: 0;
+  gap: 12px;
+  color: var(--ink);
+}
+#plan-tools,
+#plan-footer {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+#plan-tools {
+  border-bottom: 1px solid #bfab81;
+  min-height: 42px;
+}
+#carpentry {
+  margin-left: auto;
+  font: 830 15px Trail;
+  text-align: right;
+  color: #814221;
+}
+#shop-plan button,
+#pick-part {
+  font: 820 15px/1.2 Trail;
+  color: #21483e;
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid #b9a47c;
+  background: #fff8e6;
+  border-radius: 9px 4px;
+  box-shadow: none;
+  padding: 7px 12px;
+  transition: none;
+}
+#bag.builder button:active {
+  transform: none;
+  filter: brightness(0.91);
+}
+#shop-plan button:focus-visible,
+#pick-part:focus-visible,
+#instructions:focus-visible {
+  outline: 2px solid #bd582d;
+  outline-offset: -2px;
+}
+#shop-plan button:enabled:hover {
+  background: #f3d092;
+  border-color: #af7845;
+}
+#plan-tools button {
+  background: none;
+  border: 0;
+  border-radius: 0;
+  border-bottom: 3px solid transparent;
+  font-size: 16px;
+}
+#plan-tools [aria-pressed='true'] {
+  border-bottom-color: #a74a2b;
+  color: #9a3f22;
+}
+#drawing-board {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 19px;
+  min-width: 0;
+  min-height: 0;
+}
+#drawing {
+  display: grid;
+  min-height: 0;
+  min-width: 0;
+  grid-template-rows: minmax(0, 1fr) auto;
+  background: #b3d6c2;
+  overflow: hidden;
+  border: 1px solid #81ab91;
+  border-radius: 24px 5px 24px 5px;
+}
+#model-yard {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  min-width: 0;
+  min-height: 0;
+}
+#sketch-caption {
+  text-align: center;
+  font: 780 14px Trail;
+  padding: 5px 0 10px;
+  color: #164638;
+}
+#instructions {
+  min-width: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #999566 transparent;
+  padding: 6px 3px 6px 0;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}
+#instructions h2 {
+  font: 610 27px/1.13 Field;
+  letter-spacing: -0.03em;
+  margin: 12px 0;
+}
+#instructions p {
+  font: 680 16px/1.43 Trail;
+  margin: 10px 0;
+  color: #445945;
+}
+#plot-picker {
+  display: grid;
+  grid-template-columns: 154px minmax(0, 1fr);
+  align-items: center;
+  gap: 15px;
+}
+#tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(44px, 1fr));
+  gap: 4px;
+}
+#tiles button {
+  padding: 0;
+  background: none;
+  border: 1px dashed #9a855d;
+  border-radius: 4px;
+  font: 820 15px Trail;
+  min-height: 48px;
+}
+#tiles [data-surface='deck'] {
+  background: #edcb8a;
+  border: 1px solid #b98447;
+}
+#tiles [data-surface='built'] {
+  background: #225e51;
+  color: var(--cream);
+  border: 1px solid #164738;
+}
+#tiles button[aria-pressed='true'] {
+  outline: 3px solid #a54222;
+  outline-offset: -3px;
+  box-shadow: inset 0 0 0 5px #fff6df;
+}
+#tiles button:enabled:hover {
+  color: var(--ink);
+}
+#picker-detail {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 9px;
+  min-width: 0;
+}
+#part-label {
+  font: 820 13px Trail;
+  color: #75502c;
+}
+#pick-part {
+  display: block;
+  width: 100%;
+  padding: 7px;
+  font-size: 16px;
+  text-overflow: ellipsis;
+}
+#stains {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin-top: 14px;
+  gap: 2px;
+}
+#stains button {
+  background: none;
+  border-radius: 50%;
+  width: 44px;
+  height: 44px;
+  border: 2px solid transparent;
+  padding: 0;
+}
+#stains button:before {
+  content: '';
+  display: block;
+  width: 32px;
+  height: 32px;
+  background: var(--stain);
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px #2a32262e;
+}
+#stains [aria-pressed='true'] {
+  border-color: #1b493f;
+}
+#guest-tools button {
+  display: flex;
+  width: 100%;
+  margin: 8px 0;
+}
+#guest-tools .release {
+  color: #963921;
+}
+#guest-tools strong {
+  font: 620 20px Field;
+  display: block;
+}
+#plan-footer {
+  min-height: 60px;
+  padding-top: 10px;
+  border-top: 1px solid #c5b389;
+}
+#plan-message {
+  margin-right: auto;
+  font: 800 14px/1.32 Trail;
+  color: #475e4e;
+}
+#plan-footer button {
+  flex: none;
+}
+#shop-plan #commit-piece {
+  color: var(--cream);
+  background: #185243;
+  border-color: #185243;
+  padding: 10px 20px;
+}
+#shop-plan #commit-piece:enabled:hover {
+  background: #286d55;
+}
+#shop-plan button:disabled,
+#shop-plan #commit-piece:disabled {
+  cursor: not-allowed;
+  color: #6e6047;
+  background: #f0dfba;
+  border-color: #c9b387;
+}
+@media (max-width: 800px), (max-height: 530px) {
+  #bag.builder[open] {
+    padding: 9px 12px;
+    height: 96dvh;
+    max-height: 96dvh;
+  }
+  #bag.builder #heading {
+    font-size: 25px;
+    line-height: 36px;
+  }
+  #bag.builder #close {
+    right: 8px;
+    top: 5px;
+  }
+  #shop-plan,
+  #drawing-board {
+    gap: 7px;
+  }
+  #shop-plan button {
+    font-size: 14px;
+    padding: 6px 9px;
+  }
+  #shop-plan #carpentry {
+    font-size: 13px;
+  }
+  #plan-footer {
+    padding-top: 6px;
+    min-height: 50px;
+    gap: 5px;
+  }
+  #plan-message,
+  #sketch-caption {
+    font-size: 13px;
+  }
+  #shop-plan #commit-piece {
+    padding: 7px 11px;
+  }
+  #stains {
+    margin-top: 6px;
+  }
+  #plot-picker {
+    grid-template-columns: 140px minmax(0, 1fr);
+    gap: 9px;
+  }
+  #tiles button {
+    padding: 0;
+    min-height: 44px;
+  }
+  #picker-detail {
+    gap: 5px;
+  }
+  #stains button {
+    padding: 0;
+  }
+  #drawing-board {
+    grid-template-columns: minmax(0, 42fr) minmax(295px, 58fr);
+  }
+  #instructions p {
+    font-size: 14px;
+    margin: 7px 0;
+  }
+  #instructions h2 {
+    font-size: 22px;
+  }
+}
+@media (max-width: 620px) and (min-height: 495px) {
+  #drawing-board {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(100px, 45%) minmax(0, 1fr);
+  }
+  #instructions {
+    padding: 2px;
+  }
+  #sketch-caption {
+    padding: 0 0 4px;
+  }
+  #plan-tools {
+    gap: 3px;
+  }
+  #shop-plan #carpentry {
+    font-size: 12px;
+  }
+  #plan-footer button,
+  #shop-plan #commit-piece {
+    font-size: 13px;
+    max-width: 38vw;
+    padding: 5px 7px;
+  }
+  #plan-message {
+    font-size: 12px;
+  }
+  #instructions h2 {
+    margin: 4px 0;
+  }
+}
+@media (max-height: 494px) {
+  #bag.builder #heading {
+    font-size: 21px;
+    line-height: 30px;
+    margin-bottom: 1px;
+  }
+  #bag.builder #plan-tools {
+    margin-right: 46px;
+  }
+  #plan-tools {
+    min-height: 22px;
+  }
+  #shop-plan {
+    gap: 4px;
+  }
+  #sketch-caption {
+    padding: 2px 0 4px;
+    font-size: 12px;
+  }
+  #plan-footer {
+    padding-top: 4px;
+  }
+  #stains {
+    margin-top: 2px;
+  }
+  #instructions {
+    padding: 0 2px;
+  }
+  #shop-plan #commit-piece {
+    font-size: 13px;
+  }
+}
+@media (max-width: 520px) and (max-height: 494px) {
+  #drawing-board {
+    grid-template-columns: minmax(68px, 1fr) minmax(0, 2fr);
+  }
+  #plot-picker {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #tiles {
+    max-width: 152px;
+  }
+  #shop-plan #carpentry {
+    font-size: 11px;
+  }
+  #plan-message {
+    font-size: 11px;
+  }
+}

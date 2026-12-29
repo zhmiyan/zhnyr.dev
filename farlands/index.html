@@ -3,11 +3,11 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-    <title>Farlands · Market Day</title>
+    <title>Farlands · Workshop Row</title>
     <meta name="theme-color" content="#183d38" />
     <meta
       name="description"
-      content="Follow a bakery order from a berry bush to Nell’s market in the shared 3D world of Windmill Vale."
+      content="Earn copper at the market, build a workshop and open its doors to neighbors in Windmill Vale."
     />
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="./ui/dev/client/style.css" />
@@ -113,7 +113,7 @@
         <svg class="rose"><use href="#rose" /></svg>
         <div class="wordmark">Farlands</div>
         <p id="message">Opening Windmill Vale…</p>
-        <button id="retry" hidden>Try again</button><small>v0.5.0</small>
+        <button id="retry" hidden>Try again</button><small>v0.6.0</small>
       </div>
       <dialog id="bag" aria-labelledby="heading">
         <button id="close" aria-label="Close">×</button>
@@ -127,6 +127,43 @@
           <div id="contents"></div>
           <p id="bagmsg" aria-live="polite"></p>
           <div id="reward"></div>
+        </section>
+        <section id="shop-plan" aria-busy="false" hidden>
+          <div id="plan-tools">
+            <button id="build-page">Build</button><button id="guest-page">Guests</button
+            ><strong id="carpentry"></strong>
+          </div>
+          <div id="drawing-board">
+            <div id="drawing">
+              <canvas
+                id="model-yard"
+                width="580"
+                height="450"
+                aria-label="Private workshop preview"
+              ></canvas
+              ><span id="sketch-caption"></span>
+            </div>
+            <div id="instructions" tabindex="0">
+              <div id="guide-plan"></div>
+              <div id="piece-tools">
+                <div id="plot-picker">
+                  <div id="tiles" aria-label="Floor squares from back to street"></div>
+                  <div id="picker-detail">
+                    <label for="pick-part" id="part-label">Choose a piece</label
+                    ><select id="pick-part"></select
+                    ><button id="turn-piece">Turn ↻</button>
+                  </div>
+                </div>
+                <div id="stains" aria-label="Finishes"></div>
+                <p id="piece-help"></p>
+              </div>
+              <div id="guest-tools" hidden></div>
+            </div>
+          </div>
+          <div id="plan-footer">
+            <output id="plan-message" role="status"></output><button id="stash-piece">Pack</button
+            ><button id="commit-piece"></button>
+          </div>
         </section>
         <section id="exchange" hidden>
           <nav id="departments" aria-label="Counter services">
@@ -223,6 +260,11 @@
               G or the smile. Stand 1–4 m apart for a dance. Only the invited traveler can accept.
               Walk to stop.
             </dd>
+            <dt>Build</dt>
+            <dd>
+              H or Village → Workshop Row. Follow a lot and press E. Claim for 2 copper, then expand
+              from the center. Q switches between a plot and its bench or stove.
+            </dd>
             <dt>Market</dt>
             <dd>
               B → Market &amp; bank to browse. Track an order to find the ingredients, a cooker and
@@ -243,7 +285,7 @@
             this browser's cookie.
           </p>
         </section>
-        <footer>Farlands &nbsp; / &nbsp; v0.5.0</footer>
+        <footer>Farlands &nbsp; / &nbsp; v0.6.0</footer>
       </dialog>
     </main>
     <noscript>Farlands requires JavaScript and WebGL 2.</noscript>

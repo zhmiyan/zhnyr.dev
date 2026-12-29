@@ -6,14 +6,16 @@ import { roomAt } from '../world/village.js';
 import { stride, walk } from './stride.js';
 
 import { gestures } from './gestures.js';
+import { deeds } from './deeds.js';
 import { counter } from './market.js';
 export const capacity = 32;
 export function realm(book, store, clock = () => performance.now(), skyClock) {
   const map = makeWorld(book),
     players = new Map(),
     delays = store.delays(Date.now());
+  const land = deeds(book, store, players, map);
   const market = counter(book, store);
-  const jobs = activities(book, store, players, clock);
+  const jobs = activities(book, store, players, clock, land.station);
   const social = gestures(book, players, clock);
   let serial = 0,
     lastSave = Date.now(),
@@ -45,6 +47,7 @@ export function realm(book, store, clock = () => performance.now(), skyClock) {
   function leave(actor) {
     if (players.get(actor.id) !== actor) return;
     social.clear(actor);
+    land.leave(actor);
     players.delete(actor.id);
     store.save(actor.id, actor.player);
   }
@@ -75,6 +78,11 @@ export function realm(book, store, clock = () => performance.now(), skyClock) {
     }
     if (['emote', 'invite', 'accept', 'decline', 'stopGesture'].includes(type))
       return social.act(actor, command, now);
+    if (type === 'build') {
+      const event = land.act(actor, command);
+      if (event.type === 'notice') social.clear(actor);
+      return event;
+    }
     if (type === 'trade') {
       const event = market.trade(actor, command, now);
       if (event.type === 'notice') social.clear(actor);
@@ -160,7 +168,8 @@ export function realm(book, store, clock = () => performance.now(), skyClock) {
       type: 'state',
       ack: actor.stride.ack,
       skyTime: skyClock ? skyClock() : now,
-      protocol: 5,
+      protocol: 6,
+      plots: land.view(actor),
       orders: market.orders(now),
       activity: jobs.pose(actor, true),
       gesture: social.pose(actor),

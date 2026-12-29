@@ -5,6 +5,7 @@ import { fittingMirror } from './mirror.js';
 import { streamCache } from './stream.js';
 import { makeWorld, key, height, mill } from '../world/terrain.js';
 import { landscape, berries, windmill, backdrop } from './scenery.js';
+import { streetView } from './worksite.js';
 import { hamlet } from './hamlet.js';
 import { timeOfDay, roomAt } from '../world/village.js';
 import { traveler } from './traveler.js';
@@ -23,6 +24,7 @@ export function createView(host, book) {
   const mirror = fittingMirror(book, renderer);
   const scene = new T.Scene(),
     cam = new T.PerspectiveCamera(60, 1, 0.055, 420);
+  const street = streetView(book, scene, renderer);
   const world = makeWorld(book),
     live = new Map(),
     figures = new Map(),
@@ -217,6 +219,7 @@ export function createView(host, book) {
           z = pivot.z + dz * step;
         if (
           roomAt({ x, z }) ||
+          world.obstructs(x, z, 0.1) ||
           (stall &&
             Math.abs(x - stall.x) < stall.w / 2 + 0.1 &&
             Math.abs(z - stall.z) < stall.d / 2 + 0.14)
@@ -237,6 +240,8 @@ export function createView(host, book) {
     if (!reduce) fan.rotation.z = now * 0.00019 + 0.38;
     sky(cam, day);
     town(me.pos, cam, first, day, now, reduce, [state, ...others]);
+    const homes = String(street.draw(state.plots, me.pos));
+    if (host.dataset.workshops !== homes) host.dataset.workshops = homes;
     mirror.paint();
     renderer.render(scene, cam);
     if (!last) last = now;
@@ -251,5 +256,11 @@ export function createView(host, book) {
     }
     return { near: near.sites, project, first, sky: day };
   }
-  return { draw, canvas: renderer.domElement, world, preview: mirror.preview };
+  return {
+    draw,
+    canvas: renderer.domElement,
+    world,
+    sketch: street.preview,
+    preview: mirror.preview,
+  };
 }

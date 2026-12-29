@@ -1,5 +1,9 @@
 # Farlands · release ledger
 
+## v0.6.0 · Workshop Row
+
+Spend market copper to set up one of eight street workshops. Expand from a central deck, place and turn supported walls, furnish, dye and pack pieces, let a nearby decorator help, and share real cooking and resting facilities. Test land contention, interrupted saves, old inventories, neighbor permissions, occupied footprints, seam crossings, restart and the whole route from an empty satchel. Workshop access is separate from edit rights. This slice is not private islands, full homes or PvP.
+
 ## v0.5.0 · Market Day
 
 Build one village exchange beside the orchard lane. Deposit and withdraw private stock, follow and fill funded bakery orders from the satchel, then spend copper on permanent wardrobe and gear purchases. Keep Commerce independent and preserve every old unlock. Acceptance: test real two-traveler last-unit contention, stale receipts and reorders, a v0.4.0 upgrade and restart, a new data-only order, keyboard and touch, discovery via the village and the public shelf.

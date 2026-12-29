@@ -36,7 +36,7 @@ async function start() {
     paused = true,
     request = null,
     frameID;
-  const ui = interfaceFor(book, act, view.world.sites, view.preview);
+  const ui = interfaceFor(book, act, view.world.sites, view.preview, view.sketch);
   const controls = bind(view.canvas, {
     ...ui,
     drive: (axis) => {
@@ -86,6 +86,7 @@ async function start() {
         request = null;
         ui.waiting(null);
       }
+      view.world.applyPlots(packet.plots);
       if (!local.accept(packet, now)) return;
       if (paused) controls.clear();
       paused = false;

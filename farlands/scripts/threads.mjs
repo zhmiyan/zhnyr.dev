@@ -87,7 +87,7 @@ try {
     await p.waitForURL(url);
   }
   await ready();
-  assert.equal(await p.locator('#loading small').textContent(), 'v0.5.0');
+  assert.equal(await p.locator('#loading small').textContent(), 'v0.6.0');
   await hit('#help');
   assert.match(await p.innerText('#bag footer'), /v0\.4\.0/i);
   await hit('#close');
@@ -222,7 +222,7 @@ try {
   assert.equal(await p.evaluate(() => window.glCount), 1);
   assert.deepEqual(errors, []);
   console.log(
-    'v0.5.0',
+    'v0.6.0',
     touch ? 'touch + rotation' : 'desktop',
     app ? 'loopback + guest dance' : 'public shelf',
     'preview, saved look, recall, gear, discard, reload, wave, one WebGL context, clean console',

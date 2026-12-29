@@ -1,3 +1,4 @@
+import { validateRow } from '../world/street.js';
 import { validateMarket } from './market.js';
 import { restore, validateHearth } from './kitchen.js';
 export { level as progress } from './kitchen.js';
@@ -47,7 +48,7 @@ export function validate(book) {
   }
   for (const id of book.collection.goal)
     require(Object.values(book.plants).some((p) => p.item === id), id);
-  return validateThreads(validateMarket(validateHearth(book)));
+  return validateRow(validateThreads(validateMarket(validateHearth(book))));
 }
 
 export function drain(book, player, seconds) {

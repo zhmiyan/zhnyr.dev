@@ -1,5 +1,6 @@
 import * as T from '../vendor/three.module.js';
 import { size, height, lane, random, mill } from '../world/terrain.js';
+import { nearLot, street } from '../world/street.js';
 import { roomAt } from '../world/village.js';
 import { Shapes } from './shapes.js';
 
@@ -67,7 +68,7 @@ function ground(b, chunk, rnd) {
     z0 = chunk.j * size;
   const point = (x, z) => {
     const v = abs(x - lane(z)),
-      path = v < 1.02 + rnd() * 0.45;
+      path = v < 1.02 + rnd() * 0.45 || street(x, z);
     const shade =
       sin(x * 0.4 + cos(z * 0.42)) * 0.1 + sin(z * 0.42) * 0.09 + cos(x * 0.18 + z * 0.13) * 0.09;
     const color = tint(
@@ -93,7 +94,7 @@ function ground(b, chunk, rnd) {
       z = z0 + rnd() * size,
       y = height(x, z),
       d = abs(x - lane(z));
-    if (roomAt({ x, z })) continue;
+    if (roomAt({ x, z }) || nearLot(x, z, 2.8) || street(x, z)) continue;
     if (d < 1.3) {
       if (rnd() < 0.22) b.add('bud', '#d3ac73', x, y + 0.018, z, 0.1, 0.04, 0.07);
       continue;

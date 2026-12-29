@@ -3,7 +3,7 @@ import { reachable } from '../world/village.js';
 
 // A running batch is a cancellable intention, not an inventory reservation in storage.
 // Validate at both ends, freeze competing actions, then publish the full result in one save.
-export function activities(book, store, players, clock) {
+export function activities(book, store, players, clock, workshop) {
   const stations = new Map(book.stations.map((s) => [s.id, s]));
   function outcome(p, site, action, recipe, count) {
     if (!reachable(p.pos, site, book.buildings)) return { error: 'Move closer to the station.' };
@@ -19,7 +19,7 @@ export function activities(book, store, players, clock) {
     };
   }
   function begin(a, { id, action, recipe, count }) {
-    const site = stations.get(id);
+    const site = stations.get(id) ?? workshop?.(a, id);
     const r = outcome(a.player, site, action, recipe, count);
     if (r.error) return { type: 'error', message: r.error };
     if (r.dialogue) return { type: 'dialogue', dialogue: r.dialogue, id };

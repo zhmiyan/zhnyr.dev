@@ -4,8 +4,12 @@ export function openStore(file) {
   const db = new DatabaseSync(file);
   db.exec(`PRAGMA journal_mode=WAL; PRAGMA busy_timeout=2000;
     CREATE TABLE IF NOT EXISTS players (id TEXT PRIMARY KEY, state TEXT NOT NULL);
+    CREATE TABLE IF NOT EXISTS plots (lot TEXT PRIMARY KEY, owner TEXT UNIQUE, rev INTEGER NOT NULL, state TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS markets (town TEXT PRIMARY KEY, version INTEGER NOT NULL, state TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS delays (site TEXT PRIMARY KEY, until INTEGER NOT NULL);`);
+  const land = db.prepare('SELECT lot,owner,rev,state FROM plots');
+  const post = db.prepare(`INSERT INTO plots(lot,owner,rev,state) VALUES(?,?,?,?)
+   ON CONFLICT(lot) DO UPDATE SET owner=excluded.owner, rev=excluded.rev,state=excluded.state WHERE plots.rev=excluded.rev-1`);
   const branch = db.prepare('SELECT version,state FROM markets WHERE town=?');
   const writeBranch = db.prepare(
     'INSERT OR REPLACE INTO markets(town,version,state) VALUES(?,?,?)',
@@ -26,6 +30,31 @@ export function openStore(file) {
   }
   return {
     save,
+    plots() {
+      return Object.fromEntries(
+        land.all().map((r) => [r.lot, { ...JSON.parse(r.state), owner: r.owner, rev: r.rev }]),
+      );
+    },
+    build(id, player, lot, { owner, rev, ...state }) {
+      db.exec('BEGIN IMMEDIATE');
+      try {
+        const prior = read.get(id);
+        if (
+          !prior ||
+          (JSON.parse(prior.state).ledger?.revision ?? 0) !== player.ledger.revision - 1 ||
+          !post.run(lot, owner, rev, JSON.stringify(state)).changes
+        ) {
+          db.exec('ROLLBACK');
+          return false;
+        }
+        save(id, player);
+        db.exec('COMMIT');
+        return true;
+      } catch (e) {
+        db.exec('ROLLBACK');
+        throw e;
+      }
+    },
     market,
     // Player receipt, consumed goods and public stock share a single commit.
     settle(id, player, town, version, record) {

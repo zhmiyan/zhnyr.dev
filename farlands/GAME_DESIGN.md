@@ -2,6 +2,10 @@
 
 An original classless fantasy life sandbox. A trade, a journey or making a home should be as legitimate a career as fighting. Discover the people who live down the street.
 
+## v0.6.0 · Workshop Row
+
+A row of eight street plots gives orchard earnings a use beyond clothing. A modest deed covers one center square. Expand by sides, keep a clear aisle, build outward-facing walls, and set a stove or bench on a supported square. Reusing pieces should feel safe: packing stores a kit, not currency, and never farms mastery. Construction is independent, capped at 100; level 2 earns a Carpenter apron. Visitors can use open facilities or help style a neighbor’s work with a temporary pass. This is the first open-air workshop, not a complete housing system. No taxes, evictions, subletting, indoor privacy or offline building.
+
 ## v0.5.0 · Market Day
 
 Nell trades by the lane. One fresh berry pays for a Trail bell. Cooking the same fruit before selling is worth more, but another traveler can deliver first. The bakery buys seven products in finite batches. A clock starts only after the last unit sells; a new funded order opens 45 seconds later. This is simulated bakery demand, not a closed player economy. Commerce is an independent mastery capped at 100. The Merchant cap at level 2 is separate from the four purchased unlocks. Storage is personal to the traveler and Windmill Vale; the counter never spends banked goods directly.

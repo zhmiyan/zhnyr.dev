@@ -17,7 +17,7 @@ function button(text, fn, style) {
 }
 
 // Only presentation lives here. Recipes, station capabilities and dialogue links are authored data.
-export function hearthUI(book, send, open, announce, clearOrder) {
+export function hearthUI(book, send, open, announce, clearOrder, street) {
   const panel = $('panel'),
     dialog = $('bag'),
     clock = $('clock');
@@ -26,7 +26,8 @@ export function hearthUI(book, send, open, announce, clearOrder) {
     serial = 0,
     owner,
     jobAt = 0;
-  const site = (id) => book.stations.find((s) => s.id === id);
+  const site = (id) =>
+    book.stations.find((s) => s.id === id) ?? book.workshop.lots.find((l) => l.id === id);
   function begin(title, detail) {
     open('panel');
     $('heading').textContent = title;
@@ -42,6 +43,9 @@ export function hearthUI(book, send, open, announce, clearOrder) {
   }
   function directory() {
     begin('Village', 'Windmill Vale  /  Choose a route');
+    const row = button('Workshop Row · Find a plot  ›', street, 'answer');
+    row.id = 'row-guide';
+    panel.append(row);
     const list = el('div', undefined, 'directory');
     for (const s of book.stations) {
       const room = roomAt(s);
