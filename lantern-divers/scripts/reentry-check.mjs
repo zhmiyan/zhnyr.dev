@@ -49,6 +49,7 @@ try {
     await p.keyboard.press("j");
     await p.locator("#log-map").click();
     await p.locator("#chart[open]").waitFor();
+    await p.locator("#song-tab").click();
     await p.locator('[data-site="organ"]').click();
     await p.locator("#waypoint").filter({ hasText: "Rose Organ" }).waitFor();
     // A new bearing can bring new geometry into view. Allow a paint before
@@ -60,7 +61,10 @@ try {
         ),
     );
     await p.keyboard.press("m");
-    await p.locator("#clear-route").click();
+    if (visit === 2) {
+      await p.locator("#course-tab").click();
+      await p.locator("#story-route").click();
+    } else await p.locator("#clear-route").click();
     await p.locator("#interact").filter({ hasText: "Take request" }).waitFor();
     await p.keyboard.press("j");
     await p.locator("#leave").click();

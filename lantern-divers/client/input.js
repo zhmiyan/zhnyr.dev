@@ -40,8 +40,56 @@ export function bindDiveAction(button, fire) {
 }
 
 // Translation and heading are shared across desktop, keyboard-only and touch input.
-export function controls(stage, stick, rise, sink, { active, act }) {
+export function controls(
+  stage,
+  stick,
+  rise,
+  sink,
+  { active, act, course, bindings, strokeTo },
+) {
   const held = new Set();
+  const compass = document.getElementById("face");
+  let assist = null,
+    finger = null,
+    timer = null;
+  function endAssist() {
+    clearTimeout(timer);
+    timer = null;
+    finger = null;
+    if (assist) {
+      assist = null;
+      delete compass.dataset.sailing;
+    }
+  }
+  function startAssist(key, route) {
+    if (
+      !active() ||
+      !route ||
+      course()?.hold !== route ||
+      held.size ||
+      pad !== null ||
+      vertical.size
+    )
+      return;
+    assist = { key, route };
+    compass.dataset.sailing = "true";
+  }
+  // Tap still aims. A hold affects normal movement only while the same
+  // request leg is live. Don't inherit a press across a crew pickup or warp.
+  compass.addEventListener("pointerdown", (e) => {
+    if (!e.isPrimary || e.button !== 0 || !active()) return;
+    const route = course()?.hold;
+    if (!route) return;
+    endAssist();
+    finger = e.pointerId;
+    compass.setPointerCapture(finger);
+    timer = setTimeout(() => startAssist("pointer", route), 260);
+  });
+  for (const name of ["pointerup", "lostpointercapture", "pointercancel"])
+    compass.addEventListener(name, (e) => {
+      if (e.pointerId === finger) endAssist();
+    });
+  compass.addEventListener("contextmenu", (e) => e.preventDefault());
   const follow = document.getElementById("follow-pitch"),
     pref = "lantern-divers/aim-swim-v1";
   try {
@@ -72,6 +120,7 @@ export function controls(stage, stick, rise, sink, { active, act }) {
   };
   stick.onpointerdown = (e) => {
     if (!active() || pad !== null) return;
+    endAssist();
     e.preventDefault();
     e.stopPropagation();
     stick.setPointerCapture(e.pointerId);
@@ -91,6 +140,7 @@ export function controls(stage, stick, rise, sink, { active, act }) {
     pulse: () => act("ping"),
     neutral: clearHeld,
     turn: (dx, dy) => {
+      endAssist();
       yaw -= dx;
       pitch = cap(pitch - dy, -pitchLimit, pitchLimit);
     },
@@ -106,6 +156,7 @@ export function controls(stage, stick, rise, sink, { active, act }) {
       if (!active()) return;
       e.preventDefault();
       e.stopPropagation();
+      endAssist();
       btn.setPointerCapture(e.pointerId);
       vertical.set(e.pointerId, value);
       btn.classList.add("active");
@@ -140,7 +191,23 @@ export function controls(stage, stick, rise, sink, { active, act }) {
       e.target.closest("input,textarea,select")
     )
       return;
-    if (moveKeys.has(e.code)) {
+    const extra = bindings(e.code);
+    if (e.code === "KeyG" || extra === "guide") {
+      e.preventDefault();
+      if (!e.repeat) {
+        const route = course()?.hold;
+        if (route) startAssist(e.code, route);
+        else act("guide");
+      }
+      return;
+    }
+    if (extra && extra !== "rise" && extra !== "sink") {
+      e.preventDefault();
+      if (!e.repeat) act(extra);
+      return;
+    }
+    if (moveKeys.has(e.code) || extra === "rise" || extra === "sink") {
+      endAssist();
       if (
         e.code === "Space" &&
         e.target.closest("button:focus-visible,summary")
@@ -181,8 +248,12 @@ export function controls(stage, stick, rise, sink, { active, act }) {
       );
     }
   });
-  window.addEventListener("keyup", (e) => held.delete(e.code));
+  window.addEventListener("keyup", (e) => {
+    held.delete(e.code);
+    if (assist?.key === e.code) endAssist();
+  });
   function clearHeld() {
+    endAssist();
     held.clear();
     endPad();
     vertical.clear();
@@ -200,6 +271,7 @@ export function controls(stage, stick, rise, sink, { active, act }) {
   });
   return {
     clear: cancel,
+    endAssist,
     reset() {
       cancel();
       yaw = 0;
@@ -218,7 +290,15 @@ export function controls(stage, stick, rise, sink, { active, act }) {
         pitchLimit,
       );
     },
-    read(dt) {
+    read(dt, from) {
+      const path = assist && course();
+      if (assist && (!active() || path?.hold !== assist.route)) endAssist();
+      if (assist) {
+        const u = strokeTo(from, path.at, yaw);
+        yaw = u.yaw;
+        pitch = u.pitch;
+        return u;
+      }
       const k = (s) => Number(held.has(s));
       yaw += (k("ArrowLeft") - k("ArrowRight")) * dt * 1.8;
       pitch = cap(
@@ -229,8 +309,12 @@ export function controls(stage, stick, rise, sink, { active, act }) {
       const down =
         held.has("KeyC") ||
         held.has("KeyQ") ||
+        [...held].some((code) => bindings(code) === "sink") ||
         [...vertical.values()].includes(-1);
-      const up = held.has("Space") || [...vertical.values()].includes(1);
+      const up =
+        held.has("Space") ||
+        [...held].some((code) => bindings(code) === "rise") ||
+        [...vertical.values()].includes(1);
       const motion = stroke({
         forward: cap(k("KeyW") - k("KeyS") + axis[1], -1, 1),
         side: cap(k("KeyD") - k("KeyA") + axis[0], -1, 1),

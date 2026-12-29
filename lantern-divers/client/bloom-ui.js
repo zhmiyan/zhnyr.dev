@@ -12,7 +12,7 @@ export function bloomUI({ guide, state, face, hud, sound }) {
       b.complete
         ? "Sea sparks unlocked · revisit the reef"
         : b.next()?.source === spring
-          ? "Grow coral together"
+          ? "Gather light · grow coral"
           : `Continue at ${b.next()?.source.name}`,
     );
     text("bloom-total", `${b.opened.size}/${beds.length}`);
@@ -119,7 +119,7 @@ export function mapTools(guide, route, meet) {
       }
     text(
       "map-party",
-      `Depth · ${s.crew.map((p) => `${p === me ? "You" : "D" + (p.slot + 1)} ${Math.round(-p.pos[1])} m`).join(" / ")}`,
+      `Depth · ${s.crew.map((p) => `${p === me ? (s.mode === "crew" ? `You · D${s.you + 1}` : "You") : "D" + (p.slot + 1)} ${Math.round(-p.pos[1])} m`).join(" / ")}`,
     );
     for (const m of s.crew) {
       if (m === me) continue;
@@ -135,7 +135,7 @@ export function mapTools(guide, route, meet) {
       const following = guide.buddy === m.slot;
       row.setAttribute("aria-pressed", String(following));
       row.dataset.low = String(m.air < 25);
-      const copy = `${following ? "Stop" : "Meet"} D${m.slot + 1} · ${Math.round(dist(m.pos, me.pos))} m away · ${m.air}% air${b.courier === m.slot ? " · pollen" : ""}`;
+      const copy = `${following ? "Stop" : "Meet"} D${m.slot + 1} · ${Math.round(dist(m.pos, me.pos))} m away · ${m.air}% air${b.courier === m.slot ? " · pollen" : s.carrier === m.slot ? " · carrier" : ""}`;
       if (row.textContent !== copy) row.textContent = copy;
     }
   }

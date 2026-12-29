@@ -1,3 +1,4 @@
+import { tasks } from "./shared/pilot.js";
 import { mapTools, reefMap } from "./bloom-ui.js";
 import { rescueLayer } from "./net-ui.js";
 import { district as d } from "./shared/world.js";
@@ -9,7 +10,7 @@ const ink = "#0a3142",
   mint = "#9affdd";
 // One world-space projection for obstacles, the course line, divers and selectable pins.
 const point = ([x, , z]) => [160 + x * 9, 34 + (z - d.bounds[0][2]) * 8.4];
-function draw(s, guide, showNets, showGarden, bearing) {
+function draw(s, guide, showNets, showGarden, bearing, courseLabel) {
   const c = $("bathymetry").getContext("2d");
   c.setTransform(2, 0, 0, 2, 0, 0);
   c.fillStyle = ink;
@@ -97,7 +98,28 @@ function draw(s, guide, showNets, showGarden, bearing) {
   c.fillStyle = gold;
   c.fillRect(-5, -5, 10, 10);
   c.restore();
-  if (showGarden) reefMap(guide, point, circle, label, ink, gold);
+  if (courseLabel) {
+    if (
+      s.quest &&
+      s.carrier === null &&
+      d.requests.some((q) => q.id === s.quest && q.at === bearing)
+    ) {
+      c.save();
+      c.setLineDash([2, 3]);
+      circle(...to, 18, null, gold);
+      c.restore();
+    }
+    // Name the actual next turn, not a different voyage or a point behind a roof.
+    const [u, v] = to;
+    const tag = courseLabel.slice(0, 23),
+      w = tag.length * 7.9 + 14;
+    const x = Math.max(w / 2 + 8, Math.min(312 - w / 2, u)),
+      y = v < 82 ? v + 26 : v - 25;
+    circle(u, v, 12, null, gold);
+    c.fillStyle = gold;
+    c.fillRect(x - w / 2, y - 11, w, 22);
+    label(tag, x, y, ink);
+  } else if (showGarden) reefMap(guide, point, circle, label, ink, gold);
   else if (showNets) {
     for (const [i, a] of guide.nets.sites.entries()) {
       const [x, y] = point(a.at),
@@ -148,28 +170,94 @@ function draw(s, guide, showNets, showGarden, bearing) {
   c.stroke();
   c.restore();
 }
-export function chart(guide, route, rescue, garden, meet) {
+export function chart(guide, route, rescue, garden, meet, current, align) {
+  const steps = tasks.map((task) => {
+    const row = document.createElement("li");
+    row.textContent = task;
+    $("chapter-steps").append(row);
+    return row;
+  });
+  function updateCourse(s, tar) {
+    const leg = current();
+    $("story-route").hidden = !!(
+      guide.ferry.active ||
+      guide.run ||
+      (!s.next && !s.quest) ||
+      !(
+        guide.buddy != null ||
+        guide.lead ||
+        guide.nets.pin ||
+        guide.song.pin ||
+        guide.bloom.pin ||
+        guide.photo
+      )
+    );
+    const put = (id, copy) => {
+      if ($(id).textContent !== copy) $(id).textContent = copy;
+    };
+    put(
+      "course-face",
+      leg && !leg.hold ? "Back to dive" : "Face marker & return",
+    );
+    put(
+      "course-id",
+      `${s.mode === "crew" ? `You are D${s.you + 1}` : "Solo"} · ${leg?.step ? `Step ${leg.step} of ${tasks.length}` : "Live course"}`,
+    );
+    put("course-title", leg?.title || $("mission").textContent);
+    put("course-detail", leg?.detail || $("objective").textContent);
+    put(
+      "course-hint",
+      leg?.hold
+        ? `${leg.hint}. Hold the compass or G to follow the lights.`
+        : leg?.hint || $("steer-tip").textContent || tar.label,
+    );
+    put(
+      "course-team",
+      s.mode === "crew"
+        ? "Select a numbered diver or Meet to regroup. Only the carrier hands in. Everyone eligible earns pearls once."
+        : "Mint rings refill your air. Tap your air gauge to take a detour.",
+    );
+    $("chapter-steps").hidden = !leg?.step;
+    if (leg?.step)
+      steps.forEach((node, i) => {
+        const tag =
+          i + 1 === leg.step ? "step" : i + 1 < leg.step ? "done" : "later";
+        if (node.dataset.progress !== tag) {
+          node.dataset.progress = tag;
+          if (tag === "step") node.setAttribute("aria-current", "step");
+          else node.removeAttribute("aria-current");
+        }
+      });
+  }
+  $("course-face").onclick = align;
   const tools = mapTools(guide, garden, meet);
   const layer = rescueLayer(guide.nets, rescue);
-  let showGarden = false,
+  let showCourse = false,
+    showGarden = false,
     showNets = false,
     latest = null;
-  function switchSheet(n, g = false) {
+  function switchSheet(n, g = false, course = false) {
+    showCourse = course;
+    $("course-sheet").hidden = !course;
+    $("course-tab").setAttribute("aria-pressed", String(course));
     showGarden = g;
     showNets = n;
     $("garden-sheet").hidden = !g;
     $("bloom-tab").setAttribute("aria-pressed", String(g));
     $("net-sheet").hidden = !n;
-    $("call-sheet").hidden = n || g;
+    $("call-sheet").hidden = n || g || course;
     $("net-tab").setAttribute("aria-pressed", String(n));
-    $("song-tab").setAttribute("aria-pressed", String(!n && !g));
-    $("map-key").textContent = g
-      ? "✦ Sun Cup · 1–3 Gardens · ◆ Bearing"
-      : n
-        ? "▲ You · A–C Rescue sites · ◆ Bearing"
-        : "▲ You   ○ Air   ◆ Bearing";
+    $("song-tab").setAttribute("aria-pressed", String(!n && !g && !course));
+    $("map-key").textContent = course
+      ? "▲ You · ○ Air · ◆ Next marker"
+      : g
+        ? "✦ Sun Cup · 1–3 Gardens · ◆ Bearing"
+        : n
+          ? "▲ You · A–C Rescue sites · ◆ Bearing"
+          : "▲ You   ○ Air   ◆ Bearing";
     if (latest) redraw(latest);
   }
+  $("course-tab").onclick = () => switchSheet(false, false, true);
   $("bloom-tab").onclick = () => switchSheet(false, true);
   $("net-tab").onclick = () => switchSheet(true);
   $("song-tab").onclick = () => switchSheet(false);
@@ -195,6 +283,22 @@ export function chart(guide, route, rescue, garden, meet) {
     const r = canvas.getBoundingClientRect(),
       x = ((e.clientX - r.left) * 320) / r.width,
       y = ((e.clientY - r.top) * 372) / r.height;
+    if (!latest) return;
+    // Crew icons are drawn last. Give the visible top icon priority, with
+    // explicit Meet rows for divers sharing the same pixel.
+    const friend = latest.crew
+      .filter((m) => m.slot !== latest.you)
+      .map((m) => {
+        const [u, v] = point(m.pos);
+        return { slot: m.slot, gap: Math.hypot(x - u, y - v) };
+      })
+      .reverse()
+      .sort((a, b) => a.gap - b.gap)[0];
+    if (friend?.gap < 13) {
+      meet(friend.slot);
+      return;
+    }
+    if (showCourse) return;
     if (showGarden) {
       const hit = tools.choices.find(({ bed }) => {
         const [u, v] = point(bed.at);
@@ -247,7 +351,12 @@ export function chart(guide, route, rescue, garden, meet) {
   }
   let lastPaint = "";
   function redraw(s) {
+    const tookRequest = s.quest && latest && latest.quest !== s.quest;
     latest = s;
+    if (tookRequest && !showCourse) {
+      switchSheet(false, false, true);
+      return;
+    }
     const num = song.records.size,
       blocked = !!(s.quest || guide.run || guide.ferry.active);
     $("song-count").textContent = `${num}/${instruments.length} CALLS RECORDED`;
@@ -280,10 +389,18 @@ export function chart(guide, route, rescue, garden, meet) {
     if (showNets) layer.update(blocked);
     // Crew air, chapter copy and controls stay live. Only redraw the full
     // depth chart when its visible markers or the actual bearing change.
-    const bearing = guide.target(s).at;
+    const tar = guide.target(s),
+      bearing = tar.at;
+    const caption = showCourse
+      ? tar.at === d.dock
+        ? "Golden mooring"
+        : tar.label
+      : null;
+    if (showCourse) updateCourse(s, tar);
     const paint = JSON.stringify([
       showNets,
       showGarden,
+      caption,
       bearing,
       guide.buddy,
       guide.bloom.courier,
@@ -305,15 +422,34 @@ export function chart(guide, route, rescue, garden, meet) {
       [...guide.bloom.opened],
     ]);
     if (paint !== lastPaint) {
-      draw(s, guide, showNets, showGarden, bearing);
+      draw(s, guide, showNets, showGarden, bearing, caption);
       lastPaint = paint;
     }
   }
   return {
     redraw,
-    open() {
+    open(s) {
       latest = null;
       lastPaint = "";
+      if (
+        s.quest ||
+        guide.ferry.active ||
+        guide.run ||
+        guide.buddy != null ||
+        guide.target(s).air
+      )
+        return switchSheet(false, false, true);
+      if (
+        !guide.nets.pin &&
+        !guide.bloom.pin &&
+        !guide.song.pin &&
+        !guide.bloom.cargo &&
+        !guide.bloom.complete &&
+        !guide.nets.freed.size &&
+        !song.wins &&
+        !song.records.size
+      )
+        return switchSheet(false, false, true);
       if (
         guide.bloom.pin ||
         (!guide.song.pin &&

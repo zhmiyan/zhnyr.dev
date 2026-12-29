@@ -104,6 +104,7 @@ export function ocean(stage, { input, move, failure, guide, finder, skiffUI }) {
   const score = document.getElementById("chorus");
   const chart = document.getElementById("chart");
   const journal = document.getElementById("logbook");
+  const help = document.getElementById("guidebook");
   let needsPaint = true;
   const cinemaTarget = new T.Vector3(0.75, -3.25, -25.35);
   let framing = "";
@@ -212,7 +213,7 @@ export function ocean(stage, { input, move, failure, guide, finder, skiffUI }) {
     }
   }
   function stroke(dt, from) {
-    const u = input.read(dt);
+    const u = input.read(dt, from);
     return finder.active && guide.photo && !s.quest
       ? precisionStroke(d, guide.photo, from, u)
       : u;
@@ -224,7 +225,7 @@ export function ocean(stage, { input, move, failure, guide, finder, skiffUI }) {
     // 3D frame behind paper dialogs until resize or return to the water.
     if (
       !needsPaint &&
-      (chart.open || journal.open || finder.showing || desk.open)
+      (chart.open || journal.open || finder.showing || desk.open || help.open)
     ) {
       last = now;
       cameraReset = true;

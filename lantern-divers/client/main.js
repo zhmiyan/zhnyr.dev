@@ -1,3 +1,5 @@
+import { strokeTo } from "./shared/pilot.js";
+import { pilotUI } from "./pilot-ui.js";
 import { bloomUI } from "./bloom-ui.js";
 import { starUI } from "./star-ui.js";
 import { netUI } from "./net-ui.js";
@@ -33,6 +35,14 @@ function act(type) {
   if (!s) return;
   if (s.phase === "dive" && finder.act(type)) return;
   if (type === "shutter") return;
+  if (type === "guide") {
+    pilot.explain();
+    return;
+  }
+  if (type === "help") {
+    pilot.open("inputs");
+    return;
+  }
   if (type === "air" && s.phase === "dive") {
     const me = s.crew.find((m) => m.slot === s.you);
     if (airSource(d, me.pos)) {
@@ -62,7 +72,10 @@ function act(type) {
   }
   if (type === "interact") {
     const button = $("interact");
-    if (button.hidden || button.disabled) return;
+    if (button.hidden || button.disabled) {
+      pilot.explain();
+      return;
+    }
     if (button.dataset.action === "net") {
       rescue.open();
       return;
@@ -94,7 +107,10 @@ function act(type) {
     $("stage").focus({ preventScroll: true });
     return;
   }
-  if (type === "ping" && $("pulse").disabled) return;
+  if (type === "ping" && $("pulse").disabled) {
+    announce("Lantern recharging · wait for the bar to fill.");
+    return;
+  }
   if (!book.showing && ["interact", "ping"].includes(type))
     $("stage").focus({ preventScroll: true });
   const now = performance.now();
@@ -106,14 +122,19 @@ const input = controls($("stage"), $("stick"), $("rise"), $("sink"), {
   active: () =>
     s?.phase === "dive" &&
     !book.showing &&
+    !$("guidebook").open &&
     !voyage.showing &&
     !finder.showing &&
     !rescue.showing &&
     !guide.sky.openNow &&
     !$("arrival").open,
   act,
+  strokeTo,
+  course: () => hud.leg,
+  bindings: (key) => pilot.binding(key),
 });
 const book = logbook({ stage: $("stage"), clearInput: input.clear });
+const pilot = pilotUI({ hud, input, book, guide, state: () => s });
 const voyage = songUI({
   guide,
   book,
@@ -210,6 +231,7 @@ function update(next) {
   const event = guide.observe(s);
   sound.play(s?.phase === "dive");
   hud.update(s);
+  pilot.refresh(s, old, event);
   if (s?.phase === "dive") feedback(s, old, event);
   if (s?.phase !== "dive") book.ashore();
   if (
@@ -580,6 +602,7 @@ async function list() {
 window.addEventListener("storage", (event) => {
   if (s || (event.key && !event.key.startsWith("lantern-divers/"))) return;
   guide.refresh();
+  pilot.shore();
   voyage.refresh(null);
   finder.refresh(null);
   rescue.refresh(null);

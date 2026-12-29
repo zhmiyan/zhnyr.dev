@@ -2,10 +2,11 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 const read = (p) => readFileSync(p, "utf8");
-test("Bloomtide has one visible browser release across the client, ledger and package", () => {
+test("First Light has one visible browser release across the client, ledger and package", () => {
   const v = JSON.parse(read("package.json")).version,
     lock = JSON.parse(read("package-lock.json"));
-  assert.equal(v, "1.4.1");
+  assert.equal(v, "1.5.0");
+  assert.ok(read("ROADMAP.md").includes("## v1.4.1"));
   assert.ok(read("ROADMAP.md").includes("## v1.4.0"));
   assert.ok(read("ROADMAP.md").includes("## v1.3.0"));
   assert.ok(read("ROADMAP.md").includes("## v1.2.0"));
@@ -17,6 +18,12 @@ test("Bloomtide has one visible browser release across the client, ledger and pa
   const html = read("client/index.html");
   assert.ok(html.includes(`id="revision">v${v}`));
   for (const id of [
+    "guidebook",
+    "shore-help",
+    "course-tab",
+    "course-sheet",
+    "leg",
+    "recent-log",
     "bloomtide",
     "bloom-tab",
     "garden-sheet",

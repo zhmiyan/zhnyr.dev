@@ -108,7 +108,30 @@ export function songUI({
         : `Meet Diver ${slot + 1}. Your route resumes when you meet.`,
     );
   }
-  const drawChart = chart(guide, route, rescue, garden, meet);
+  const drawChart = chart(
+    guide,
+    route,
+    rescue,
+    garden,
+    meet,
+    () => hud.leg,
+    () => {
+      dismiss();
+      face();
+      const leg = hud.leg;
+      announce(
+        leg?.hint || $("steer-tip").textContent || "Facing your marker.",
+      );
+    },
+  );
+  $("story-route").onclick = () => {
+    const s = state();
+    if (!guide.resumeStory(s)) return;
+    dismiss();
+    hud.update(s);
+    face();
+    announce(hud.leg?.detail || "Story route restored.");
+  };
   function openChart() {
     if (state()?.phase !== "dive" || piano.open) return;
     if (map.open) {
@@ -117,7 +140,7 @@ export function songUI({
     }
     if (book.showing) book.dismiss();
     input.clear();
-    drawChart.open();
+    drawChart.open(state());
     map.showModal();
     map.querySelector(".sheets").scrollTop = 0;
     refresh(state());

@@ -1,6 +1,16 @@
 # Lantern Divers · Tideglass Harbor
 
-**v1.4.1 · Bloomtide** (browser release)
+**v1.5.0 · First Light** (browser release)
+
+## Start here
+
+Choose **Dive solo** to play the first chapter now, or have one friend **Create crew**. Everyone else selects **Join** under the same boat name before the host launches. Start with **Take request** at the gold ring. In a crew, only one person needs to accept.
+
+- Follow the numbered compass. Hold **G** or press and hold the compass when offered to swim along the marked route, including turns and depth. Release to stop. Manual movement takes over. The guide stops at a pickup or delivery; it never takes a request or spends pearls. For manual swimming, tap the compass or press **R** to aim, then push the stick up or hold **W**. In level mode use **Dive / Up** or **C / Space** to change depth.
+- Use **E** or the gold action to recover the bell within 2 m. Bring it back to the gold ring and hand it in. The carrier delivers. Others can signal home with **Pulse**. Fit the Amber lens in the workshop with your three pearls, then take the next request.
+- **Map → Course** shows the current step and a button that faces the marker. Choose **Back to story** there to clear a side pin. Use the numbered dots or Meet rows to find a crewmate. Optional solo trips start on shore. For co-op coral, both divers open Map → Bloomtide between requests.
+- **How to play** on shore, **Logbook → Controls & help** or **?** explains the controls. Choose optional extra keyboard keys there. Original controls still work. Logbook also shows the latest results for this dive. The shore recap is only a local reminder of the last confirmed chapter progress. The server owns your journal, lenses and pearls.
+- Run `npm run test:pilot` and `npm run test:pilot-crew` with BASE pointing to an isolated instance for the guided chapter and a two-player hand-in with the other map open.
 
 ## Bloomtide · bring the reef to life
 

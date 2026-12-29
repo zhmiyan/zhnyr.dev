@@ -93,9 +93,11 @@ try {
   await map(a);
   await a.locator("#map-party").filter({ hasText: "D2" }).waitFor();
   await shot(a, "crew-map");
+  await a.locator("#song-tab").tap();
   await a.locator('[data-site="harp"]').tap();
   await a.locator("#waypoint").filter({ hasText: "Kelp Harp" }).waitFor();
   await map(c);
+  await c.locator("#song-tab").click();
   await c.locator('[data-site="organ"]').click();
   await c.locator("#waypoint").filter({ hasText: "Rose Organ" }).waitFor();
   await c.keyboard.down("w");

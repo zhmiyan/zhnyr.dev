@@ -297,6 +297,17 @@ export function lantern(d, store, clock = () => performance.now()) {
     },
     ferry,
     sky,
+    // Clear only personal guidance. A shared request, cargo and any journal
+    // entries stay put. Low air is recomputed from the next real snapshot.
+    resumeStory(s) {
+      if (s?.phase !== "dive" || run || ferry.active) return false;
+      resetBearings();
+      lead = photo = null;
+      song.plot(null);
+      nets.plot(null);
+      bloom.plot(null);
+      return true;
+    },
     castSkiff(s) {
       return !run && !ferry.active && canSail(d, s) && sky.open();
     },

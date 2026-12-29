@@ -1,5 +1,11 @@
 # Lantern Divers
 
+## v1.5.0 · First Light
+
+- Distinguish an offer, a live request, a pickup, a return, a shared delivery and the workshop. Give specific feedback outside reach and when the carrier is a teammate.
+- Follow the marked route while holding the compass or G. Preserve manual swimming, saved level mode, air priority and the existing server protocol.
+- Put controls and crew instructions up front. Use Course on the map for story steps, display personal and shared receipts, and show a local return cue on shore.
+
 ## v1.4.1 · Back to the skiff
 
 - Distinguish a submerged hand-in from a surfaced skiff launch. Tell the pilot when to rise instead of pointing them back at the very same mooring.

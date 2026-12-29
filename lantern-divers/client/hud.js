@@ -6,6 +6,7 @@ import {
   REACH,
   lineOpen,
 } from "./shared/world.js";
+import { lesson } from "./shared/pilot.js";
 import { seconds, wildlife, within } from "./shared/lantern.js";
 const $ = (id) => document.getElementById(id);
 export const show = (id, b) => {
@@ -59,8 +60,13 @@ export function makeHud(guide) {
   }
   let journalSig = "",
     eid = "";
+  let leg = null;
   return {
+    get leg() {
+      return leg;
+    },
     update(s) {
+      leg = null;
       const phase = s?.phase || "lobby";
       if (guide.run && !clockId) clockId = setInterval(syncClock, 100);
       if (!guide.run && clockId) {
@@ -141,6 +147,9 @@ export function makeHud(guide) {
         `scaleX(${me.air / 100})`;
       text("refill", air && me.air < 100 ? "+ REFILL" : "");
       const cameraOut = $("stage").hasAttribute("data-lens");
+      const follow = $("follow-pitch").checked;
+      if (!cameraOut)
+        leg = lesson(s, guide, tar, { touch: coarse.matches, follow });
       const bloomAction =
         !cameraOut &&
         !ferry &&
@@ -185,37 +194,40 @@ export function makeHud(guide) {
       $("face").dataset.charged = String(charged);
       const dx = tar.at[0] - me.pos[0],
         dz = tar.at[2] - me.pos[2];
+      const identity = s.mode === "crew" ? `D${s.you + 1} · ` : "";
       const angle = Math.hypot(dx, dz) < 0.3 ? 0 : Math.atan2(dx, -dz) + me.yaw;
       $("compass-needle").style.transform = `rotate(${angle}rad)`;
       text(
         "mission",
-        tar.air
-          ? tar.urgent
-            ? "LOW AIR · SWIM TO REFILL"
-            : "AIR DETOUR · TAP AIR TO CANCEL"
-          : tar.meet != null
-            ? `CREW · D${tar.meet + 1} · ${s.crew.find((m) => m.slot === tar.meet).air}% AIR`
-            : plot
-              ? `BLOOM ${reef.opened.size}/3 · ${seed ? (holding ? "CARRYING" : "RELAY") : "GATHER"}`
-              : net
-                ? `RESCUE · ${net.name} · ${guide.nets.freed.size}/3`
-                : ferry
-                  ? `FERRY ${boat.step}/3 · ${lamp ? (charged ? `SWIM IN · ${remaining}s` : lightable ? "PULSE NOW" : "PULSE AT 6 m") : "RING THE BELL"}`
-                  : guide.photo && !q
-                    ? `AFTERGLOW · ${tar.via ? guide.photo.name : "NIGHT DIVE"}`
-                    : following
-                      ? `Whalesong ${song.records.size}/${song.sites.length} · ${tar.via ? song.pin.name : canSing ? "Answer" : recording ? "Record" : song.pin === song.well ? "Surface" : "Pulse at 3 m"}`
-                      : run
-                        ? "STARWAKE"
-                        : q
-                          ? s.carrier === s.you
-                            ? `Carrying ${q.item}`
-                            : q.name
-                          : guide.lead
-                            ? fieldHint(tar)
-                            : s.chapterDone && !next
-                              ? "Harbor restored"
-                              : next?.name || d.title,
+        leg && !tar.air && tar.meet == null
+          ? `${identity}${leg.step ? `${leg.step}/5 · ` : ""}${leg.phase === "home" ? `Carrying ${q.item}` : leg.title}`
+          : tar.air
+            ? tar.urgent
+              ? "LOW AIR · SWIM TO REFILL"
+              : "AIR DETOUR · TAP AIR TO CANCEL"
+            : tar.meet != null
+              ? `CREW · D${tar.meet + 1} · ${s.crew.find((m) => m.slot === tar.meet).air}% AIR`
+              : plot
+                ? `${identity}BLOOM ${reef.opened.size}/3 · ${seed ? (holding ? "CARRYING" : "RELAY") : "GATHER"}`
+                : net
+                  ? `RESCUE · ${net.name} · ${guide.nets.freed.size}/3`
+                  : ferry
+                    ? `FERRY ${boat.step}/3 · ${lamp ? (charged ? `SWIM IN · ${remaining}s` : lightable ? "PULSE NOW" : "PULSE AT 6 m") : "RING THE BELL"}`
+                    : guide.photo && !q
+                      ? `AFTERGLOW · ${tar.via ? guide.photo.name : "NIGHT DIVE"}`
+                      : following
+                        ? `Whalesong ${song.records.size}/${song.sites.length} · ${tar.via ? song.pin.name : canSing ? "Answer" : recording ? "Record" : song.pin === song.well ? "Surface" : "Pulse at 3 m"}`
+                        : run
+                          ? "STARWAKE"
+                          : q
+                            ? s.carrier === s.you
+                              ? `Carrying ${q.item}`
+                              : q.name
+                            : guide.lead
+                              ? fieldHint(tar)
+                              : s.chapterDone && !next
+                                ? "Harbor restored"
+                                : next?.name || d.title,
       );
       text(
         "atlas-count",
@@ -336,68 +348,62 @@ export function makeHud(guide) {
               : "At the mooring"
           : `${tar.label} · ${gap.toFixed(0)} m${Math.abs(dy) > 1.25 ? ` · ${dy > 0 ? "↑" : "↓"} ${Math.abs(dy).toFixed(0)} m` : ""}`,
       );
-      // An accepted request outranks a wildlife pin, even if a pulse just
-      // suggested one. Teach the trip back until the hand-in is available.
-      const carrying = q && s.carrier === s.you && !dock;
-      const lesson =
-        q &&
-        !run &&
-        !tar.air &&
-        tar.meet == null &&
-        (carrying ||
-          (s.carrier === null && !needsWorkshop(d, s) && gap > REACH));
-      const lessonState = String(!!lesson);
-      if ($("face").dataset.lesson !== lessonState)
-        $("face").dataset.lesson = lessonState;
-      const assist = tar.air
-        ? tar.label === "Surface"
-          ? coarse.matches
-            ? "Hold Up to breathe"
-            : "Hold Space to breathe"
-          : "Swim into the bubbles"
-        : tar.meet != null
-          ? "Rejoin to resume your course"
-          : plot
-            ? tar.via
-              ? "Aim again at the turn"
-              : seed
-                ? holding
-                  ? "Swim into the coral heart"
-                  : nearby
-                    ? coarse.matches
-                      ? "Tap Take pollen"
-                      : "F · Take pollen"
-                    : "Swim to the carrier"
+      const state = leg?.phase || "";
+      if ($("face").dataset.leg !== state) {
+        $("face").dataset.leg = state;
+        $("face").dataset.lesson = String(!!leg);
+      }
+      const hold = leg?.hold;
+      const holdingCourse = !!hold && $("face").dataset.sailing === "true";
+      const cue = hold
+        ? holdingCourse
+          ? "Following lights · release to stop"
+          : coarse.matches
+            ? "Or hold here to swim"
+            : "Or hold G to follow lights"
+        : leg?.hint;
+      text("leg", cue || "");
+      show("leg", !!cue);
+      const assist = leg
+        ? hold
+          ? leg.hint
+          : ""
+        : plot
+          ? tar.via
+            ? "Aim again at the turn"
+            : seed
+              ? holding
+                ? `Swim into ${plot.name}`
                 : nearby
-                  ? `${coarse.matches ? "Tap Gather" : "F · Gather"} → ${plot.name}`
-                  : "Pulse within 3.4 m"
-            : net
-              ? guide.nets.reachable(s)
-                ? "Air pocket · safe to untangle"
-                : tar.via
-                  ? "At the turn, aim again"
-                  : "Swim into the bubbles"
-              : ferry
-                ? lamp
-                  ? charged
-                    ? "Swim through the halo"
-                    : lightable
-                      ? "Pulse, then swim through"
-                      : "Follow the lights"
-                  : "Return to the pier"
-                : lesson
-                  ? tar.via
-                    ? "Turn here, then aim again"
-                    : carrying
-                      ? coarse.matches
-                        ? "Tap here · stick up for home"
-                        : "R to face home · hold W"
-                      : coarse.matches
-                        ? "Tap to aim · push the stick up"
-                        : "R to aim · hold W to swim"
-                  : "";
-      text("steer-tip", assist);
-      show("steer-tip", !!assist);
+                  ? coarse.matches
+                    ? "Tap Take pollen"
+                    : "F · Take pollen"
+                  : `Meet D${reef.courier + 1} · optional relay`
+              : nearby
+                ? `${coarse.matches ? "Tap Gather" : "F · Gather"} → ${plot.name}`
+                : "Pulse within 3.4 m"
+          : net
+            ? guide.nets.reachable(s)
+              ? "Air pocket · safe to untangle"
+              : tar.via
+                ? "At the turn, aim again"
+                : "Swim into the bubbles"
+            : ferry
+              ? lamp
+                ? charged
+                  ? "Swim through the halo"
+                  : lightable
+                    ? "Pulse, then swim through"
+                    : "Follow the lights"
+                : "Return to the pier"
+              : "";
+      const vertical =
+        !leg && !follow && Math.abs(dy) > 0.65 && gap > 2 && !cameraOut && !run;
+      const tip = vertical
+        ? `${dy > 0 ? (coarse.matches ? "Up" : "Space") : coarse.matches ? "Dive" : "C"} to ${Math.abs(tar.at[1]).toFixed(1)} m · ${coarse.matches ? "stick up" : "R + W"}`
+        : assist;
+      text("steer-tip", tip);
+      show("steer-tip", !!tip && !holdingCourse);
       text(
         "issuer",
         q
@@ -463,7 +469,7 @@ export function makeHud(guide) {
         text("quest-title", plot.name);
         description = seed
           ? holding
-            ? `Carry the sparks into ${plot.name}. Another diver can pulse beside you to take over.`
+            ? `Carry the sparks into ${plot.name}. ${s.mode === "crew" ? "A diver can pulse beside you to take over." : "Swim into its heart to plant."}`
             : `Diver ${reef.courier + 1} is carrying the pollen. Pulse within 3.4 m to take it.`
           : `Gather at ${plot.source.name} with a pulse, then swim to ${plot.name}. Change your garden in Map.`;
       }
