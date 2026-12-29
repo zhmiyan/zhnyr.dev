@@ -14,6 +14,12 @@ Four seats per crew. The initial admission limits are 12 rooms and 48 connection
 
 `npm test` checks role trade-offs, kit changes, collectible drops, kiosk affordability/ownership, station rhythms, crew movement and revival, and four real socket clients including public-room removal on full/launch and host departure. `FULL_LINE=1 npm run test:browser` walks all twelve solo stations; the touch path catches and delivers a note and chooses gear, then rotates and resumes. `npm run test:crew` boards the same tram with two independent browsers, chooses and buys shared gear, starts the next station and leaves in host-handoff order. A four-client test is not a sustained multi-crew load test; touch emulation is not a physical-phone benchmark.
 
+## Clockwork Workshop · v1.7.0
+
+Use protocol 11 for both client and depot. Keep the protocol 10 target, HTML and assets for rollback. Check an empty `/crews` directory and zero established gameplay sockets before activating the new package. Verify `/health` on loopback and HTTPS. Open solo tabs can finish; an old crew client needs to reload.
+
+After `npm run build`, `PAPER=1 WORKSHOP=crew npm run test:crew` uses two independent browsers for Sentry and Double, a host-only Orbit purchase and a shared blueprint. `WORKSHOP=touch` checks the second finger on Double, rotates at the kiosk, buys a pair and reloads the Solo seal. `WORKSHOP=overtime` checks the pair on the next Cruise leg. For 3D unset `PAPER` and use `QA_DPR=0.63 WORKSHOP=solo npm run test:crew`. `BASE` selects an existing public game. `SHOTS` records the blueprint board, gadgets and checkout. Unset `WORKSHOP` before running earlier crew checks.
+
 ## One More Stop · v1.6.0
 
 Publish matching protocol 10 depot and assets. Keep the protocol 9 v1.5.0 service target, previous HTML and assets. Immediately before switching, check for both an empty `/crews` list and zero established connections on the depot port. A crew choosing at a route board is still playing. Check loopback health and version before replacing the entry. An older solo game can finish, but an older multiplayer tab must reload.

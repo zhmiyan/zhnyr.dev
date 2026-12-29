@@ -6,7 +6,7 @@ export async function polish({ newPage, launch, snap, win, errors, base }) {
     const act = async (sel) => p.locator(sel)[touch ? "tap" : "click"]();
     assert.ok(await p.locator("#plan-open").isVisible(), "menu kit shortcut");
     await act("#plan-open");
-    assert.equal(await p.locator("[data-pin]").count(), 20);
+    assert.equal(await p.locator("[data-pin]").count(), 24);
     for (const k of ["fox", "stride", "owl", "sweep"])
       await act(`[data-pin="${k}"]`);
     await act('[data-pin="ward"]');

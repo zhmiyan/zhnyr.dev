@@ -21,7 +21,7 @@ export async function festival({ open, driver, errors, base, delay }) {
     });
   };
   if (!crew) host.on("websocket", () => errors.push("solo socket"));
-  assert.equal(await host.locator("#release").innerText(), "v1.6.0");
+  assert.equal(await host.locator("#release").innerText(), "v1.7.0");
   if (tour) {
     await click("#service");
     assert.equal(await host.locator("#tour").inputValue(), "firefly");

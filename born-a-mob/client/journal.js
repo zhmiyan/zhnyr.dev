@@ -1,3 +1,4 @@
+import {initNest} from '../core/brood.js';
 const KEY='born-a-mob:v1', VALLEY='born-a-mob:mosswild:v1';
 const clone=o=>JSON.parse(JSON.stringify(o));
 const natural=n=>Number.isSafeInteger(n)&&n>0?n:0;
@@ -13,7 +14,7 @@ export function openBook(store,reduced=false) {
  const known=valid(valley)&&valley.land?.bag&&valley.land?.down&&Array.isArray(valley.land?.freed)&&valley.player.outside;
  const data={record:natural(prev.record),runs:natural(prev.runs),wins:natural(prev.wins),
   seen:Array.isArray(prev.seen)?prev.seen.filter(v=>typeof v==='string'):[],
-  active:valid(prev.active)&&!prev.active.land?prev.active:null,valley:known?valley:null,
+  active:valid(prev.active)&&!prev.active.land?prev.active:null,valley:known?initNest(valley):null,
   options:{audio:opts.audio!==false,music:opts.music!==false,calm:opts.calm??reduced,
    view:['auto','lush','paper','lite'].includes(opts.view)?opts.view:'auto'}};
  function write(key,value){try{store.setItem(key,JSON.stringify(value))}catch{local=false}}

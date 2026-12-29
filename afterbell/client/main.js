@@ -1,3 +1,4 @@
+import { pairs, readyPair, activePairs } from "../game/workshop.js";
 import { jobs, actions, currentClue } from "../game/club.js";
 import { clueHeight } from "./paws.js";
 import { jobReceipt } from "./club.js";
@@ -322,10 +323,10 @@ const titleCopy = {
     "Shelf numbers show how many tools you can afford.",
   ],
   menu: [
-    "ONE MORE STOP · NIGHT LINE",
+    "CLOCKWORK WORKSHOP · NIGHT LINE",
     "Afterbell",
     "The last tram",
-    "Dash through gold rings and bring notes to bells. Try Overtime for a timed run.",
+    "Dash through gold rings and bring notes to bells. Find gear pairs in Plan kit → Blueprints.",
   ],
   paused: [
     "OFF DUTY FOR A MOMENT",
@@ -415,6 +416,18 @@ function sheet(m) {
           .join(" · "),
     );
   }
+  const completed =
+    s && ["won", "paused"].includes(m) ? activePairs(s.gear) : [];
+  show("pair-receipt", completed.length > 0);
+  if (completed.length)
+    set(
+      "pair-receipt",
+      m === "won"
+        ? `✓ ${s.you ? "Crew" : "Solo"} blueprints · ${completed.map((id) => pairs[id].name).join(" / ")}`
+        : completed
+            .map((id) => `${pairs[id].name}: ${pairs[id].detail}`)
+            .join(" · "),
+    );
   receipt(s, m, book, priorTrip, updatePaint);
   lightSlip(s, m, $);
   mailReceipt(s, m);
@@ -796,7 +809,12 @@ function displayTools(m, receipt = null, reset = false) {
         .focus({ preventScroll: true });
     b.disabled = locked;
     const cost = owned ? "Owned · " : m === "shop" ? t.price + " fares · " : "";
-    const info = cost + (owned ? t.detail : preview(s.p, id));
+    const pair = readyPair(s.gear, id);
+    b.classList.toggle("pair-ready", !!pair);
+    const info =
+      cost +
+      (owned ? t.detail : preview(s.p, id)) +
+      (pair ? ` · + ${pairs[pair].name}: ${pairs[pair].detail}` : "");
     const note = b.querySelector("small");
     if (note.textContent !== info) note.textContent = info;
   }
@@ -869,6 +887,8 @@ function paint() {
   $("skill").disabled = !s.p.hp || (!returning && left > 0);
   $("skill").classList.toggle("returning", !!returning);
   $("skill").classList.toggle("glowing", !!s.p.fire && !!s.p.hp);
+  const device = s.phase === "play" && s.p.device;
+  $("skill").classList.toggle("deployed", !!device);
   $("skill").title = skill.detail;
   $("skill").classList.toggle("parry", s.p.riposte > 0);
   set("skill-name", returning ? "Return" : skill.name);
@@ -876,17 +896,21 @@ function paint() {
     "skill-state",
     !s.p.hp
       ? "Down"
-      : returning
-        ? `${Math.max(0.1, Math.ceil((s.p.anchor.until - s.clock) * 10) / 10).toFixed(1)}s`
-        : s.p.fire && s.p.hp
-          ? `Lit · ${Math.ceil(Math.max(0, s.p.fire.until - s.clock))}s`
-          : s.p.riposte > 0
-            ? "Parrying"
-            : left
-              ? charge(left, skill.cooldown).text
-              : touch
-                ? "Ready"
-                : "E · Ready",
+      : device
+        ? left > 0
+          ? `Out · ${Math.ceil(Math.max(0, device.until - s.clock))}s`
+          : "Recast"
+        : returning
+          ? `${Math.max(0.1, Math.ceil((s.p.anchor.until - s.clock) * 10) / 10).toFixed(1)}s`
+          : s.p.fire && s.p.hp
+            ? `Lit · ${Math.ceil(Math.max(0, s.p.fire.until - s.clock))}s`
+            : s.p.riposte > 0
+              ? "Parrying"
+              : left
+                ? charge(left, skill.cooldown).text
+                : touch
+                  ? "Ready"
+                  : "E · Ready",
   );
   set(
     "line-label",
@@ -1011,6 +1035,17 @@ function paint() {
     set("detail", "Hare mask · chain saved!");
   if (s.clock - s.p.counterAt < 0.9 && !g.timing)
     set("detail", "Riposte · parried!");
+  if (
+    s.lastPair &&
+    s.clock - s.lastPair.at < 2.5 &&
+    !g.timing &&
+    !g.attack &&
+    s.phase === "play"
+  )
+    set(
+      "detail",
+      `${pairs[s.lastPair.id].name} active · ${pairs[s.lastPair.id].detail}`,
+    );
   const helping = s.p.hp === 0 || s.peers?.some((a) => a.p.hp === 0);
   if (helping)
     set(

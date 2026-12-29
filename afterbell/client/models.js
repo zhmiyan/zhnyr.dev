@@ -150,6 +150,8 @@ export function makeKeeper() {
     "plume",
     "postcap",
     "sprout",
+    "visor",
+    "prism",
   ]) {
     const accessory = new T.Group();
     body.add(accessory);
@@ -228,6 +230,53 @@ export function makeKeeper() {
       0.25,
       0.16,
     ).rotation.z = -0.61;
+  }
+  const visor = hats.visor,
+    prism = hats.prism;
+  part(visor, "drum", 0x754036, 0, 1.49, 0, 1.07, 0.27, 0.93);
+  part(visor, "drum", 0xe39233, 0, 1.65, 0, 0.98, 0.11, 0.95);
+  part(visor, "box", 0xffc667, 0, 1.43, 0.35, 1.06, 0.08, 0.67);
+  part(visor, "box", 0x4d3026, -0.29, 0.67, -0.34, 0.52, 0.6, 0.27);
+  part(prism, "drum", 0x522b7a, 0, 1.46, 0, 1.12, 0.15, 0.97);
+  part(prism, "cone", 0x8543c3, 0, 1.78, 0, 0.82, 0.72, 0.8).rotation.z = -0.26;
+  part(prism, "gem", 0xb9efff, 0.12, 2.14, 0, 0.19, 0.27, 0.19, true);
+  for (const side of [-1, 1]) {
+    part(visor, "orb", 0x43302a, side * 0.22, 1.57, 0.46, 0.43, 0.37, 0.18);
+    part(
+      visor,
+      "orb",
+      0x8beafe,
+      side * 0.22,
+      1.58,
+      0.51,
+      0.31,
+      0.26,
+      0.15,
+      true,
+    );
+    part(
+      prism,
+      "gem",
+      0xffbeef,
+      side * 0.28,
+      1.51,
+      0.4,
+      0.13,
+      0.25,
+      0.17,
+      true,
+    );
+    part(
+      prism,
+      "box",
+      0xb693fa,
+      side * 0.17,
+      0.8,
+      -0.41,
+      0.17,
+      0.08,
+      0.83,
+    ).rotation.y = -side * 0.26;
   }
   const sprout = hats.sprout;
   part(sprout, "drum", 0x236056, 0, 1.46, 0, 1.12, 0.11, 0.95);

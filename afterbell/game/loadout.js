@@ -1,3 +1,4 @@
+import { readyPair } from "./workshop.js";
 // Pure data. Each keeper receives a fresh copy of the resolved stats.
 export const classes = {
   keeper: {
@@ -45,6 +46,22 @@ export const classes = {
     skill: "starfall",
     costume: "star",
     stats: { maxHp: 3, speed: 5.1, reach: 1.85 },
+  },
+  mica: {
+    name: "Mica · Mechanic",
+    hint: "Stout · 5 hearts",
+    color: 0xffb25b,
+    skill: "sentry",
+    costume: "visor",
+    stats: { maxHp: 5, speed: 4.45, reach: 2.05 },
+  },
+  echo: {
+    name: "Echo · Illusionist",
+    hint: "Quick feet · 4 hearts",
+    color: 0xc9a0ff,
+    skill: "double",
+    costume: "prism",
+    stats: { speed: 5.25, reach: 1.82 },
   },
   fern: {
     name: "Fern · Lamplighter",
@@ -244,6 +261,34 @@ export const upgrades = {
     detail: "Swing hits twice against full-health moths.",
     apply: (p) => (p.stats.tiger = true),
   },
+  gyro: {
+    title: "Gyro",
+    price: 3,
+    shelf: "gizmos",
+    detail: "Dash to reset swing recovery.",
+    apply: (p) => (p.stats.gyro = true),
+  },
+  buckle: {
+    title: "Wind buckle",
+    price: 3,
+    shelf: "gizmos",
+    detail: "Dash recharges 50% faster with a note.",
+    apply: (p) => (p.stats.buckle = true),
+  },
+  coil: {
+    title: "Copper coil",
+    price: 3,
+    shelf: "gizmos",
+    detail: "Catch a note to cut 1s off skill recharge.",
+    apply: (p) => (p.stats.coil = true),
+  },
+  starter: {
+    title: "Starter crank",
+    price: 3,
+    shelf: "gizmos",
+    detail: "Each bell gives the crew a 1.2s sprint.",
+    apply: (p) => (p.stats.starter = true),
+  },
   brake: {
     shelf: "relics",
     title: "Brake lantern",
@@ -254,7 +299,15 @@ export const upgrades = {
 };
 export function equip(s, id, players = s.crew?.map((a) => a.p) ?? [s.p]) {
   if (!Object.hasOwn(upgrades, id) || s.gear.includes(id)) return false;
+  const pair = readyPair(s.gear, id);
   s.gear.push(id);
-  for (const p of players) upgrades[id].apply(p);
+  for (const p of players) {
+    upgrades[id].apply(p);
+    if (pair) p.stats[pair] = true;
+  }
+  if (pair) {
+    s.lastPair = { id: pair, at: s.clock };
+    s.events.push("pair");
+  }
   return true;
 }

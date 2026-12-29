@@ -585,7 +585,10 @@ async function postRun() {
   console.log(JSON.stringify({ base, shared, posted, points, won, errors }));
 }
 try {
-  if (process.env.OT) {
+  if (process.env.WORKSHOP) {
+    const { workshopCheck } = await import("./workshop-check.mjs");
+    await workshopCheck({ open, driver, errors, base, delay });
+  } else if (process.env.OT) {
     const { overtimeCheck } = await import("./overtime-check.mjs");
     await overtimeCheck({ open, driver, errors, base, delay });
   } else if (process.env.GLOW) {

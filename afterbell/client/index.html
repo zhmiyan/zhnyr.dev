@@ -13,7 +13,7 @@
     />
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="./style.css" />
-    <title>Afterbell · One More Stop · v1.6.0</title>
+    <title>Afterbell · Clockwork Workshop · v1.7.0</title>
   </head>
   <body>
     <main
@@ -96,7 +96,7 @@
           <p id="eyebrow">PLATFORM KEEPER · SOLO</p>
           <div class="mast">
             <h1 id="title">Afterbell</h1>
-            <span id="release">v1.6.0</span>
+            <span id="release">v1.7.0</span>
           </div>
           <h2 id="subtitle">The last tram</h2>
           <p id="story">
@@ -240,6 +240,7 @@
           </details>
           <p id="results" hidden></p>
           <p id="earned" hidden></p>
+          <p id="pair-receipt" hidden></p>
           <div
             id="shelves"
             role="group"
@@ -297,10 +298,23 @@
         </section>
         <section id="planner" hidden aria-labelledby="plan-title">
           <h3 id="plan-title">Plan your kit</h3>
-          <p>
+          <div id="plan-switch" role="group" aria-label="Plan view">
+            <button id="gear-tab" aria-pressed="true" aria-controls="pin-list">
+              All gear
+            </button>
+            <button
+              id="pair-tab"
+              aria-pressed="false"
+              aria-controls="blueprints"
+            >
+              Blueprints
+            </button>
+          </div>
+          <p id="plan-tip">
             Pin up to four favorites. ★ Picks opens first when you can take one.
             You still choose or buy gear on the platform.
           </p>
+          <div id="blueprints" hidden></div>
           <div id="pin-list"></div>
         </section>
         <section id="cat-car" aria-labelledby="car-label">

@@ -1,6 +1,7 @@
 import {goods,sites,plants,byId,distance,region,steer} from '../../core/country.js';
 import {act,consume,recall,morph,mastery,guards,near,ready,rescued,roam} from '../../core/wild.js';
 import {relative,lookControls} from './look.js';
+import {setupNest} from './nursery.js';
 import {chart} from './chart.js';
 import {skyName} from './view.js';
 const items={berry:'ember',cap:'mushroom',moss:'thorn',soup:'bud',tonic:'wisp'};
@@ -18,8 +19,19 @@ function prompt(o,s){
  const n=guards(s,o.id);if(n)return `Patrol · ${n} left`;
  return o.verb;
 }
+// The nursery has a front path. Follow it between the flower posts when arriving
+// from the side. Manual steering still takes over on the very next step.
+export function approach(goal,from){
+ const porch=goal.id==='nursery'?{x:goal.x,z:goal.z-5.3}:null;
+ let turning=porch&&distance(from,goal)>3;
+ return (p,den)=>{
+  if(turning&&distance(p,porch)<.28)turning=false;
+  if(turning)return steer(p,porch,den);
+  return distance(p,goal)<=(porch?1.85:1.35)?null:steer(p,goal,den);
+ };
+}
 export function trail({$,field,get,active,modal,dialog,announce,resume,book,raid,copy,show,sound,image,button}){
- let walking=false;
+ let walking=false,leg;
  const look=lookControls(field,()=>active()?get():null,()=>{});
  const flat=()=>field.dataset.mode==='paper';
  function status(s){
@@ -40,10 +52,10 @@ export function trail({$,field,get,active,modal,dialog,announce,resume,book,raid
   const motion=!flat()?relative(l,keys):keys;
   if(keys.x||keys.z||keys.dash)walking=false;
   if(walking&&o){
-   const d=distance(s.player,o);
-   if(d<=1.35||!ready(s,o)){walking=false;announce(d<=1.35?o.name:'Already picked',1.2)}
+   const v=leg(s.player,l.den);
+   if(!v||!ready(s,o)){walking=false;announce(!v?o.name:'Already picked',1.2)}
    else{
-    Object.assign(motion,steer(s.player,o,l.den));
+    Object.assign(motion,v);
     if(!flat()){
      const a=Math.atan2(motion.x,-motion.z)-l.yaw;
      l.yaw+=Math.atan2(Math.sin(a),Math.cos(a))*Math.min(1,dt*6);
@@ -64,16 +76,17 @@ export function trail({$,field,get,active,modal,dialog,announce,resume,book,raid
   book.keep(s);sound.cue({type:'pick'});announce(r.msg,2.45);status(s);
  }
  function top(label){return `<div class="topbar"><p class="quest" id="answer" role="status">${label}</p>${button('resume','Back')}</div>`}
- function track(id){const s=get();s.land.track=id;walking=distance(s.player,byId[id])>1.6;book.keep(s);resume();status(s)}
+ function track(id){const s=get();s.land.track=id;leg=approach(byId[id],s.player);walking=distance(s.player,byId[id])>1.6;book.keep(s);resume();status(s)}
+ const nest=setupNest({$,get,modal,dialog,announce,resume,track,book,copy,sound,image,button,closestPlant});
  function atlas(){
   const s=get(),l=s.land,p=s.player;
   const row=o=>{
    const done=rescued(l,o.id);
    return op('walk:'+o.id,`${image(o.icon)}<span>${o.name}<small>${done?'Cleared · ':''}${direction(p,o)} · ${Math.ceil(distance(o,p))} m</small></span>`,l.track===o.id?'pinned':'');
   };
-  const choice=[...sites,...Object.keys(items).slice(0,3).map(id=>closestPlant(s,id)).filter(Boolean)];
+  const choice=[...sites.filter(o=>ready(s,o)),...Object.keys(items).slice(0,3).map(id=>closestPlant(s,id)).filter(Boolean)];
   dialog('wild',`${l.visited.length}/6 lands · ${l.freed.length}/3 rescued`,'Mosswild',top('Pick a trail to walk. Steer to take over.')+
-   `<div class="chart-row"><div class="chart-key"><canvas width="600" height="600" id="valley-chart" aria-label="Mosswild, north up"></canvas><small>Mint · you &nbsp; / &nbsp; Gold · captives</small></div><div class="atlas-grid">${choice.map(row).join('')}</div></div><div class="buttons">${op('recall','Recall home · 20 MP')}${op('walk:'+next(l),'Follow story','gold')}</div>`,true);
+   `<div class="chart-row"><div class="chart-key"><canvas width="600" height="600" id="valley-chart" aria-label="Mosswild, north up"></canvas><small>Mint · you &nbsp; / &nbsp; Gold · captives &nbsp; / &nbsp; Pink · little ones</small></div><div class="atlas-grid">${choice.map(row).join('')}</div></div><div class="buttons">${op('recall','Recall home · 20 MP')}${op('walk:'+next(l),'Follow story','gold')}</div>`,true);
   chart($('valley-chart'),s);
  }
  function pack(){
@@ -84,12 +97,13 @@ export function trail({$,field,get,active,modal,dialog,announce,resume,book,raid
   dialog('wild',`${l.shells} shells · ${s.kills} hunters defeated`,'Slime pack',top('Tap food to use it. Your brood follows you.')+
    `<div class="bag-grid">${line}</div><p class="row-note">Mastery · up to 100 in each trade</p><div class="progress">${masteryList}</div>
    <p class="row-note">${l.freed.length?'Change bloodline':'Free a captive to unlock its bloodline.'}</p><div class="bag-grid">${forms}</div>
-   <small>Relics ${l.relics.length}/3 · Den ${l.den}/2 · ${l.board?'Bounty torn down':'The guild is hunting you'}</small>`,true);
+   <div class="buttons">${nest.open(s)}</div><small>Relics ${l.relics.length}/3 · Den ${l.den}/2 · ${l.board?'Bounty torn down':'The guild is hunting you'}</small>`,true);
  }
  function use(){
   if(!active())return;
   const s=get(),o=local(s);if(!o)return;
   const l=s.land,k=o.id;walking=false;
+  if(o.kind==='little'||o.kind==='nursery'){nest.use(o);return}
   if(o.kind==='plant'){
    const r=act(s,k);if(l.track===k)l.track='pot';submit(r);return;
   }
@@ -100,7 +114,7 @@ export function trail({$,field,get,active,modal,dialog,announce,resume,book,raid
    act(s,k);l.track=next(l);book.keep(s);
    story=l.board?'They crossed our names off the quest board! Stay for soup, or go make a mess of their dungeon.':
     '“The guild posted a beginner quest: catch three monsters. That’s our family in those cages, sprout. Let’s get them home.”';
-   choices=op('walk:'+l.track,l.board?'Walk to the dungeon':'Find '+byId[l.track].name,'gold')+op('walk:'+(closestPlant(s,'berry')?.id||'pot'),'Gather for soup');
+   choices=op('walk:'+l.track,l.board?'Walk to the dungeon':'Find '+byId[l.track].name,'gold')+op('walk:'+(closestPlant(s,'berry')?.id||'pot'),'Gather for soup')+nest.open(s);
   }else if(o.kind==='trap'||o.kind==='relic'||o.kind==='tower'){
    const r=act(s,k);if(r.ok)l.track=next(l);submit(r);return;
   }else if(k==='pot'){

@@ -1,3 +1,5 @@
+import { pairs } from "../game/workshop.js";
+import { blueprints } from "./workshop.js";
 import { labels } from "./kiosk.js";
 import { upgrades } from "../game/loadout.js";
 import { skillFor } from "../game/skills.js";
@@ -28,6 +30,17 @@ export function favorites(storage) {
       if (ids.includes(id)) ids = ids.filter((item) => item !== id);
       else if (ids.length === slots) return false;
       else ids.push(id);
+      save();
+      return true;
+    },
+    pair(id) {
+      if (typeof id !== "string" || !Object.hasOwn(pairs, id)) return false;
+      const parts = pairs[id].items;
+      const missing = parts.filter((k) => !ids.includes(k));
+      if (ids.length + missing.length > slots) return false;
+      ids = missing.length
+        ? [...ids, ...missing]
+        : ids.filter((k) => !parts.includes(k));
       save();
       return true;
     },
@@ -67,8 +80,10 @@ export function preview(p, id) {
 export function mountPlanner($, pins) {
   const buttons = new Map(),
     groups = new Map();
+  const plans = blueprints($, pins, refresh);
   function refresh(full = false) {
     const ids = pins.read();
+    plans.pins(ids);
     for (const [key, b] of buttons) {
       const i = ids.indexOf(key);
       b.setAttribute("aria-pressed", String(i !== -1));
@@ -107,4 +122,5 @@ export function mountPlanner($, pins) {
     refresh();
   };
   refresh();
+  return plans;
 }

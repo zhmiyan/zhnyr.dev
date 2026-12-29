@@ -181,7 +181,9 @@ test("four actual clients fill a public lobby, play independently and keep their
       fire: { x: 0, z: 0, until: 1000 },
       post: { slot: 2, sent: true },
       anchor: { x: 8, z: 4, until: 1000 },
-      gear: ["comet"],
+      gear: ["comet", "sweep", "gyro"],
+      device: { kind: "sentry", until: 999 },
+      stats: { orbit: true },
       rule: "swarm",
     });
     const untouched = await b.until(
@@ -194,6 +196,8 @@ test("four actual clients fill a public lobby, play independently and keep their
     assert.equal(untouched.state.job, undefined);
     assert.equal(untouched.state.lamps, undefined);
     assert.equal(untouched.state.p.fire, undefined);
+    assert.equal(untouched.state.p.device, undefined);
+    assert.equal(untouched.state.p.stats.orbit, undefined);
     assert.equal(untouched.state.post, undefined);
     assert.equal(untouched.state.p.anchor, undefined);
     assert.deepEqual(untouched.state.gear, []);

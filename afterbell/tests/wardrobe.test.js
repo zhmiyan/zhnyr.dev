@@ -7,6 +7,8 @@ test("a reused crew model changes uniform and only keeps its current accessory",
   assert.equal(typeof k.dress, "function");
   for (const role of [
     "pip",
+    "mica",
+    "echo",
     "nox",
     "lumi",
     "vesper",
@@ -29,7 +31,7 @@ test("a reused crew model changes uniform and only keeps its current accessory",
 test("the Starcaller, Duelist, Postrunner and Tinker wear distinct, multi-piece 3D costumes", () => {
   const k = makeKeeper();
   assert.notEqual(classes.lumi.costume, classes.rook.costume);
-  for (const role of ["lumi", "rook", "vesper", "wren"]) {
+  for (const role of ["lumi", "rook", "vesper", "wren", "mica", "echo"]) {
     k.dress(classes[role]);
     const accessory = k.hats[classes[role].costume];
     assert.ok(accessory?.visible, role);

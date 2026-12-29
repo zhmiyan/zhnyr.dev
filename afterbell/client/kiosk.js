@@ -8,6 +8,7 @@ export const labels = {
   kit: "Field kit",
   relics: "Relics",
   masks: "Masks",
+  gizmos: "Gizmos",
   picks: "★ Picks",
 };
 export function mountShelves(holder, offers, pins) {

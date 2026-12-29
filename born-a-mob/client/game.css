@@ -60,3 +60,23 @@ kbd{font:1000 12px/1 Nunito;border:1px solid #91b9ac;padding:3px 6px;display:inl
 #dialog:has(.chart-row){width:min(1020px,100%)}.chart-row{display:grid;grid-template-columns:30% 1fr;gap:16px;align-items:center}.chart-key{display:grid;place-items:center}#valley-chart{width:100%;max-width:280px;display:block;background:#102629;border-radius:50%;border:2px solid #d5b871}#dialog .chart-row .atlas-grid button{font-size:14px;padding:6px}
 @media(max-width:900px){.chart-row{grid-template-columns:1fr}.chart-key{display:flex;flex-direction:column}#valley-chart{width:clamp(155px,28vmin,215px)}#dialog .chart-row .atlas-grid button{font-size:13px}}
 @media(max-height:510px) and (orientation:landscape){.chart-row{grid-template-columns:28% 1fr;align-items:start}.chart-key{position:sticky;top:15px}#valley-chart{width:100%}#dialog .chart-row .atlas-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Little Lanterns: the trail journal and the guild's brass seal. */
+#dialog .nested{color:#ffe493;border-color:#d1af6d;background:#24443b}
+#nursery-list,.beds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.lil,.bed{display:flex;flex-direction:column;align-items:center;padding:14px;gap:8px;border-radius:17px;border:1px solid #558476;background:#123032}
+.lil.chosen{border-color:#ffd773;background:#22443c}.lil img{width:min(100%,98px);filter:drop-shadow(0 5px 3px #041f20)}
+.lil h3{font:400 26px/1 var(--title);margin:0 0 4px}.lil strong{color:#8bf4cf;font-size:13px}.lil.chosen strong{color:#ffdf82}
+#dialog .lil p{font-size:14px;line-height:1.29;margin:8px 0}.care{margin-top:auto;display:grid;gap:8px;width:100%}.care:empty{display:none}
+#nursery-list button,.beds button{min-height:44px;width:100%;font:900 15px/1.1 Nunito;padding:7px 5px}
+#dialog:has(.glyphs){width:min(665px,100%)}.lock-layout{display:grid;grid-template-columns:minmax(115px,.86fr) minmax(276px,1.45fr);align-items:center;gap:20px}
+.prisoner img{width:min(92%,145px);filter:drop-shadow(0 7px 3px #031f22aa)}#dialog .prisoner p{font-size:16px;font-weight:900;color:#ffe198;margin:8px 0}
+#dialog .rules{font-size:15px;line-height:1.28;margin:0 0 9px}.glyphs{display:grid;gap:7px;grid-template-columns:repeat(3,minmax(0,1fr));width:min(100%,clamp(172px,37vh,285px));margin:auto;padding:9px;background:#092325;border-radius:21px;box-shadow:inset 0 2px 0 #031d20,0 2px #538476}
+#dialog .glyphs button{padding:0;min-height:44px;aspect-ratio:1;font-size:clamp(27px,4.9vh,44px);border-radius:12px;background:#143b40;color:#507170;border:2px solid #335b5c;box-shadow:inset 0 3px 4px #061f23a6}
+#dialog .glyphs button[aria-pressed=true]{border-color:#ffe492;color:#fff8c3;background:#bd6425;box-shadow:0 3px #663815,inset 0 0 12px #ffa441;text-shadow:0 0 9px #ffc348}
+#dialog .glyphs button.hint{outline:3px solid var(--mint);outline-offset:2px}
+#dialog .glyphs small{position:absolute;top:3px;left:6px;margin:0;font-size:11px;font-weight:1000;color:#b6ded3}#dialog .glyphs button[aria-pressed=true] small{color:white}
+#dialog #bolt{margin:10px 0;font-size:14px;color:var(--gold)}.solver{display:flex;gap:6px;justify-content:center}.solver button{flex:1;padding:6px 4px;font-size:14px;min-height:44px}
+#dialog:has(#nursery-list) .buttons button,#dialog:has(.beds) .buttons button{font-size:15px}
+@media(max-width:645px){#nursery-list,.beds{grid-template-columns:1fr;gap:8px}.lil{display:grid;grid-template-columns:65px 1fr;padding:10px;gap:4px 9px;text-align:left}.lil h3{font-size:22px}#dialog .lil p{margin:3px 0;font-size:13px}.care{grid-column:1/-1;display:flex;gap:8px}#nursery-list button,.beds button{font-size:14px}.bed{display:grid;grid-template-columns:1fr 1fr;padding:10px}#dialog .bed small{margin:0}.lock-layout{grid-template-columns:1fr;gap:8px}.prisoner{display:flex;align-items:center;gap:9px}.prisoner img{width:72px}#dialog .prisoner p{text-align:left;font-size:14px}.glyphs{width:min(100%,31vh);min-width:min(100%,176px)}#dialog .rules{font-size:14px}}
+@media(orientation:landscape) and (max-height:490px){#dialog:has(.glyphs){width:min(760px,100%);padding:12px 16px}.lock-layout{grid-template-columns:1fr minmax(235px,1.4fr);gap:10px}.glyphs{width:171px;gap:5px;padding:6px}#dialog:has(.glyphs) .kicker{display:none}#dialog:has(.glyphs) h2{font-size:23px;margin:0 0 4px}#dialog .prisoner p,#dialog .rules{font-size:13px}.prisoner{display:block}.prisoner img{width:76px}#dialog #bolt{margin:6px 0}.solver button{font-size:13px}#dialog .glyphs small{top:0;left:3px}#dialog .glyphs button{font-size:26px}}

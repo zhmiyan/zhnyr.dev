@@ -1,3 +1,4 @@
+import {initNest,followNest,missing,water} from './brood.js';
 import {heroes} from './content.js';
 import {createRun,fightTick} from './run.js';
 import {points,byId,distance,region,rim,start,goods,posts,pushOut} from './country.js';
@@ -7,9 +8,9 @@ export function hatch(){
  s.land={visited:[region(start)],regrow:{},track:'elder',bag:{berry:0,cap:0,moss:0,soup:0,tonic:0},
   xp:{Gathering:0,Cooking:0,Hunting:0,Building:0,Commerce:0},shells:0,met:false,freed:[],relics:[],
   den:0,board:false,down:{},mp:100,food:100,water:100,sleep:100,yaw:0,pitch:.37,zoom:7};
- return s;
+ return initNest(s);
 }
-export function ready(s,o){return o.kind!=='plant'||!(s.land.regrow[o.id]>s.time)}
+export function ready(s,o){if(o.kind==='little')return missing(s.land,o.id);return o.kind!=='plant'||!(s.land.regrow[o.id]>s.time)}
 export function near(s){let best=null,gap=3.05;
  for(const o of points){const d=distance(o,s.player);if(d<gap&&ready(s,o)){best=o;gap=d}}
  return best;
@@ -18,6 +19,8 @@ export function roam(s,keys,dt){
  const l=s.land;
  l.food=Math.max(0,l.food-dt*.27);l.water=Math.max(0,l.water-dt*.35);l.sleep=Math.max(0,l.sleep-dt*.18);
  l.mp=Math.min(100,l.mp+(Math.min(l.food,l.water,l.sleep)>0?2:.4)*dt);
+ if(l.nest.pal==='nori')l.mp=Math.min(100,l.mp+3*dt);
+ if(l.nest.pal==='briar')s.player.dashCd=Math.max(0,s.player.dashCd-dt);
  patrols(s,dt);
  const before=s.enemies;
  fightTick(s,keys,dt);pushOut(s.player,l.den);
@@ -26,6 +29,7 @@ export function roam(s,keys,dt){
  for(const a of s.allies)if(distance(a,s.player)>12){a.x=s.player.x;a.z=s.player.z}
  const p=s.player,d=Math.hypot(p.x,p.z);
  if(d>rim){p.x*=rim/d;p.z*=rim/d}
+ followNest(s,dt);
  const zone=region(p);if(!s.land.visited.includes(zone))s.land.visited.push(zone);
 }
 
@@ -38,7 +42,7 @@ export function act(s,id,verb=''){
  if(!o||!ready(s,o)||distance(p,o)>3.05)return no('Move closer first.');
  switch(o.kind){
   case 'plant':{
-   const qty=mastery(l.xp.Gathering)>=3?2:1;
+   const qty=(mastery(l.xp.Gathering)>=3?2:1)+(l.nest.pal==='pipkin'?1:0);
    b[o.item]+=qty;l.regrow[id]=s.time+36;earn(l,'Gathering');
    return ok(`+${qty} ${goods[o.item]} · Gathering +10`);
   }
@@ -65,7 +69,8 @@ export function act(s,id,verb=''){
    }
    p.hp=p.maxHp;l.sleep=100;l.mp=100;l.clock=(l.clock||0)+80;return ok('A proper slime nap. HP, MP and rest are full.');
   }
-  case 'well':l.water=100;l.mp=100;return ok('Dew spring · Water and MP restored.');
+  case 'well':l.water=100;l.mp=100;return ok(water(s)?'Dew spring · Your crops ripened!':'Dew spring · Water and MP restored.');
+  case 'little':case 'nursery':return no('Use the nursery trail.');
   default:return encounter(s,o);
  }
 }
@@ -104,6 +109,8 @@ function patrols(s,dt){
 }
 export function recall(s,fallen=false){
  const l=s.land,p=s.player;if(!fallen&&l.mp<20)return no('Recall needs 20 MP.');
+ if(!fallen&&l.nest.lead)return no('Walk your little one home before recalling.');
+ if(fallen&&l.nest.lead)Object.assign(l.nest.lead,start);
  if(!fallen)l.mp-=20;
  Object.assign(p,start,{vx:0,vz:0,dashing:0,invuln:2,touched:[],queued:false});
  if(fallen)p.hp=p.maxHp;
