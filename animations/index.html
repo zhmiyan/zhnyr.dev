@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#122320">
-  <meta name="description" content="Watch our animated shorts from Miya’s little corner, including A Little Stray, The Case of the Missing Pandesal and Beside Her.">
+  <meta name="description" content="Watch our animated shorts from Miya’s little corner, including A Little Higher, A Little Stray, The Case of the Missing Pandesal and Beside Her.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://zhnyr.dev/animations/">
   <meta property="og:title" content="Pocket Cinema · zhnyr.dev">
@@ -16,7 +16,7 @@
   <title>A Little Stray · Pocket Cinema</title>
   <link rel="icon" href="assets/art/toast.png">
   <link rel="stylesheet" href="cinema.css">
-  <script src="cinema.js" defer></script>
+  <script src="cinema.js?v=2" defer></script>
 </head>
 <body>
   <header class="mast">
@@ -41,6 +41,7 @@
         <div class="tools">
           <a id="save" download="A-Little-Stray.mp4" href="assets/films/A-Little-Stray.mp4"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg> Save MP4</a>
           <button type="button" id="copy" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4.6 4.6 0 0 0 6.5 0l4-4a4.6 4.6 0 1 0-6.5-6.5l-2 2m0 13-2 2A4.6 4.6 0 1 1 3.5 14l4-4a4.6 4.6 0 0 1 6.5 0"/></svg><span id="copy-label" role="status">Copy link</span></button>
+          <a id="edition" hidden>WebAssembly edition ↗</a>
         </div>
         <input id="manual" type="text" aria-label="Film link to copy" readonly hidden>
       </div>
@@ -49,6 +50,10 @@
         <a class="cut" href="assets/films/A-Little-Stray.mp4" data-film="a-little-stray" data-shape="portrait" aria-current="true" data-logline="A tiny meow comes from under a parked jeepney. Surely one crumb won’t hurt.">
           <img src="assets/art/A-Little-Stray.webp" alt="" width="112" height="66" class="stray">
           <span><strong>A Little Stray</strong><small>Fantasy · 1:08</small></span>
+        </a>
+        <a class="cut" href="/high-water/a-little-higher.mp4" data-film="a-little-higher" data-edition="/high-water/" data-shape="wide" data-logline="In 2027, Lina’s mother marks her height on a doorframe. By 2050, Lina uses the same pencil to measure the sea.">
+          <img src="assets/art/A-Little-Higher.webp" alt="" width="112" height="66">
+          <span><strong>A Little Higher</strong><small>Speculative fiction · 2:06</small></span>
         </a>
         <a class="cut" href="assets/films/The-Missing-Pandesal.mp4" data-film="missing-pandesal" data-shape="portrait" data-logline="The last bread roll is gone. A self-appointed detective questions the family cat, Toast.">
           <img src="assets/art/The-Missing-Pandesal.webp" alt="" width="112" height="66" class="crumbs">

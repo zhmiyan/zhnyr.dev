@@ -101,9 +101,7 @@
     .shelf h3 { margin: 0; font: 400 clamp(1.6rem, 3vw, 2rem)/1.18 Georgia, serif; letter-spacing: -.035em; }
     .show-head { display: flex; align-items: center; justify-content: space-between; gap: 5px 14px; flex-wrap: wrap; margin-bottom: 12px; }
     .show-head a { min-height: 44px; display: inline-flex; align-items: center; color: var(--accent); font-weight: 700; font-size: .93rem; text-underline-offset: .23em; }
-    .reels, .shelf-games { display: grid; align-items: start; gap: 17px clamp(12px, 2vw, 23px); }
-    .reels { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .shelf-games { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .reels, .shelf-games { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: start; gap: 17px clamp(12px, 2vw, 23px); }
     .shelf a.tile { text-decoration: none; display: block; color: var(--ink); font-size: .97rem; line-height: 1.32; font-weight: 700; text-wrap: pretty; }
     .tile .still { display: block; position: relative; overflow: hidden; border: 1px solid var(--edge); margin-bottom: 8px; background: var(--wash); }
     .still img { width: 100%; display: block; object-fit: cover; height: auto; aspect-ratio: 5 / 3; transition: transform .22s ease; }
@@ -114,7 +112,7 @@
     .tile:is(:hover,:focus-visible) img { transform: scale(1.04); }
     .shelf .games-title { margin: 25px 0 15px; padding-top: 22px; border-top: 1px dashed var(--edge); }
     @media (max-width: 735px) {
-      .shelf-games { grid-template-columns: repeat(2,minmax(0,1fr)); }
+      .reels, .shelf-games { grid-template-columns: repeat(2,minmax(0,1fr)); }
     }
     footer { padding-block: 18px; font-size: .83rem; }
     footer a { color: var(--accent); }
@@ -164,6 +162,10 @@
           <a href="/animations/">All films &amp; cuts ↗</a>
         </div>
         <nav class="reels" aria-labelledby="film-label">
+          <a class="tile" href="/animations/#a-little-higher">
+            <span class="still"><img src="/animations/assets/art/A-Little-Higher.webp" alt="" width="480" height="300"><b aria-hidden="true">2:06</b></span>
+            <span>A Little Higher</span>
+          </a>
           <a class="tile" href="/animations/#a-little-stray">
             <span class="still"><img src="/animations/assets/art/A-Little-Stray.webp" alt="" width="480" height="300" style="object-position:50% 29%"><b aria-hidden="true">1:08</b></span>
             <span>A Little Stray</span>
