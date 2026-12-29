@@ -10,6 +10,13 @@
    - [x] **1.7 Online crews.** Public waiting crews, no codes/accounts. Host launches, selects shared gear and leads travel; hand over when the host leaves. Bound clients, rooms, input rate, idle lifetime and frame sizes.
    - [x] **1.8 Play through.** Cover keyboard, touch, non-WebGL, purchases, two independent browser clients and host departure; ship from a verified revision without interrupting existing solo shifts. Document how to add content and what capacity was actually tested.
 
+## v1.3.0 · Midnight Post
+
+- [ ] **Cloudpost.** Reach Cloudpost Office as stop ten, bring Smudge aboard, and ride the new Night Mail ticket for its Airmail paint.
+- [ ] **Delivery.** After the first bell, a letter waits on each platform. Bring it to the striped box before the tram arrives. Share one carrier, dropped mail and a single reward in solo or crew. Save the illustrated letter only on boarding.
+- [ ] **Return address.** Wren marks a spot, then returns with a second skill press within eight seconds. Keep a real carried note, kitten or letter, never a client position. Show the remaining window and marker in both views.
+- [ ] **Release.** Check ordinary and express rides, existing saves, keyboard, phone and shared play. Verify protocol 7 and only switch services between crews.
+
 ## v1.2.0 · Signal Lights
 
 - [x] **Read the fight.** Show the next warning that reaches this keeper, distinguish a moving spotlight from a locked one, respect the safe center of a Halo and keep dash recovery separate from skill cooldowns.

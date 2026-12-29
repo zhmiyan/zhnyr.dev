@@ -1,5 +1,6 @@
 import { stationFor, edge, gate, dist, limit } from "./station.js";
 import { unmask, guardian, exposed, curtainDown } from "./duel.js";
+import { dispatch, deliverMail } from "./post.js";
 import { meetStray, settleStray } from "./rescue.js";
 import { stepSkill } from "./skills.js";
 import { catchBand } from "./pulse.js";
@@ -81,6 +82,7 @@ function delivery(s, a) {
   if (!bell || !a.note || dist(a.p, bell) > 1.15) return;
   a.note = false;
   s.lit++;
+  if (s.lit === 1 && s.lit < route.length) dispatch(s);
   s.fares += 2;
   settleStray(s);
   award(s, 250);
@@ -229,6 +231,7 @@ function advance(s, actors, inputs, dt) {
   }
   s.rings = s.rings.filter((r) => r.r < 15);
   meetStray(s, live, level.stray);
+  deliverMail(s, live);
   for (const a of live) {
     const n = s.lit;
     delivery(s, a);

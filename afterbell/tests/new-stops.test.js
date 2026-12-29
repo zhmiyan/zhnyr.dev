@@ -9,6 +9,7 @@ for (const [line, name, cat, bells] of [
   ["kite", "Kite Market", "Bobbin", 4],
   ["crown", "Crown Observatory", "Orbit", 5],
   ["theatre", "Roseglass Theatre", "Purl", 4],
+  ["cloudpost", "Cloudpost Office", "Smudge", 4],
 ]) {
   test(`${name} leaves room between the rescue, clocks, bells and crew`, () => {
     const level = stationFor(line);

@@ -7,6 +7,7 @@ import { depart, onward, knownTour, tours } from "../game/express.js";
 import { tickCrew, seatView, choose } from "../game/shift.js";
 import { lines, limit } from "../game/station.js";
 import { knownRule } from "../game/rules.js";
+import { dropMail } from "../game/post.js";
 import { protocol } from "../game/protocol.js";
 import { roleId } from "../game/loadout.js";
 import { buy, leaveShop } from "../game/fares.js";
@@ -114,6 +115,7 @@ export function makeDepot({ origin = "", fallback } = {}) {
     }
     if (r.host === c.slot) r.host = r.seats.keys().next().value;
     if (r.state) {
+      dropMail(r.state, c.slot);
       r.state.crew = r.state.crew.filter((a) => a.slot !== c.slot);
       r.state.p = r.state.crew[0].p;
     }
