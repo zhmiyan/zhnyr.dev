@@ -2,7 +2,7 @@
 
 Read this and [README](README.md) first. Keep this as the **one** progress file. From the repo root, check `git fetch origin main`, `git log --oneline origin/main -- shellbound`, `git status -sb` and `git log origin/main..HEAD`. Use milestone tags in commit subjects. Update this page alongside the work, verify the remote tree after each push, and drop obsolete notes.
 
-**Resume: Honeybell Café v1.9.0 · server `6fec980`, client S39.** [Play](https://zhnyr.dev/shellbound/) · [Push history](https://github.com/zhmiyan/zhnyr.dev/commits/main/shellbound/). Start new work from current `origin/main`. Saves use schema v10. Prior Moonlit Drift release: `8efb6eb`. Prior Pocket Derby release: `091b8c3`. Prior Snailhaven release: `7c294ae`. Prior Little Wanderers release: `b2b1060`. Prior Fireside release: `1d79225`. Prior Wildflower Walks release: `cea9044`. Never downgrade to a reader that cannot open the live journals. Earlier Tidepost release: `272de57`.
+**Resume: The Skywilds v2.0.0 live at `09a67ee`.** [Play](https://zhnyr.dev/shellbound/) · [Push history](https://github.com/zhmiyan/zhnyr.dev/commits/main/shellbound/). Start new work from current `origin/main`. Saves use schema v11. Prior Honeybell release: `6fec980` plus client `b6689cf`. Prior Moonlit Drift release: `8efb6eb`. Prior Pocket Derby release: `091b8c3`. Prior Snailhaven release: `7c294ae`. Prior Little Wanderers release: `b2b1060`. Prior Fireside release: `1d79225`. Prior Wildflower Walks release: `cea9044`. Never downgrade to a reader that cannot open the live journals. Earlier Tidepost release: `272de57`.
 
 ## First journey
 - [x] S1 · `da86204` Rules. Tested a first harvest → meal → new biome → picnic bench. One command engine, no server or renderer imports.
@@ -78,8 +78,10 @@ Read this and [README](README.md) first. Keep this as the **one** progress file.
 ## The Skywilds · v2.0.0
 - [x] S40 · `46aac0f` Tested v10 → v11, a first flight through every ring and all seven beacons, six bonded dragons, five wing styles, both dyes and the Bellspire ending. The v10 Matcha counter and supplies survive migration.
 - [x] S41 · `3fa0e17` Reused the movement journal with separate air physics. Tested withheld replies, partial inputs, bounded movement, shared boards, a missing contributor, replacement and both receipts after a failed save.
-- [x] S42 · Fly the village in 3D, navigate from a live chart, recover six off-trail letters for a sixth wing style, visit the roost and wake Morrow. Checked WebGL solo, normal movement, illustrated full campaign, touch stick cancel, mail reload, joint rewards and departure. Added an aim arrow, elevated the village clear of the cliffs and enlarged the wings after the first phone review.
-- [ ] S43 · Clean export, private migration, quiet launch, HTTPS assets, shelf, gameplay and GitHub.
+- [x] S42 · `38e4f63` Fly the village in 3D, navigate from a live chart, recover six off-trail letters for a sixth wing style, visit the roost and wake Morrow. Checked WebGL solo, normal movement, illustrated full campaign, touch stick cancel, mail reload, joint rewards and departure. Added an aim arrow, elevated the village clear of the cliffs and enlarged the wings after the first phone review.
+- [x] S43 · Published `09a67eeac11d`. Clean archive: 142 tests passed and all 17 files matched the public HTTPS build. Both private backups passed integrity, migration and round-trip for 38 journals. Switched while empty. Followed the homepage link at 390px and 1180px. Live WebGL solo: night flight, reset, first hatch, two gifts, village and wings restored. Live illustrated pair: a shared light, a departure mid-second beacon, survivor finish and independent restores. Live WebSocket regression: swap, vault, host exit and Drift.
+
+**Later:** Check two simultaneous WebGL devices and physical touch. Full campaign through the ending ran locally in illustrated mode. The latest lit island is a checkpoint; unfinished puzzles and precise flight positions are session-only.
 
 ## Decisions
 - Shared simulation, separate solo and online journals. Online clients send intent, never inventory. No account required. Never discard an unreadable save to start fresh.
