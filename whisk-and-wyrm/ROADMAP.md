@@ -1,5 +1,12 @@
 # Whisk & Wyrm · roadmap
 
+## v1.2.0 · Wyrmling Hollow — browser
+
+- [x] Raise six dragons per shop with paid orders and training XP. Honor prior achievements, not retroactive XP. Verify manual focus, naming, automatic hatching and promotion, and isolated shops.
+- [x] Start a three-leg Sky Race on the first hatch. Score two rival flights, course affinity and a choice of gust or late sprint. Lock each lineup at takeoff. Reload during the podium with no duplicate award.
+- [x] Run all four shops without input to all eighteen course crowns. Check records, three course trails and Crownflight. Preserve Cloudrail, the ferry, deliveries and Wishlight.
+- [x] Use one clock for flying and crafting. Check keyboard shortcuts, touch rotation, modal pause and return from the story. Test a v1.1.0 raid fixture, future data protection and original save retention.
+
 ## v1.1.0 · Cloudrail Express — browser
 
 - [x] Bring day-one train rides to all four shops on orders 2, 5 and 8. Keep the festival intact and give its next morning three Aurora passengers without disturbing the ferry or stamps.

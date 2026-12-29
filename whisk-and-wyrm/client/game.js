@@ -8,6 +8,7 @@
   const bar=(id,value)=>{$(id).style.transform=`scaleX(${Math.max(0,Math.min(1,value))})`;};
   const cap=str=>str[0].toUpperCase()+str.slice(1);
   const film=wishView(g,stage,panel,tile),express=railView(g,ledger);
+  const den=hollowView(g,ledger,stage,reduced);
   let quiet=false;
   function setQuiet(value){
     quiet=value;stage.classList.toggle('quiet',quiet);show('wake',quiet);
@@ -178,6 +179,7 @@
     const scene=home?'home':s.mode, view=[scene,s.role,s.level].join('/');
     if(!film.playing()&&(view!==lastView||scene==='won'&&s.star.active))film.show(s,home);
     if(lastView!==view){lastView=view;drawScene(scene);}
+    den.draw(s,home);
     const cycle=Math.floor(clock/265);
     if(home){
       for(const role of roles)tile($(role+'-art'),!reduced.matches&&s.role===role?[0,1,2,1,0,0,3,3,3,3,0,0][cycle%12]:0);
@@ -193,6 +195,7 @@
     const top=same?pages.scrollTop:0;
     const id=active?.dataset.cmd, arg=active?.dataset.arg;
     stage.classList.add('paused');text('panel-title',title);
+    if(pages.contains(active))$('close').focus({preventScroll:true});
     pages.innerHTML=html+(back?ledger.button('close',home?'Back':'Resume','chunk primary'):'');
     if(!panel.open)panel.showModal();
     const focus=same&&[...pages.querySelectorAll('button')].find(b=>b.dataset.cmd===id&&b.dataset.arg===arg&&!b.disabled);
@@ -207,6 +210,19 @@
     const selected=id??r.rider(s)?.id??(s.rail.seat>=0?s.rail.seat:r.next(s,s.rail.aurora?3:0));
     openPanel('Cloudrail',express.album(s,selected));
     express.print(s,selected);
+  }
+  let picked=0,section='nest';
+  function hollow(tab='nest',id=picked){
+    const switching=tab!==section;
+    picked=id;section=tab;
+    openPanel('Wyrmling Hollow',den.page(s,tab,id,home));
+    if(switching)pages.scrollTop=0;
+  }
+  function watch(on){
+    if(panel.open)closePanel();
+    if(on){home=false;last=Date.now();setQuiet(false);}
+    den.toggle(on);
+    if(!on)$('controls').querySelector('[data-cmd=menu]').focus({preventScroll:true});
   }
   function menu(){openPanel('Menu',ledger.menu(s,home,speed,sound,slots.warning(s)));}
   function journal(tab,idx){openPanel('Journal',ledger.journal(s,tab,idx));}
@@ -229,6 +245,27 @@
       case 'home':home=true;closePanel();break;
       case 'menu':menu();break;
       case 'quiet':if(!home){if(panel.open)closePanel();setQuiet(!quiet);}break;
+      case 'nest':hollow('nest',den.pick(s));break;
+      case 'hollow':hollow(arg);break;
+      case 'egg':hollow('nest',Number(arg));break;
+      case 'record':hollow('prizes',Number(arg));break;
+      case 'warm':if(g.nest.train(s,s.nest.priority===picked?-1:picked))hollow();break;
+      case 'pilot':case 'track':case 'move':case 'trail':{
+        const value=cmd==='pilot'&&section==='nest'&&s.nest.pilot===picked?-1:Number(arg);
+        if(g.nest.plan(s,cmd,value))hollow(section);break;
+      }
+      case 'nickname':
+        if(g.nest.form(s,picked)){
+          openPanel('Rename',den.editor(s,picked),false);
+          $('pet-name').focus();$('pet-name').select();
+        }break;
+      case 'rename':{
+        if(g.nest.rename(s,picked,$('pet-name').value))hollow();
+        else {text('name-error','Use up to 12 letters A–Z, numbers, spaces or hyphens.');$('pet-name').focus();}
+        break;
+      }
+      case 'watch':watch(true);break;
+      case 'backshop':watch(false);break;
       case 'rail':album();break;
       case 'route':album(g.rail.next(s,Number(arg)));break;
       case 'pass':album(Number(arg));break;
@@ -274,12 +311,16 @@
         s.perk=arg;lastView='';journal('gear');
       }break;
       case 'ally':if(g.befriend(s,Number(arg))){lastView='';journal('allies');}break;
-      case 'reset':openPanel('Start over?',`<p>Erase ${g.craft(s).name}’s orders, XP, buildings, postcards and allies? Your other shops stay safe.</p>`+
+      case 'reset':openPanel('Start over?',`<p>Erase ${g.craft(s).name}’s orders, XP, buildings, postcards, wyrms and allies? Your other shops stay safe.</p>`+
         ledger.button('menu','Keep my save','chunk primary')+ledger.button('erase','Erase this shop','danger'),false);break;
       case 'erase':s=g.fresh(s.role);home=true;lastView='';closePanel();break;
     }
     save();render();
   }
+  panel.addEventListener('submit',event=>{
+    if(event.target.id!=='pet-form')return;
+    event.preventDefault();command('rename');
+  });
   document.addEventListener('click',event=>{
     const button=event.target.closest('[data-cmd]');
     if(button&&!button.disabled&&(!panel.open||panel.contains(button)))command(button.dataset.cmd,button.dataset.arg);
@@ -288,6 +329,12 @@
   document.addEventListener('keydown',e=>{
     if(e.repeat||e.altKey||e.ctrlKey||e.metaKey||panel.open)return;
     if(stage.classList.contains('parading'))return;
+    if(e.key.toLowerCase()==='n'){e.preventDefault();command('nest');return;}
+    if(e.key.toLowerCase()==='w'&&!home){e.preventDefault();command(den.watching()?'backshop':'watch');return;}
+    if(den.watching()){
+      if(e.key==='Escape'){e.preventDefault();command('backshop');}
+      return;
+    }
     if(e.key.toLowerCase()==='q'&&!home){e.preventDefault();command('quiet');return;}
     if(e.key==='Escape'){e.preventDefault();command('menu');}
     if(e.key.toLowerCase()==='r')command('rail');
@@ -299,10 +346,13 @@
   function advance(dt,quiet){
     const before=g.rank(s.xp).level,oldMode=s.mode;
     const passenger=!quiet&&stage.dataset.line?g.rail.rider(s):null;
+    const training=!quiet?g.nest.focus(s):-1;
+    const previous=training<0?-1:g.nest.form(s,training),runs=s.nest.runs;
     const e=g.advance(s,dt,speed);
     if(e?.type==='throw'||e?.type==='burst')hitUntil=clock+310;
-    if(s.mode!==oldMode||e?.type==='bake'||Date.now()-saved>=1500){if(!save())return false;}
+    if(s.mode!==oldMode||e?.type==='bake'||runs!==s.nest.runs||Date.now()-saved>=1500){if(!save())return false;}
     render();
+    if(den.watching())return true;
     if(e&&!quiet){
       fx.effect(s,e,before);
       if(e.type==='bake'&&passenger){
@@ -313,6 +363,9 @@
         const p=e.whistle;
         fx.whistle(express.piece(p.id),`${g.rail.riders[p.id].name} · ${express.skill(p)}`);
       }
+    }
+    if(training>=0&&g.nest.form(s,training)!==previous){
+      fx.note(`${g.nest.label(s,training)} ${previous?'grew wings!':'hatched!'} · Open Nest`,2250);
     }
     return true;
   }

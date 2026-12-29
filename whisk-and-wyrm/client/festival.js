@@ -11,7 +11,7 @@ function wishView(g,stage,panel,tile){
   ];
   let start=null,beat=-1;
   const lanterns=count=>Array.from({length:count},(_,i)=>`<i class="wish lantern" style="left:${(i*37+4)%97}%;top:${(i*19+10)%84}%;--delay:-${i*1.13}s;--float:${6+i%7}s"></i>`).join('');
-  $('sky').innerHTML=lanterns(11);
+
   $('starscape').innerHTML=lanterns(20);
   $('charms').innerHTML=lanterns(12);
   $('parade').innerHTML=actors.map(name=>`<i class="actor ${name.toLowerCase()}"></i>`).join('');

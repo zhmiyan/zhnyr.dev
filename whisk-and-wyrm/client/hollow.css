@@ -1,0 +1,117 @@
+/* Wyrmling Hollow. Each texture occurs once in the portable build. */
+#stage,#panel{--roost:url('@@hollow.webp@@')}
+.wyrm,.prize{display:inline-block;aspect-ratio:1;flex:none;vertical-align:middle;image-rendering:pixelated;background:url('@@brood.webp@@') var(--x,0%) var(--y,0%)/400% 600% no-repeat}
+.prize{width:2em;background-image:url('@@awards.webp@@');background-size:400% 200%}
+[data-track="0"]{--vista:url('@@millwind.webp@@')}
+[data-track="1"]{--vista:url('@@maple.webp@@')}
+[data-track="2"]{--vista:url('@@moonkeep.webp@@')}
+#stage[data-port=title][data-role] #shop{background-image:var(--roost);background-position:center}
+.mast #nest strong{background:#a63a44;box-shadow:inset 0 3px #f27b5e,0 3px #381934;padding:.33em 1.42em .45em;margin:0;font-size:clamp(16px,3.05vmin,38px);letter-spacing:.012em}
+.mast .express-links #festival strong,.mast #rail strong{padding:.33em .66em .45em;background:#185551}
+.express-links #rail strong::before,.express-links #rail strong::after,.express-links #festival strong::before,.express-links #festival strong::after{display:none}
+#title-wing{pointer-events:none;position:absolute;inset:0;z-index:-1}
+#title-wing i{width:min(14vw,20dvh);position:absolute;top:15%;left:9%;--x:66.667%;animation:soar 2.7s steps(22) infinite alternate;filter:drop-shadow(0 4px #34192e4d)}
+#title-wing i+i{right:8%;left:auto;--y:40%;scale:-1 1;animation-delay:-1.6s}
+@keyframes soar{0%{translate:0 0;rotate:3deg}100%{translate:3% -7%;rotate:-4deg}}
+#perch{position:absolute;left:10%;top:41%;transform:translate(-50%,-50%);width:clamp(53px,12vmin,130px);z-index:2;line-height:1}
+#perch .wyrm{width:96%;animation:soar 1.5s steps(9) infinite alternate;filter:drop-shadow(0 2px 0 #39112a66)}
+#perch small{width:fit-content;background:#52283b;color:var(--cream);padding:.09em .47em .15em;border:2px solid var(--ink);margin:-.18em auto 0;font:700 clamp(13px,1.85vmin,22px)/1 Pixel,monospace;letter-spacing:0;text-transform:none}
+#stage.quiet #perch,#stage.watching #shift{visibility:hidden}
+/* One selected nest, with a strip of eggs. The real shift continues only in the live view. */
+.hollow,#pet-form{display:grid;grid-template-columns:minmax(0,1fr);gap:.68em;font-size:clamp(14px,1.92vmin,18px)}
+#pet-form{padding:.3em 0}
+#pet-name{font:800 18px Nunito,sans-serif;padding:.6em;border:3px solid var(--maroon);color:var(--ink);background:#fffbee;min-width:0;user-select:text}
+#pet-name:focus{outline:3px solid var(--moss);outline-offset:2px}
+.hollow .care,.brood,.nest-info,.flight-best,.medals{display:flex;gap:.37em;align-items:stretch}
+.hollow .care>*{flex:1;min-width:0}
+.hollow .routes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.36em}
+#pages .hollow .plain{padding:.35em .18em;line-height:1.07}
+#pages .hollow .chunk{min-height:46px;gap:.25em;padding:.28em .6em}
+.hollow .chunk .prize{width:1.7em}
+.hollow .plain:disabled{background:#ebd5aa;color:#745136;border-color:#bd855e}
+.hollow .egg{flex:1;min-width:0;min-height:44px;background:#f4ce91;border:2px solid #bd7b49;display:grid;place-items:center}
+.hollow .egg[aria-pressed=true]{background:#89bbaa;box-shadow:inset 0 0 0 2px #ffec8a;border-color:#1e5a4b}
+.egg .wyrm{width:100%;max-width:69px}.sleeping i,.egg:disabled i{filter:sepia(1) brightness(.45)}
+.nest-info,.flight-best{justify-content:space-between;align-items:center;color:var(--maroon);line-height:1.18}
+.nest-info b{font:700 1.25em/1.05 Pixel,monospace;overflow-wrap:anywhere}.nest-info span{text-align:right;color:var(--moss)}
+.cradle,.heat-banner{position:relative;isolation:isolate;overflow:hidden;outline:3px solid var(--ink);outline-offset:-3px;image-rendering:pixelated}
+.cradle{aspect-ratio:16/9;width:100%;max-width:max(300px,54dvh);justify-self:center;background:var(--roost) center/cover}
+.cradle .wyrm,#incubator .wyrm{height:47%;position:absolute;left:50%;bottom:26%;transform:translateX(-50%);animation:nuzzle 1.7s steps(9) infinite alternate;transform-origin:50% 100%}
+@keyframes nuzzle{to{rotate:3deg;translate:0 -3%}}
+.nest-caption,.heat-banner b{position:absolute;bottom:0;left:0;right:0;background:#321832ed;color:#fff1bf;padding:.41em .6em .52em;display:flex;justify-content:space-between;align-items:center;font:700 1.1em/1.15 Pixel,monospace;gap:.3em}
+.nest-caption span{color:#ffcf85;text-align:right;font-size:.89em}.nest-caption b{overflow-wrap:anywhere}
+.heat-banner{height:clamp(105px,20dvh,157px);background:var(--vista) center/cover}
+.heat-banner .wyrm{height:70%;position:absolute;left:26%;top:3%;animation:soar 2s steps(9) infinite alternate}
+.medals{justify-content:space-evenly;padding:.28em;background:#57283c;color:var(--cream);font:700 1.25em Pixel,monospace}
+.medals span{display:flex;align-items:center;min-width:0;overflow-wrap:anywhere}.medals .prize{width:1.8em}
+.flight-best{padding:.24em;border-bottom:2px dotted #c67f51}.flight-best span{min-width:23%;text-align:right}.flight-best span:first-child{min-width:41%;text-align:left}
+/* Sky Races: actual work and battle clock underneath, with no input required. */
+#sky-race,#incubator,#track,#cloudbank{position:absolute;inset:0;overflow:hidden}
+#sky-race{isolation:isolate;z-index:7;--size:clamp(58px,min(18vw,17.2dvh),244px);background:#201432}
+#incubator{background:var(--roost) center/cover;image-rendering:pixelated}
+#incubator .wyrm{height:min(39%,55vw);bottom:24%}
+#track{background-image:linear-gradient(#20113565,transparent 27%,transparent 69%,#29143166),var(--vista);background-size:cover,auto 100%;background-position:center,var(--drift,0%) center;image-rendering:pixelated}
+#cloudbank i{position:absolute;left:102%;width:min(37vw,39dvh);top:13%;opacity:.66;animation:sail 10s linear infinite;animation-delay:-4.5s}
+#cloudbank i:nth-child(2){top:59%;animation-delay:-6s;animation-duration:6.5s}
+#cloudbank i:nth-child(3){top:34%;animation-delay:-7s;animation-duration:13s;opacity:.46}
+#cloudbank i:nth-child(4){top:66%;animation-delay:-2s;animation-duration:9s}
+#cloudbank i:nth-child(5){top:-5%;animation-delay:-1s;animation-duration:7.5s}
+@keyframes sail{to{translate:-153vw 0}}
+.sky-nav{position:absolute;inset:var(--top) var(--inset) auto;display:flex;align-items:start;justify-content:space-between;font:700 clamp(16px,2.4vmin,26px) Pixel,monospace}
+.sky-nav .wood{padding:.53em .85em .62em;min-height:46px}
+.sky-nav .race-sign{display:grid;justify-items:center;gap:.14em;line-height:1.05;padding:.41em 1.4em .57em;background:#284745;--shade:#112635;--shine:#487473}
+.race-sign b{font-size:1.32em}.race-sign span{color:#ffdc82;font-size:.92em}
+.sky-runner{position:absolute;width:max-content;max-width:32vw;left:30%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;transition:left .12s linear}
+.lane-1{top:27%}.lane-0{top:50%;z-index:2}.lane-2{top:73%}
+.flight-body{position:relative;width:var(--size);animation:soar .96s steps(7) alternate infinite;filter:drop-shadow(0 4px 0 #25173955)}
+.sky-runner .wyrm{display:block;width:100%}.sky-runner .wyrm[data-frame="1"]{scale:.9}
+.sky-runner:not(.lane-0) .flight-body{width:calc(var(--size)*.79);animation-delay:-.5s}
+.sky-runner.gust .wyrm{filter:drop-shadow(0 0 5px gold) drop-shadow(-9px 1px 5px #ffe773)}
+.race-label b{max-width:100%;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.race-label{max-width:100%;display:flex;gap:.48em;align-items:center;justify-content:center;background:#341b38ec;color:var(--cream);border:2px solid var(--ink);padding:.14em .47em .21em;line-height:1.05;font:700 clamp(14px,2.14vmin,25px)/1.06 Pixel,monospace;white-space:nowrap;margin-top:-.18em}
+.lane-0 .race-label{color:var(--ink);background:#ffdc74}.race-label .distance{flex:none;font-size:.96em}
+.tail{position:absolute;right:88%;top:48%;display:flex;align-items:center;gap:.1em;z-index:-1}
+.tail i{width:calc(var(--size)*.27);animation:sparkle .75s steps(6) alternate infinite}
+.tail i:first-child{scale:.43;animation-delay:-.35s}.tail i:nth-child(2){scale:.63;animation-delay:-.6s}.tail i:nth-child(3){scale:.8;animation-delay:-.2s}
+@keyframes sparkle{to{translate:-10% -20%;opacity:.54}}
+#running,#sky-result{position:absolute;transform:translateX(-50%);left:50%;display:flex;align-items:center;gap:.65em;white-space:nowrap;padding:.48em 1.1em .64em;font:700 clamp(16px,2.6vmin,31px)/1.08 Pixel,monospace}
+#running{bottom:var(--base)}#sky-shift{font:850 .82em/1.22 Nunito,sans-serif;color:#784132}
+#sky-result{top:49%;left:18%;z-index:3;background:#ffdd8a;flex-direction:column;gap:.19em;font-size:clamp(15px,2.3vmin,29px)}
+#sky-result i{width:3.6em}
+@media (orientation:portrait){
+  .mast #nest strong{font-size:clamp(15px,4.05vw,26px);padding:.35em 1.15em .42em;border-width:2px}
+  #title-wing i{width:min(15vw,8.4dvh);top:20%;left:2%}#title-wing i+i{right:2%}
+  #perch{top:35%;left:12%;width:clamp(48px,15vw,100px)}
+  #sky-race{--size:min(30vw,15dvh)}
+  .sky-nav .wood{padding:.5em .6em .6em}.sky-nav .race-sign{padding:.45em .65em .62em}
+  #running{flex-direction:column;gap:.18em;min-width:66%;font-size:clamp(16px,4.4vw,26px);padding:.5em .75em .64em}
+  .race-label{flex-direction:column;gap:.1em;min-width:66px;font-size:clamp(14px,3.6vw,22px)}
+  .lane-0 .race-label{min-width:min(28vw,96px)}.lane-1{top:26%}.lane-2{top:74%}
+  #sky-result{left:19%;padding:.44em .55em;max-width:34vw;text-align:center;white-space:normal}
+  #sky-result i{width:2.5em}
+}
+@media (max-width:435px){
+  .hollow .routes{grid-template-columns:1fr 1fr}.hollow .care .plain{font-size:.91em!important}
+  .nest-caption{font-size:.96em}.nest-caption span{font-size:.89em}
+  .brood{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.22em}
+}
+@media (max-width:370px){
+  .brood{grid-template-columns:repeat(3,minmax(0,1fr))}.brood .egg i{width:45px}
+  .mast #nest strong{font-size:13px;padding-inline:1.12em}.express-links{gap:3px}
+  #title-wing i{top:25.6%;width:11vw}
+  #perch{top:33.5%;width:49px}
+  #perch small{padding-inline:.31em}
+  .sky-nav{font-size:14px}.sky-nav .race-sign b{font-size:1.14em}
+  .race-label{font-size:12px}.medals{font-size:1em}
+}
+@media (orientation:landscape) and (max-height:600px){
+  .mast #nest strong{font-size:clamp(14px,4dvh,21px);padding:.15em 1.35em .27em;border-width:2px}
+  #title-wing i{width:14dvh;top:21%}
+  #perch{width:44px;top:46%;left:max(24px,4.5%)}#perch small{display:none}
+  .sky-nav{font-size:15px;inset:6px var(--inset) auto}.sky-nav .wood{padding:.28em .65em .36em;min-height:44px}
+  .sky-nav .race-sign{display:flex;gap:.7em;align-items:center}.sky-nav .race-sign b{font-size:1.07em}
+  #sky-race{--size:15.4dvh}.race-label{font-size:12px;padding:.09em .36em}.lane-1{top:28%}.lane-2{top:72%}
+  #running{bottom:10px;font-size:14px;padding:.35em .6em .46em}#sky-result{font-size:14px;padding:.3em .5em .45em}
+  #panel:has(.hollow){max-height:95dvh;padding:8px 14px}.hollow{gap:.48em}
+  .hollow .cradle{max-width:245px}.hollow .egg .wyrm{max-width:41px}
+}

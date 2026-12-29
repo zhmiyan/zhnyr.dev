@@ -7,8 +7,8 @@
   <title>Whisk &amp; Wyrm</title>
   <meta name="description" content="Run a bakery, a sewing or woodworking shop, or a magical coding lab. Meet your neighbors, train your craft and fend off a hungry wyrm every night in this pixel idle RPG.">
   <meta property="og:title" content="Whisk &amp; Wyrm">
-  <meta property="og:description" content="Cloudrail Express · Meet 15 animal passengers, collect their postcards and take a train under the northern lights.">
-  <meta property="og:image" content="https://zhnyr.dev/whisk-and-wyrm/preview.jpg?v=1.1.0">
+  <meta property="og:description" content="Wyrmling Hollow · Hatch six dragons and watch them race across the sky while your little shop runs itself.">
+  <meta property="og:image" content="https://zhnyr.dev/whisk-and-wyrm/preview.jpg?v=1.2.0">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext x='0' y='26' font-size='28'%3E%F0%9F%A5%90%3C/text%3E%3C/svg%3E">
   <style>@@CSS@@</style>
 </head>
@@ -20,13 +20,14 @@
   <div id="lobby">
     <div class="mast"><h1>Whisk <em>&amp;</em> <span>Wyrm</span></h1>
       <nav class="express-links" aria-label="Journeys">
-        <button id="rail" data-cmd="rail"><strong>Cloudrail Express</strong></button>
+        <button id="rail" data-cmd="rail" aria-label="Cloudrail Express"><strong>Rail</strong></button>
+        <button id="nest" data-cmd="nest"><strong>Wyrmling Hollow</strong></button>
         <button id="festival" data-cmd="festival" aria-label="Wishlight Festival and rewards"><strong>Festival</strong></button>
       </nav>
     </div>
     <button class="wood" id="chart" data-cmd="journal" data-arg="atlas"><i class="souvenir" aria-hidden="true"></i>Atlas</button>
     <button class="wood" id="commons" data-cmd="commons"><i class="building" aria-hidden="true"></i><span>Village</span></button>
-    <div id="sky" aria-hidden="true"></div>
+    <div id="title-wing" aria-hidden="true"><i class="wyrm"></i><i class="wyrm"></i></div>
     <div class="choose" role="group" aria-label="Choose a shop. Each has its own save.">
       <button data-cmd="choose" data-arg="baker" aria-pressed="true">
         <i class="actor pippa" id="baker-art"></i>
@@ -50,7 +51,7 @@
       <button class="chunk primary" data-cmd="play" id="play"><i class="triangle"></i><span>Play</span></button>
       <button class="chunk" data-cmd="journal"><i class="icon" data-i="9"></i>Journal</button>
     </nav>
-    <div id="tip"></div><b class="version">v1.1.0</b>
+    <div id="tip"></div><b class="version">v1.2.0</b>
   </div>
   <div id="shift" hidden>
     <header>
@@ -70,6 +71,7 @@
     <button class="wood" id="mail" data-cmd="mailbox" aria-label="Courier contracts">
       <i class="souvenir" style="--x:50%" aria-hidden="true"></i><span><b id="location"></b><small id="seals"></small></span>
     </button>
+    <button id="perch" data-cmd="nest" aria-label="Wyrmling Hollow and Sky Races" hidden></button>
     <div id="cast" aria-hidden="true">
       <div id="omen"><i class="monster"></i></div>
       <div id="line"></div>
@@ -105,6 +107,20 @@
     <div id="milestone" class="paper" hidden></div>
     <div id="notice" role="status" hidden></div>
   </div>
+  <section id="sky-race" aria-label="Sky Races" hidden>
+    <div id="incubator" aria-hidden="true"></div>
+    <div id="track" hidden>
+      <div id="cloudbank" aria-hidden="true"></div>
+      <div id="air"></div>
+      <div class="paper" id="sky-result" role="status" hidden></div>
+    </div>
+    <div class="sky-nav">
+      <button id="sky-back" class="wood" data-cmd="backshop">‹ Shop</button>
+      <div class="wood race-sign"><b id="race-title"></b><span id="sky-clock"></span></div>
+      <button id="sky-nest" class="wood" data-cmd="nest">Nest</button>
+    </div>
+    <div id="running" class="paper"><b id="sky-tip"></b><span id="sky-shift"></span></div>
+  </section>
   <div id="charms" aria-hidden="true"></div>
   <button id="wake" class="wood" data-cmd="quiet" hidden>Show HUD</button>
   <section id="story" hidden aria-label="Wishlight story">

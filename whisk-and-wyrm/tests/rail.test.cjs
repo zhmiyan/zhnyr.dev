@@ -75,18 +75,18 @@ test('fill a line to pick a conductor; the first surviving real hit calls them o
   assert.equal(e.whistle.id,13);assert.equal(e.whistle.heal,22);assert.equal(base.fight.shield,1);
 });
 
-test('an earned v5 drone battle imports into an empty v6 slot, preserving the old bytes and granting no phantom cards',()=>{
+test('an earned v5 drone battle imports into an empty v7 slot, preserving the old bytes and granting no phantom cards',()=>{
   const old=require('./v5-raid.json'),slots=require('../client/slots.js');
   const raw=JSON.stringify(old),k='whisk-and-wyrm:',data=new Map([[k+'v5:coder',raw],[k+'v5:selected','coder']]);
   const disk={getItem:n=>data.get(n)??null,setItem:(n,v)=>data.set(n,v)};
   const store=slots(g,()=>disk),s=store.load(store.preference('selected'));
-  assert.equal(s.revision,6);assert.equal(s.rail.start,s.baked);assert.equal(g.total(s.rail.rides),0);
+  assert.equal(s.revision,7);assert.equal(s.rail.start,s.baked);assert.equal(g.total(s.rail.rides),0);
   assert.deepEqual(s.fight,{...old.fight,called:false});
   for(const prop of ['role','bag','receipts','star','construction','marks','level','xp','route','stamps'])assert.deepEqual(s[prop],old[prop]);
   g.advance(s,120000);assert.ok(store.save(s));assert.ok(g.total(s.rail.rides)>0);
-  assert.equal(data.get(k+'v5:coder'),raw);assert.deepEqual(g.decode(data.get(k+'v6:coder')),s);
-  const foreign=JSON.stringify({...s,revision:7});data.set(k+'v6:coder',foreign);
-  const bad=store.load('coder');assert.ok(store.warning(bad));store.save(bad);assert.equal(data.get(k+'v6:coder'),foreign);
+  assert.equal(data.get(k+'v5:coder'),raw);assert.deepEqual(g.decode(data.get(k+'v7:coder')),s);
+  const foreign=JSON.stringify({...s,revision:8});data.set(k+'v7:coder',foreign);
+  const bad=store.load('coder');assert.ok(store.warning(bad));store.save(bad);assert.equal(data.get(k+'v7:coder'),foreign);
 });
 
 test('reject counterfeit tickets, missing seats and impossible conductors without resetting another slot',()=>{

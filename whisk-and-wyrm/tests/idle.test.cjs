@@ -45,7 +45,7 @@ test('elapsed time is independent of frame splits including 2x, a retry and a hi
 test('upgrade actual unversioned saves from all five scenes just once, keeping the tray and fight',()=>{
   for(const old of require('./legacy.json')){
     const s=g.restore(JSON.stringify(old));
-    assert.equal(s.revision,6);
+    assert.equal(s.revision,7);
     for(const key of ['level','mode','baked','wins','progress','preferred','perk','bag','pantry'])assert.deepEqual(s[key],old[key]);
     if(old.fight)assert.equal(s.fight.hp,old.fight.hp);
     assert.equal(s.auto,true);
@@ -54,7 +54,7 @@ test('upgrade actual unversioned saves from all five scenes just once, keeping t
     for(let t=0;t<240000;t+=50)g.step(s,50);
     assert.ok(s.level>old.level && s.wins>old.wins);
     assert.deepEqual(g.restore(JSON.stringify(s)),s);
-    for(const broken of [{role:'not a class'},{toolXp:-3},{friends:[]},{revision:7},{wait:1e16}]){
+    for(const broken of [{role:'not a class'},{toolXp:-3},{friends:[]},{revision:8},{wait:1e16}]){
       assert.deepEqual(g.restore(JSON.stringify({...s,...broken})),g.fresh());
     }
   }

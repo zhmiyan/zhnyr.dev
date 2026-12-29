@@ -1,5 +1,5 @@
 // Pure, deterministic shift simulation. The browser supplies elapsed time, not rewards.
-const bakery = ((data,travel,township,festival,train) => {
+const bakery = ((data,travel,township,festival,train,hollow) => {
   const {residents}=data;
   const raids=[...data.raids,...travel.raids];
   const {supplies:staples,goods:recipes}=data.baker;
@@ -9,7 +9,7 @@ const bakery = ((data,travel,township,festival,train) => {
   const chapter = level => Math.floor((level-1)/10);
   function fresh(role='baker') {
     const {supplies,goods}=craft({role});
-    return {...travel.init(),...township.init(),revision:6,rail:train.init(),star:festival.init(),role,ally:-1,level:1,mode:'work',pantry:Object.fromEntries(supplies.map(k=>[k,0])),
+    return {...travel.init(),...township.init(),revision:7,nest:hollow.init(),rail:train.init(),star:festival.init(),role,ally:-1,level:1,mode:'work',pantry:Object.fromEntries(supplies.map(k=>[k,0])),
       bag:goods.map(()=>0),baked:0,progress:0,help:0,boost:0,preferred:-1,auto:true,
       fight:null,perk:'',wins:0,wait:0,carry:0,xp:0,toolXp:0,coatXp:0,friends:residents.map(()=>0)};
   }
@@ -62,6 +62,7 @@ const bakery = ((data,travel,township,festival,train) => {
     s.xp+=job.visit.xp+(township.built(s,1)?2:0);
     s.toolXp+=job.visit.tools+(s.ally===8?3:0);
     train.serve(s,train.rider(s));
+    hollow.warm(s);
     s.friends[job.visit.guest]++;
     s.baked++;s.level++;s.progress=s.help=s.boost=0;
     if(s.level%10===0){s.mode='gate';s.wait=3600;travel.deliver(s,boss(s).weak);}
@@ -231,6 +232,7 @@ const bakery = ((data,travel,township,festival,train) => {
     return true;
   }
   function step(s,ms) {
+    hollow.tick(s,ms);
     if(s.mode==='fight') return fightStep(s,ms);
     if(s.mode!=='work'){
       s.wait=Math.max(0,(s.wait||0)-ms);
@@ -301,7 +303,8 @@ const bakery = ((data,travel,township,festival,train) => {
         s.rail.aurora=s.receipts?.[0]?.boss===12;
         if(s.fight)s.fight.called=false;
       }
-      if(s.revision!==6||!festival.valid(s,count)||!travel.valid(s,count)||!township.valid(s,count)||!train.valid(s,count)||!roles.includes(s.role)||!tray(s.bag)||
+      if(s.revision===6){s.nest=hollow.init(s.baked);s.revision=7;}
+      if(s.revision!==7||!festival.valid(s,count)||!hollow.valid(s,count)||!travel.valid(s,count)||!township.valid(s,count)||!train.valid(s,count)||!roles.includes(s.role)||!tray(s.bag)||
          ![s.xp,s.coatXp,s.toolXp].every(count)||!Number.isFinite(s.carry)||s.carry<0||s.carry>=50||!count(s.wait)||s.wait>(s.mode==='won'&&s.star.active?12000:4800)||
          !Array.isArray(s.friends)||s.friends.length!==residents.length||!s.friends.every(count)||total(s.friends)!==s.baked||
          !['work','gate','fight','lost','won'].includes(s.mode)||
@@ -338,10 +341,11 @@ const bakery = ((data,travel,township,festival,train) => {
   function restore(raw,fallback='baker'){
     return decode(raw)??fresh(fallback);
   }
-  return {rail:train,projects:township.projects,built:township.built,settled:township.settled,target:township.target,focus:township.focus,
+  return {nest:hollow,rail:train,projects:township.projects,built:township.built,settled:township.settled,target:township.target,focus:township.focus,
     roles,partner,invite,trusted,help,decode,mail:travel.mail,chooseMail:travel.chooseMail,seals:travel.seals,port:s=>s.star?.active?festival.square:travel.port(s),ports:travel.ports,book:travel.book,
     next:s=>s.star.active&&s.booking===-1?s.route:travel.next(s),grand:festival.boss,decorate:festival.decorate,prizes:festival.prizes,allies,befriend,countFor,advance,MAX_GAP,bonuses,craft,residents,rank,recipes,staples,fresh,total,chapter,order,work,bake,step,boss,begin,nextAmmo,special,continueShift,assist,restore};
 })(typeof module!=='undefined'?require('./town.js'):town,typeof module!=='undefined'?require('./crossing.js'):crossing,
    typeof module!=='undefined'?require('./commons.js'):commons,typeof module!=='undefined'?require('./wish.js'):wish,
-   typeof module!=='undefined'?require('./rail.js'):rail);
+   typeof module!=='undefined'?require('./rail.js'):rail,
+   typeof module!=='undefined'?require('./nest.js'):nest);
 if(typeof module!=='undefined') module.exports=bakery;
