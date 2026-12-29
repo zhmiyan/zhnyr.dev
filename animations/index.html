@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#122320">
+  <meta name="description" content="Watch our animated shorts from Miya’s little corner, including A Little Stray, The Case of the Missing Pandesal and Beside Her.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://zhnyr.dev/animations/">
+  <meta property="og:title" content="Pocket Cinema · zhnyr.dev">
+  <meta property="og:description" content="Our animated shorts, from a breakfast mystery to a little stray.">
+  <meta property="og:image" content="https://zhnyr.dev/animations/assets/art/cinema.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <title>A Little Stray · Pocket Cinema</title>
+  <link rel="icon" href="assets/art/toast.png">
+  <link rel="stylesheet" href="cinema.css">
+  <script src="cinema.js" defer></script>
+</head>
+<body>
+  <header class="mast">
+    <a class="brand" href="./" aria-label="Pocket Cinema home"><img src="assets/art/toast.png" width="39" height="44" alt="">Pocket Cinema</a>
+    <a class="back" href="/#showcase"><span aria-hidden="true">←</span> Showcase</a>
+  </header>
+  <main class="layout" id="cinema" data-shape="portrait">
+    <section class="theater" aria-label="Film player">
+      <div class="projection">
+        <video id="film" playsinline controls preload="none" poster="assets/art/A-Little-Stray.webp" src="assets/films/A-Little-Stray.mp4" aria-label="A Little Stray" tabindex="0">Use the MP4 link below to watch.</video>
+        <button type="button" id="start" hidden aria-label="Play A Little Stray"><span class="cue"><span aria-hidden="true">▶</span> <span id="verb">Play</span></span></button>
+      </div>
+      <p id="problem" hidden role="alert">Playback didn't start. <a id="direct" href="assets/films/A-Little-Stray.mp4">Open the MP4 directly</a></p>
+    </section>
+    <div class="program">
+      <div class="feature">
+        <div class="info" aria-live="polite" aria-atomic="true">
+          <div class="line"><p class="slug"><span class="lamp" aria-hidden="true"></span> Now showing <span aria-hidden="true">/</span> <span id="length">1:08</span></p><button type="button" id="browse" hidden>Browse films ↓</button></div>
+          <h1 id="name">A Little Stray</h1>
+          <p class="summary" id="summary">A tiny meow comes from under a parked jeepney. Surely one crumb won’t hurt.</p>
+        </div>
+        <div class="tools">
+          <a id="save" download="A-Little-Stray.mp4" href="assets/films/A-Little-Stray.mp4"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg> Save MP4</a>
+          <button type="button" id="copy" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4.6 4.6 0 0 0 6.5 0l4-4a4.6 4.6 0 1 0-6.5-6.5l-2 2m0 13-2 2A4.6 4.6 0 1 1 3.5 14l4-4a4.6 4.6 0 0 1 6.5 0"/></svg><span id="copy-label" role="status">Copy link</span></button>
+        </div>
+        <input id="manual" type="text" aria-label="Film link to copy" readonly hidden>
+      </div>
+      <nav class="library" aria-label="Animations">
+        <h2 id="collection" tabindex="-1">Short films</h2>
+        <a class="cut" href="assets/films/A-Little-Stray.mp4" data-film="a-little-stray" data-shape="portrait" aria-current="true" data-logline="A tiny meow comes from under a parked jeepney. Surely one crumb won’t hurt.">
+          <img src="assets/art/A-Little-Stray.webp" alt="" width="112" height="66" class="stray">
+          <span><strong>A Little Stray</strong><small>Fantasy · 1:08</small></span>
+        </a>
+        <a class="cut" href="assets/films/The-Missing-Pandesal.mp4" data-film="missing-pandesal" data-shape="portrait" data-logline="The last bread roll is gone. A self-appointed detective questions the family cat, Toast.">
+          <img src="assets/art/The-Missing-Pandesal.webp" alt="" width="112" height="66" class="crumbs">
+          <span><strong>The Case of the Missing Pandesal</strong><small>Comedy · 1:04</small></span>
+        </a>
+        <a class="cut" href="assets/films/Beside-Her-v4.mp4" data-film="beside-her" data-version="v4" data-shape="wide" data-logline="In a tale from Zhi’s dream, two girls sit by the sea. When they draw close, time can run either way.">
+          <img src="assets/art/Beside-Her-v4.webp" alt="" width="112" height="66">
+          <span><strong>Beside Her</strong><small>Fable · 1:11</small></span>
+        </a>
+        <details id="archive">
+          <summary>Earlier cuts <span aria-hidden="true"></span></summary>
+          <a class="cut" href="assets/films/Beside-Her-v3.mp4" data-film="beside-her-v3" data-shape="wide" data-logline="An earlier telling of Zhi’s dream, with a whispered voice and a struggle against a golden clock.">
+            <img src="assets/art/Beside-Her-v3.webp" alt="" width="112" height="66">
+            <span><strong>Beside Her</strong><small>Whisper cut · v3 · 1:11</small></span>
+          </a>
+          <a class="cut" href="assets/films/Seven-Steps-Away-v2.mp4" data-film="seven-steps-away-v2" data-shape="wide" data-logline="In this early adaptation of the dream, a red leaf retraces its fall and a familiar joke finds its way back.">
+            <img src="assets/art/Seven-Steps-Away-v2.webp" alt="" width="112" height="66">
+            <span><strong>Seven Steps Away</strong><small>Second cut · v2 · 1:11</small></span>
+          </a>
+          <a class="cut" href="assets/films/Seven-Steps-Away.mp4" data-film="seven-steps-away" data-shape="wide" data-logline="The first sketch of what became Beside Her. A girl on a pier is too far away to hear the end of a joke.">
+            <img src="assets/art/Seven-Steps-Away.webp" alt="" width="112" height="66">
+            <span><strong>Seven Steps Away</strong><small>Original cut · v1 · 1:09</small></span>
+          </a>
+        </details>
+      </nav>
+    </div>
+  </main>
+  <footer>Animated by Meowa Sapphire <span aria-hidden="true">✦</span> <a href="/">zhnyr.dev</a></footer>
+</body>
+</html>
