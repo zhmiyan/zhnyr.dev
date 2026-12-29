@@ -1,3 +1,4 @@
+import { makePost } from "./dispatch.js";
 import { exposed } from "../game/duel.js";
 import * as T from "three";
 import { passengerPose } from "./passenger.js";
@@ -43,6 +44,7 @@ export function makeStage(host) {
   let environment = null,
     place = null,
     levelId = null;
+  const post = makePost(scene);
   const cat = makeKeeper(),
     tram = makeTram();
   const passenger = makePassenger(),
@@ -265,6 +267,7 @@ export function makeStage(host) {
       s.phase === "won" ||
       s.lit === stationFor(s.line).route.length;
     tram.position.set((1 - s.train) ** 2 * 20, 0.06, -6.37);
+    post.draw(s, reduced);
     const pose = passengerPose(s);
     passenger.g.visible = !!pose;
     matinee.visible = pose?.mode === "waiting";

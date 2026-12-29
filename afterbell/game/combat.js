@@ -1,6 +1,7 @@
 import { dist, limit, edge } from "./station.js";
 import { dropLoot } from "./fares.js";
 import { award, breakChain, guardianBonus } from "./score.js";
+import { dropMail } from "./post.js";
 import { loseEscort } from "./rescue.js";
 import { species } from "./bestiary.js";
 
@@ -34,8 +35,11 @@ export function hurt(s, p, foe) {
     p.savedAt = s.clock;
     s.events.push("nine");
   }
+  if (!p.hp) delete p.anchor;
   p.hitAt = s.clock;
-  loseEscort(s, s.crew ? s.crew.find((a) => a.p === p)?.slot : 0);
+  const slot = s.crew ? s.crew.find((a) => a.p === p)?.slot : 0;
+  loseEscort(s, slot);
+  dropMail(s, slot);
   s.hits++;
   if (p.hare && s.chain > 0) {
     p.hare = false;

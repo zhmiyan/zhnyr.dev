@@ -10,6 +10,17 @@
    - [x] **1.7 Online crews.** Public waiting crews, no codes/accounts. Host launches, selects shared gear and leads travel; hand over when the host leaves. Bound clients, rooms, input rate, idle lifetime and frame sizes.
    - [x] **1.8 Play through.** Cover keyboard, touch, non-WebGL, purchases, two independent browser clients and host departure; ship from a verified revision without interrupting existing solo shifts. Document how to add content and what capacity was actually tested.
 
+## v1.3.0 · Midnight Post
+
+- [x] **Cloudpost.** Reach Cloudpost Office as stop ten, bring Smudge aboard, and ride the new Night Mail ticket for its Airmail paint.
+- [x] **Delivery.** After the first bell, a letter waits on each platform. Bring it to the striped box before the tram arrives. Share one carrier, dropped mail and a single reward in solo or crew. Save the illustrated letter only on boarding.
+- [x] **Return address.** Wren marks a spot, then returns with a second skill press within eight seconds. Keep a real carried note, kitten or letter, never a client position. Show the remaining window and marker in both views.
+- [x] **Release.** Check ordinary and express rides, existing saves, keyboard, phone and shared play. Verify protocol 7 and only switch services between crews.
+
+**Local evidence:** Wren posted Smudge’s letter and read it after reload in 3D and illustrated mode. Two independent browsers earned 5,416 shared points, both receiving the crew card and no solo credit. Night Mail finished in 35.933s with 9,341 points, two rescues and Airmail applied after reload. The touch check covered Mark, Return and rotation. An actual v1.2.0 trip kept 2,537 points, its time and four stamps across the update without inventing mail. No physical-phone or load benchmark.
+
+**Live evidence:** [Midnight Post v1.3.0](https://github.com/zhmiyan/zhnyr.dev/commit/fdccf8812f8af1ddf113c320ab1ac7eb5ef04d71), bundle `v-eb9314a48a11187b`, protocol 7. Clean package passed 129 tests. The depot was empty immediately before the switch. All 43 assets and the entry matched over HTTPS, and the published source tree matched the clean build. Verified the public shelf, Post chapter, Wren’s Mark and Return, pause and resume on desktop and emulated touch. Two public illustrated clients delivered a shared letter, earned identical 3,300-point receipts and both opened the crew-only postcard.
+
 ## v1.2.0 · Signal Lights
 
 - [x] **Read the fight.** Show the next warning that reaches this keeper, distinguish a moving spotlight from a locked one, respect the safe center of a Halo and keep dash recovery separate from skill cooldowns.

@@ -2022,3 +2022,252 @@ h2 {
     font-size: 0.73rem;
   }
 }
+#skill.returning {
+  background: #a6e7ff;
+  color: #112d49;
+  border-color: #f5ffff;
+  box-shadow: 0 3px #185778;
+}
+#skill.returning .fuel {
+  background: #69b6d9;
+}
+/* Midnight Post: the cream-and-blue stripe distinguishes optional mail from gold bells. */
+#chapters {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+#car-windows {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+#car-windows img {
+  max-width: 50px;
+}
+.postal {
+  font:
+    700 11px/1.2 "Trebuchet MS",
+    sans-serif;
+  white-space: nowrap;
+  padding: 3px 6px;
+  border-radius: 4px;
+  color: #10314c;
+  background: #b3eaff;
+  border: 1px solid #163655;
+  box-shadow: 0 1px 0 #153553aa;
+}
+#box-marker {
+  color: #cbf1ff;
+  background: #132e45;
+  border-color: #8fdafb;
+}
+#marks[data-mail="carried"] #box-marker,
+#marks[data-mail="sent"] #box-marker {
+  color: #112c34;
+  background: #b0ffd6;
+  border-color: #1a494a;
+}
+#post-hint:not([hidden]) {
+  display: block;
+  color: #b0eaff;
+  font-size: 0.8rem;
+  margin-top: 6px;
+}
+#post-letter {
+  margin-top: 8px;
+}
+#post-letter summary {
+  cursor: pointer;
+  font-weight: bold;
+  font-size: 0.88rem;
+  min-height: 44px;
+  padding: 11px 8px;
+  color: #c9f1ff;
+  border-block: 1px dashed #8bb8c4;
+}
+#letter-list {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  margin: 13px 0;
+}
+#letter-list button {
+  min-height: 54px;
+  padding: 7px 0;
+  font-size: 0.8rem;
+  background: #143542;
+  color: #e3f6fc;
+  border: 1px solid #517279;
+  display: grid;
+  place-items: center;
+  gap: 5px;
+}
+#letter-list button[aria-pressed="true"] {
+  color: #fff1bf;
+  background: #245163;
+  outline: 2px solid var(--gold);
+  outline-offset: -2px;
+}
+#letter-list button i {
+  position: relative;
+  display: block;
+  width: 33px;
+  height: 22px;
+  background: #6d8a8e;
+  border-radius: 2px;
+  box-shadow: 0 2px 0 #0b2233;
+  color: #174055;
+  font: bold 14px/22px Georgia;
+}
+#letter-list i:before {
+  position: absolute;
+  content: "";
+  inset: 0;
+  background: #b8c8be;
+  clip-path: polygon(0 0, 100% 0, 50% 60%);
+}
+#letter-list i:after {
+  content: "";
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  top: 9px;
+  left: 13px;
+  background: #974552;
+}
+#letter-list .delivered i {
+  background: var(--paper);
+  border-bottom: 3px dashed #5185a0;
+}
+#letter-list .delivered i:before,
+#letter-list .delivered i:after {
+  display: none;
+}
+.postcard {
+  background: repeating-linear-gradient(
+    -52deg,
+    #b4364c 0 10px,
+    #f9ebc7 10px 19px,
+    #217e9f 19px 29px,
+    #f9ebc7 29px 38px
+  );
+  padding: 6px;
+  margin: 9px 0;
+  border-radius: 5px;
+  color: #163749;
+}
+.stationery {
+  padding: 14px 17px;
+  display: flow-root;
+  background: #fff0cc;
+  border-radius: 2px;
+}
+.stationery img {
+  float: right;
+  margin: 0 0 7px 9px;
+  padding: 2px;
+  background: #b4dee5;
+  outline: 3px dotted #65949b;
+  transform: rotate(6deg);
+}
+.sealed .stationery img {
+  filter: grayscale(1);
+  opacity: 0.6;
+}
+.stationery small {
+  display: block;
+  letter-spacing: 0.09em;
+  color: #754a3d;
+  font:
+    700 0.7rem/1.4 "Courier New",
+    monospace;
+  text-transform: uppercase;
+}
+.stationery strong {
+  display: block;
+  font:
+    bold italic 1.38rem/1.14 Georgia,
+    serif;
+  margin-top: 7px;
+}
+.stationery p,
+#pass .stationery p {
+  font:
+    1rem/1.5 Georgia,
+    serif;
+  margin: 0.8em 0;
+  color: #163749;
+  max-width: none;
+}
+.stationery em {
+  display: block;
+  text-align: right;
+  color: #853c45;
+  font:
+    italic bold 1rem Georgia,
+    serif;
+}
+#mail-go {
+  width: 100%;
+  color: var(--mint);
+  min-height: 44px;
+}
+@media (max-width: 500px) {
+  #chapters button {
+    font-size: 0.72rem;
+  }
+  #car-windows,
+  #letter-list {
+    gap: 3px;
+  }
+  #car-windows span,
+  #letter-list button {
+    font-size: 0.71rem;
+  }
+  #car-windows {
+    padding-inline: 3px;
+  }
+  .postal {
+    font-size: 10px;
+    padding: 2px 4px;
+  }
+  .stationery {
+    padding: 12px;
+  }
+  .stationery img {
+    width: 44px;
+    height: 44px;
+  }
+  .stationery strong {
+    font-size: 1.2rem;
+  }
+}
+@media (max-height: 490px) {
+  #post-hint {
+    display: none !important;
+  }
+  #postbag {
+    display: grid;
+    grid-template-columns: 0.8fr 1.2fr;
+    gap: 4px 12px;
+    align-items: center;
+  }
+  #letter-view {
+    grid-column: 2;
+    grid-row: 1/4;
+  }
+  #letter-list {
+    margin: 3px 0;
+    gap: 3px;
+  }
+  #letter-list button {
+    font-size: 0.73rem;
+  }
+  #letter-list button i {
+    height: 17px;
+  }
+  #pass #mail-count {
+    font-size: 1rem;
+  }
+  #letter-view p {
+    font-size: 0.88rem;
+  }
+}

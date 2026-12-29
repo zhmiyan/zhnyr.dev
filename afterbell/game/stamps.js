@@ -1,4 +1,5 @@
 import { stationFor } from "./station.js";
+import { letters } from "./post.js";
 import { species } from "./bestiary.js";
 
 export const chainGoal = 8;
@@ -8,6 +9,7 @@ export function challenges(line) {
     express: `Finish in ${line.par}s or less`,
     chain: `Build a chain of ${chainGoal}`,
     ...(line.stray ? { rescue: `Bring ${line.stray.name} aboard` } : {}),
+    ...(letters[line.id] ? { post: "Post the blue letter" } : {}),
     ...(line.guardian
       ? { guardian: `Defeat the ${species[line.guardian.kind].name}` }
       : { clean: "No hearts lost" }),
@@ -19,13 +21,15 @@ export function earned(s) {
   const checks = {
     board: true,
     rescue: s.rescue?.safe === true,
+    post: s.post?.sent === true,
     express: s.clock <= line.par,
     chain: s.bestChain >= chainGoal,
     guardian: s.guardianDefeated,
     clean: s.hits === 0,
   };
-  // Carried equipment can help rescue passengers, but never sets a regular challenge record.
+  // Carried equipment can help with passengers and mail, but never sets a regular challenge record.
   return Object.keys(challenges(line)).filter(
-    (k) => checks[k] && (!s.trip || k === "board" || k === "rescue"),
+    (k) =>
+      checks[k] && (!s.trip || k === "board" || k === "rescue" || k === "post"),
   );
 }

@@ -8,7 +8,7 @@ export function station(scene, level = stationFor()) {
     a = B.add,
     box = (...q) => a("box", ...q);
   const night = level.scenery === "observatory",
-    skyStop = night || ["kites", "theatre"].includes(level.scenery);
+    skyStop = night || ["kites", "theatre", "airmail"].includes(level.scenery);
   box(night ? 0x10112f : 0x233f4d, 0, -2.0, -1, 120, 0.16, 95);
   for (let n = 0; !night && n < 93; n++) {
     const x = ((n * 37) % 105) - 52,
@@ -298,6 +298,7 @@ export function station(scene, level = stationFor()) {
   if (skyStop) {
     if (night) observatory(scene, a);
     else if (level.scenery === "theatre") theatre(a);
+    else if (level.scenery === "airmail") cloudpost(a);
     else kiteMarket(a);
     // Print the illustrated inlay once, above the grout but below feet and rings.
     const canvas = document.createElement("canvas");
@@ -530,6 +531,66 @@ function theatre(add) {
       add("drum", i % 2 ? plum : cherry, x, 0.25, 2.35, 0.57, 3.75, 0.61);
       add("drum", C.gold, x, 0.53, 2.35, 0.58, 0.13, 0.63, 0, true);
       add("gem", C.gold, x, 2.15, 2.35, 0.27, 0.46, 0.3, 0, true);
+    }
+  }
+}
+
+function cloudpost(add) {
+  const paper = 0xffeac7,
+    red = 0xce4a52,
+    blue = 0x2885a8;
+  for (const side of [-1, 1]) {
+    // Banks of cubbyholes, envelopes sticking out, and red-and-white airmail masts.
+    for (let i = 0; i < 4; i++) {
+      const x = side * (3.3 + i * 1.46);
+      add("box", i % 2 ? red : blue, x, 1.15, -8.65, 1.43, 3, 0.66);
+      for (let r = 0; r < 4; r++) {
+        const y = 0.24 + r * 0.64;
+        add("box", C.coal, x, y, -8.28, 1.19, 0.44, 0.18);
+        add(
+          "box",
+          paper,
+          x,
+          y - 0.04,
+          -8.06,
+          0.86,
+          0.23,
+          0.5,
+          r % 2 ? 0.08 : -0.12,
+        );
+        add("box", C.amber, x, y - 0.29, -8.15, 0.3, 0.09, 0.15);
+      }
+    }
+    for (let n = 0; n < 8; n++) {
+      const x = side * (n * 1.38 + 0.5);
+      add("orb", 0x648da5, x, -0.67, 6.06, 2.62, 1.46, 1.44);
+      add(
+        "orb",
+        0xbce0e5,
+        x,
+        -0.45 + 0.24 * Math.sin(n * 2),
+        6.12,
+        2,
+        1.12,
+        1.38,
+      );
+      add("box", n % 2 ? blue : red, x, -0.18, 5.4, 1.26, 0.25, 0.28);
+    }
+    for (const z of [-4.32, 3.8]) {
+      for (let i = 0; i < 7; i++)
+        add(
+          "drum",
+          i % 2 ? red : paper,
+          side * 9.5,
+          0.2 + i * 0.33,
+          z,
+          0.17,
+          0.33,
+          0.17,
+        );
+      add("orb", C.gold, side * 9.5, 2.5, z, 0.32, 0.32, 0.32, 0, true);
+      add("box", red, side * 10.17, 2.01, z, 1.25, 0.54, 0.07);
+      add("box", paper, side * 10.17, 2.01, z + 0.05, 0.81, 0.14, 0.08);
     }
   }
 }

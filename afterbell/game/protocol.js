@@ -1,2 +1,2 @@
 // Bump when a stale client can no longer display the shared content or state.
-export const protocol = 6;
+export const protocol = 7;

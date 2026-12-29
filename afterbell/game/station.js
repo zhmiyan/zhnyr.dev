@@ -371,6 +371,43 @@ export const lines = {
     ],
     guardian: { kind: "prima", x: 0, z: 0.3 },
   },
+  cloudpost: {
+    id: "cloudpost",
+    name: "Cloudpost Office",
+    sign: "CLOUDPOST",
+    scenery: "airmail",
+    par: 26,
+    brief: "Two quick chimes and a long one. Find the letter after bell one.",
+    floor: 0x32536e,
+    sky: 0x508a9c,
+    stray: {
+      name: "Smudge",
+      x: -4.2,
+      z: -3,
+      coat: 0x849bab,
+      bib: 0xff594e,
+      story:
+        "Smudge fell asleep on the ink pad. Every letter on tonight’s train has a tiny blue paw of approval.",
+    },
+    route: stops([
+      ["Parcel Lift", "Lift", -6.6, 1.8, 392],
+      ["Sorting Desk", "Desk", 6.5, -2.5, 494],
+      ["Pigeon Loft", "Loft", 0.2, -1.55, 587],
+      ["Airship Dock", "Dock", 6.7, 2.55, 784],
+    ]),
+    sources: [
+      { x: -3.35, z: 0 },
+      { x: 3.15, z: 0.4 },
+    ],
+    beats: [1.25, 1.35, 2.75],
+    speed: 3.15,
+    waves: [
+      ["ink", "velvet"],
+      ["spot", "ink", "needle"],
+      ["halo", "ink", "cinder"],
+      ["spot", "velvet", "needle", "halo"],
+    ],
+  },
 };
 export const stationFor = (id) =>
   Object.hasOwn(lines, id) ? lines[id] : lines.mothline;

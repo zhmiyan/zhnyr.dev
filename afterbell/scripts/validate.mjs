@@ -1,6 +1,7 @@
+import { letters } from "../game/post.js";
 import { tours as services } from "../game/express.js";
 import assert from "node:assert/strict";
-import { lines as stations, edge, dist } from "../game/station.js";
+import { lines as stations, edge, dist, gate } from "../game/station.js";
 import { classes as roster, upgrades } from "../game/loadout.js";
 import { skills, effects } from "../game/skills.js";
 import { rules } from "../game/rules.js";
@@ -11,6 +12,7 @@ export function validate({
   lines = stations,
   classes = roster,
   tours = services,
+  post = letters,
 } = {}) {
   const positive = (n) => Number.isFinite(n) && n > 0;
   const list = (a) => Array.isArray(a) && a.length > 0;
@@ -82,7 +84,7 @@ export function validate({
   for (const [id, skill] of Object.entries(skills)) {
     link(effects, skill.effect, id);
     assert.ok(positive(skill.cooldown) && positive(skill.radius), id);
-    if (["stun", "shield", "sprint", "parry"].includes(skill.effect))
+    if (["stun", "shield", "sprint", "parry", "address"].includes(skill.effect))
       assert.ok(positive(skill.duration), id);
     if (skill.effect === "heal")
       assert.ok(positive(skill.amount) && Number.isInteger(skill.amount), id);
@@ -163,6 +165,30 @@ export function validate({
       for (const key of wave) link(species, key, id);
     }
     if (line.guardian) link(species, line.guardian.kind, id);
+  }
+  for (const [id, letter] of Object.entries(post)) {
+    link(lines, id, "mail");
+    const l = lines[id];
+    assert.ok(
+      l.stray &&
+        l.route.length > 1 &&
+        [letter.title, letter.body].every(
+          (v) => typeof v === "string" && v.trim(),
+        ),
+      `${id}: mail needs a sender, title and message`,
+    );
+    for (const p of [letter, letter.box])
+      assert.ok(
+        p &&
+          [p.x, p.z].every(Number.isFinite) &&
+          Math.abs(p.x) <= edge.x &&
+          Math.abs(p.z) <= edge.z &&
+          [...l.route, ...l.sources, l.stray, gate].every(
+            (other) => dist(p, other) > 2.15,
+          ),
+        `${id}: mail placement`,
+      );
+    assert.ok(dist(letter, letter.box) > 4, `${id}: mail needs a journey`);
   }
   for (const [id, tour] of Object.entries(tours)) {
     assert.ok(

@@ -10,6 +10,7 @@ test("a reused crew model changes uniform and only keeps its current accessory",
     "nox",
     "lumi",
     "vesper",
+    "wren",
     "rook",
     "keeper",
     "courier",
@@ -25,10 +26,10 @@ test("a reused crew model changes uniform and only keeps its current accessory",
     );
   }
 });
-test("the Starcaller, Duelist and Tinker wear distinct, multi-piece 3D costumes", () => {
+test("the Starcaller, Duelist, Postrunner and Tinker wear distinct, multi-piece 3D costumes", () => {
   const k = makeKeeper();
   assert.notEqual(classes.lumi.costume, classes.rook.costume);
-  for (const role of ["lumi", "rook", "vesper"]) {
+  for (const role of ["lumi", "rook", "vesper", "wren"]) {
     k.dress(classes[role]);
     const accessory = k.hats[classes[role].costume];
     assert.ok(accessory?.visible, role);

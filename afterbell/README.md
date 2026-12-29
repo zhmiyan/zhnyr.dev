@@ -1,10 +1,19 @@
-# Afterbell · Signal Lights · v1.2.0
+# Afterbell · Midnight Post · v1.3.0
 
 **[Play Afterbell](https://zhnyr.dev/afterbell/)** solo or with **2–4 online keepers**. Dash through an outgoing sound ring to catch a note; carry it to the marked bell. The last bell calls the tram. In a crew, every standing keeper must reach the doors.
 
 - **Solo:** choose a station, class and optional night rule, then **Play solo**. Pause stops the whole simulation. Winning times are saved separately per station in this browser; the original Mothline record still counts.
 - **With friends:** **Online co-op → Create crew**. Friends select their classes and tap **Join** on the same page; the host selects **Launch shift**. No login or invite code. If a partner goes down, stand beside them to revive them. Gear and fares belong to the whole crew. The host chooses gear, shops and starts the next station. A local pause releases your controls, not the crew clock. If the host leaves, another keeper inherits the host role. Closing a tab releases its seat; mid-shift reconnect is not supported.
 - **Controls:** WASD / arrows to walk, Space / Shift to dash, hold J or the left mouse button to swing. Press **E** or tap your named skill to use it; seconds show the cooldown. Touch has a separate stick, Swing and Dash. Fullscreen and sound are optional; the same rules work in illustrated mode without WebGL.
+
+## Midnight Post · v1.3.0
+
+Choose **Local → Cloudpost Office** and **Wren · Postrunner**. Ring the first bell and choose a free upgrade. You can keep ringing bells as usual or make a detour for the station’s blue letter.
+
+- **Deliver:** walk through the envelope, then into the striped postbox before the tram is called. You can carry a note, escort a kitten and carry mail at the same time. A hit drops the envelope. After a short wait, anyone in the crew can pick it up, even if the carrier left.
+- **Mark and Return:** press **E** or tap **Mark** at the box. Go get the envelope. Press again within eight seconds to return to the mark with your cargo. The 12-second base cooldown starts on marking. Gear menus pause the timer; being knocked out clears the mark. Return doesn’t hit enemies or collect items along the way.
+- **Collect:** each delivery pays two shared fares and 350 base points once, without adding a chain link. Board to earn a post stamp and read a letter from the station’s kitten. Open **Night pass → Post** to reread it or select the stop for any missing letter. There is one letter per station, with separate solo and crew albums.
+- **Express → Night Mail:** ride Mothline Yard, Apricot Café and Cloudpost Office to earn Airmail paint. The usual three stars apply; deliveries are optional on every ticket. Look for Smudge at Cloudpost, behind the west clock.
 
 ## Signal Lights · v1.2.0
 
@@ -42,7 +51,7 @@ Tap **★ Express** above the station picker for a three-stop ticket. Tap **Loca
 - **Kite Festival:** Glassroof Terminus → Kite Market → Lantern Pier. Unlock Jade Ribbon.
 - **Starfall Express:** Moonrail Overpass → Kite Market → Crown Observatory. Unlock Blue Comet.
 
-Finish to bank your total and earn a star. Rescue all three passengers for another, or beat the combined par (shown on the ticket) for the speed star. Earn them together or across several trips. **Night pass → Express tickets** shows separate solo and crew records. Tap a ticket to select it, or choose **Paint your tram** to wear a color unlocked in either mode. Paint is local and cosmetic. A connection never inflates regular station scores, times or challenge stamps: only boarding and passenger stamps cross over. Closing the tab ends a run, not the collection.
+Finish to bank your total and earn a star. Rescue all three passengers for another, or beat the combined par (shown on the ticket) for the speed star. Earn them together or across several trips. **Night pass → Express tickets** shows separate solo and crew records. Tap a ticket to select it, or choose **Paint your tram** to wear a color unlocked in either mode. Paint is local and cosmetic. A connection never inflates regular station scores, times or challenge stamps: only boarding, passenger and post stamps cross over. Closing the tab ends a run, not the collection.
 
 ### New keepers and relics
 
@@ -57,7 +66,7 @@ The **Halo moth** burns only the coral band. Step inside its mint center or outs
 
 Every station has a lost kitten. Catch a note, take it into the pink circle under the kitten’s name, then ring a bell without the escort getting hit. You keep the note. A teammate can ring the bell for you. If the escort takes damage or leaves before that bell, the kitten heads back to its spot. Wait a second and try again with a note, or keep playing the regular route.
 
-A rescue pays **two extra fares** and **300 base points** once per shift, at the current multiplier and Night Rule rate. It does not extend your chain. Rescue early to spend those fares at the second bell. Board the tram to keep the new passenger. In **Night pass → Cat Car**, pick a window to see a rescued passenger’s story or find the stop where a missing one waits. There are nine passengers and 45 stamps in each mode, stored in this browser.
+A rescue pays **two extra fares** and **300 base points** once per shift, at the current multiplier and Night Rule rate. It does not extend your chain. Rescue early to spend those fares at the second bell. Board the tram to keep the new passenger. In **Night pass → Cat Car**, pick a window to see a rescued passenger’s story or find the stop where a missing one waits. There are ten passengers and 60 stamps in each mode, stored in this browser.
 
 At **Apricot Café**, both clocks chime together. Dash through either ring for one note. In co-op, split up to catch both and have a second keeper ready for the next bell. Look for Soufflé between the clocks on the tram side of the platform.
 
@@ -93,6 +102,8 @@ Catch a note, defeat a moth or ring a bell to add a link. Every fourth link rais
 - **Last Call** (×1.5): board before the deadline. Gear and shop screens stop the clock. On Moonrail you get 39 seconds, including boarding.
 
 ## Extending it
+
+- `game/post.js` pairs station IDs with pickup and box coordinates, title and body. Keep both away from mandatory targets. The carrier is a seat, not a client-supplied position. `client/post.js` resolves that seat for both renderers. `client/postbag.js` prints cards from earned stamps, without a second save format.
 
 - A `duel: true` tour uses three stations that already have guardians. `game/duel.js` starts the fight, removes each mask on delivery and calls the tram on defeat. The lock is applied inside `hit()` so a second swing, a partner or a counter cannot skip the second mask. A moving disc attack uses `lock` for the final fixed portion of its windup. Test with `TOUR=curtain PAPER=1 npm run test:crew`.
 

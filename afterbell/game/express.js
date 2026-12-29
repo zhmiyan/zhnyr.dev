@@ -19,6 +19,13 @@ export const tours = {
     body: 0x259e86,
     roof: 0x114d59,
   },
+  post: {
+    name: "Night Mail",
+    stops: ["mothline", "apricot", "cloudpost"],
+    paint: "Airmail",
+    body: 0x168fa2,
+    roof: 0x952940,
+  },
   curtain: {
     name: "Curtain Call",
     duel: true,

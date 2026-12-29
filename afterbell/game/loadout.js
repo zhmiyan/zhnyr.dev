@@ -46,6 +46,14 @@ export const classes = {
     costume: "star",
     stats: { maxHp: 3, speed: 5.1, reach: 1.85 },
   },
+  wren: {
+    name: "Wren · Postrunner",
+    hint: "Light feet · 4 hearts",
+    skill: "address",
+    costume: "postcap",
+    color: 0x70ddff,
+    stats: { speed: 5.35, reach: 1.85 },
+  },
   vesper: {
     name: "Vesper · Duelist",
     skill: "riposte",
