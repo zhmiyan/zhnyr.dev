@@ -25,6 +25,7 @@
       <div id="marks" hidden aria-hidden="true">
         <span id="mail-marker" class="marker postal" hidden></span>
         <span id="box-marker" class="marker postal" hidden></span>
+        <span id="job-marker" class="marker" hidden></span>
         <span id="cat-marker" class="marker" hidden></span>
         <span id="keeper" class="marker"></span
         ><span id="beacon" class="marker"></span>
@@ -104,6 +105,10 @@
             swing at moths.
           </p>
           <div id="setup">
+            <div id="job-stub" hidden>
+              <span><b id="job-label"></b><small id="job-help"></small></span
+              ><button id="club-drop">Skip job</button>
+            </div>
             <ol id="itinerary" aria-label="Night Line route"></ol>
             <div id="services" role="group" aria-label="Ticket type">
               <button
@@ -179,6 +184,11 @@
               aria-pressed="false"
             ></button>
           </section>
+          <div id="club-receipt" hidden>
+            <span><b id="club-result"></b><small id="club-thanks"></small></span
+            ><button id="club-equip" class="wear"></button>
+          </div>
+          <button id="club-next" hidden></button>
           <small id="post-hint" hidden></small>
           <details id="post-letter" hidden>
             <summary id="read-post"></summary>
@@ -252,6 +262,18 @@
         <section id="cat-car" aria-labelledby="car-label">
           <h3 id="car-label">Cat Car</h3>
           <div id="car-windows" aria-label="Passengers"></div>
+          <article id="club-ticket" hidden>
+            <div class="club-head">
+              <b>Pawprint Club</b><small id="club-count"></small>
+            </div>
+            <strong id="club-title"></strong>
+            <p id="club-note"></p>
+            <small id="club-route"></small>
+            <div class="club-buttons">
+              <button id="club-go" class="primary"></button
+              ><button id="club-wear" class="wear"></button>
+            </div>
+          </article>
           <div id="car-ticket">
             <p id="car-story" aria-live="polite"></p>
             <button id="car-go">Pick station</button>

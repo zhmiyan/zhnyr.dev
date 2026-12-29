@@ -1,3 +1,4 @@
+import { clubBook, showInvite } from "./club.js";
 import { mountPost } from "./postbag.js";
 import { recaps } from "./recap.js";
 import { mountPlanner } from "./pins.js";
@@ -48,10 +49,12 @@ export function records(storage) {
       stamps: Object.keys(challenges(level)).filter((k) => stamps.includes(k)),
     };
   }
+  const club = clubBook(storage, read);
   function save(s) {
     const crew = !!s.you,
       old = read(s.line, crew);
     if (s.phase !== "won") return old;
+    club.record(s);
     album.stamp(s);
     log.board(s);
     const [time, key, points] = keys(s.line, crew);
@@ -70,6 +73,10 @@ export function records(storage) {
   return {
     read,
     save,
+    badge: club.badge,
+    invited: club.invited,
+    trail: club.trail,
+    unlocked: club.unlocked,
     ticket: album.ticket,
     paint: album.paint,
     splits: log.splits,
@@ -88,9 +95,9 @@ export function mountPass(book, pins, select, express) {
     return el;
   }
   let selected;
-  function pick(id) {
+  function pick(id, job = "") {
     dialog.close();
-    select(id);
+    select(id, job);
   }
   function carriage() {
     const windows = $("car-windows");
@@ -101,6 +108,7 @@ export function mountPass(book, pins, select, express) {
     );
     function reveal(line) {
       selected = line.id;
+      showInvite($, book, selected, crew, pick);
       for (const b of windows.children)
         b.setAttribute("aria-pressed", String(b.dataset.route === selected));
       const cat = line.stray;
@@ -120,6 +128,8 @@ export function mountPass(book, pins, select, express) {
         cat.name + (done ? " aboard" : " waiting") + " · " + line.name,
       );
       b.classList.toggle("aboard", done);
+      if (book.badge(line.id, crew)) b.dataset.club = "done";
+      else if (book.invited(line.id)) b.dataset.club = "ready";
       const img = document.createElement("img");
       img.src = portrait(cat);
       img.alt = "";
@@ -135,7 +145,9 @@ export function mountPass(book, pins, select, express) {
     if (riders.length)
       reveal(
         riders.find((l) => l.id === selected) ??
+          riders.find((l) => known.has(l) && !book.badge(l.id, crew)) ??
           riders.find((l) => known.has(l)) ??
+          riders.find((l) => book.invited(l.id) || book.unlocked(l.id)) ??
           riders[0],
       );
   }
