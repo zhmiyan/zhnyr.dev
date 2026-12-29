@@ -69,6 +69,7 @@ async function team(a, { open, ready, close, shot, fieldFit }) {
   await a.tap('#cafe');
   await a.tap('[data-act=helpCafe]');
   await wait(b, lens);
+  assert.equal(await b.innerText('#message'), '', 'an accepted invite must clear the old banner');
   await pick(a, 'stack');
   await wait(b, part('stack') + '[aria-pressed=true]');
   await pick(b, 'gold');

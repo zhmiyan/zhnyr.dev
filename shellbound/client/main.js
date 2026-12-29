@@ -167,6 +167,8 @@ function show(id) {
 function focusScene() {
   const lens = body.querySelector('[data-lens]');
   if (lens) {
+    // Accepting an invite changes the activity without reopening the dialog.
+    if (dialog.dataset.focus !== lens.dataset.lens) message.textContent = '';
     document.body.dataset.focus = dialog.dataset.focus = lens.dataset.lens;
   } else {
     delete document.body.dataset.focus;

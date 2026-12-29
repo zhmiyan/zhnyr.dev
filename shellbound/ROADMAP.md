@@ -2,7 +2,7 @@
 
 Read this and [README](README.md) first. Keep this as the **one** progress file. From the repo root, check `git fetch origin main`, `git log --oneline origin/main -- shellbound`, `git status -sb` and `git log origin/main..HEAD`. Use milestone tags in commit subjects. Update this page alongside the work, verify the remote tree after each push, and drop obsolete notes.
 
-**Resume: Moonlit Drift v1.8.0 live at `8efb6eb`.** [Play](https://zhnyr.dev/shellbound/) · [Push history](https://github.com/zhmiyan/zhnyr.dev/commits/main/shellbound/). Start new work from current `origin/main`. Saves use schema v9. Prior Pocket Derby release: `091b8c3`. Prior Snailhaven release: `7c294ae`. Prior Little Wanderers release: `b2b1060`. Prior Fireside release: `1d79225`. Prior Wildflower Walks release: `cea9044`. Never downgrade to a reader that cannot open the live journals. Earlier Tidepost release: `272de57`.
+**Resume: Honeybell Café v1.9.0 · server `6fec980`, client S39.** [Play](https://zhnyr.dev/shellbound/) · [Push history](https://github.com/zhmiyan/zhnyr.dev/commits/main/shellbound/). Start new work from current `origin/main`. Saves use schema v10. Prior Moonlit Drift release: `8efb6eb`. Prior Pocket Derby release: `091b8c3`. Prior Snailhaven release: `7c294ae`. Prior Little Wanderers release: `b2b1060`. Prior Fireside release: `1d79225`. Prior Wildflower Walks release: `cea9044`. Never downgrade to a reader that cannot open the live journals. Earlier Tidepost release: `272de57`.
 
 ## First journey
 - [x] S1 · `da86204` Rules. Tested a first harvest → meal → new biome → picnic bench. One command engine, no server or renderer imports.
@@ -70,8 +70,10 @@ Read this and [README](README.md) first. Keep this as the **one** progress file.
 
 ## Honeybell Café · v1.9.0
 - [x] S37 · `d161405` Journal v10 preserves Moonlit Drift. Eighteen different tickets, six regulars, two cooks. Tested free samples, first-try stars, repeat rewards, crop boosts, chef hat, dual commit retry and departure.
-- [x] S38 · 3D pancakes, tarts and sundaes. A solo run earned a chef hat and green canopy, then restored both. Two illustrated profiles shared a ticket and finished a second after host departure. Checked all 18 plate models and both decks. The harvest message now uses the activity’s own status line.
-- [ ] S39 · Clean export, check journals, switch when empty, verify public game, shelf, trade and GitHub.
+- [x] S38 · `ce3989f` 3D pancakes, tarts and sundaes. A solo run earned a chef hat and green canopy, then restored both. Two illustrated profiles shared a ticket and finished a second after host departure. Checked all 18 plate models and both decks. The harvest message now uses the activity’s own status line.
+- [x] S39 · Clean export passed 128 tests, 32 private journals migrated and round-tripped, zero players at switch. Verified all 16 public files and GitHub tree `6fec980`. Opened the public shelf at 390 and 1180px. A solo player earned the pancake star and a pair shared Garden party and reloaded separate books. Trade, vault and survivor Drift passed over WSS. The public playthrough exposed an invitation toast covering the order: the S39 client clears stale banners on entry to a focused activity. Tested both profiles again, including host departure. Keep the v1.9.0 room process for this client-only finish.
+
+**Later:** Check two simultaneous WebGL clients and physical phones off the shared host. Solo WebGL and emulated touch were checked locally; the public browser checks used illustrated mode.
 
 ## Decisions
 - Shared simulation, separate solo and online journals. Online clients send intent, never inventory. No account required. Never discard an unreadable save to start fresh.
