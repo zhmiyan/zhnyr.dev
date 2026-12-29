@@ -224,7 +224,8 @@ export function mountPass(book, pins, select, express) {
   }
   function openAt(id) {
     crew = false;
-    selected = undefined;
+    // Keep the worn trail in reach, even if the same ride unlocked a new kitten.
+    selected = book.trail() || undefined;
     draw();
     chapter(id);
     dialog.showModal();

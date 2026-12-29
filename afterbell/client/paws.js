@@ -50,3 +50,26 @@ export function tracks() {
     return steps;
   };
 }
+
+// In station units, so both views face each print in the direction of travel.
+const pads = [
+  [0, 0.065, 0.132],
+  [-0.165, -0.058, 0.052],
+  [-0.065, -0.157, 0.061],
+  [0.065, -0.157, 0.061],
+  [0.165, -0.058, 0.052],
+];
+export function footprint(step, now, still, stamp) {
+  const c = Math.cos(step.angle),
+    s = Math.sin(step.angle),
+    size = still ? 1 : Math.max(0.4, 1 - (now - step.at) * 0.48);
+  for (const [x, z, r] of pads)
+    stamp(
+      step.x + size * (x * c - z * s),
+      step.z + size * (x * s + z * c),
+      r * size,
+    );
+}
+
+// The paper cat is shorter. Keep the clue tag above its ears, below the bell one row back.
+export const clueHeight = (mode) => (mode === "paper" ? 1.25 : 1.8);

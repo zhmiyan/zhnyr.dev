@@ -1,4 +1,5 @@
 import { jobs, actions, currentClue } from "../game/club.js";
+import { clueHeight } from "./paws.js";
 import { jobReceipt } from "./club.js";
 import { mailHUD, mailReceipt } from "./postbag.js";
 import { mountSignals, charge } from "./signals.js";
@@ -761,7 +762,11 @@ function paint() {
     marks = s.job?.marks.length;
   show("job-marker", !!clue && s.phase === "play");
   if (clue && s.phase === "play") {
-    const arrow = pin("job-marker", view.project(clue.x, clue.z, 1.8), 69);
+    const arrow = pin(
+      "job-marker",
+      view.project(clue.x, clue.z, clueHeight(view.mode)),
+      69,
+    );
     set("job-marker", `${arrow}${marks + 1}/3 · ${actions[clue.action]}`);
   }
   show("skill", s.phase === "play");

@@ -124,3 +124,32 @@ test("a host can pick a rescued cat across modes, but the badge counter is per m
   assert.equal(invitation(b, "mothline", true).count, 1);
   assert.equal(invitation(b, "mothline", false).count, 0);
 });
+
+test("stamped paws have a pad and four toes, oriented along the walk, with no scale animation under reduced motion", async () => {
+  const { footprint } = await import("../client/paws.js");
+  const toe = [],
+    stamp = (...v) => toe.push(v);
+  const at = { x: 1, z: 2, angle: Math.PI / 2, at: 1 };
+  footprint(at, 1, false, stamp);
+  assert.equal(toe.length, 5);
+  assert.ok(toe.slice(1).every(([x]) => x > toe[0][0]));
+  const steady = [];
+  footprint(at, 2, true, (...v) => steady.push(v));
+  assert.deepEqual(steady, toe);
+  const faded = [];
+  footprint(at, 2, false, (...v) => faded.push(v));
+  assert.ok(faded[0][2] < toe[0][2]);
+});
+
+test("the first illustrated action label clears the second café bell on a portrait phone", async () => {
+  const { clueHeight } = await import("../client/paws.js");
+  const { frameFor } = await import("../client/paper.js");
+  const { lines } = await import("../game/station.js");
+  const { k } = frameFor(390, 844, 0);
+  const first = depart({ job: "mothline" });
+  const { partner } = await import("../client/paws.js");
+  const labelY =
+    (partner(first).point.z * 0.74 - clueHeight("paper") * 0.8) * k - 22;
+  const bellY = lines.apricot.route[1].z * 0.74 * k;
+  assert.ok(labelY > bellY + 3);
+});
