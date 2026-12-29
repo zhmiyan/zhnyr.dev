@@ -12,10 +12,12 @@
 
 ## v1.6.0 · One More Stop
 
-- [ ] **Overtime.** Start at Mothline Yard. Board for a choice between banking, a roomier route or a risky rule and bonus. No repeat stops. Carry gear and four fares, bank automatically after six stops and keep prior records on a loss.
-- [ ] **Beat the clock.** Every bell buys time. Place a single collectible hourglass at each station, show it in both views, and share its time and points. No farmable pickups or timing during kit decisions.
-- [ ] **Crew and keepsakes.** Let guests signal their pick. Only the host takes the branch or banks the pot. Keep the plan on handoff. Record solo and crew bests separately and unlock three tram paints by clocking out.
+- [x] **Overtime.** Start at Mothline Yard. Board for a choice between banking, a roomier route or a risky rule and bonus. No repeat stops. Carry gear and four fares, bank automatically after six stops and keep prior records on a loss.
+- [x] **Beat the clock.** Every bell buys time. Place a single collectible hourglass at each station, show it in both views, and share its time and points. No farmable pickups or timing during kit decisions.
+- [x] **Crew and keepsakes.** Let guests signal their pick. Only the host takes the branch or banks the pot. Keep the plan on handoff. Record solo and crew bests separately and unlock three tram paints by clocking out.
 - [ ] **Release.** Test a whole run, an early bank, an expired timer, old progress, touch controls and two clients. Only switch protocol 10 with an idle depot.
+
+**Local evidence:** The illustrated six-stop run finished at Lantern Pier with 22,618 points and Daybreak restored after reload. A 3D run banked 2,705 points and restored Brass Fox. The loss path left the pot unbanked and restarted at Mothline. Two illustrated clients signalled, took a Dare to Glassroof and banked 6,584 points each. Another guest inherited the board and banked after the host left. Verified decision buttons at 844×390, 390×844 and 320×640. A v1.5.0 save kept its time, 2,520 points, four stamps and Biscuit invitation. No physical device or sustained load benchmark.
 
 ## v1.5.0 · Firefly Festival
 

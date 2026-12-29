@@ -14,6 +14,12 @@ Four seats per crew. The initial admission limits are 12 rooms and 48 connection
 
 `npm test` checks role trade-offs, kit changes, collectible drops, kiosk affordability/ownership, station rhythms, crew movement and revival, and four real socket clients including public-room removal on full/launch and host departure. `FULL_LINE=1 npm run test:browser` walks all twelve solo stations; the touch path catches and delivers a note and chooses gear, then rotates and resumes. `npm run test:crew` boards the same tram with two independent browsers, chooses and buys shared gear, starts the next station and leaves in host-handoff order. A four-client test is not a sustained multi-crew load test; touch emulation is not a physical-phone benchmark.
 
+## One More Stop · v1.6.0
+
+Publish matching protocol 10 depot and assets. Keep the protocol 9 v1.5.0 service target, previous HTML and assets. Immediately before switching, check for both an empty `/crews` list and zero established connections on the depot port. A crew choosing at a route board is still playing. Check loopback health and version before replacing the entry. An older solo game can finish, but an older multiplayer tab must reload.
+
+After building, run `PAPER=1 OT=solo npm run test:crew` for an illustrated pickup and early bank. Use `OT=full` for six Cruise stops and an automatic Daybreak reward, `OT=loss` for a failed Dare and restart, and `OT=touch` for emulated tap targets and rotation. Unset `PAPER` to exercise 3D (use `QA_DPR=0.58` under software rendering). The `OT=crew` check plays a two-seat Dare then banks and reloads both records. `OT=handoff` has the host leave on the decision board. Set `BASE=https://zhnyr.dev/afterbell/` only for public tests. The harness creates its own crew. Unset `OT` before running earlier suites.
+
 ## Firefly Festival · v1.5.0
 
 Use matching protocol 9 browser and depot packages. Keep the v1.4.0 entry and protocol 8 service for rollback. Check both `/crews` and established connections on port 17961 immediately before switching. Wait for an idle depot; a launched room is absent from the public list. Verify loopback `/health` reports 1.5.0 and protocol 9 before the entry swap. Old solo tabs can finish. Old crew clients must refresh.

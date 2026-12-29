@@ -6,6 +6,22 @@
 - **With friends:** **Online co-op → Create crew**. Friends select their classes and tap **Join** on the same page; the host selects **Launch shift**. No login or invite code. If a partner goes down, stand beside them to revive them. Gear and fares belong to the whole crew. The host chooses gear, shops and starts the next station. A local pause releases your controls, not the crew clock. If the host leaves, another keeper inherits the host role. Closing a tab releases its seat; mid-shift reconnect is not supported.
 - **Controls:** WASD / arrows to walk, Space / Shift to dash, hold J or the left mouse button to swing. Press **E** or tap your named skill to use it; seconds show the cooldown. Touch has a separate stick, Swing and Dash. Fullscreen and sound are optional; the same rules work in illustrated mode without WebGL.
 
+## One More Stop · v1.6.0
+
+Choose **Overtime** and a keeper. Your first stop is Mothline Yard. You have 23 seconds to board. Each bell adds three seconds, including the last one. Each platform also has a brass hourglass worth five seconds and 250 base points. It disappears after one pickup. Kit, shop and route decisions stop the clock. In an online crew, pausing your controls does not pause the game.
+
+After each boarding you can:
+
+- **Bank** the whole run and clock out. Stop six banks automatically.
+- **Cruise** on a standard night, with more time relative to par.
+- **Dare** a shorter clock relative to par and a tougher Night Rule. Board to add 1,000 points on top of the normal score.
+
+The board shows the exact starting seconds and rule before you choose. Both destinations leave the draw, even the one you skip. Gear and up to four fares travel with you, and everyone starts the new stop at full health. If you miss the tram, lose all keepers or abandon the run, you lose the unbanked points. Previously banked scores stay safe. Stamps for boarding, kittens, mail and lanterns save at each completed stop, but Overtime never overwrites a local station’s best score or time.
+
+**Crews:** guests tap a route or Bank to signal their preference. Only the host can commit the crew. If the host leaves at the board, the next host chooses from the same offers.
+
+**Night pass → Tickets** holds separate solo and crew bests, longest runs and last banked routes. Bank at least one stop for **Brass Fox**, three for **Blue Hour** or six for **Daybreak**. Use the receipt to equip the highest paint from that run, or choose any earned color in the garage.
+
 ## Firefly Festival · v1.5.0
 
 Choose **★ Express → Firefly Express** for Lantern Pier, Lilypond Landing and Glimmer Grove. You can also pick any of the three under **Local**. The usual gold waves still give you notes, and bells still call the tram.
@@ -122,6 +138,8 @@ Catch a note, defeat a moth or ring a bell to add a link. Every fourth link rais
 - **Last Call** (×1.5): board before the deadline. Gear and shop screens stop the clock. On Moonrail you get 39 seconds, including boarding.
 
 ## Extending it
+
+- `game/overtime.js` owns the clock bonuses, eligible stations, deal pool and bank. Place one hourglass per eligible station away from bells, clocks, mail and boarding. Keep enough stations for two fresh offers per connection. The server accepts a guest signal or host selection keyed to the current stop, never a route, bonus or score from a client. `client/purse.js` checks saved results and paint tiers. The rendered timer and offers use `client/overtime.js`.
 
 - Put two `{x,z}` positions in a station’s `lanterns` array to offer an optional relay. A ticket with `festival: true` needs three such stops. The server uses `game/fireflies.js` to check positions and expiry. `client/fireflies.js` shares poses between the illustrated and 3D views; `client/lanterns.js` reuses meshes on connections. Botanical scenery lives in `client/gardens.js`.
 

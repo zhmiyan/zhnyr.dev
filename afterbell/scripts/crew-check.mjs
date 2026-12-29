@@ -96,6 +96,7 @@ async function driver(p, rescue = true) {
               ? point("cat-marker")
               : point("beacon"),
           lit: id("count").textContent,
+          sand: id("hourglass").hidden ? null : point("hourglass"),
           clue: id("job-marker").hidden ? null : id("job-marker").textContent,
           job: point("job-marker"),
           lights: id("marks").dataset.lights,
@@ -584,7 +585,10 @@ async function postRun() {
   console.log(JSON.stringify({ base, shared, posted, points, won, errors }));
 }
 try {
-  if (process.env.GLOW) {
+  if (process.env.OT) {
+    const { overtimeCheck } = await import("./overtime-check.mjs");
+    await overtimeCheck({ open, driver, errors, base, delay });
+  } else if (process.env.GLOW) {
     const { festival } = await import("./firefly-check.mjs");
     await festival({ open, driver, errors, base, delay });
   } else if (process.env.CLUB) {
