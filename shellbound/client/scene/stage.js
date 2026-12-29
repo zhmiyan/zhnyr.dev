@@ -9,6 +9,7 @@ import {
   Vector2,
   MathUtils,
 } from 'three';
+import { interiorScene } from './inside.js';
 import { archipelago, encounter } from './archipelago.js';
 import { costume } from '../../core/roost.js';
 import { tearoom } from './tearoom.js';
@@ -40,7 +41,7 @@ export function mount(world, open) {
   world.replaceChildren(canvas);
   canvas.setAttribute(
     'aria-label',
-    'Drag to orbit. Tap the shell to travel, the cottage to build or the beds to garden.',
+    'Drag to orbit. Tap the shell to travel, the cottage to go inside or the beds to garden.',
   );
   const scene = new Scene(),
     camera = new OrthographicCamera(-8, 8, 6, -6, 0.1, 78),
@@ -110,23 +111,26 @@ export function mount(world, open) {
     const tray = lens?.tray;
     const air = lens?.dataset.lens === 'air',
       portrait = lens?.portrait;
-    const next = air
-      ? 'air'
-      : portrait
-        ? `sky:${JSON.stringify(portrait)}`
-        : tray
-          ? 'cafe'
-          : boat
-            ? `drift:${boat.id}`
-            : race
-              ? `derby:${race.id}`
-              : garden
-                ? 'haven'
-                : roam
-                  ? 'roam'
-                  : camp
-                    ? 'camp'
-                    : walk?.id;
+    const room = lens?.interior;
+    const next = room
+      ? 'nook'
+      : air
+        ? 'air'
+        : portrait
+          ? `sky:${JSON.stringify(portrait)}`
+          : tray
+            ? 'cafe'
+            : boat
+              ? `drift:${boat.id}`
+              : race
+                ? `derby:${race.id}`
+                : garden
+                  ? 'haven'
+                  : roam
+                    ? 'roam'
+                    : camp
+                      ? 'camp'
+                      : walk?.id;
     if (next !== fieldId) {
       field?.dispose();
       field = null;
@@ -143,7 +147,9 @@ export function mount(world, open) {
       delete canvas.dataset.wilds;
       delete canvas.dataset.flyX;
       delete canvas.dataset.encounter;
-      if (air) field = archipelago(kit.part);
+      delete canvas.dataset.nook;
+      if (room) field = interiorScene(kit.part);
+      else if (air) field = archipelago(kit.part);
       else if (portrait) field = encounter(kit.part, portrait);
       else if (tray) field = tearoom(kit.part);
       else if (boat) field = moonpond(kit.part, boat.lake);
@@ -153,7 +159,7 @@ export function mount(world, open) {
       else if (camp) field = campfire(kit.part);
       else if (walk) field = clearing(kit.part, walk);
     }
-    field?.sync?.(tray ?? boat ?? race ?? (garden ? lens.garden : camp ? current : walk));
+    field?.sync?.(room ?? tray ?? boat ?? race ?? (garden ? lens.garden : camp ? current : walk));
     if (node) lensObserver.observe(node);
   }
   const observer = new ResizeObserver(resize);
@@ -239,6 +245,7 @@ export function mount(world, open) {
         fieldId === 'haven' ||
         lens?.sprint ||
         lens?.boat ||
+        lens?.interior ||
         lens?.tray ||
         flying ||
         lens?.portrait) &&
@@ -278,6 +285,9 @@ export function mount(world, open) {
           canvas.dataset.wilds = field.scene.userData.key;
         const x = lens.voyage.me.x.toFixed(2);
         if (canvas.dataset.flyX !== x) canvas.dataset.flyX = x;
+      } else if (lens.interior) {
+        const mark = lens.interior.theme + ':' + lens.interior.place;
+        if (canvas.dataset.nook !== mark) canvas.dataset.nook = mark;
       } else if (lens.portrait) {
         if (canvas.dataset.encounter !== fieldId) canvas.dataset.encounter = fieldId;
       } else if (lens.tray) {
@@ -418,6 +428,30 @@ export function mount(world, open) {
       dirty = true;
     },
     focus: setLens,
+    // Use the existing context. Copy before the drawing buffer is discarded, without
+    // touching the room journal, dialog labels, room ID or any other overlay.
+    photo() {
+      if (fieldId !== 'nook' || !field || !lens?.interior || renderer.getContext().isContextLost())
+        return;
+      const width = 1250,
+        height = 950,
+        photo = document.createElement('canvas');
+      photo.width = width;
+      photo.height = height;
+      const ctx = photo.getContext('2d');
+      if (!ctx) return;
+      try {
+        renderer.setDrawingBufferSize(width, height, 1);
+        field.frame(width, height, { left: 0, top: 0, width, height }, time);
+        renderer.render(field.scene, field.camera);
+        ctx.drawImage(canvas, 0, 0);
+      } finally {
+        resize();
+        field.frame(world.clientWidth, world.clientHeight, lens.getBoundingClientRect(), time);
+        renderer.render(field.scene, field.camera);
+      }
+      return photo;
+    },
     dispose() {
       field?.dispose();
       lensObserver.disconnect();

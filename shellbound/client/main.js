@@ -23,7 +23,11 @@ import { driftKey } from './paddle.js';
 import { cafe, guestbook, cafeKey } from './cafe.js';
 import { sky, hangar, roost, starKey, letters } from './skywilds.js';
 import { helm } from './helm.js';
+import { nook, cabinet, memories, nookKeys } from './nook.js';
 const pages = {
+  nook,
+  cabinet,
+  memories,
   sky,
   hangar,
   letters,
@@ -65,6 +69,9 @@ const pages = {
   menu,
 };
 const titles = {
+  nook: 'Cottage Lights',
+  cabinet: 'Indoor crafts',
+  memories: 'Cottage scrapbook',
   sky: 'The Skywilds',
   hangar: 'Flight log',
   letters: 'Morrow’s mail',
@@ -148,6 +155,7 @@ function dismiss() {
   delete document.body.dataset.focus;
   delete world.dataset.reading;
   draft.preview = null;
+  delete draft.inside;
   current = null;
   message.textContent = '';
 }
@@ -202,6 +210,8 @@ function renderPage() {
       now: now(),
       draft,
       repaint: paint,
+      photograph: () => scene?.photo?.(),
+      notify,
       refresh: renderPage,
     }),
   );
@@ -468,6 +478,7 @@ setInterval(() => {
   }
 }, 140);
 $('#cafe').prepend(icon('cafe'));
+$('#cottage').prepend(icon('home'));
 $('#sky').prepend(icon('sky'));
 $('#drift').prepend(icon('Moon'));
 $('#derby').prepend(icon('cup'));
@@ -503,6 +514,7 @@ document.addEventListener('click', (e) => {
   if (id && state) show(id);
 });
 document.addEventListener('keydown', (e) => {
+  if (current === 'nook') nookKeys(e, body);
   if (current === 'sky') starKey(e, body);
   if (current === 'cafe') cafeKey(e, body);
   if (current === 'drift') driftKey(e, body);

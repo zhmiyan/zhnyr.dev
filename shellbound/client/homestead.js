@@ -72,6 +72,7 @@ export function map({ h, act }) {
 export function shop({ h, act, draft, refresh, repaint }) {
   return [
     line(link('Arrange', 'arrange', 'arrange'), link('Shell dyes', 'dyes', 'dyes')),
+    line(link('Cottage', 'nook', 'home'), link('Indoor crafts', 'cabinet', 'shop')),
     note(
       draft.pin
         ? `Tracking ${plans[draft.pin].name} · tap the pin again to stop.`
@@ -123,6 +124,7 @@ export function bag({ h, draft }) {
       ? link(task, panel, 'next')
       : note('The beacon is lit. Your village has a story in every valley.'),
     link('Scout book', 'scoutbook', 'snail'),
+    line(link('Cottage', 'nook', 'home'), link('Scrapbook', 'memories', 'book')),
     line(link('Snailhaven', 'haven', 'home'), link('Derby', 'derby', 'cup')),
     line(link('Skywilds', 'sky', 'sky'), link('Flight log', 'hangar', 'book')),
     line(link('Honeybell Café', 'cafe', 'cafe'), link('Guestbook', 'guestbook', 'book')),

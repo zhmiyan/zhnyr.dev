@@ -172,7 +172,7 @@ export async function moonCheck(ctx, mode) {
   const flat = process.env.FLAT;
   assert.match(
     await p.locator('#title').evaluate((node) => getComputedStyle(node).backgroundImage),
-    /skywilds-[\w-]+\.webp/,
+    /cottage-[\w-]+\.webp/,
   );
   await shot(p, 'moonlit');
   await p.tap('#solo');

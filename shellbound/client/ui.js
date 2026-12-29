@@ -1,5 +1,9 @@
 import {
   createElement,
+  Camera,
+  Clock,
+  Bed,
+  Hand,
   Feather,
   Sunrise,
   CloudSun,
@@ -90,6 +94,10 @@ import {
 } from 'lucide';
 export const $ = (sel) => document.querySelector(sel);
 const icons = {
+  photo: Camera,
+  time: Clock,
+  wave: Hand,
+  doze: Bed,
   sky: Feather,
   heading: Compass,
   dusk: Sunrise,

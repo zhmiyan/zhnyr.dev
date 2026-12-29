@@ -1,3 +1,4 @@
+import { nookCheck } from './nook.mjs';
 import { skyCheck } from './sky.mjs';
 import { cafeCheck } from './cafe.mjs';
 import { moonCheck } from './moon.mjs';
@@ -122,6 +123,8 @@ async function solo() {
 }
 try {
   const mode = process.env.CHECK || 'all';
+  if (['nook', 'nook-pair', 'nook-fit'].includes(mode))
+    await nookCheck({ open, ready, fit, shot, close, fieldFit, out }, mode);
   if (['sky', 'sky-pair', 'sky-tour', 'sky-fit', 'sky-motion', 'sky-mail'].includes(mode))
     await skyCheck({ open, ready, fit, fieldFit, shot, close }, mode);
   if (['cafe', 'cafe-pair'].includes(mode))
@@ -182,6 +185,9 @@ try {
       'sky',
       'sky-pair',
       'sky-tour',
+      'nook',
+      'nook-pair',
+      'nook-fit',
       'sky-fit',
       'sky-motion',
       'sky-mail',

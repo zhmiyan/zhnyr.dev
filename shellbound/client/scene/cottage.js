@@ -15,7 +15,7 @@ function windowPane(g, x, y, z, r) {
 export function cottage(deck, part) {
   part(
     deck,
-    'shop',
+    'nook',
     (g) => {
       const { box, orb, rod, log } = g;
       box(wall, 0, 0.73, 0, 1.95, 1.46, 1.53);

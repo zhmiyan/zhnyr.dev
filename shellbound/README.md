@@ -1,6 +1,6 @@
 # Shellbound
 
-A small traveling village on a giant snail. **v2.0.0 · The Skywilds.** [Milestones and resume point](ROADMAP.md) · route `/shellbound/`.
+A small traveling village on a giant snail. **v2.1.0 · Cottage Lights.** [Milestones and resume point](ROADMAP.md) · route `/shellbound/`.
 
 ## Module boundaries
 
@@ -149,6 +149,24 @@ Tap **Skywilds** from your village. No building, ticket, fuel or profile reset i
 Journal v11 adds `air`. Keep ring indices, island IDs, past beacon patterns and gift sequences stable. `content/sky.js` and `content/lost.js` hold the campaign; `core/airspace.js` and `core/sun.js` implement shared flight physics and star boards. `core/sky.js` owns proximity, participation and receipts; `core/roost.js` validates and upgrades the ledger. `soar` reuses the bounded movement packet and local prediction journal, not the resource update path. Never accept client positions, timers or credit. `client/helm.js` supplies one projection to the camera, controls and fallback. The WebGL stage reuses village models and the current renderer. No additional canvas per island.
 
 `CHECK=sky` covers a first night route, reset, hatch, feeding, wing and restore. `FLAT=1 CHECK=sky-fit` exercises nine sizes. `CHECK=sky-motion` checks a live keypress, rendered movement and stop. `FLAT=1 CHECK=sky-mail` verifies stick cancellation, manual mail pickup and restore. `FLAT=1 CHECK=sky-tour` checks every beacon, outfit and ending from a fresh profile via visible hints. `FLAT=1 CHECK=sky-pair` checks two pilots, shared credit, interrupted duet and independent reloads. Keep `CHECK=crew`, `CHECK=scout` and older journal fixtures when changing transport.
+
+## Cottage Lights · v2.1.0
+
+### Come inside
+
+Tap **Cottage** on the village screen or tap the cottage on Puddle. **Build** still handles the village outside. Each home starts with a bookcase, quilt sofa, potted fern, reading lamp and Puddle plush. The window follows your destination. The kitten on the rug can wave, nap or hold cocoa. Your current pet and hatchling visit too. In 3D, **Photo** (`P`) saves a 1250 × 950 PNG to your device without the controls, room details or an upload. Illustrated mode has the same activities and rewards, but no 3D photo.
+
+**Arrange** (`A`): pick a piece or the storage option, then tap one of six spots or use the number keys outside the selection menu. Preview the change and press **Save**. Moving swaps two pieces. Bringing a piece from storage returns any occupant to the cupboard. **Cancel**, **Done** or leaving the room without saving discards a preview. **Craft** makes eleven more pieces from the supplies you gather outside. A recipe is paid just once per home.
+
+**Scrapbook** tells you which two pieces belong together. Place them on adjacent spots, including 6 and 1, then switch between day and night (`L`) and save the memory in the book. For your first one, put the lamp in spot 6 at night, next to the bookcase at 1. Each new story pays one pearl and one star biscuit. Memories unlock Berry milk, Sea glass and Starry plum at 1, 3 and 6. All eight earn the Patchwork quilt shell under Build → Shell dyes.
+
+**Play together**: create and join the same caravan, build the bridge, then have one player tap **Visit** in the cottage. The other stays home. Both can choose poses; only the keeper redecorates. The visitor can spend a carrot, potato or sunberry to leave a matching toy and earn a pearl once per toy per receiving home. Going back across or disconnecting ends the visit. Layout, lighting, colors, toys, crafts and stories persist; poses and previews do not.
+
+### Extend and verify
+
+Journal v12 adds `nook` to v11 flight journals. Keep the clockwise spot order, story IDs and piece IDs stable. Define pieces and stories in `content/nook.js`, furniture shapes in `client/scene/furnishings.js` and window scenery in `client/scene/parlor.js`. The stage and the tap grid share `client/roomframe.js`. Only `core/nook.js` changes the room: revisions reject old edits, bridge IDs scope the gifts and the guest receives no private cupboard or scrapbook. The directory commits both affected journals before publishing.
+
+Run `npm test` then `npm run build` and `CHECK=nook node scripts/play.mjs` for 3D swaps, scrollable crafts, photos, day/night, travel and reload. `FLAT=1 CHECK=nook-fit` runs touch and keyboard paths across portrait, tablet and short landscape sizes. `CHECK=nook-pair` uses a 3D keeper and an illustrated visitor so one WebGL context suffices; `FLAT=1` runs both in illustrated mode. Check `crew` for the shared bridge and `sky` for a returning pilot. Use separate QA outputs and no public `BASE` for disposable saves.
 
 ## Operations
 

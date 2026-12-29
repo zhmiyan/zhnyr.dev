@@ -11,6 +11,7 @@
 @import './moon.css';
 @import './cafe.css';
 @import './skywilds.css';
+@import './nook.css';
 @font-face {
   font-family: Nunito;
   src: url('../node_modules/@fontsource-variable/nunito/files/nunito-latin-wght-normal.woff2');
@@ -147,7 +148,7 @@ p {
   display: flex;
   align-items: center;
   padding-left: 5.2vw;
-  background-image: url('./skywilds.webp');
+  background-image: url('./cottage.webp');
 }
 #title:before {
   position: absolute;
