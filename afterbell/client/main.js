@@ -291,7 +291,7 @@ const titleCopy = {
     "Shelf numbers show how many tools you can afford.",
   ],
   menu: [
-    "FIREFLY FESTIVAL · NIGHT LINE",
+    "ONE MORE STOP · NIGHT LINE",
     "Afterbell",
     "The last tram",
     "Dash through gold rings and bring notes to bells. Try ★ Express for the Firefly Festival.",

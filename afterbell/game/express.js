@@ -1,3 +1,4 @@
+import { overtime, firstStop, offer } from "./overtime.js";
 import { knownJob, jobs } from "./club.js";
 import { newShift, newCrew } from "./shift.js";
 import { nextLine, stationFor } from "./station.js";
@@ -54,9 +55,19 @@ export const tours = {
 export const knownTour = (id) =>
   typeof id === "string" && Object.hasOwn(tours, id);
 export const pocket = 4;
-export function depart({ line, role, rule, tour, seats, job }) {
+export function depart({
+  line,
+  role,
+  rule,
+  tour,
+  seats,
+  job,
+  overtime: extra,
+}) {
   const service = knownTour(tour) ? tours[tour] : null;
   const task = !service && knownJob(job);
+  if (extra === true && !service && !task)
+    return overtime(board(firstStop, "standard", role, seats));
   const shift = board(
     task ? jobs[job].line : (service?.stops[0] ?? line),
     rule,
@@ -77,6 +88,7 @@ function board(line, rule, role, seats, trip) {
   return s;
 }
 export function destination(s) {
+  if (s.run) return null;
   return s.trip
     ? (tours[s.trip.id].stops[s.trip.index + 1] ?? null)
     : nextLine(s.line);
@@ -109,8 +121,9 @@ export function tally(s) {
   };
 }
 // Construct fresh actors, then apply each item exactly once. Do not copy transient combat state.
-export function onward(s) {
-  const line = destination(s);
+export function onward(s, selection) {
+  const card = offer(s, selection);
+  const line = card?.line ?? destination(s);
   if (s.phase !== "won" || !line) return null;
   const trip = tally(s);
   if (trip) {
@@ -119,12 +132,13 @@ export function onward(s) {
   }
   const next = board(
     line,
-    s.rule,
+    card?.rule ?? s.rule,
     s.p.role,
     s.crew?.map(({ slot, p }) => ({ slot, role: p.role })),
     trip,
   );
-  if (trip) {
+  if (card) overtime(next, card, s.run);
+  if (trip || card) {
     next.fares = Math.min(pocket, s.fares);
     for (const id of s.gear) equip(next, id);
   }

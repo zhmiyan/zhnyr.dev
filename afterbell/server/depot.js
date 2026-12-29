@@ -4,6 +4,7 @@ import { randomBytes } from "node:crypto";
 import { performance } from "node:perf_hooks";
 import { WebSocketServer, WebSocket } from "ws";
 import { jobs, knownJob } from "../game/club.js";
+import { bank, signal, choosing, offer, firstStop } from "../game/overtime.js";
 import { depart, onward, knownTour, tours } from "../game/express.js";
 import { tickCrew, seatView, choose } from "../game/shift.js";
 import { lines, limit } from "../game/station.js";
@@ -42,6 +43,7 @@ export function makeDepot({ origin = "", fallback } = {}) {
                   line: r.line,
                   rule: r.rule,
                   tour: r.tour,
+                  ...(r.overtime ? { overtime: true } : {}),
                   ...(r.job ? { job: r.job } : {}),
                   count: r.seats.size,
                 })),
@@ -86,6 +88,7 @@ export function makeDepot({ origin = "", fallback } = {}) {
         rule: r.rule,
         tour: r.tour,
         job: r.job,
+        overtime: r.overtime,
         host: r.host,
         you: c.slot,
         playing: !!r.state,
@@ -119,6 +122,10 @@ export function makeDepot({ origin = "", fallback } = {}) {
     if (r.host === c.slot) r.host = r.seats.keys().next().value;
     if (r.state) {
       dropMail(r.state, c.slot);
+      if (r.state.run) {
+        delete r.state.run.votes[c.slot];
+        delete r.state.run.votes[r.host];
+      }
       r.state.crew = r.state.crew.filter((a) => a.slot !== c.slot);
       r.state.p = r.state.crew[0].p;
     }
@@ -137,14 +144,15 @@ export function makeDepot({ origin = "", fallback } = {}) {
     r.last = Date.now();
     info(r);
   }
-  function launch(r, connection = false) {
+  function launch(r, connection = false, choice) {
     const shift = connection
-      ? onward(r.state)
+      ? onward(r.state, choice)
       : depart({
           line: r.line,
           rule: r.rule,
           tour: r.tour,
           job: r.job,
+          overtime: r.overtime,
           seats: [...r.seats.values()].map((c) => ({
             slot: c.slot,
             role: c.role,
@@ -153,6 +161,7 @@ export function makeDepot({ origin = "", fallback } = {}) {
     if (!shift) return;
     r.state = shift;
     r.line = shift.line;
+    r.rule = shift.rule;
     r.job = shift.job?.id ?? "";
     for (const c of r.seats.values()) c.input = blank();
     info(r);
@@ -218,20 +227,26 @@ export function makeDepot({ origin = "", fallback } = {}) {
             return fail(
               "Unknown job or conflicting ticket. Choose a local job.",
             );
+          const overtime = m.overtime === undefined ? false : m.overtime;
+          if (typeof overtime !== "boolean" || (overtime && (tour || job)))
+            return fail("Choose Overtime on its own.");
           if (rooms.size >= cap.rooms)
             return fail("The depot is full. Try another crew or play solo.");
           const n = {
             id: randomBytes(4).toString("hex"),
             tour,
             job,
-            line: job
-              ? jobs[job].line
-              : tour
-                ? tours[tour].stops[0]
-                : Object.hasOwn(lines, m.line)
-                  ? m.line
-                  : "mothline",
-            rule,
+            overtime,
+            line: overtime
+              ? firstStop
+              : job
+                ? jobs[job].line
+                : tour
+                  ? tours[tour].stops[0]
+                  : Object.hasOwn(lines, m.line)
+                    ? m.line
+                    : "mothline",
+            rule: overtime ? "standard" : rule,
             host: 1,
             seats: new Map(),
             state: null,
@@ -268,7 +283,13 @@ export function makeDepot({ origin = "", fallback } = {}) {
           r.last = now;
         return;
       }
-      if (c.slot !== r.host) return;
+      if (c.slot !== r.host) {
+        if (m.type === "signal" && signal(r.state, c.slot, m.id, m.stop)) {
+          r.last = now;
+          frame(r);
+        }
+        return;
+      }
       if (m.type === "launch" && !r.state && r.seats.size >= 2) {
         r.last = now;
         launch(r);
@@ -279,12 +300,24 @@ export function makeDepot({ origin = "", fallback } = {}) {
       if (m.type === "pick") changed = choose(r.state, m.id);
       else if (m.type === "buy") changed = buy(r.state, m.id);
       else if (m.type === "continue") changed = leaveShop(r.state);
+      else if (
+        m.type === "bank" &&
+        choosing(r.state) &&
+        m.stop === r.state.run.log.length
+      )
+        changed = bank(r.state);
       else if (m.type === "next" && r.state.phase === "won") {
+        if (
+          r.state.run &&
+          (m.stop !== r.state.run.log.length || !offer(r.state, m.id))
+        )
+          return;
         r.last = now;
-        launch(r, true);
+        launch(r, true, m.id);
         return;
       } else if (
         m.type === "again" &&
+        !choosing(r.state) &&
         ["won", "lost"].includes(r.state.phase)
       ) {
         r.last = now;

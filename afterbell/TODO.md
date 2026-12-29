@@ -10,6 +10,13 @@
    - [x] **1.7 Online crews.** Public waiting crews, no codes/accounts. Host launches, selects shared gear and leads travel; hand over when the host leaves. Bound clients, rooms, input rate, idle lifetime and frame sizes.
    - [x] **1.8 Play through.** Cover keyboard, touch, non-WebGL, purchases, two independent browser clients and host departure; ship from a verified revision without interrupting existing solo shifts. Document how to add content and what capacity was actually tested.
 
+## v1.6.0 · One More Stop
+
+- [ ] **Overtime.** Start at Mothline Yard. Board for a choice between banking, a roomier route or a risky rule and bonus. No repeat stops. Carry gear and four fares, bank automatically after six stops and keep prior records on a loss.
+- [ ] **Beat the clock.** Every bell buys time. Place a single collectible hourglass at each station, show it in both views, and share its time and points. No farmable pickups or timing during kit decisions.
+- [ ] **Crew and keepsakes.** Let guests signal their pick. Only the host takes the branch or banks the pot. Keep the plan on handoff. Record solo and crew bests separately and unlock three tram paints by clocking out.
+- [ ] **Release.** Test a whole run, an early bank, an expired timer, old progress, touch controls and two clients. Only switch protocol 10 with an idle depot.
+
 ## v1.5.0 · Firefly Festival
 
 - [x] **Two garden stops.** Visit Lilypond Landing and Glimmer Grove. Rescue Dew and Clover, collect their letters and take their Cat Car jobs. Meet the Glowmoth and the Monarch.
