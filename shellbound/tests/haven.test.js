@@ -79,7 +79,13 @@ const act = (s, type, data = {}, seat = 0) => play(s, seat, { type, ...data }, 1
 const start = () => room([restore(prior)]);
 test('a v6 rescue migrates without charging or losing Purl; fresh homes have an empty haven', () => {
   const h = restore(prior);
-  assert.deepEqual(h, { ...prior, version: 8, derby: { records: {}, flag: null }, haven: {} });
+  assert.deepEqual(h, {
+    ...prior,
+    version: 9,
+    moon: { routes: {}, spirit: null },
+    derby: { records: {}, flag: null },
+    haven: {},
+  });
   assert.deepEqual(fresh(0).haven, {});
   assert.deepEqual(restore(h), h);
   assert.throws(() => restore({ ...h, haven: null }));
@@ -260,7 +266,8 @@ test('all 18 unique wishes are attainable and the final family unlocks Firefly d
     assert.throws(() =>
       restore({
         ...prior,
-        version: 8,
+        version: 9,
+        moon: { routes: {}, spirit: null },
         derby: { records: {}, flag: null },
         haven: { meadow: { wet: true, roof: 'bell', gifts: bad } },
       }),

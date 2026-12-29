@@ -60,6 +60,12 @@ Read this and [README](README.md) first. Keep this as the **one** progress file.
 
 **Later:** Check paired WebGL views and physical touch devices off the shared VPS. Active races are session-only; best plans, selected pennants and prizes persist. Race echo replays inputs, not a fixed result.
 
+## Moonlit Drift · v1.8.0
+- [x] S33 · Journal v9 replays completed stroke records and preserves the v8 Derby pennant. Twelve lakes checked for par and safe returns, six spirits, two dyes. Alternating strokes, stale input, joint payout retry, undo, departure and replacement covered.
+- [ ] S34 · Play directly from Drift. Check swipe, buttons, keyboard, hints, undo, portal and co-op turns, atlas, reward and reload.
+- [ ] S35 · Full-screen 3D lake and paper boat. Check rotation, normal and reduced motion, two kitten seats and equip a floating friend on Puddle.
+- [ ] S36 · Clean export, check save migration and quiet switch, verify assets, solo, pair, trade, homepage and push.
+
 ## Decisions
 - Shared simulation, separate solo and online journals. Online clients send intent, never inventory. No account required. Never discard an unreadable save to start fresh.
 - Keep identifiers stable. Add examples and checks before abstracting a new system. No new TODO files; operational instructions belong in the README.

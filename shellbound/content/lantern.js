@@ -40,6 +40,22 @@ export const spots = {
   ridge: 'Ridge',
 };
 export const dyes = {
+  drift: {
+    name: 'Opal tide',
+    unlock: 'Bring the stars home on all twelve lakes',
+    shell: 0x11799c,
+    stripe: 0xa4ffdb,
+    skin: 0xffbbe5,
+    cost: {},
+  },
+  eclipse: {
+    name: 'Solar eclipse',
+    unlock: 'Match par on all twelve lakes',
+    shell: 0x272044,
+    stripe: 0xffb039,
+    skin: 0xc3afff,
+    cost: {},
+  },
   victory: {
     name: 'Victory lap',
     unlock: 'Earn gold on all six Derby courses',

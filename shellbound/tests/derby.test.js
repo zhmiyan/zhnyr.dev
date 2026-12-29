@@ -90,7 +90,12 @@ const act = (s, type, data = {}, i = 0) => play(s, i, { type, ...data }, 1000, (
 const empty = { records: {}, flag: null };
 test('the Derby keeps v7 gifts, passenger and dye intact; unreadable records never become a fresh journal', () => {
   const h = restore(previous);
-  assert.deepEqual(h, { ...previous, version: 8, derby: empty });
+  assert.deepEqual(h, {
+    ...previous,
+    version: 9,
+    moon: { routes: {}, spirit: null },
+    derby: empty,
+  });
   assert.deepEqual(h.derby, fresh(0).derby);
   assert.deepEqual(restore(h), h);
   for (const bad of [

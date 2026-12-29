@@ -14,7 +14,10 @@ import { shoals } from './shoals.js';
 import { sandbar, visibleSandbar } from './sandbar.js';
 import { gardening, helping } from './haven.js';
 import { racing, raceView, ribbons } from './derby.js';
+import { skyGuest } from './atlas.js';
+import { drifting, stargazing, boatView } from './drift.js';
 const personal = {
+  ...stargazing,
   ...ribbons,
   ...gardening,
   ...passengers,
@@ -26,6 +29,7 @@ const personal = {
   ...shoals,
 };
 const shared = {
+  ...drifting,
   ...racing,
   ...helping,
   ...scouting,
@@ -40,6 +44,8 @@ const shared = {
 export function room(homes) {
   return {
     homes,
+    boats: [null, null],
+    ferry: null,
     sprints: [null, null],
     meet: null,
     visiting: [false, false],
@@ -60,6 +66,7 @@ export function view(state, seat) {
     home: state.homes[seat],
     seat,
     race: raceView(state, seat),
+    boat: boatView(state, seat),
     guestGarden: state.linked && state.visiting[seat] && peer ? peer.haven : null,
     peer: peer
       ? {
@@ -72,6 +79,7 @@ export function view(state, seat) {
           pet: peer.pet,
           rider: peer.rider,
           pennant: peer.derby.flag,
+          sky: skyGuest(peer),
           charm: hearts(peer) >= 2,
           beds: peer.beds,
           place: peer.place,
