@@ -40,6 +40,22 @@ export const spots = {
   ridge: 'Ridge',
 };
 export const dyes = {
+  geode: {
+    name: 'Raspberry geode',
+    unlock: 'Free the moths in all twelve chambers',
+    shell: 0x8c254b,
+    stripe: 0xff91cc,
+    skin: 0xf5b66b,
+    cost: {},
+  },
+  opaline: {
+    name: 'Star prism',
+    unlock: 'Match par in every Gemfall chamber',
+    shell: 0x6747bb,
+    stripe: 0x5efdea,
+    skin: 0xffbdde,
+    cost: {},
+  },
   reef: {
     name: 'Coral sunrise',
     unlock: 'Rescue all 18 reef friends',

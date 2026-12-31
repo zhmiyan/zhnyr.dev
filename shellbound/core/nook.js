@@ -1,3 +1,4 @@
+import { ornaments } from './jewels.js';
 import { positions, starters, pieces, themes, scenes, tokens, poses } from '../content/nook.js';
 import { check, lookup, spend } from './rules.js';
 export const moveIn = () => ({
@@ -80,6 +81,7 @@ export function interior(s, i) {
     gifts,
     place: h.place,
     pet: h.pet,
+    glow: ornaments(h),
     swimmer: layout.includes('tank') ? (h.reef.school[0] ?? null) : null,
     dragon: h.air.dragon,
     rank: h.air.gifts[h.air.dragon] ?? 0,

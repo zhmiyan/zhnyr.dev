@@ -1,3 +1,4 @@
+import { departMine } from '../core/mining.js';
 import { departDive } from '../core/diving.js';
 import { airView, departSky } from '../core/sky.js';
 import { departCafe } from '../core/cafe.js';
@@ -92,6 +93,7 @@ export function directory(store, draw) {
           (cmd.type === 'takeTicket' && cmd.team) ||
           (cmd.type === 'driftOut' && cmd.pair) ||
           (cmd.type === 'lineUp' && cmd.mode === 'duel') ||
+          (cmd.type === 'digIn' && cmd.pair) ||
           (cmd.type === 'submerge' && cmd.pair) ||
           cmd.type === 'mantel' ||
           (cmd.type === 'wish' && r.state.visiting[seat]);
@@ -107,6 +109,7 @@ export function directory(store, draw) {
           return;
         }
         r.state.poses = [r.state.poses[1 - seat], 'sit'];
+        departMine(r.state, seat);
         departDive(r.state, seat);
         departSky(r.state, seat);
         departCafe(r.state, seat);

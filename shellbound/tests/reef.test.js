@@ -80,7 +80,7 @@ const old = {
 const reef = { logs: {}, school: [], water: 'sun', hull: 'honey' };
 test('v12 room and scrapbook migrate unchanged; a locked hull, stowaway or fake log cannot be restored', () => {
   const h = restore(old);
-  assert.deepEqual(h, { ...old, version: 13, reef });
+  assert.deepEqual(h, { ...old, version: 14, gem: fresh(0).gem, reef });
   assert.deepEqual(fresh(0).reef, reef);
   assert.deepEqual(restore(h), h);
   for (const bad of [

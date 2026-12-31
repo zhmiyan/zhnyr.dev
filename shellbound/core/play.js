@@ -22,7 +22,10 @@ import { roost, costume } from './roost.js';
 import { homemaking, interior } from './nook.js';
 import { diving, diveView } from './diving.js';
 import { aquarist } from './reef.js';
+import { mining, mineView } from './mining.js';
+import { jeweling, ornaments } from './jewels.js';
 const personal = {
+  ...jeweling,
   ...aquarist,
   ...roost,
   ...stargazing,
@@ -38,6 +41,7 @@ const personal = {
   ...shoals,
 };
 const shared = {
+  ...mining,
   ...diving,
   ...homemaking,
   ...sailing,
@@ -57,6 +61,8 @@ const shared = {
 export function room(homes) {
   return {
     homes,
+    mines: [null, null],
+    shaft: null,
     dives: [null, null],
     sub: null,
     poses: ['sit', 'sit'],
@@ -87,6 +93,7 @@ export function view(state, seat) {
     seat,
     inside: interior(state, seat),
     dive: diveView(state, seat),
+    mine: mineView(state, seat),
     airship: airView(state, seat),
     race: raceView(state, seat),
     boat: boatView(state, seat),
@@ -103,6 +110,7 @@ export function view(state, seat) {
           pet: peer.pet,
           rider: peer.rider,
           pennant: peer.derby.flag,
+          glow: ornaments(peer),
           sky: skyGuest(peer),
           awning: peer.cafe.awning,
           flightKit: costume(peer.air),

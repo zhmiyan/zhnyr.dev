@@ -12,7 +12,8 @@ import { newCafe, validCafe } from './guestbook.js';
 import { emptyAir, validAir } from './roost.js';
 import { moveIn, validNook } from './nook.js';
 import { emptyReef, validReef } from './reef.js';
-export const journalVersion = 13;
+import { emptyGem, validGem } from './jewels.js';
+export const journalVersion = 14;
 function validPress(press) {
   return (
     !!press &&
@@ -83,6 +84,7 @@ export function fresh(now) {
     air: emptyAir(),
     nook: moveIn(),
     reef: emptyReef(),
+    gem: emptyGem(),
     haven: {},
     rescues: [],
     rider: null,
@@ -122,6 +124,7 @@ export function restore(record) {
   if (record?.version === 10) record = { ...record, version: 11, air: emptyAir() };
   if (record?.version === 11) record = { ...record, version: 12, nook: moveIn() };
   if (record?.version === 12) record = { ...record, version: 13, reef: emptyReef() };
+  if (record?.version === 13) record = { ...record, version: 14, gem: emptyGem() };
   const count = (n) => Number.isSafeInteger(n) && n >= 0;
   const list = (arr, table) =>
     Array.isArray(arr) && arr.every((x) => typeof x === 'string' && Object.hasOwn(table, x));
@@ -136,6 +139,7 @@ export function restore(record) {
       validAir(record) &&
       validNook(record) &&
       validReef(record) &&
+      validGem(record) &&
       new Set(record.rescues).size === record.rescues.length &&
       (record.rider === null ||
         (typeof record.rider === 'string' &&

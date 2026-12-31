@@ -81,7 +81,8 @@ test('a v6 rescue migrates without charging or losing Purl; fresh homes have an 
   const h = restore(prior);
   assert.deepEqual(h, {
     ...prior,
-    version: 13,
+    version: 14,
+    gem: fresh(0).gem,
     reef: fresh(0).reef,
     nook: fresh(0).nook,
     air: { rings: [], letters: [], lit: {}, dragon: null, wing: 'dawn', gifts: {}, dock: 'spire' },
@@ -270,7 +271,8 @@ test('all 18 unique wishes are attainable and the final family unlocks Firefly d
     assert.throws(() =>
       restore({
         ...prior,
-        version: 13,
+        version: 14,
+        gem: fresh(0).gem,
         reef: fresh(0).reef,
         nook: fresh(0).nook,
         air: {

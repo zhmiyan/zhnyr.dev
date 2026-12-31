@@ -80,7 +80,8 @@ test('the v10 café and supplies survive takeoff; forged routes, equipment and m
   const h = restore(previous);
   assert.deepEqual(h, {
     ...previous,
-    version: 13,
+    version: 14,
+    gem: fresh(0).gem,
     reef: fresh(0).reef,
     nook: fresh(0).nook,
     air: blank,

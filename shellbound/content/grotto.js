@@ -1,0 +1,131 @@
+// Stable stone keys double as the glow moth families. Paired chambers unlock a memory.
+const family = (name, stone, wing, trim, tale) => ({ name, stone, wing, trim, tale });
+export const families = {
+  mint: family(
+    'Fennel',
+    'Jade',
+    0x45e9af,
+    0x286a63,
+    'Fennel planted a single fern in a crack. The roots wrote a map all the way to the next chamber.',
+  ),
+  amber: family(
+    'Taffy',
+    'Topaz',
+    0xffbd35,
+    0xc35121,
+    'We found Taffy asleep in a drop of honey. She insisted she was looking after it.',
+  ),
+  rose: family(
+    'Pocky',
+    'Ruby',
+    0xff5d92,
+    0xac295b,
+    'He heard someone tapping on the pink wall. We listened. It was his own heartbeat coming back.',
+  ),
+  ice: family(
+    'Flurry',
+    'Sapphire',
+    0x65caff,
+    0x3561c9,
+    'Flurry hid one last flake of winter under a wing. It melted into the tiniest lake on Puddle’s shell.',
+  ),
+  iris: family(
+    'Inkwell',
+    'Amethyst',
+    0xc08cff,
+    0x7244af,
+    'Inkwell makes pictures in the dust. Tonight, six little moths are pulling a snail across the sky.',
+  ),
+  pearl: family(
+    'Orbit',
+    'Moonstone',
+    0xfff5db,
+    0xd27ea4,
+    'Orbit knew the way out. At the doorway she waited for every little light behind her, then led the way home.',
+  ),
+};
+export const shards = {
+  r: { name: 'Rose', color: 0xff5382, shade: 0xc22c54, mark: '◆' },
+  j: { name: 'Jade', color: 0x35dfa6, shade: 0x057768, mark: '●' },
+  s: { name: 'Blue', color: 0x59b1ff, shade: 0x394fce, mark: '▲' },
+  a: { name: 'Gold', color: 0xffc332, shade: 0xc06a25, mark: '■' },
+};
+// Uppercase stones start a cross-shaped burst. An asterisk is a resting moth.
+const vein = (name, family, par, rows) => ({ name, family, par, tiles: rows.join('') });
+export const caves = {
+  fern: vein('Mosslight', 'mint', 2, ['s*as*j', 'jrasjr', 'arjjjs', 'srrajs', 'arssjr', 'jrraja']),
+  dew: vein('Fernfall', 'mint', 3, ['r**ars', 'sarasj', 'saarar', 'sarrjj', 'rjjrss', 'sajsrr']),
+  sun: vein('Amber Steps', 'amber', 3, [
+    '*aj*rs',
+    'aaaass',
+    'ssrsjj',
+    'sarsaa',
+    'sjjsjs',
+    'rjSsaa',
+  ]),
+  bee: vein('Honey Vault', 'amber', 4, [
+    '*ajaas',
+    'ar*asj',
+    'rraajr',
+    'aarjjr',
+    'rrasrr',
+    'jRaaar',
+  ]),
+  petal: vein('Rose Quartz', 'rose', 3, [
+    'jsr***',
+    'araass',
+    'rrrrsJ',
+    'arjJjr',
+    'aajjaa',
+    'sssjjs',
+  ]),
+  rose: vein('Petal Pillars', 'rose', 5, [
+    'jar*as',
+    'j*jrss',
+    'jsJssj',
+    'arjsaa',
+    'arrsjr',
+    'jsajss',
+  ]),
+  frost: vein('Blue Hour', 'ice', 4, ['ja*sjj', 'rrsss*', 'srsras', 'jasjaa', 'sAjjss', 'assRaj']),
+  snow: vein('Glacier Bell', 'ice', 4, [
+    'aa*ars',
+    'saa*s*',
+    'Aajars',
+    'aAjsss',
+    'jrrsas',
+    'rrjsaj',
+  ]),
+  dusk: vein('Orchid Halls', 'iris', 4, [
+    '*sssrs',
+    'a*rrj*',
+    'rssara',
+    'asjrsr',
+    'AjRsar',
+    'ajjrJa',
+  ]),
+  lilac: vein('Twilight Vein', 'iris', 5, [
+    'jsr**a',
+    '*sjsjj',
+    'sSjars',
+    'asaaaa',
+    'jjrjar',
+    'ssJjrs',
+  ]),
+  sky: vein('Star Nursery', 'pearl', 5, [
+    'asaaa*',
+    '*a*ssj',
+    'jrrjaS',
+    'jrssrs',
+    'rjsrjj',
+    'sAaSjj',
+  ]),
+  heart: vein('Heart of the Hill', 'pearl', 6, [
+    'sassa*',
+    'ar*j*r',
+    'sJSaAr',
+    'rrrasj',
+    'rssass',
+    'rjsjsj',
+  ]),
+};
