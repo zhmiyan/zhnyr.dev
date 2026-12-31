@@ -13,7 +13,7 @@ async function check(b,touch){
   const role=touch?'baker':'coder',s=g.fresh(role);
   const tap=selector=>p.locator(selector+':visible').first()[touch?'tap':'click']();
   const cmd=(name,id)=>tap(`dialog[open] [data-cmd=${name}]`+(id===undefined?'':`[data-arg="${id}"]`));
-  const save=()=>p.evaluate(k=>JSON.parse(localStorage.getItem('whisk-and-wyrm:v7:'+k)),role);
+  const save=()=>p.evaluate(k=>JSON.parse(localStorage.getItem('whisk-and-wyrm:v8:'+k)),role);
   const sheet=()=>p.locator('dialog').innerText();
   const shot=async label=>{if(process.env.QA_OUTPUT)await p.screenshot({path:resolve(process.env.QA_OUTPUT,`${role}-${label}.png`)});};
   async function go(predicate,extra=0){
@@ -23,7 +23,7 @@ async function check(b,touch){
   }
   await p.goto(url,{waitUntil:'domcontentloaded'});await p.evaluate(()=>document.fonts.ready);
   assert.ok(await p.locator('#nest').isVisible(),'Hollow missing from title');
-  assert.equal(await p.locator('.version').innerText(),'v1.2.0');
+  assert.equal(await p.locator('.version').innerText(),'v1.3.0');
   await tap(`[data-cmd=choose][data-arg=${role}]`);await tap('#nest');
   assert.match(await sheet(),/0\s*\/\s*3 XP/i);await shot('egg');
   await cmd('watch');await go(x=>x.baked===2,1000);assert.ok(await p.locator('#incubator').isVisible());

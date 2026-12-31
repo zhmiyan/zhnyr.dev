@@ -154,14 +154,16 @@ const ledger = ((g)=>{
       <div class="tabs">${button('inventory','Inventory')}${button('journal','Journal')}</div>
       <div class="tabs">${button('festival','Festival')}${button('crew','Crew')}${home?'':button('quiet','Quiet view')}</div>
       <div class="tabs">${button('nest','Wyrmling Hollow')}${button('watch',home?'Play & watch':'Sky Races')}</div>
+      <div class="tabs">${button('cove','Tideglass Cove')}${button('dive',home?'Play & dive':'Aquarium')}</div>
       ${button('rail',`Cloudrail Express · ${s.rail.rides.filter(Boolean).length}/15 postcards`)}
       ${row('Shift speed','speed',speed+'×')}${row('Sound effects','sound',sound?'On':'Off')}${fs}
       ${home?'':button('home','Home · switch shops','chunk')}
-      <p class="sub">${warning||'Saves in this browser.'} ${home?'Each shop has its own save.':'Paused while this menu is open.'} · v1.2.0</p>
+      <p class="sub">${warning||'Saves in this browser.'} ${home?'Each shop has its own save.':'Paused while this menu is open.'} · v1.3.0</p>
       ${s.baked||s.progress?button('reset','Reset '+role.name+' only','danger'):''}`;
   }
   function guide(s){
     return `<p><b>One tap starts the shift.</b> Nine villagers arrive each day. Their orders stock the shop for the raid at every tenth stage. The character’s own level comes from XP, not stages.</p>
+      <p><b>Tideglass Cove.</b> Open the guide with C or switch to the living tank with T during play. Your first completed order and every third one afterward bring a sea creature. Pin favorites, arrange treasures or choose a guardian. Tap the water to call the school over. In Quiet, tap again to restore controls. Photo saves a clean PNG.</p>
       <p><b>Wyrmling Hollow.</b> Three orders hatch your first dragon. Tap the egg or press N to train and name your brood. W toggles Sky Races during play. The shop and the races run together even when you aren’t watching. The Hollow menu pauses both.</p>
       <p><b>Cloudrail Express.</b> Orders 2, 5 and 8 take you aboard. Tap a passenger’s speech, press R, or open Cloudrail in Menu to reserve a seat, choose a conductor or save a postcard. The day after a festival win brings the Aurora special.</p>
       <p><b>Watch the street.</b> A throw uses a real item. Every three throws, a burst does 4× damage and shields the next strike. ${g.craft(s).specialty} Near half health the boss summons an echo that catches throws. The shield stops damage, not the boss’s special effect. At low health it attacks faster.</p>

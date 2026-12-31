@@ -1,0 +1,92 @@
+/* One set of embedded art for the book, live tank, and unlabelled photos. */
+:root{--shoal:url('@@shoal.webp@@');--trinkets:url('@@trinkets.webp@@');--sunreef:url('@@sunreef.webp@@');--ruins:url('@@ruins.webp@@');--stardeep:url('@@stardeep.webp@@')}
+#stage[data-port=title][data-role] #shop{background-image:url('@@tideglass.webp@@');background-position:center}
+.fin,.treasure{display:inline-block;flex:none;aspect-ratio:1;image-rendering:pixelated;vertical-align:middle;background:var(--shoal) var(--x,0%) var(--y,0%)/600% 300% no-repeat}
+.treasure{background-image:var(--trinkets);background-size:400% 300%}
+#title-fins{pointer-events:none;position:absolute;inset:0;z-index:-1}
+#title-fins i{width:min(11vw,17dvh);position:absolute;top:18%;left:10%;animation:fin-hover 3s steps(22) infinite alternate;filter:drop-shadow(0 3px #34192e44)}
+#title-fins i+i{--x:100%;--y:50%;scale:-1 1;left:auto;right:8.5%;top:16.5%;animation-delay:-1.7s}
+@keyframes fin-hover{from{translate:-8% 0}to{translate:16% -12%;rotate:4deg}}
+.mast .express-links{align-items:center;gap:clamp(4px,1.1vmin,15px)}
+.mast .express-links :is(#cove,#rail,#nest,#festival) strong{font-size:clamp(15px,2.75vmin,36px);margin:0;line-height:1.15;letter-spacing:.01em;padding:.35em .68em .43em;background:#174652;box-shadow:inset 0 3px #347681,0 3px #381934}
+.mast #nest strong:before,.mast #nest strong:after{display:none}
+.mast .express-links #cove strong{padding-inline:1.35em;background:#a33149;box-shadow:inset 0 3px #ef8263,0 3px #381934}
+.current-call{position:absolute;top:38%;left:4%;width:min(21vw,17dvh);filter:drop-shadow(0 0 9px #afffff);animation:surf 1.5s steps(47) both}
+.current-call i{width:100%}
+@keyframes surf{from{translate:-28vw 0}40%{translate:21vw 3dvh;rotate:-7deg}75%{translate:49vw -4dvh;rotate:4deg}to{translate:100vw 2dvh}}
+/* A live scene behind two small wooden rails. Quiet gives the whole screen back. */
+#tank{position:absolute;inset:0;z-index:7;isolation:isolate;background:#092b42 var(--sunreef) center/cover;image-rendering:pixelated}
+#aquarium{width:100%;height:100%;position:absolute;inset:0;cursor:crosshair;touch-action:manipulation}
+#aquarium:focus-visible{outline:3px solid #fff7ca;outline-offset:-5px}
+#stage.diving #shift,#tank.glass :is(.tide-nav,#reef-strip){visibility:hidden}
+.tide-nav,#reef-strip{position:absolute;inset:var(--top) var(--inset) auto;display:flex;align-items:start;justify-content:space-between;font:700 clamp(16px,2.45vmin,30px)/1.12 Pixel,monospace;gap:.45em;pointer-events:none}
+#tank button{pointer-events:auto;min-height:46px;padding:.48em .8em .58em}
+#tank button:focus-visible{outline:3px solid var(--cream);outline-offset:-7px}
+.dive-sign,#reef-strip .paper{display:grid;text-align:center;align-content:center;gap:.12em;padding:.45em 1.2em .58em}
+.dive-sign{--shade:#103342;--shine:#468a88;background:#1d555e;position:absolute;left:50%;transform:translateX(-50%);top:0}
+.dive-sign b{font-size:1.24em}.dive-sign span{color:#ffdc88;font-size:.9em}
+#reef-strip{top:auto;bottom:var(--base);align-items:end}
+#reef-strip .paper{position:absolute;left:50%;transform:translateX(-50%);bottom:0;font-size:.93em;max-width:53vw;min-width:min(38vw,315px);line-height:1.14}
+#reef-shift{font:900 .91em/1.18 Nunito,sans-serif;color:var(--maroon)}
+#reef-progress{display:block;height:7px;background:#56243b;overflow:hidden;margin-top:2px;border:1px solid #351d34}
+#reef-progress i{display:block;height:100%;background:#339982;border-top:1px solid #b5ed8b;transform-origin:left center}
+#reef-progress[data-phase=fight] i{background:#e06947;border-color:#ffd477}
+#reef-photo{display:block;max-width:100%;justify-self:center;max-height:54dvh;min-height:0;object-fit:contain;outline:3px solid var(--ink);outline-offset:-2px}
+#save-reef{background:#206056;color:#fff9cd;text-decoration:none;display:grid;place-items:center;min-height:46px}
+/* Guide: one creature in the spotlight, with a short strip of its neighbors. */
+.cove-page{display:grid;grid-template-columns:minmax(0,1fr);gap:.57em;font-size:clamp(14px,1.9vmin,18px)}
+.reef-stat,.dive-tabs,.six-fins{display:flex;align-items:center;justify-content:space-between;gap:.32em}
+.reef-stat{color:var(--maroon)}.reef-stat b{font:700 1.28em/1.12 Pixel,monospace}.reef-stat span{color:#275747;font-weight:900}
+.dive-tabs{align-items:stretch}.dive-tabs>*{flex:1;min-width:0}
+#panel .cove-page .plain{padding:.35em .25em;line-height:1.15}
+#panel .cove-page .plain:disabled{color:#704539;background:#f0cfa0;border-color:#b5805b}
+.water-art{position:relative;background-position:center;background-size:cover;image-rendering:pixelated;outline:3px solid var(--ink);outline-offset:-3px;overflow:hidden}
+.water-art[data-water="0"]{background-image:var(--sunreef)}.water-art[data-water="1"]{background-image:var(--ruins)}.water-art[data-water="2"]{background-image:var(--stardeep)}
+.portrait-fin,.positions{height:clamp(120px,22dvh,219px)}
+.portrait-fin{display:flex;align-items:center;justify-content:space-around;gap:.75em;padding:.45em 1em}
+.portrait-fin .fin{height:85%;max-width:43%;filter:drop-shadow(0 4px #102d4938);animation:fin-hover 2.1s steps(15) alternate infinite}
+.portrait-fin div{color:var(--cream);background:#191333df;border:2px solid #24112b;padding:.6em .82em;display:grid;justify-items:center;text-align:center;gap:.25em}
+.portrait-fin b{font:700 1.45em/1.05 Pixel,monospace;overflow-wrap:anywhere}.portrait-fin span{font-size:.94em;color:#ffdd87;line-height:1.12}
+.six-fins{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+.specimen,.trinket{background:#ffe1a6;border:2px solid #c48150;min-width:0;display:grid;place-items:center;min-height:45px;align-content:center;line-height:1.06;gap:.25em}
+.specimen[aria-pressed=true],.trinket[aria-pressed=true]{background:#aedcc4;border-color:var(--moss);box-shadow:inset 0 0 0 2px #faffac}
+.specimen .fin{width:min(100%,8dvh,70px)}.mystery .fin,.trinket:disabled .treasure{filter:brightness(.12) sepia(.4)}
+.positions{display:flex;align-items:stretch;justify-content:space-evenly;padding:5px}
+.tank-slot{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:end;gap:.15em;min-width:0;color:var(--cream);position:relative}
+.tank-slot b{background:#32172ce0;border:2px solid var(--ink);padding:.18em .44em;font-size:1em;margin-bottom:.22em}
+.tank-slot[aria-pressed=true] b{color:var(--ink);background:#ffd37a}.tank-slot .treasure{width:min(82%,14dvh,128px)}
+.curios{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.32em}
+.trinket{font:850 .84em/1.13 Nunito,sans-serif;padding:.24em .06em .4em}
+.trinket .treasure{width:min(11vw,7.2dvh,62px)}
+.warden{display:flex;text-align:left;align-items:center;gap:.72em;font-size:1.18em;line-height:1.05;background:#ffe0a2;padding:.33em;border:2px solid #bb8258}
+.warden[aria-pressed=true]{border-color:var(--moss);background:#c0e5bc}
+.guardian-pic{width:32%;flex:none;display:grid;place-items:center}.guardian-pic .fin{width:73%;max-width:96px}
+.warden small{font-size:.8em;text-transform:none;letter-spacing:0;margin-top:.28em}
+@media (orientation:portrait){
+  #title-fins i,#title-fins i+i{top:25%;width:min(17vw,8.5dvh)}
+  .mast .express-links :is(#cove,#rail,#nest,#festival) strong{font-size:clamp(13px,3.7vw,24px);padding-inline:.49em;border-width:2px}
+  .mast .express-links #cove strong{padding-inline:1.22em}
+  #reef-strip{font-size:clamp(14px,3.9vw,24px)}#reef-strip .paper{max-width:52vw;width:52vw;padding:.46em .4em .64em}
+  #tank button{padding:.41em .49em .55em}.dive-sign{padding:.43em .66em .6em}
+}
+@media (max-width:435px){
+  .six-fins{grid-template-columns:repeat(3,minmax(0,1fr))}.specimen .fin{width:43px}
+  .portrait-fin{height:129px;padding:.25em .45em}.portrait-fin .fin{width:39%;height:auto}
+  .portrait-fin div{font-size:.9em;padding:.48em}.portrait-fin b{font-size:1.3em}
+  .curios{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (max-width:360px){
+  .mast .express-links{gap:3px}.mast .express-links #cove strong{padding-inline:1.12em}
+  #tank .tide-nav{font-size:14px}.dive-sign{padding-inline:.56em}
+  .reef-stat b{font-size:1.14em}#panel .cove-page .plain{font-size:13px}
+}
+@media (orientation:landscape) and (max-height:600px){
+  .mast .express-links :is(#cove,#rail,#nest,#festival) strong{font-size:clamp(13px,3.85dvh,18px);padding-block:.15em .32em;border-width:2px}
+  #title-fins i,#title-fins i+i{width:13dvh;top:22%}
+  #tank button{font-size:14px;min-height:44px;padding:.29em .75em .38em}
+  .tide-nav,#reef-strip{font-size:15px}.dive-sign,#reef-strip .paper{display:flex;align-items:center;gap:.8em;padding:.32em .54em .45em;min-height:44px;white-space:nowrap}
+  .dive-sign b{font-size:1.06em}#reef-strip .paper{max-width:61vw}#reef-shift{font-size:.79em}
+  #reef-strip .paper{padding-bottom:.72em}#reef-progress{position:absolute;bottom:4px;left:6px;right:6px;height:5px}
+  #panel:has(.cove-page){max-height:95dvh;padding:.56em .92em}
+  .positions{height:100px}.tank-slot .treasure{width:min(14dvh,59px)}.specimen .fin{width:41px}
+}

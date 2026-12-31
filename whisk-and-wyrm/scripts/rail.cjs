@@ -13,7 +13,7 @@ async function ride(browser,mobile){
   const tap=selector=>p.locator(selector+':visible').first()[mobile?'tap':'click']();
   const cmd=(name,id)=>tap(`dialog[open] [data-cmd=${name}]`+(id===undefined?'':`[data-arg="${id}"]`));
   const data=key=>p.locator('#stage').getAttribute('data-'+key);
-  const saved=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('whisk-and-wyrm:v7:coder')));
+  const saved=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('whisk-and-wyrm:v8:coder')));
   const s=g.fresh('coder');
   async function go(check,extra=0){
     let ms=0;while(!check(s)&&ms<4000000){g.advance(s,50);ms+=50;}
@@ -34,7 +34,7 @@ async function ride(browser,mobile){
   }
   await p.goto(url,{waitUntil:'domcontentloaded'});
   assert.ok(await p.locator('#rail').isVisible(),'Missing Cloudrail on the title screen');
-  assert.equal(await p.locator('.version').innerText(),'v1.2.0');
+  assert.equal(await p.locator('.version').innerText(),'v1.3.0');
   await tap('[data-cmd=choose][data-arg=coder]');await tap('#rail');
   assert.match(await p.locator('dialog').innerText(),/0\/15/);
   await cmd('route',3);assert.ok(await p.locator('[data-cmd=seat]').isDisabled());

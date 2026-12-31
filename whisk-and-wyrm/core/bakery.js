@@ -1,5 +1,5 @@
 // Pure, deterministic shift simulation. The browser supplies elapsed time, not rewards.
-const bakery = ((data,travel,township,festival,train,hollow) => {
+const bakery = ((data,travel,township,festival,train,hollow,cove) => {
   const {residents}=data;
   const raids=[...data.raids,...travel.raids];
   const {supplies:staples,goods:recipes}=data.baker;
@@ -9,7 +9,7 @@ const bakery = ((data,travel,township,festival,train,hollow) => {
   const chapter = level => Math.floor((level-1)/10);
   function fresh(role='baker') {
     const {supplies,goods}=craft({role});
-    return {...travel.init(),...township.init(),revision:7,nest:hollow.init(),rail:train.init(),star:festival.init(),role,ally:-1,level:1,mode:'work',pantry:Object.fromEntries(supplies.map(k=>[k,0])),
+    return {...travel.init(),...township.init(),revision:8,tide:cove.init(),nest:hollow.init(),rail:train.init(),star:festival.init(),role,ally:-1,level:1,mode:'work',pantry:Object.fromEntries(supplies.map(k=>[k,0])),
       bag:goods.map(()=>0),baked:0,progress:0,help:0,boost:0,preferred:-1,auto:true,
       fight:null,perk:'',wins:0,wait:0,carry:0,xp:0,toolXp:0,coatXp:0,friends:residents.map(()=>0)};
   }
@@ -63,6 +63,7 @@ const bakery = ((data,travel,township,festival,train,hollow) => {
     s.toolXp+=job.visit.tools+(s.ally===8?3:0);
     train.serve(s,train.rider(s));
     hollow.warm(s);
+    cove.rescue(s);
     s.friends[job.visit.guest]++;
     s.baked++;s.level++;s.progress=s.help=s.boost=0;
     if(s.level%10===0){s.mode='gate';s.wait=3600;travel.deliver(s,boss(s).weak);}
@@ -182,20 +183,21 @@ const bakery = ((data,travel,township,festival,train,hollow) => {
     if(item.gift==='heart') f.hearts=Math.min(bonus.health,f.hearts+6);
     if(item.gift==='guard') f.shield=1;
     if(item.gift==='slow') f.attack+=320;
-    let support='';
+    let support='',guardian=-1;
     // One echo at the halfway point; its own health so it really intercepts throws.
     if(f.phase===1 && f.hp<=f.max*.55 && f.hp>0){
       f.phase=2;f.echo=Math.ceil(f.max*.105);f.shot+=550;
       support=festival.intervene(s,bonus.health);
     }else if(f.phase===2 && f.hp<=f.max*.24 && !f.echo){
       f.phase=3;f.attack=Math.min(f.attack,1800);
+      guardian=cove.rush(s,bonus.health);
     }
     if(!f.hp){
       if(f.helper)s.star.bonds[roles.indexOf(f.helper)]++;
       festival.finish(s);s.wins++;if(s.wins===1)s.ally=0;
       s.level++;s.xp+=50;s.coatXp+=40;s.mode='won';s.wait=s.star.active?12000:4800;
     }
-    return {type:burst?'burst':'throw',id,damage,owl,pulse,chorus,support,weak,target,gift:item.gift,skill:burst?role.burst:''};
+    return {type:burst?'burst':'throw',id,damage,owl,pulse,chorus,support,guardian,weak,target,gift:item.gift,skill:burst?role.burst:''};
   }
   function special(s) {
     if(s.mode!=='fight'||s.fight.charge<3) return false;
@@ -304,7 +306,8 @@ const bakery = ((data,travel,township,festival,train,hollow) => {
         if(s.fight)s.fight.called=false;
       }
       if(s.revision===6){s.nest=hollow.init(s.baked);s.revision=7;}
-      if(s.revision!==7||!festival.valid(s,count)||!hollow.valid(s,count)||!travel.valid(s,count)||!township.valid(s,count)||!train.valid(s,count)||!roles.includes(s.role)||!tray(s.bag)||
+      if(s.revision===7){s.tide=cove.init(s.baked);s.revision=8;}
+      if(s.revision!==8||!cove.valid(s,count)||!festival.valid(s,count)||!hollow.valid(s,count)||!travel.valid(s,count)||!township.valid(s,count)||!train.valid(s,count)||!roles.includes(s.role)||!tray(s.bag)||
          ![s.xp,s.coatXp,s.toolXp].every(count)||!Number.isFinite(s.carry)||s.carry<0||s.carry>=50||!count(s.wait)||s.wait>(s.mode==='won'&&s.star.active?12000:4800)||
          !Array.isArray(s.friends)||s.friends.length!==residents.length||!s.friends.every(count)||total(s.friends)!==s.baked||
          !['work','gate','fight','lost','won'].includes(s.mode)||
@@ -341,11 +344,12 @@ const bakery = ((data,travel,township,festival,train,hollow) => {
   function restore(raw,fallback='baker'){
     return decode(raw)??fresh(fallback);
   }
-  return {nest:hollow,rail:train,projects:township.projects,built:township.built,settled:township.settled,target:township.target,focus:township.focus,
+  return {tide:cove,nest:hollow,rail:train,projects:township.projects,built:township.built,settled:township.settled,target:township.target,focus:township.focus,
     roles,partner,invite,trusted,help,decode,mail:travel.mail,chooseMail:travel.chooseMail,seals:travel.seals,port:s=>s.star?.active?festival.square:travel.port(s),ports:travel.ports,book:travel.book,
     next:s=>s.star.active&&s.booking===-1?s.route:travel.next(s),grand:festival.boss,decorate:festival.decorate,prizes:festival.prizes,allies,befriend,countFor,advance,MAX_GAP,bonuses,craft,residents,rank,recipes,staples,fresh,total,chapter,order,work,bake,step,boss,begin,nextAmmo,special,continueShift,assist,restore};
 })(typeof module!=='undefined'?require('./town.js'):town,typeof module!=='undefined'?require('./crossing.js'):crossing,
    typeof module!=='undefined'?require('./commons.js'):commons,typeof module!=='undefined'?require('./wish.js'):wish,
    typeof module!=='undefined'?require('./rail.js'):rail,
-   typeof module!=='undefined'?require('./nest.js'):nest);
+   typeof module!=='undefined'?require('./nest.js'):nest,
+   typeof module!=='undefined'?require('./tide.js'):tide);
 if(typeof module!=='undefined') module.exports=bakery;
