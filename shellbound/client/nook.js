@@ -247,6 +247,7 @@ export function nook(ctx) {
   lens.interior = model;
   Object.assign(lens.dataset, {
     lens: 'nook',
+    glow: model.glow?.moth ?? 'none',
     preview: yes(p.preview),
     theme: model.theme,
     night: yes(model.night),

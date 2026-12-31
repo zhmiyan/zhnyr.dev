@@ -3,6 +3,8 @@ import { floatOver } from './sky.js';
 import { alongside } from './dragons.js';
 import { costume } from '../../core/roost.js';
 import { charm } from './charm.js';
+import { ornaments } from '../../core/jewels.js';
+import { travelingLights } from './glow.js';
 import { pennant } from './pennant.js';
 import { passenger } from './hatchling.js';
 import { garland } from './blossoms.js';
@@ -108,6 +110,7 @@ export function village(parent, part, h, other, x, now, flying = false) {
   const rider = passenger(deck, part, h.rider);
   const drake = !flying ? alongside(deck, part, h.air ? costume(h.air) : h.flightKit) : null;
   const hover = floatOver(deck, part, h.moon ? skyGuest(h) : h.sky);
+  const lights = travelingLights(body, part, ornaments(h));
   const wave = pennant(deck, part, h.derby?.flag ?? h.pennant);
   cottage(deck, part);
   garden(deck, part, h, now);
@@ -137,6 +140,7 @@ export function village(parent, part, h, other, x, now, flying = false) {
     butterfly?.(time);
     rider?.(time);
     wave?.(time);
+    lights?.(time);
     hover?.(time);
     drake?.(time);
     if (wheel) wheel.rotation.z = time * 0.72;

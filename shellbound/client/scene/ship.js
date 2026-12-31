@@ -1,3 +1,4 @@
+import { ornaments } from '../../core/jewels.js';
 import { Group } from 'three';
 import { wings } from '../../content/sky.js';
 import { costume } from '../../core/roost.js';
@@ -69,6 +70,7 @@ export function flyer(scene, part, other) {
       h.rider,
       h.flowers ?? Object.keys(h.press),
       h.derby?.flag ?? h.pennant,
+      ornaments(h),
       h.cafe?.awning ?? h.awning,
       h.moon ? skyGuest(h) : h.sky,
       wearsCharm(h),

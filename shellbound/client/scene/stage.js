@@ -10,6 +10,8 @@ import {
   MathUtils,
 } from 'three';
 import { ocean, nursery } from './ocean.js';
+import { shaft, gemStudio } from './shaft.js';
+import { ornaments } from '../../core/jewels.js';
 import { interiorScene } from './inside.js';
 import { archipelago, encounter } from './archipelago.js';
 import { costume } from '../../core/roost.js';
@@ -115,29 +117,35 @@ export function mount(world, open) {
     const room = lens?.interior;
     const sea = lens?.sea,
       tank = lens?.tank;
-    const next = sea
-      ? `reef:${sea.key}`
-      : tank
-        ? 'nursery'
-        : room
-          ? 'nook'
-          : air
-            ? 'air'
-            : portrait
-              ? `sky:${JSON.stringify(portrait)}`
-              : tray
-                ? 'cafe'
-                : boat
-                  ? `drift:${boat.id}`
-                  : race
-                    ? `derby:${race.id}`
-                    : garden
-                      ? 'haven'
-                      : roam
-                        ? 'roam'
-                        : camp
-                          ? 'camp'
-                          : walk?.id;
+    const crystals = lens?.crystals,
+      studying = lens?.brooch;
+    const next = crystals
+      ? `mine:${crystals.key}`
+      : studying
+        ? 'studio'
+        : sea
+          ? `reef:${sea.key}`
+          : tank
+            ? 'nursery'
+            : room
+              ? 'nook'
+              : air
+                ? 'air'
+                : portrait
+                  ? `sky:${JSON.stringify(portrait)}`
+                  : tray
+                    ? 'cafe'
+                    : boat
+                      ? `drift:${boat.id}`
+                      : race
+                        ? `derby:${race.id}`
+                        : garden
+                          ? 'haven'
+                          : roam
+                            ? 'roam'
+                            : camp
+                              ? 'camp'
+                              : walk?.id;
     if (next !== fieldId) {
       field?.dispose();
       field = null;
@@ -157,7 +165,11 @@ export function mount(world, open) {
       delete canvas.dataset.nook;
       delete canvas.dataset.reef;
       delete canvas.dataset.aquarium;
-      if (sea) field = ocean(kit.part, sea.key);
+      delete canvas.dataset.shaft;
+      delete canvas.dataset.glass;
+      if (crystals) field = shaft(kit.part, crystals.key);
+      else if (studying) field = gemStudio(kit.part);
+      else if (sea) field = ocean(kit.part, sea.key);
       else if (tank) field = nursery(kit.part);
       else if (room) field = interiorScene(kit.part);
       else if (air) field = archipelago(kit.part);
@@ -171,7 +183,15 @@ export function mount(world, open) {
       else if (walk) field = clearing(kit.part, walk);
     }
     field?.sync?.(
-      sea ?? tank ?? room ?? tray ?? boat ?? race ?? (garden ? lens.garden : camp ? current : walk),
+      crystals?.board ??
+        studying ??
+        sea ??
+        tank ??
+        room ??
+        tray ??
+        boat ??
+        race ??
+        (garden ? lens.garden : camp ? current : walk),
     );
     if (node) lensObserver.observe(node);
   }
@@ -202,6 +222,7 @@ export function mount(world, open) {
       h.pet,
       h.rider,
       h.derby?.flag ?? h.pennant,
+      ornaments(h),
       h.cafe?.awning ?? h.awning,
       h.air ? costume(h.air) : h.flightKit,
       h.moon ? skyGuest(h) : h.sky,
@@ -258,6 +279,8 @@ export function mount(world, open) {
         fieldId === 'haven' ||
         lens?.sprint ||
         lens?.boat ||
+        lens?.crystals ||
+        lens?.brooch ||
         lens?.sea ||
         lens?.tank ||
         lens?.interior ||
@@ -300,6 +323,10 @@ export function mount(world, open) {
           canvas.dataset.wilds = field.scene.userData.key;
         const x = lens.voyage.me.x.toFixed(2);
         if (canvas.dataset.flyX !== x) canvas.dataset.flyX = x;
+      } else if (lens.crystals) {
+        if (canvas.dataset.shaft !== lens.crystals.key) canvas.dataset.shaft = lens.crystals.key;
+      } else if (lens.brooch) {
+        if (canvas.dataset.glass !== lens.brooch.moth) canvas.dataset.glass = lens.brooch.moth;
       } else if (lens.sea) {
         if (canvas.dataset.reef !== lens.sea.key) canvas.dataset.reef = lens.sea.key;
       } else if (lens.tank) {
@@ -388,6 +415,8 @@ export function mount(world, open) {
     });
     renderer.render(scene, camera);
     if (canvas.dataset.scene !== place) canvas.dataset.scene = place;
+    const moth = current.home.gem.moth ?? 'none';
+    if (canvas.dataset.moth !== moth) canvas.dataset.moth = moth;
     const dragon = current.home.air.dragon ?? 'none';
     if (canvas.dataset.dragon !== dragon) canvas.dataset.dragon = dragon;
     const sky = current.home.moon.spirit ?? 'none';
@@ -450,7 +479,11 @@ export function mount(world, open) {
     // Use the existing context. Copy before the drawing buffer is discarded, without
     // touching the room journal, dialog labels, room ID or any other overlay.
     photo() {
-      if (!field || !(lens?.interior || lens?.tank) || renderer.getContext().isContextLost())
+      if (
+        !field ||
+        !(lens?.interior || lens?.tank || lens?.brooch) ||
+        renderer.getContext().isContextLost()
+      )
         return;
       const width = 1250,
         height = 950,

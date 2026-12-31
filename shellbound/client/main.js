@@ -25,7 +25,11 @@ import { sky, hangar, roost, starKey, letters } from './skywilds.js';
 import { helm } from './helm.js';
 import { nook, cabinet, memories, nookKeys } from './nook.js';
 import { reef, reefKey, nursery, reefbook } from './reef.js';
+import { grotto, gemKey, studio, fieldNotes } from './grotto.js';
 const pages = {
+  grotto,
+  studio,
+  fieldNotes,
   reef,
   nursery,
   reefbook,
@@ -73,6 +77,9 @@ const pages = {
   menu,
 };
 const titles = {
+  grotto: 'Gemfall Grotto',
+  studio: 'Jewel studio',
+  fieldNotes: 'Moth journal',
   reef: 'Bubble Reef',
   nursery: 'Aquarium',
   reefbook: 'Sea album',
@@ -163,6 +170,8 @@ function dismiss() {
   delete world.dataset.reading;
   draft.preview = null;
   delete draft.inside;
+  delete draft.crystal;
+  delete draft.brooch;
   current = null;
   message.textContent = '';
 }
@@ -297,6 +306,7 @@ function paint() {
     'ping',
     h.rescues.some((k) => !h.haven[k]?.roof),
   );
+  $('#gems').classList.toggle('ping', !!state.mine && !state.mine.prize);
   $('#reef').classList.toggle('ping', !!state.dive && !state.dive.prize);
   $('#cafe').classList.toggle('ping', !!state.tray && !state.tray.prize);
   $('#drift').classList.toggle('ping', !!state.boat && !state.boat.prize);
@@ -367,7 +377,8 @@ function update(next) {
   paint();
   renderPage();
   notify(withdrawn ? 'The trade was withdrawn.' : next.notice);
-  if (current === 'reef' && next.dive?.prize && !prior?.dive?.prize) chime([523, 784]);
+  if (current === 'grotto' && next.mine?.prize && !prior?.mine?.prize) chime([660, 990]);
+  else if (current === 'reef' && next.dive?.prize && !prior?.dive?.prize) chime([523, 784]);
   else if (current === 'sky' && next.airship?.result && !prior?.airship?.result) chime([659, 988]);
   else if (current === 'sky' && prior && next.home.air.rings.length > prior.home.air.rings.length)
     chime([784]);
@@ -487,6 +498,7 @@ setInterval(() => {
   }
 }, 140);
 $('#cafe').prepend(icon('cafe'));
+$('#gems').prepend(icon('opal'));
 $('#reef').prepend(icon('lake'));
 $('#cottage').prepend(icon('home'));
 $('#sky').prepend(icon('sky'));
@@ -524,6 +536,7 @@ document.addEventListener('click', (e) => {
   if (id && state) show(id);
 });
 document.addEventListener('keydown', (e) => {
+  if (current === 'grotto') gemKey(e, body);
   if (current === 'reef') reefKey(e, body);
   if (current === 'nook') nookKeys(e, body);
   if (current === 'sky') starKey(e, body);

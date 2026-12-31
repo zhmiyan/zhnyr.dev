@@ -173,7 +173,7 @@ function hit(s, type, slot, i = 0) {
 }
 const solve = (s, key) =>
   advice(begin(caves[key].tiles)).reduce((s, slot) => hit(s, 'chip', slot), go(s, key));
-test('only a settled win pays; undo is exact, dawn can be improved and repeated rewards cannot be farmed', () => {
+test('only a settled win pays; undo is exact, a score can be improved and repeated rewards cannot be farmed', () => {
   let s = go(room([fresh(0)]));
   const first = view(s, 0).mine;
   assert.equal(first.key, 'fern');

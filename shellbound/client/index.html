@@ -7,7 +7,7 @@
     <title>Shellbound</title>
     <meta
       name="description"
-      content="Pilot a snail submarine, rescue sea creatures and keep a living aquarium. Sail the sky or visit a friend on your giant snail."
+      content="Crack crystals, rescue glow moths and set jewels on a giant snail’s shell. Explore caves alone or share a cart with a friend."
     />
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="client/style.css" />
@@ -17,7 +17,7 @@
     <main id="title">
       <div class="start">
         <h1>Shellbound</h1>
-        <p>Bubble Reef · v2.2.0</p>
+        <p>Gemfall Grotto · v2.3.0</p>
         <div class="choices">
           <button id="solo" class="green">Play solo</button
           ><button id="online">Play together</button>
@@ -33,9 +33,12 @@
         </div>
         <div id="tools"></div>
       </div>
-      <button id="sky" data-panel="sky" aria-label="Fly to the Skywilds">Skywilds</button>
-      <button id="reef" aria-label="Bubble Reef" data-panel="reef">Reef</button>
-      <button id="cottage" data-panel="nook" aria-label="Enter the cottage">Cottage</button>
+      <div class="trips">
+        <button id="sky" data-panel="sky" aria-label="Fly to the Skywilds">Skywilds</button>
+        <button id="reef" aria-label="Bubble Reef" data-panel="reef">Reef</button>
+        <button id="gems" data-panel="grotto" aria-label="Gemfall Grotto">Gems</button>
+        <button id="cottage" data-panel="nook" aria-label="Enter the cottage">Cottage</button>
+      </div>
       <div class="voyages">
         <button id="festival" title="Lanternwake" aria-label="Lanternwake" data-panel="festival">
           <span>Lanternwake</span></button

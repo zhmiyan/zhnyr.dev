@@ -1,6 +1,6 @@
 # Shellbound
 
-A small traveling village on a giant snail. **v2.2.0 · Bubble Reef.** [Milestones and resume point](ROADMAP.md) · route `/shellbound/`.
+A small traveling village on a giant snail. **v2.3.0 · Gemfall Grotto.** [Milestones and resume point](ROADMAP.md) · route `/shellbound/`.
 
 ## Module boundaries
 
@@ -179,6 +179,18 @@ For two seats, join the same caravan, build a bridge and press **Duo**. The seco
 **Sea album** collects 18 friends and the six pieces of Little North’s story. The first return from a site gives a pearl, and its first treasure gives silk. Complete all sites for Coral sunrise and find all relics for Deep starlight under Shell dyes. Relics also unlock hull paint. The aquarium keeps up to five active residents. Rest, Swim and Feature change the lineup. The featured animal also appears in a displayed Cottage Lights fish tank. Try three lighting schemes and a free feed animation. In WebGL, Photo downloads the tank as a PNG; the illustrated fallback shows the school by name. Nothing is uploaded.
 
 `content/reef.js` defines patrols, sites, species, paints and light. `core/tides.js` replays the position tape; the same step rules power reachability and sonar. `core/diving.js` arbitrates seats, stale turns and departure. `core/reef.js` validates journal v13 and awards discoveries. Keep old site and animal IDs stable. Test first with `npm test`, then build and run `CHECK=reef node scripts/play.mjs` for WebGL, real controls, the album, photo download and restore. Use `FLAT=1` for `CHECK=reef-fit` (nine layouts), `CHECK=reef-tour` (all six charts with visible sonar, two dyes and reload) and `CHECK=reef-pair` (guest invites, shared rescue, second trip after departure). Repeat `nook` for the shared photo path and `crew` for the room lifecycle.
+
+## Gemfall Grotto · v2.3.0
+
+**Gems → Mosslight → Dig** starts the first of twelve chambers, with no entry fee. Tap two or more matching gems connected along an edge. A gold outline previews everything that will break. Tap the group again or press **Crack**. A starred crystal clears its row and column, including any other stars it hits. The loose gems fall straight down. Get all the moths out through the bottom to finish.
+
+Select a group with the arrow keys and Enter, or tap the board. `C` confirms the selection, `H` finds a route from this board and previews the next cut, `Z` undoes one fall and `R` resets the chamber. A dead end costs nothing. Replay for a better score; the first clear gives one pearl and the first score at par or better gives one opal. Clear every chamber for Raspberry geode and earn every star for Star prism under **Build → Shell dyes**.
+
+**Duo** needs a bridge and a friend who accepts from **Gems**. Pick independently on the same board. When both picks are locked, both clusters break before gravity runs. Two different clusters count as two picks. Both picking one cluster counts only once. Blue marks your partner’s choice. You can withdraw your own lock before the other player confirms. Undo and reset require both picks to be clear. A disconnect or voluntary departure leaves the other player the settled board, alone. Picks are not saved across departures. Final results save together, but each player receives only their own unearned rewards.
+
+Each of the six families has two chambers. Win either to unlock its gemstone and a glow moth. Clear both for star spots and its story in **Journal**. Your first moth follows Puddle automatically. Pick another in **Studio → Follow** or let it rest. Choose three stones, even repeating favorites, and press **Wear chain**. Changing the design is free. **Photo** downloads the studio preview as a PNG in 3D mode. Previewing a different moth or chain does not equip it. Moths travel with the village and visit the cottage. Records, companion and chain persist; a board lasts only in the current session.
+
+Journal v14 adds `gem`. Keep the keys and starting boards in `content/grotto.js` stable. `core/gemfall.js` computes groups, blast closures, stable piece IDs and gravity. Only the client and tests run the bounded hint search. `core/mining.js` is authoritative for picks, seat changes and the settled tape; `core/jewels.js` validates records and exposes only the equipped look to a neighbor. The board and the studio reuse the existing scene context. A new chamber needs a tested solution at its declared par. Run `npm test` and build, then `CHECK=gem node scripts/play.mjs` for the first chamber, undo, save, studio photo and reload. Use `CHECK=gem-tour` for every board, a mixed chain and both dyes. Use `FLAT=1 CHECK=gem-fit` for nine layouts and `FLAT=1 CHECK=gem-pair` for two picks, undoing a lock, payouts and an interrupted second trip. Repeat `crew` and `nook` for the existing bridge and cottage paths.
 
 ## Operations
 

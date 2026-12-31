@@ -12,6 +12,7 @@ import { stations, roomWidth, aim, pitch, yaw } from '../roomframe.js';
 import { frameAt } from './clearing.js';
 import { discard } from './shapes.js';
 import { furnishing } from './furnishings.js';
+import { glowMoth } from './glow.js';
 import { parlor } from './parlor.js';
 import { sleepover } from './sleepover.js';
 
@@ -31,14 +32,14 @@ export function interiorScene(part) {
     21 * Math.cos(yaw) * Math.cos(pitch),
   );
   camera.lookAt(0, aim, 0);
-  let shell, company, plan, guests, tick;
+  let shell, company, plan, guests, tick, visitor;
   return {
     scene,
     camera,
     sync(model) {
       const { layout, theme, night, gifts, place, poses, pet, dragon, rank } = model;
       const next = JSON.stringify([layout, theme, night, gifts, place, model.swimmer]),
-        party = JSON.stringify([poses, pet, dragon, rank]);
+        party = JSON.stringify([poses, pet, dragon, rank, model.glow?.moth, model.glow?.spotted]);
       if (next !== plan) {
         plan = next;
         if (shell) discard(shell);
@@ -63,11 +64,18 @@ export function interiorScene(part) {
         company = new Group();
         scene.add(company);
         tick = sleepover(company, part, model);
+        visitor = model.glow && glowMoth(company, part, model.glow);
+        if (visitor) visitor.node.scale.setScalar(0.796);
       }
     },
     frame(w, h, box, time) {
       frameAt(camera, w, h, box, roomWidth);
       tick(time);
+      if (visitor) {
+        visitor.flap(time);
+        visitor.node.position.set(-1.62, 2.43 + 0.21 * Math.cos(time * 1.894), 0.46);
+        visitor.node.rotation.set(-0.491, 0.23, 0.125 * Math.sin(time * 1.73));
+      }
       fire.intensity = 3.1 + 0.531 * Math.sin(time * 7.4) + 0.537 * Math.cos(time * 4.12);
     },
     dispose() {

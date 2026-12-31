@@ -1,0 +1,491 @@
+/* Explore: keep the lit shaft in view as the gems fall. The controls sit on a separate ledge. */
+#hud .trips {
+  position: absolute;
+  top: calc(max(var(--pad), env(safe-area-inset-top)) + 123px);
+  left: max(var(--pad), env(safe-area-inset-left));
+  right: max(var(--pad), env(safe-area-inset-right));
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  pointer-events: none;
+}
+#hud .trips button:is(#sky, #reef, #gems, #cottage) {
+  position: relative;
+  inset: auto;
+  translate: none;
+  min-height: 46px;
+  border-radius: 32px;
+}
+#hud .trips #cottage {
+  margin-left: auto;
+}
+#hud button#gems {
+  color: #fff7cd;
+  background: #643478;
+  border: 2px solid #f2bfff;
+  gap: 6px;
+  padding: 6px 14px;
+  font-size: 15px;
+}
+#gems svg {
+  color: #ffcee7;
+  fill: #fc89ba;
+}
+@media (max-width: 700px), (max-height: 520px) {
+  #hud .trips {
+    top: calc(119px + env(safe-area-inset-top));
+    gap: 6px;
+  }
+  #hud .trips button:is(#sky, #reef, #gems, #cottage) {
+    padding: 6px 10px;
+    font-size: 14px;
+    gap: 5px;
+    min-height: 44px;
+  }
+}
+@media (max-width: 454px) {
+  #hud .trips button:is(#sky, #reef, #gems, #cottage) {
+    flex: 1;
+    padding: 6px 5px;
+    font-size: 13px;
+    gap: 4px;
+  }
+  #hud .trips button svg {
+    width: 16px;
+  }
+}
+@media (max-width: 395px) {
+  #hud .trips button svg {
+    display: none;
+  }
+  #hud .trips button:is(#sky, #reef, #gems, #cottage) {
+    padding-inline: 3px;
+    font-size: 13px;
+  }
+}
+.gm-cover {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: flex-start;
+  min-height: 150px;
+  gap: 5px;
+  padding: 15px 12px;
+  border-radius: 18px;
+  background:
+    linear-gradient(0deg, #241534, transparent 67%),
+    url('./gemfall.webp') 72% 46% / cover;
+  color: #fff5ca;
+  text-shadow: 0 2px 3px #3d1837;
+  font-weight: 850;
+  font-size: 14px;
+}
+.gm-cover strong {
+  font: 820 26px/1.07 Fraunces;
+  letter-spacing: -0.02em;
+}
+.gm-level {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 1px 0 10px;
+  border-bottom: 1px solid #ddbd8b;
+}
+.gm-level .detail {
+  flex: 1;
+  min-width: 0;
+}
+.gm-level .detail strong {
+  font-size: 16px;
+  line-height: 1.12;
+}
+.gm-level .detail small {
+  font-size: 13px;
+}
+.gm-level button {
+  font-size: 14px;
+  padding-inline: 12px;
+}
+.gm-level > svg {
+  flex-shrink: 0;
+}
+.gm-entry {
+  border-top: 2px dashed #c899535e;
+  padding-top: 11px;
+}
+.gm-entry p {
+  font: 530 16px/1.4 Fraunces;
+  color: #513242;
+  margin: 0.7em 0 0;
+}
+.gm-sample {
+  display: block;
+  flex-shrink: 0;
+  width: 21px;
+  height: 21px;
+  rotate: 45deg;
+  box-shadow:
+    inset -4px -5px #260c4447,
+    inset 4px 4px #fff6;
+  border-radius: 4px;
+  border: 1px solid #77475c77;
+  margin: 5px;
+}
+body:is([data-focus='mine'], [data-focus='studio']) #world.paper {
+  background: #211a39;
+}
+.gm-play {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  align-items: center;
+  justify-items: center;
+  grid-template-columns: 100%;
+  grid-template-rows: 64px minmax(0, 1fr) auto;
+  gap: 8px;
+  --size: min(calc(100vw - 32px), calc(100dvh - 355px), 698px);
+  padding: max(9px, env(safe-area-inset-top)) max(9px, env(safe-area-inset-right))
+    max(16px, env(safe-area-inset-bottom)) max(9px, env(safe-area-inset-left));
+  color: #fff3cf;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.gm-title {
+  display: grid;
+  gap: 4px;
+  justify-self: start;
+  margin-left: clamp(6px, 3vw, 34px);
+  max-width: calc(100% - 68px);
+  text-shadow: 0 2px 4px #261531;
+}
+.gm-title strong {
+  font: 820 clamp(23px, 4.7vw, 36px) / 1.04 Fraunces;
+  letter-spacing: -0.03em;
+}
+.gm-title small {
+  font: 820 14px/1.1 Nunito;
+  color: #8df6d3;
+}
+.gm-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-rows: repeat(6, minmax(0, 1fr));
+  aspect-ratio: 1;
+  width: max(264px, var(--size));
+  touch-action: none;
+  isolation: isolate;
+}
+.gm-grid .gm-cell {
+  display: grid;
+  place-items: center;
+  position: relative;
+  min-height: 0;
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  border-radius: 11px;
+  transform: none;
+  transition:
+    box-shadow 0.1s,
+    background-color 0.1s;
+  box-shadow: none;
+  color: #fff6c0;
+  background: none;
+  filter: none;
+  opacity: 1;
+}
+.gm-grid button.gm-cell {
+  min-height: 44px;
+  min-width: 44px;
+  touch-action: none;
+  box-shadow: inset 0 0 0 1.5px #eddede4d;
+}
+.gm-cell.gm-rest {
+  background: #ffc75a16;
+  box-shadow: inset 0 0 16px #ffc75a55;
+  border-radius: 50%;
+}
+.gm-grid .gm-cell[data-clears='yes'] {
+  background: #fff37e2e;
+  box-shadow:
+    inset 0 0 0 3px #ffdc6a,
+    inset 0 0 18px #ffd53266;
+  z-index: 1;
+}
+.gm-grid .gm-cell[data-friend='yes'] {
+  background: #60c6ff33;
+  box-shadow:
+    inset 0 0 0 3px #6aeaff,
+    inset 0 0 19px #56aeff88;
+}
+.gm-grid .gm-cell[data-friend='yes'][aria-pressed='true'] {
+  box-shadow:
+    inset 0 0 0 3px #6aeaff,
+    inset 0 0 0 5px #ffd855;
+}
+.gm-grid .gm-cell:is(:focus-visible, :active) {
+  outline: 3px solid white;
+  outline-offset: -4px;
+}
+@media (hover: hover) {
+  .gm-grid button.gm-cell:enabled:hover {
+    background: #fff1bd22;
+    box-shadow: inset 0 0 0 2px #fff7de;
+  }
+}
+.gm-plus {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  right: 1px;
+  top: 1px;
+  height: clamp(17px, 4.7vw, 24px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  font: 900 clamp(12px, 3.4vw, 17px) / 1 Nunito;
+  background: #392343;
+  color: #ffcf55;
+  box-shadow: 0 0 0 1px #ffe595;
+  pointer-events: none;
+}
+.gm-tray {
+  position: relative;
+  width: min(100%, 424px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 9px;
+  padding: 14px 14px 10px;
+  color: #472843;
+  background: #fff2d1;
+  border: 2px solid #efb464;
+  border-radius: 26px;
+  box-shadow:
+    0 5px #874744,
+    0 12px 22px #130d2b52;
+}
+.gm-meter,
+.gm-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 7px;
+}
+.gm-meter strong {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font: 940 17px Nunito;
+}
+.gm-meter svg {
+  color: #85335a;
+}
+.gm-tray button,
+.gm-tray select {
+  padding: 6px 8px;
+  font-size: 15px;
+  min-width: 44px;
+  flex: 1;
+  gap: 5px;
+  color: #5c3156;
+  border-radius: 14px;
+}
+.gm-tray button:disabled {
+  color: #655345;
+}
+.gm-tray select {
+  font-size: 16px;
+  text-overflow: ellipsis;
+}
+.gm-tray .green {
+  color: var(--paper);
+}
+.gm-tray .gold:enabled {
+  background: #ffbe57;
+  color: #59223f;
+  border-color: #dc8f42;
+}
+.gm-tray button.gm-leave {
+  background: none;
+  border: 0;
+  box-shadow: none;
+  font-size: 14px;
+}
+.gm-tray button svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+.gm-status {
+  min-height: 36px;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  text-wrap: balance;
+  line-height: 1.16;
+  font-weight: 820;
+  font-size: 15px;
+  color: #6b3756;
+}
+.gm-portrait {
+  width: min(99%, calc((100dvh - 365px) / 0.76), 779px);
+  aspect-ratio: 100/76;
+  position: relative;
+  overflow: hidden;
+}
+.gm-stones select {
+  border-bottom-width: 5px;
+  padding: 3px;
+  font-size: 14px;
+}
+.gm-play[data-flat='yes'] .gm-grid {
+  background:
+    linear-gradient(#1f1738dd, #211432dc),
+    url('./gemfall.webp') 73% center/cover;
+  border-radius: 9px;
+  box-shadow:
+    0 0 0 4px #936245,
+    0 0 0 6px #f3b96b;
+}
+.gm-play[data-flat='yes'] .gm-cell {
+  font-size: clamp(25px, 6.4vw, 46px);
+}
+.gm-cut {
+  font: 900 clamp(26px, 9vw, 54px) / 1 system-ui;
+  text-shadow: 0 3px #120c24;
+  pointer-events: none;
+}
+.gm-play[data-flat='yes'] .gm-portrait {
+  display: grid;
+  place-items: center;
+  border-radius: 28px;
+  background:
+    linear-gradient(0deg, #2a1d47ab, transparent 65%),
+    url('./gemfall.webp') 75% center/cover;
+  align-items: end;
+}
+.gm-token {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 9px;
+  gap: 8px;
+  width: 100%;
+  background: #211a3ad9;
+  font: 740 19px Fraunces;
+}
+@media (max-height: 675px), (max-width: 365px) {
+  .gm-play {
+    --size: min(calc(100vw - 30px), calc(100dvh - 298px));
+    grid-template-rows: 49px minmax(0, 1fr) auto;
+    gap: 6px;
+    padding-top: max(5px, env(safe-area-inset-top));
+    padding-bottom: max(10px, env(safe-area-inset-bottom));
+  }
+  .gm-tray {
+    padding: 7px 9px;
+    gap: 6px;
+  }
+  .gm-tray button,
+  .gm-tray select {
+    font-size: 13px;
+    padding: 4px;
+    gap: 4px;
+  }
+  .gm-status {
+    font-size: 13px;
+    min-height: 29px;
+  }
+  .gm-title strong {
+    font-size: 21px;
+  }
+  .gm-meter strong {
+    font-size: 14px;
+  }
+  .gm-portrait {
+    width: min(99%, calc((100dvh - 322px) / 0.76));
+  }
+  .gm-level button {
+    padding-inline: 7px;
+  }
+  .gm-level > svg {
+    width: 17px;
+  }
+  .gm-level {
+    gap: 5px;
+  }
+  .gm-level .detail strong {
+    font-size: 14px;
+  }
+}
+@media (min-width: 546px) and (min-aspect-ratio: 6/5),
+  (min-width: 920px) and (min-aspect-ratio: 1/1) {
+  .gm-play {
+    grid-template-columns: minmax(274px, 1fr) clamp(248px, 33vw, 398px);
+    grid-template-rows: 67px minmax(0, 1fr);
+    column-gap: clamp(9px, 2.6vw, 46px);
+    --size: min(97%, calc(100dvh - 52px));
+    padding-left: max(14px, env(safe-area-inset-left));
+    padding-right: max(14px, env(safe-area-inset-right));
+  }
+  .gm-grid,
+  .gm-portrait {
+    grid-column: 1;
+    grid-row: 1/3;
+  }
+  .gm-portrait {
+    width: min(100%, calc((100dvh - 36px) / 0.76));
+  }
+  .gm-title {
+    grid-column: 2;
+    grid-row: 1;
+    margin-left: 0;
+    max-width: calc(100% - 49px);
+  }
+  .gm-title strong {
+    font-size: clamp(20px, 2.6vw, 32px);
+  }
+  .gm-tray {
+    grid-column: 2;
+    grid-row: 2;
+    margin-bottom: 6dvh;
+  }
+}
+@media (max-height: 430px) and (min-width: 546px) {
+  .gm-play {
+    grid-template-rows: 46px minmax(0, 1fr);
+    gap: 6px;
+    padding-block: 5px 9px;
+    --size: min(96%, calc(100dvh - 37px));
+  }
+  .gm-title small {
+    font-size: 12px;
+  }
+  .gm-title strong {
+    font-size: 18px;
+  }
+  .gm-tray {
+    margin-bottom: 0;
+    padding: 6px;
+    gap: 5px;
+    border-radius: 16px;
+  }
+  .gm-tray button,
+  .gm-tray select {
+    font-size: 12px;
+    padding-inline: 3px;
+  }
+  .gm-tray button svg {
+    display: none;
+  }
+  .gm-meter svg {
+    width: 17px;
+  }
+  .gm-status {
+    font-size: 12px;
+    min-height: 26px;
+  }
+  dialog:is([data-focus='mine'], [data-focus='studio']) header {
+    top: 6px;
+    right: 8px;
+  }
+}

@@ -19,6 +19,7 @@ export function trail({ h, act, now }) {
     ),
     link('Roam with the little snails', 'roam', 'roam'),
     line(link('Flower walk', 'walk', 'pet'), link('Local delivery', 'post', 'stamp')),
+    line(link('Gemfall Grotto', 'grotto', 'dig'), link('Jewel studio', 'studio', 'opal')),
     line(el('h3', '', 'Trail friends'), link('Camp', 'camp', 'camp')),
     ...entries(places).map(([id, p]) => {
       const owned = h.friends.includes(id),
@@ -124,6 +125,7 @@ export function bag({ h, draft }) {
       ? link(task, panel, 'next')
       : note('The beacon is lit. Your village has a story in every valley.'),
     link('Scout book', 'scoutbook', 'snail'),
+    line(link('Gems', 'grotto', 'dig'), link('Jewel studio', 'studio', 'opal')),
     line(link('Cottage', 'nook', 'home'), link('Scrapbook', 'memories', 'book')),
     line(link('Bubble Reef', 'reef', 'lake'), link('Aquarium', 'nursery', 'fish')),
     line(link('Snailhaven', 'haven', 'home'), link('Derby', 'derby', 'cup')),

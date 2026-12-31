@@ -98,8 +98,8 @@ Read this and [README](README.md) first. Keep this as the **one** progress file.
 **Later:** Test simultaneous WebGL devices and physical touch. The full collection tour used local illustrated mode; only completed dive results persist across reloads.
 
 ## Gemfall Grotto · v2.3.0
-- [x] S50 · Crystal gravity, chained blasts, all twelve chambers solvable at par, two-pick co-op and v14 saves. Verified an actual v13 reef journal, duplicate and stale picks, dual save retry and departure. 167 tests passed.
-- [ ] S51 · Play the 3D grotto and illustrated board, rescue glow moths and set three stones on Puddle. Verify touch, motions, co-op, photos and reloads.
+- [x] S50 · `e510af0` Crystal gravity, chained blasts, all twelve chambers solvable at par, two-pick co-op and v14 saves. Verified an actual v13 reef journal, duplicate and stale picks, dual save retry and departure. 167 tests passed.
+- [x] S51 · 169 tests, including animated gravity, rewind and disposal. Local WebGL tour: 12 chambers, both dyes, mixed ruby/sapphire/moonstone chain, star-spotted Inkwell, portrait download and reload. Nine illustrated viewport layouts plus two-player locks, same and separate clusters, disconnect, receipts and restore. Repeated the cottage journey.
 - [ ] S52 · Clean build, journal backups and quiet switch. Check public play, assets, shelf and GitHub.
 
 ## Decisions

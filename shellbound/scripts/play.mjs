@@ -1,3 +1,4 @@
+import { gemCheck } from './gem.mjs';
 import { reefCheck } from './reef.mjs';
 import { nookCheck } from './nook.mjs';
 import { skyCheck } from './sky.mjs';
@@ -124,6 +125,8 @@ async function solo() {
 }
 try {
   const mode = process.env.CHECK || 'all';
+  if (['gem', 'gem-fit', 'gem-tour', 'gem-pair'].includes(mode))
+    await gemCheck({ open, ready, fit, shot, close, fieldFit, out }, mode);
   if (['reef', 'reef-pair', 'reef-fit', 'reef-tour'].includes(mode))
     await reefCheck({ open, ready, fit, shot, close, fieldFit, out }, mode);
   if (['nook', 'nook-pair', 'nook-fit'].includes(mode))
@@ -188,6 +191,10 @@ try {
       'sky',
       'sky-pair',
       'sky-tour',
+      'gem',
+      'gem-fit',
+      'gem-tour',
+      'gem-pair',
       'reef',
       'reef-pair',
       'reef-fit',

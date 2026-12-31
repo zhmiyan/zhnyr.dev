@@ -1,5 +1,6 @@
 import {
   createElement,
+  Pickaxe,
   Camera,
   Bubbles,
   Clock,
@@ -95,6 +96,7 @@ import {
 } from 'lucide';
 export const $ = (sel) => document.querySelector(sel);
 const icons = {
+  dig: Pickaxe,
   photo: Camera,
   air: Bubbles,
   anchor: Anchor,
