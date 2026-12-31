@@ -1,5 +1,12 @@
 # Whisk & Wyrm · roadmap
 
+## v1.3.0 · Tideglass Cove — browser
+
+- [x] Let paid tickets build a living reef in every shop. Reach 18 species and pearl glows without input. Do not credit past orders or raid retries. Unlock three habitats through raids and three guardians through the Hollow, Cloudrail and Wishlight.
+- [x] Show the live shop or tank on one clock; gather fish, pin favorites, control the search and swap 12 treasures across three positions. Verify the downloaded PNG against the current clean frame on desktop and touch.
+- [x] Call the selected guardian at the final rush without spending another item. Check all three effects, a real Asterwing battle, no duplicate call on reload, and that controls lock during combat.
+- [x] Import v1.2.0 on the same browser origin. Keep previous bytes, selections, medals, names, clock, reservations, stories, history and battle HP. Reject invalid cove and future records. Exercise all four shops, rotation and a festival during aquarium viewing.
+
 ## v1.2.0 · Wyrmling Hollow — browser
 
 - [x] Raise six dragons per shop with paid orders and training XP. Honor prior achievements, not retroactive XP. Verify manual focus, naming, automatic hatching and promotion, and isolated shops.

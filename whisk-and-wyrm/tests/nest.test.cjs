@@ -74,17 +74,17 @@ test('names, favoured wings and trail prizes belong to this shop only',()=>{
   assert.deepEqual(reload(s),s);assert.equal(other.nest.trail,-1);
 });
 
-test('v6 battle, seat, medals and conductor migrate without imaginary XP; v7 saves always win',()=>{
+test('v6 battle, seat, medals and conductor migrate without imaginary XP; v8 saves always win',()=>{
   const old=require('./v6-cloudrail.json'),slots=require('../client/slots');
   const raw=JSON.stringify(old),prefix='whisk-and-wyrm:',data=new Map([[prefix+'v6:coder',raw],[prefix+'v6:selected','coder']]);
   const store=slots(g,()=>({getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)}));
-  const s=store.load(store.preference('selected'));assert.equal(s.revision,7);
-  assert.deepEqual(s,{...old,revision:7,nest:n.init(old.baked)});
+  const s=store.load(store.preference('selected'));assert.equal(s.revision,8);
+  assert.deepEqual(s,{...old,revision:8,nest:n.init(old.baked),tide:g.tide.init(old.baked)});
   g.advance(s,145000);assert.ok(s.nest.runs>0);assert.ok(store.save(s));
-  assert.equal(data.get(prefix+'v6:coder'),raw);assert.deepEqual(g.decode(data.get(prefix+'v7:coder')),s);
-  const broken=JSON.stringify({...s,revision:8});data.set(prefix+'v7:coder',broken);
+  assert.equal(data.get(prefix+'v6:coder'),raw);assert.deepEqual(g.decode(data.get(prefix+'v8:coder')),s);
+  const broken=JSON.stringify({...s,revision:9});data.set(prefix+'v8:coder',broken);
   const protectedShop=store.load('coder');assert.ok(store.warning(protectedShop));store.save(protectedShop);
-  assert.equal(data.get(prefix+'v7:coder'),broken);
+  assert.equal(data.get(prefix+'v8:coder'),broken);
 });
 
 test('illegal race clocks, injected nicknames and unearned ribbons never become writable',()=>{

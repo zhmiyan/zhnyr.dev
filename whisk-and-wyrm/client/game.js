@@ -8,7 +8,7 @@
   const bar=(id,value)=>{$(id).style.transform=`scaleX(${Math.max(0,Math.min(1,value))})`;};
   const cap=str=>str[0].toUpperCase()+str.slice(1);
   const film=wishView(g,stage,panel,tile),express=railView(g,ledger);
-  const den=hollowView(g,ledger,stage,reduced);
+  const den=hollowView(g,ledger,stage,reduced),sea=coveView(g,ledger,stage,reduced);
   let quiet=false;
   function setQuiet(value){
     quiet=value;stage.classList.toggle('quiet',quiet);show('wake',quiet);
@@ -179,7 +179,7 @@
     const scene=home?'home':s.mode, view=[scene,s.role,s.level].join('/');
     if(!film.playing()&&(view!==lastView||scene==='won'&&s.star.active))film.show(s,home);
     if(lastView!==view){lastView=view;drawScene(scene);}
-    den.draw(s,home);
+    den.draw(s,home);sea.draw(s,home,clock);
     const cycle=Math.floor(clock/265);
     if(home){
       for(const role of roles)tile($(role+'-art'),!reduced.matches&&s.role===role?[0,1,2,1,0,0,3,3,3,3,0,0][cycle%12]:0);
@@ -218,9 +218,23 @@
     openPanel('Wyrmling Hollow',den.page(s,tab,id,home));
     if(switching)pages.scrollTop=0;
   }
+  let tabSea='guide',specimen=0,floorSlot=0;
+  function logSea(tab=tabSea,id=specimen){
+    const reset=tab!==tabSea;
+    tabSea=tab;specimen=id;
+    openPanel('Tideglass Cove',sea.page(s,home,tab,id,floorSlot));
+    if(reset)pages.scrollTop=0;
+  }
+  function dive(on){
+    if(panel.open)closePanel();
+    if(on){home=false;last=Date.now();setQuiet(false);den.toggle(false);}
+    sea.toggle(on);
+    if(!on)$('controls').querySelector('[data-cmd=menu]').focus({preventScroll:true});
+  }
   function watch(on){
     if(panel.open)closePanel();
     if(on){home=false;last=Date.now();setQuiet(false);}
+    if(on)sea.toggle(false);
     den.toggle(on);
     if(!on)$('controls').querySelector('[data-cmd=menu]').focus({preventScroll:true});
   }
@@ -264,6 +278,26 @@
         else {text('name-error','Use up to 12 letters A–Z, numbers, spaces or hyphens.');$('pet-name').focus();}
         break;
       }
+      case 'cove':logSea('guide',s.tide.recent[0]??0);break;
+      case 'coveTab':logSea(arg);break;
+      case 'dive':dive(true);break;
+      case 'ashore':dive(false);break;
+      case 'glass':sea.quiet();break;
+      case 'photo':{
+        openPanel('Reef photo',sea.photo(s));
+        const link=$('save-reef');if(link)link.href=$('reef-photo').src;
+        break;
+      }
+      case 'species':logSea('guide',Number(arg));break;
+      case 'zone':logSea('guide',6*Number(arg));break;
+      case 'diver':if(g.tide.choose(s,'route',Number(arg)))logSea();break;
+      case 'favourite':if(g.tide.pin(s,specimen))logSea();break;
+      case 'guardian':if(g.tide.choose(s,'guard',Number(arg)))logSea();break;
+      case 'water':if(g.tide.choose(s,'water',Number(arg)))logSea();break;
+      case 'floor':floorSlot=Number(arg);logSea();break;
+      case 'place':if(g.tide.arrange(s,floorSlot,Number(arg)))logSea();break;
+      case 'emptySpot':if(g.tide.arrange(s,floorSlot,-1))logSea();break;
+      case 'resetBed':g.tide.restoreBed(s);logSea();break;
       case 'watch':watch(true);break;
       case 'backshop':watch(false);break;
       case 'rail':album();break;
@@ -311,7 +345,7 @@
         s.perk=arg;lastView='';journal('gear');
       }break;
       case 'ally':if(g.befriend(s,Number(arg))){lastView='';journal('allies');}break;
-      case 'reset':openPanel('Start over?',`<p>Erase ${g.craft(s).name}’s orders, XP, buildings, postcards, wyrms and allies? Your other shops stay safe.</p>`+
+      case 'reset':openPanel('Start over?',`<p>Erase ${g.craft(s).name}’s orders, XP, buildings, postcards, wyrms, aquarium and allies? Your other shops stay safe.</p>`+
         ledger.button('menu','Keep my save','chunk primary')+ledger.button('erase','Erase this shop','danger'),false);break;
       case 'erase':s=g.fresh(s.role);home=true;lastView='';closePanel();break;
     }
@@ -329,8 +363,15 @@
   document.addEventListener('keydown',e=>{
     if(e.repeat||e.altKey||e.ctrlKey||e.metaKey||panel.open)return;
     if(stage.classList.contains('parading'))return;
+    if(e.key.toLowerCase()==='c'){e.preventDefault();command('cove');return;}
+    if(e.key.toLowerCase()==='t'&&!home){e.preventDefault();command(sea.active()?'ashore':'dive');return;}
     if(e.key.toLowerCase()==='n'){e.preventDefault();command('nest');return;}
     if(e.key.toLowerCase()==='w'&&!home){e.preventDefault();command(den.watching()?'backshop':'watch');return;}
+    if(sea.active()){
+      if(e.key==='Escape'){e.preventDefault();command('ashore');}
+      if(e.key.toLowerCase()==='q'){e.preventDefault();command('glass');}
+      return;
+    }
     if(den.watching()){
       if(e.key==='Escape'){e.preventDefault();command('backshop');}
       return;
@@ -352,12 +393,21 @@
     if(e?.type==='throw'||e?.type==='burst')hitUntil=clock+310;
     if(s.mode!==oldMode||e?.type==='bake'||runs!==s.nest.runs||Date.now()-saved>=1500){if(!save())return false;}
     render();
-    if(den.watching())return true;
+    if(den.watching()||sea.active())return true;
     if(e&&!quiet){
       fx.effect(s,e,before);
       if(e.type==='bake'&&passenger){
         const n=s.rail.rides[passenger.id];
         fx.note(`${passenger.name} · ${n===1?'New postcard!':n===3?'Gold card!':`Ride ${n}`}`,1800);
+      }
+      if(e.type==='bake'&&g.tide.left(s)===3){
+        const id=s.tide.recent[0],who=g.tide.creatures[id];
+        if(s.tide.seen[id]===1)fx.note(`${who.name} · ${who.giant?'Guardian joined!':'New in Tideglass'}`,1850);
+        if(s.tide.seen[id]===3)fx.note(`${who.name} · Pearl glow!`,1600);
+      }
+      if(e.guardian>=0){
+        const who=g.tide.creatures[e.guardian];sea.call(who.id);
+        fx.note(`${who.name} · ${g.tide.gifts[who.zone]}`,1480);
       }
       if(e.whistle){
         const p=e.whistle;

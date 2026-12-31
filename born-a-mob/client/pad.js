@@ -1,16 +1,16 @@
 export function controller(){
- const keys=new Set();let id=null,u=0,v=0,dash=false,slam=false;
+ const keys=new Set();let id=null,u=0,v=0,dash=false,slam=false,decoy=false;
  const down=(a,b)=>+(keys.has(a)||keys.has(b));
  return {keys,
   get pointer(){return id},get thumb(){return [u,v]},
   drag(pid,x,z){if(id!==null&&id!==pid)return;id=pid;
    const length=Math.hypot(x,z);const r=Math.max(37,length);u=length>4?x/r:0;v=length>4?z/r:0},
   release(pid){if(pid===id){u=v=0;id=null}},
-  press(name){if(name==='dash')dash=true;if(name==='slam')slam=true},
+  press(name){if(name==='dash')dash=true;if(name==='slam')slam=true;if(name==='decoy')decoy=true},
   sample(){const x=u+down('KeyD','ArrowRight')-down('KeyA','ArrowLeft');
    const z=v+down('KeyS','ArrowDown')-down('KeyW','ArrowUp');const mag=Math.max(1,Math.hypot(x,z));
-   const out={x:x/mag,z:z/mag,dash,slam};dash=slam=false;return out},
-  reset(){keys.clear();u=v=0;id=null;dash=slam=false}
+   const out={x:x/mag,z:z/mag,dash,slam};if(decoy)out.decoy=true;dash=slam=decoy=false;return out},
+  reset(){keys.clear();u=v=0;id=null;dash=slam=decoy=false}
  };
 }
 export function wire(playing,escape,wild=()=>false){
@@ -29,7 +29,7 @@ export function wire(playing,escape,wild=()=>false){
  });
  field.addEventListener('pointermove',move);
  for(const event of ['pointerup','pointercancel','lostpointercapture'])field.addEventListener(event,end);
- for(const name of ['dash','slam']){
+ for(const name of ['dash','slam','decoy']){
   const button=$(name);
   button.addEventListener('pointerdown',e=>{if(e.button!==0||!playing())return;e.preventDefault();pad.press(name)});
   button.addEventListener('click',e=>{if(!e.detail&&playing())pad.press(name)});
@@ -39,6 +39,7 @@ export function wire(playing,escape,wild=()=>false){
   if(e.code==='Escape'||(playing()&&e.code==='KeyP')){if(!e.repeat)escape();e.preventDefault();return}
   if(!playing())return;
   if(wild()&&e.code==='KeyE')return;
+  if(wild()&&e.code==='KeyF'){e.preventDefault();if(!e.repeat)pad.press('decoy');return}
   if(keyAction[e.code]){e.preventDefault();if(!e.repeat)pad.press(keyAction[e.code])}
   else if(/^(Arrow(Left|Right|Up|Down)|Key[WASD])$/.test(e.code)){e.preventDefault();pad.keys.add(e.code)}
  });

@@ -14,7 +14,7 @@ const errors=[];
   await p.clock.install({time:new Date('2026-01-01T12:00:00Z')});await p.clock.pauseAt(new Date('2026-01-01T12:00:01Z'));
   await p.goto(url,{waitUntil:'domcontentloaded'});
   const tap=sel=>p.locator(sel+':visible').first().tap();
-  const saved=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('whisk-and-wyrm:v7:wood')));
+  const saved=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('whisk-and-wyrm:v8:wood')));
   const stage=()=>p.locator('#stage').getAttribute('data-scene');
   const modal=()=>p.locator('dialog').innerText();
   const s=g.fresh('wood');

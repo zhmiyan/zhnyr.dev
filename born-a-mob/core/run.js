@@ -1,3 +1,4 @@
+import { shielded, breakSeals, doubleTick } from './wanted.js';
 import { heroes, waves, offers } from './content.js';
 export { waves };
 
@@ -74,7 +75,7 @@ function closest(s, from) {
   let best = Infinity;
   for (const e of s.enemies) {
     const d = distance(e, from);
-    if (e.hp > 0 && d < best && (!s.land || (e.alert && d < 13))) {
+    if (e.hp > 0 && !shielded(s,e) && d < best && (!s.land || (e.alert && d < 13))) {
       best = d;
       target = e;
     }
@@ -167,6 +168,7 @@ function slam(s, pressed, dt) {
   p.boost = 0;
   const range = (boosted ? 4.6 : 3.15) + (p.perk === 'quake' ? 1 : 0);
   s.shots = s.shots.filter(b => !b.bad || distance(p, b) > range + b.r);
+  breakSeals(s,p,range);
   emit(s, 'slam', p, boosted ? 1.9 : 1.4, { range, boosted });
   if (p.crown) {
     for (let i = 0; i < 14; i++) shoot(s, p, TAU * i / 14, 'crown', 18, 12, 0.25);
@@ -198,9 +200,10 @@ function hurt(s, damage, source) {
 function strike(s, e, spec) {
   const at = { x: e.tx, z: e.tz };
   if (e.kind === 'archer') {
-    shoot(s, e, bearing(e, at), 'arrow', spec.damage, 9.2, e.range, true);
+    for(const curve of e.captain?[-.28,0,.28]:[0])shoot(s, e, bearing(e, at)+curve, 'arrow', spec.damage, 9.2, e.range, true);
     return;
   }
+  if(e.captain&&e.kind==='mage')s.land.wanted.active.echo={...at,source:e.id,wind:1.35,windMax:1.35,range:3.2};
   if (e.kind === 'knight' || e.kind === 'champion') {
     const angle = bearing(e, at);
     e.x = at.x - Math.cos(angle) * 1.1;
@@ -219,7 +222,9 @@ function strike(s, e, spec) {
 }
 
 function invade(s, e, dt) {
-  const p = s.player;
+  // Only new casts aim at the double. A windup already on the ground never moves.
+  const lure=s.land?.wanted?.decoy;
+  const p=lure&&distance(e,lure)<14?lure:s.player;
   const spec = heroes[e.kind];
   e.chill = tick(e.chill, dt);
   if (e.wind > 0) {
@@ -285,7 +290,7 @@ function separate(enemies) {
 }
 
 function hit(s, e, amount, skill, source) {
-  if (e.hp <= 0) return;
+  if (e.hp <= 0 || shielded(s,e)) return;
   const damage = Math.min(amount, e.hp);
   e.hp -= damage;
   const info = { target: e.id, kind: e.kind, skill, source };
@@ -334,6 +339,7 @@ function shoot(s, from, angle, skill, damage, speed, r, bad = false) {
   const info = { id, source: from.id, skill, bad, vx, vz };
   const shot = { ...info, x: from.x, z: from.z, r, damage, life: 2.5 };
   if (skill === 'spit' && s.player.element === 'thorn') shot.pierced = [];
+  if(from.contract)shot.contract=from.contract;
   s.shots.push(shot);
   emit(s, 'shot', from, bad ? 0.8 : 0.5, info);
 }
@@ -406,6 +412,8 @@ function projectiles(s, dt) {
     b.life -= dt;
     if (b.life <= 0 || (!s.land && Math.hypot(b.x, b.z) > 10.4)) return false;
     if (b.bad) {
+      const lure=s.land?.wanted?.decoy;
+      if(lure&&distance(b,lure)<=b.r+lure.r)return false;
       if (s.allies.some(a => a.kind === 'wisp' && distance(b, a) <= b.r + a.r)) return false;
       if (distance(b, s.player) > b.r + s.player.r) return true;
       if (s.player.dashing) perfect(s, b.source);
@@ -440,6 +448,7 @@ export function fightTick(s, input = {}, dt = 1 / 60) {
   s.time += dt;
   s.comboCd = tick(s.comboCd, dt);
   if (s.combo && !s.comboCd) chain(s, 0);
+  if(s.land?.wanted)doubleTick(s,input,dt,hit,hurt);
   move(s, input, dt);
   slam(s, input.slam, dt);
   spit(s, dt);
