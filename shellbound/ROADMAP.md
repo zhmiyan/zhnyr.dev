@@ -2,7 +2,7 @@
 
 Read this and [README](README.md) first. Keep this as the **one** progress file. From the repo root, check `git fetch origin main`, `git log --oneline origin/main -- shellbound`, `git status -sb` and `git log origin/main..HEAD`. Use milestone tags in commit subjects. Update this page alongside the work, verify the remote tree after each push, and drop obsolete notes.
 
-**Resume: Bubble Reef v2.2.0 live at `4fc102b`.** [Play](https://zhnyr.dev/shellbound/) · [Push history](https://github.com/zhmiyan/zhnyr.dev/commits/main/shellbound/). Start new work from current `origin/main`. Saves use schema v13. Prior Cottage Lights release: `7669ec3`. Prior Moonlit Drift release: `8efb6eb`. Prior Pocket Derby release: `091b8c3`. Prior Snailhaven release: `7c294ae`. Prior Little Wanderers release: `b2b1060`. Prior Fireside release: `1d79225`. Prior Wildflower Walks release: `cea9044`. Never downgrade to a reader that cannot open the live journals. Earlier Tidepost release: `272de57`.
+**Resume: Gemfall Grotto v2.3.0 live at `11fc0fb`.** [Play](https://zhnyr.dev/shellbound/) · [Push history](https://github.com/zhmiyan/zhnyr.dev/commits/main/shellbound/). Start new work from current `origin/main`. Saves use schema v14. Prior Bubble Reef release: `4fc102b`. Prior Moonlit Drift release: `8efb6eb`. Prior Pocket Derby release: `091b8c3`. Prior Snailhaven release: `7c294ae`. Prior Little Wanderers release: `b2b1060`. Prior Fireside release: `1d79225`. Prior Wildflower Walks release: `cea9044`. Never downgrade to a reader that cannot open the live journals. Earlier Tidepost release: `272de57`.
 
 ## First journey
 - [x] S1 · `da86204` Rules. Tested a first harvest → meal → new biome → picnic bench. One command engine, no server or renderer imports.
@@ -99,8 +99,10 @@ Read this and [README](README.md) first. Keep this as the **one** progress file.
 
 ## Gemfall Grotto · v2.3.0
 - [x] S50 · `e510af0` Crystal gravity, chained blasts, all twelve chambers solvable at par, two-pick co-op and v14 saves. Verified an actual v13 reef journal, duplicate and stale picks, dual save retry and departure. 167 tests passed.
-- [x] S51 · 169 tests, including animated gravity, rewind and disposal. Local WebGL tour: 12 chambers, both dyes, mixed ruby/sapphire/moonstone chain, star-spotted Inkwell, portrait download and reload. Nine illustrated viewport layouts plus two-player locks, same and separate clusters, disconnect, receipts and restore. Repeated the cottage journey.
-- [ ] S52 · Clean build, journal backups and quiet switch. Check public play, assets, shelf and GitHub.
+- [x] S51 · `11d573d` 169 tests, including animated gravity, rewind and disposal. Local WebGL tour: 12 chambers, both dyes, mixed ruby/sapphire/moonstone chain, star-spotted Inkwell, portrait download and reload. Nine illustrated viewport layouts plus two-player locks, same and separate clusters, disconnect, receipts and restore. Repeated the cottage journey.
+- [x] S52 · Published `11fc0fb8c3e7` on GitHub and the site. Clean archive passed 169 tests. All 20 public files matched. Both private snapshots passed integrity, migration and round-trip for 50 journals before the empty-room switch. Public shelf → Gems verified at 390px and 1180px. Live WebGL solo: 12 chambers at par via visible hints, both dyes, studio download, mixed chain, Inkwell and reload. Live illustrated pair: guest invited, both picks resolved together, same seam counted once, departure cleared the unfinished pick and survivor finished. Both records restored. Separate trade, vault and ferry verified over WSS.
+
+**Later:** Test simultaneous WebGL devices and physical touch. A chamber lasts in the current session; only the results and equipped items persist.
 
 ## Decisions
 - Shared simulation, separate solo and online journals. Online clients send intent, never inventory. No account required. Never discard an unreadable save to start fresh.
