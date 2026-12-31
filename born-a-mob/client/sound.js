@@ -36,6 +36,10 @@ export function makeSound(options){
  function cue(e){
   if(!options.audio||!ctx)return;const t=ctx.currentTime,p=Math.min(1.7,e.power||1),v=.96+Math.random()*.08;
   switch(e.type){
+   case 'trick':tone(185,.21,.10,'sine',845);tone(410,.18,.045,'triangle',885,.065);break;
+   case 'pop':tone(425,.22,.11,'triangle',72);break;
+   case 'seal':tone(1250,.16,.079,'sine',660);break;
+   case 'writ':tone(360,.35,.082,'triangle',1250);break;
    case 'shot':if(t-lastShot>.13){lastShot=t;tone(490*v,.086,.042,'sine',825)}break;
    case 'hit':if(t-lastHit>.046){lastHit=t;tone(225*v,.094,.078*p,'triangle',64)}break;
    case 'hurt':tone(205,.22,.13,'triangle',44);tone(139,.115,.052,'square',48);break;

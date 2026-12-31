@@ -44,7 +44,7 @@ function announce(text,duration=2.1){copy('toast',text);banner=duration;show('to
 function home(){
  cancelAnimationFrame(frameId);controls.reset();dismiss();screen='home';busy=false;field.dataset.ready='no';
  sound.quiet();show('loading',false);show('field',false);show('home',true);
- show('continue',!!data.active);$('start').disabled=false;$('wilds').disabled=false;copy('wilds',data.valley?'Return to Mosswild':'Enter Mosswild');
+ show('continue',!!data.active);$('start').disabled=false;$('wilds').disabled=false;$('wanted').disabled=false;copy('wilds',data.valley?'Return to Mosswild':'Enter Mosswild');
  copy('start',data.active?'New raid':'Mossgate raid');copy('continue',`Raid · Wave ${data.active?.wave||1}`);
  copy('record',!book.local?'Session only':data.runs?`Best ${fmt(data.record)}  ·  ${data.wins} crown${data.wins===1?'':'s'}`:'');
  document.body.classList.toggle('calm',!!opt.calm);s=null;
@@ -55,6 +55,7 @@ function guide(){
  const collected=crownList.map(k=>image(k,data.seen.includes(k)?'':'unknown',data.seen.includes(k)?k:'Undiscovered')).join('');
  dialog('guide','Mossgate · Field notes','Stay off the loot table',
   topic('bud','<strong>Spawn in Mosswild.</strong> Walk with WASD or the stick. E interacts. M opens trails. Talk to Tilla for Little Lanterns. Click or swipe to look. Wheel or V changes view.')+
+  topic('wanted','<strong>H · Wanted.</strong> Ring a bell to lure hunters. G approaches a seal; J breaks it. F leaves a decoy for 20 MP.')+
   topic('dash','<strong>Dash · Space</strong> or tap the wing. Steer through a hero to hurt them. Dash through an arrow or out of a closing circle for a charged Slam.')+
   topic('slam','<strong>Slam · J</strong> (E in the raid) or tap the fist. Blast nearby heroes and erase shots. Gems refresh skills. Hearts heal you.')+
   topic('royal','<strong>Break the bounty.</strong> Rescue three mobs, then raid the watchtower. Mossgate is a separate six-wave dungeon.')+
@@ -64,7 +65,7 @@ function guide(){
 function settings(){
  backTo=screen==='fight'?'pause':'home';
  const line=(id,label)=>`<div class="line">${label}${button(id,'')}</div>`;
- dialog('settings','Born a Mob · v0.3.0','Settings',`<div class="stack">${line('view','Graphics')}${line('audio','Sound effects')}${line('music','Music')}${line('calm','Reduced motion')}${document.fullscreenEnabled?line('full','Display'):''}</div>
+ dialog('settings','Born a Mob · v0.4.0','Settings',`<div class="stack">${line('view','Graphics')}${line('audio','Sound effects')}${line('music','Music')}${line('calm','Reduced motion')}${document.fullscreenEnabled?line('full','Display'):''}</div>
  <small>Auto adjusts 3D detail. Painted uses illustrated sprites. Reduced motion softens impacts and steadies the camera.</small>
  <small>${book.local?'Progress saves in this browser.':'Saving is unavailable outside this session.'}</small>
  <div class="buttons">${button('back','Back','gold')}</div>`);refreshOptions();
@@ -81,13 +82,13 @@ function pause(){
  if(screen!=='fight'||busy||s.phase!=='fight')return;
  remember();sound.quiet();
  if(s.land){
-  dialog('pause','Mosswild · v0.3.0','Under the leaves',`<p>Saved ${book.local?'on this browser':'for this session'} · ${views[field.dataset.mode]}</p>
+  dialog('pause','Mosswild · v0.4.0','Under the leaves',`<p>Saved ${book.local?'on this browser':'for this session'} · ${views[field.dataset.mode]}</p>
   <div class="stack">${button('resume','Resume','gold')}<div class="pair">${button('guide','Field guide')}${button('settings','Settings')}</div>
   ${button('home','Save & return to title')}</div>`);return;
  }
  dialog('pause',`Wave ${s.wave} · ${zone(s.wave)}`,'Taking cover',`<p>${esc(waves[s.wave-1].name)} · ${s.remaining} left</p>
  <div class="stack">${button('resume','Resume','gold')}<div class="pair">${button('guide','Field guide')}${button('settings','Settings')}</div>${valleyButton()}${button('home','Save & return to title')}</div>
- <small>${views[field.dataset.mode]} · ${book.local?'Saved locally':'Session only'} · v0.3.0</small>`);
+ <small>${views[field.dataset.mode]} · ${book.local?'Saved locally':'Session only'} · v0.4.0</small>`);
 }
 function back(){
  if(playing()){pause();return}
@@ -149,11 +150,12 @@ function tick(now){
  if(!playing())return;
  const raw=last?Math.max(0,(now-last)/1000):simStep;last=now;const dt=Math.min(.10,raw);
  const skip=Math.min(hitStop,dt);hitStop-=skip;lag+=dt-skip;
- const events=[];
+ const events=[],hadWrit=!!s.land?.wanted?.active;
  while(lag+1e-9>=simStep&&s.phase==='fight'){
   if(s.land)wild.tick(s,controls.sample(),simStep);else step(s,controls.sample(),simStep);events.push(...s.events);lag-=simStep;
  }
  s.events=events;draw(dt,raw);
+ if(hadWrit&&!s.land.wanted.active){remember();wild.receipt();return}
  if(s.phase!=='fight'){
   screen=s.phase;controls.reset();if(screen==='choice'){book.checkpoint(s);choice()}else result();return;
  }
@@ -190,6 +192,7 @@ for(let i=0;i<19;i++){
  const dot=document.createElement('i');dot.style.cssText=`left:${Math.random()*98}%;top:${Math.random()*95}%;animation-delay:${-Math.random()*5}s;animation-duration:${4+Math.random()*4}s`;$('sprigs').append(dot);
 }
 const enterWorld=()=>launch(false,null,true);$('wilds').onclick=enterWorld;
+$('wanted').onclick=async()=>{await enterWorld();if(outside())wild.board()};
 $('start').onclick=fresh;$('guide').onclick=guide;$('settings').onclick=settings;$('pause').onclick=pause;
 $('continue').onclick=()=>launch(false,book.resume());
 const actions={back,home,settings,guide,valley:enterWorld,resume,confirm:difficulty,normal:()=>launch(),hard:()=>launch(true),again:()=>launch(!!s.hard),

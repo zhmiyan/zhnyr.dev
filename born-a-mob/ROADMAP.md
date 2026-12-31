@@ -6,6 +6,17 @@
 
 **Direction.** An illustrated opening gives way to a full-screen toy diorama. The slime, permanent buttons, hostile warnings and loot have separate silhouettes. Hit feedback scales with the encounter; a reduced motion switch keeps the timing readable. Each prestige step must affect play, not just the nameplate.
 
+## v0.4.0 · Wanted: One Slime
+
+The guild put up a bounty on the player. The monster chooses where to fight. Keep these encounters voluntary and distinct from both the old watchtower and the six-wave raid.
+
+- [x] Three named hunting parties, field bells, escalating ward layouts and distinct captain tells. No automatic spawns beside the settlement or during a little one’s escort.
+- [x] Cast a timed decoy while steering. Break gold seals, spend MP once and persist the remaining lifetime without replaying effects.
+- [x] Win, switch trophy, earn home pennants and unlock timed Red Ink. Test a retreat, the deadline and replay payouts independently.
+- [x] Save a personalized wanted poster. Compare the downloaded PNG after reloading. Keep the existing nursery seal, harvest and separate raid checkpoint through a v0.3.0 upgrade.
+
+The full illustrated circuit used a controlled game clock in a touch-emulated browser. The WebGL playthrough covered the first bell independently. Physical devices are unverified.
+
 ## v0.3.0 · Little Lanterns
 
 A monster family is a reason to explore without waiting for a raid. The lantern nursery is a communal spot, independent of house ownership. Preserve the original harvest slots, overworld progression and separate Mossgate run.

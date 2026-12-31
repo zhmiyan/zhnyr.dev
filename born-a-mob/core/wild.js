@@ -1,3 +1,4 @@
+import {initWanted,quitHunt,settleHunt} from './wanted.js';
 import {initNest,followNest,missing,water} from './brood.js';
 import {heroes} from './content.js';
 import {createRun,fightTick} from './run.js';
@@ -8,7 +9,7 @@ export function hatch(){
  s.land={visited:[region(start)],regrow:{},track:'elder',bag:{berry:0,cap:0,moss:0,soup:0,tonic:0},
   xp:{Gathering:0,Cooking:0,Hunting:0,Building:0,Commerce:0},shells:0,met:false,freed:[],relics:[],
   den:0,board:false,down:{},mp:100,food:100,water:100,sleep:100,yaw:0,pitch:.37,zoom:7};
- return initNest(s);
+ return initWanted(initNest(s));
 }
 export function ready(s,o){if(o.kind==='little')return missing(s.land,o.id);return o.kind!=='plant'||!(s.land.regrow[o.id]>s.time)}
 export function near(s){let best=null,gap=3.05;
@@ -24,8 +25,9 @@ export function roam(s,keys,dt){
  patrols(s,dt);
  const before=s.enemies;
  fightTick(s,keys,dt);pushOut(s.player,l.den);
- for(const e of before)if(e.hp<=0){l.down[e.slot]=s.time+55;l.shells++;earn(l,'Hunting',10)}
+ for(const e of before)if(e.hp<=0&&!e.contract){l.down[e.slot]=s.time+55;l.shells++;earn(l,'Hunting',10)}
  if(s.phase==='lost'){recall(s,true);l.falls=(l.falls||0)+1}
+ else settleHunt(s);
  for(const a of s.allies)if(distance(a,s.player)>12){a.x=s.player.x;a.z=s.player.z}
  const p=s.player,d=Math.hypot(p.x,p.z);
  if(d>rim){p.x*=rim/d;p.z*=rim/d}
@@ -70,6 +72,7 @@ export function act(s,id,verb=''){
    p.hp=p.maxHp;l.sleep=100;l.mp=100;l.clock=(l.clock||0)+80;return ok('A proper slime nap. HP, MP and rest are full.');
   }
   case 'well':l.water=100;l.mp=100;return ok(water(s)?'Dew spring · Your crops ripened!':'Dew spring · Water and MP restored.');
+  case 'writ':return no('Check the wanted poster.');
   case 'little':case 'nursery':return no('Use the nursery trail.');
   default:return encounter(s,o);
  }
@@ -97,6 +100,7 @@ function patrols(s,dt){
   });
  }
  for(const e of s.enemies){
+  if(e.contract)continue;
   const post=byId[e.post];
   e.alert=!safe&&distance(p,post)<(e.alert?17:11.5);
   if(e.alert)continue;
@@ -110,7 +114,9 @@ function patrols(s,dt){
 export function recall(s,fallen=false){
  const l=s.land,p=s.player;if(!fallen&&l.mp<20)return no('Recall needs 20 MP.');
  if(!fallen&&l.nest.lead)return no('Walk your little one home before recalling.');
+ quitHunt(s,fallen?'Fell in battle':'Recalled home');
  if(fallen&&l.nest.lead)Object.assign(l.nest.lead,start);
+ l.wanted.decoy=null;
  if(!fallen)l.mp-=20;
  Object.assign(p,start,{vx:0,vz:0,dashing:0,invuln:2,touched:[],queued:false});
  if(fallen)p.hp=p.maxHp;

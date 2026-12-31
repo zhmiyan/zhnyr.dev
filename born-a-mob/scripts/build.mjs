@@ -4,7 +4,7 @@ import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 process.chdir(fileURLToPath(new URL('..',import.meta.url)));
 const tag=JSON.parse(await readFile('package.json','utf8')).version.replaceAll('.','-');
-const assets='mossgate ring bud ember frost thorn crown bat mushroom wisp squire archer mage champion dash slam gem royal'.split(' ');
+const assets='wanted mossgate ring bud ember frost thorn crown bat mushroom wisp squire archer mage champion dash slam gem royal'.split(' ');
 const knight='.open-game/knight.glb';
 execFileSync(process.execPath,['scripts/knight.mjs'],{stdio:'inherit'});
 if((await readFile(knight)).toString('utf8',0,4)!=='glTF')throw Error('Knight is not a GLB');

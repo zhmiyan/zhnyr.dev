@@ -5,7 +5,7 @@ import {once} from 'node:events';
 import {readFile,mkdir} from 'node:fs/promises';
 import {extname,resolve} from 'node:path';
 const {BASE,SHELF,QA_OUTPUT='shots',QA_DPR,TOUCH,CHECK='smoke',MODE='paper'}=process.env;
-const touch=!!TOUCH,manual=['run','journey','brood'].includes(CHECK);
+const touch=!!TOUCH,manual=['run','journey','brood','wanted'].includes(CHECK);
 let baseDir=process.env.PRIOR||'dist';
 const types={'.html':'text/html','.css':'text/css','.js':'text/javascript','.woff2':'font/woff2','.jpg':'image/jpeg','.webp':'image/webp','.glb':'model/gltf-binary'};
 const server=createServer(async(req,res)=>{
@@ -36,7 +36,15 @@ try{
   window.advance=count=>{for(let j=0;j<count;j++){const jobs=queue;queue=[];stamp+=80;for(const f of jobs)f(stamp)}};
  });
  if(SHELF){await page.goto(SHELF,{waitUntil:'domcontentloaded'});const link=$('nav[aria-labelledby=play-label] a[href="/born-a-mob/"]');assert.equal(await link.count(),1);assert.equal(await link.innerText(),'Born a Mob');await link.click();await page.waitForURL(url)}else await page.goto(url,{waitUntil:'domcontentloaded'});
- if(process.env.PRIOR&&CHECK==='brood'){
+ if(process.env.PRIOR&&CHECK==='wanted'){
+  assert(!BASE);await visible('#wilds:enabled');assert.match(await $('#by').innerText(),/v0.3.0/);
+  await click('#wilds');await visible('#field.wild[data-ready="yes"]');await click('#atlas');await click('.atlas-grid [data-wild="walk:b0"]');
+  await page.evaluate(()=>window.advance(20));await click('#use[data-site="b0"]');await click('#atlas');await click('.atlas-grid [data-wild="walk:pipkin"]');
+  await page.evaluate(()=>window.advance(150));await click('#use[data-site="pipkin"]');await click('[data-brood="tap:0"]');
+  assert.match(await $('#bolt').innerText(),/1 moves/);await click('[data-do="resume"]');await click('#pause');await click('[data-do="home"]');
+  await click('#start');await visible('#field[data-ready="yes"]');await page.keyboard.press('Space');await page.evaluate(()=>window.advance(5));
+  await click('#pause');await click('[data-do="home"]');await visible('#continue');baseDir='dist';await page.reload({waitUntil:'domcontentloaded'});await visible('#continue');
+ }else if(process.env.PRIOR&&CHECK==='brood'){
   assert(!BASE);await visible('#wilds:enabled');assert.match(await $('#by').innerText(),/v0.2.0/);
   await click('#wilds');await visible('#field.wild[data-ready="yes"]');await click('#atlas');await click('.atlas-grid [data-wild="walk:b0"]');
   await page.evaluate(()=>window.advance(20));await click('#use[data-site="b0"]');await click('#pause');await click('[data-do="home"]');
@@ -48,13 +56,15 @@ try{
   await page.evaluate(()=>window.advance(5));await click('#pause');await click('[data-do="home"]');await visible('#continue');
   baseDir='dist';await page.reload({waitUntil:'domcontentloaded'});await visible('#continue');console.log('v0.1.0 dungeon preserved');
  }
- await visible('#start:enabled');await page.evaluate(()=>document.fonts.ready);assert.match(await $('#by').innerText(),/v0.3.0/);await fit('#start');
+ await visible('#start:enabled');await page.evaluate(()=>document.fonts.ready);assert.match(await $('#by').innerText(),/v0.4.0/);await fit('#start');
  if(!manual){await shot('title');await click('#guide');await visible('#heading');await click('[data-do="back"]')}
  if(MODE!=='auto'){
   await click('#settings');for(let n=0;n<4&&await $('[data-do="view"]').getAttribute('data-view')!==MODE;n++)await click('[data-do="view"]');
   assert.equal(await $('[data-do="view"]').getAttribute('data-view'),MODE);await click('[data-do="back"]');
  }
- if(CHECK==='brood'||CHECK==='little'){
+ if(CHECK==='wanted'||CHECK==='bell'){
+  const {hunt}=await import('./wanted.mjs');await hunt({page,visible,click,$,fit,manual,shot,touch,MODE,QA_OUTPUT});
+ }else if(CHECK==='brood'||CHECK==='little'){
   const {nursery}=await import('./nursery.mjs');await nursery({page,visible,click,$,fit,manual,shot,touch,MODE});
  }else if(CHECK==='wild'||CHECK==='journey'){
   const {visit}=await import('./valley.mjs');await visit({page,visible,click,$,fit,manual,shot,touch,MODE});

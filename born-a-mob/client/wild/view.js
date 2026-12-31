@@ -50,7 +50,7 @@ export function createField(){
   sun.color.copy(dark).lerp(light,u);hemi.intensity=1.15+u*.43;hemi.color.copy(dark).lerp(light,u);
   halo.position.set(p.x+Math.sin(cycle)*47,5+Math.abs(d)*29,p.z-49);halo.material.color.setHex(d>=0?0xfff3bd:0xdedffe);
   aim(cam,s,aspect);landscape.update(s,cam.position);
-  const at=near(s)||byId[l.track];ring.visible=!!at&&ready(s,at)&&!rescued(l,at.id)&&distance(at,p)<19;
+  const at=near(s)||byId[l.track];ring.visible=!l.wanted?.active&&!!at&&ready(s,at)&&!rescued(l,at.id)&&distance(at,p)<19;
   if(ring.visible){ring.position.set(at.x,terrain(at.x,at.z)+.081,at.z);ring.scale.setScalar(at.kind==='plant'?.65:1)}
   const allies=[...s.allies,...locals(s)];cast.update({...s,allies},dt);
   cast.player.visible=l.zoom>0;cast.player.position.y=terrain(p.x,p.z);cast.player.rotation.y=-l.yaw;
