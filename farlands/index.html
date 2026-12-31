@@ -3,11 +3,11 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-    <title>Farlands · Honeyfield</title>
+    <title>Farlands · Starfall Quarry</title>
     <meta name="theme-color" content="#183d38" />
     <meta
       name="description"
-      content="Grow vegetables, pollinate a neighbor’s plants, cook with your catch and deliver fresh crops in Windmill Vale."
+      content="Light crystal seams together, cut precious stones, tend your garden and make a home in Windmill Vale."
     />
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="./ui/dev/client/style.css" />
@@ -21,6 +21,8 @@
       <symbol id="sg-plot" viewBox="0 0 24 24">
         <path d="M2 11 12 3l10 8M5 9v12h14V9M10 21v-7h4v7" />
       </symbol>
+      <symbol id="sg-vein" viewBox="0 0 24 24"><path d="M3 9l5-6h8l5 6-9 12ZM3 9h18M9 9l3-6 3 6-3 12Z"/></symbol>
+      <symbol id="sg-lapidary" viewBox="0 0 24 24"><path d="M2 20h20M5 20V9m14 11V9M2 10l10-7 10 7M12 9l3 4-3 4-3-4Z"/></symbol>
       <symbol id="sg-garden" viewBox="0 0 24 24"><path d="M12 21v-8M4 21h16M12 14C6 15 3 12 3 6c6 0 9 3 9 8Zm0-3c0-5 4-9 10-9 0 6-4 10-10 9Z"/></symbol>
       <symbol id="sg-pier" viewBox="0 0 24 24">
         <path
@@ -175,7 +177,7 @@
         <svg class="rose"><use href="#rose" /></svg>
         <div class="wordmark">Farlands</div>
         <p id="message">Opening Windmill Vale…</p>
-        <button id="retry" hidden>Try again</button><small>v0.10.0</small>
+        <button id="retry" hidden>Try again</button><small>v0.11.0</small>
       </div>
       <dialog id="bag" aria-labelledby="heading">
         <button id="close" aria-label="Close">×</button>
@@ -262,15 +264,43 @@
           <div id="map-message" role="status" hidden></div>
         </section>
         <section id="items">
+          <button id="quarry-book"><svg><use href="#sg-vein"/></svg><span>Starfall Quarry</span><b id="quarry-count"></b></button>
           <button id="garden-book"><svg><use href="#sg-garden"/></svg><span>Honeyfield</span><b id="garden-count"></b></button>
           <button id="fish-book"><span>Fishing journal</span><b id="fish-count"></b></button>
           <button id="market-link">
             <span>Market &amp; bank <small>Browse orders or follow one</small></span
             ><b id="purse"></b>
           </button>
-          <div id="contents"></div>
+          <nav id="stack-sort" aria-label="Filter satchel"><button data-sort="all" aria-pressed="true">All</button><button data-sort="food" aria-pressed="false">Food</button><button data-sort="fish" aria-pressed="false">Fish</button><button data-sort="stone" aria-pressed="false">Stones</button></nav>
+          <div id="contents"></div><p id="no-stack" hidden></p>
           <p id="bagmsg" aria-live="polite"></p>
           <div id="reward"></div>
+        </section>
+        <section id="quarry" aria-label="Starfall Quarry" hidden>
+          <div id="ore-index">
+            <div id="pit-sky"><div><small>Windmill Vale · South</small><h2>Starfall Quarry</h2></div></div>
+            <div id="ore-levels">
+              <div><b id="mine-level"></b><small id="mine-xp"></small><progress id="mine-bar" aria-label="Mining mastery"></progress></div>
+              <div><b id="cut-level"></b><small id="cut-xp"></small><progress id="cut-bar" aria-label="Refining mastery"></progress></div>
+            </div>
+            <nav id="ore-choices" aria-label="Seams and setting"></nav>
+            <button id="wheel-route" title="Pin Facet House for gem cutting" type="button"><svg><use href="#sg-lapidary"/></svg>Pin Facet House</button>
+          </div>
+          <div id="ore-page">
+            <header><small id="ore-context"></small><h3 id="ore-name"></h3></header>
+            <div id="ore-stage">
+              <div id="prism-board" role="group" aria-label="Turn channels to connect the left lamp to the right gem" hidden>
+                <span id="light-source" aria-hidden="true">☀</span><span id="light-goal" aria-hidden="true"></span>
+              </div>
+              <div id="ore-picture" aria-hidden="true"></div>
+            </div>
+            <div id="ore-bottom">
+              <strong id="ore-headline"></strong>
+              <div id="ore-caption"></div>
+              <button id="quarry-act" type="button"></button>
+              <div id="ore-message" role="status" aria-live="polite"></div>
+            </div>
+          </div>
         </section>
         <section id="garden" hidden>
           <div id="garden-lens" aria-label="Live garden · choose a bed" hidden>
@@ -502,7 +532,9 @@
               H or Map → Workshop Row. Follow a lot and press E. Claim for 2 copper, then expand
               from the center. Q switches between a plot and its bench or stove.
             </dd>
-            <dt>Farm</dt>
+            <dt>Quarry</dt>
+            <dd>Press K or open Satchel → Starfall Quarry. Pin the Amber seam, then press E there. Turn each channel to guide light from left to right. Gold locks in place. Light a section with a friend and stay close for extra ore. Take ore to Facet House to cut gems. Set one of each for Starfall wings.</dd>
+            <dt>Farming</dt>
             <dd>J or Satchel → Honeyfield to check your beds. Pin the garden on the south lane, walk up and press E. Plant for free. Water once to halve the remaining time. Crops grow offline and never wilt. Visitors may pollinate for one extra vegetable when you allow help. Use your own workshop planter to tend the same beds at home.</dd>
             <dt>Fish</dt>
             <dd>
@@ -530,7 +562,7 @@
             this browser's cookie.
           </p>
         </section>
-        <footer>Farlands &nbsp; / &nbsp; v0.10.0</footer>
+        <footer>Farlands &nbsp; / &nbsp; v0.11.0</footer>
       </dialog>
     </main>
     <noscript>Farlands requires JavaScript and WebGL 2.</noscript>

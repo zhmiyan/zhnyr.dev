@@ -1,6 +1,6 @@
 {
   "name": "farlands",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "type": "module",
   "private": true,
   "engines": {
@@ -20,6 +20,9 @@
     "test:fish-crew": "node scripts/fish-crew.mjs",
     "test:wear": "node scripts/wear.mjs",
     "test:dace": "node scripts/dace.mjs",
+    "test:agate": "node scripts/agate.mjs",
+    "test:quarry-crew": "node scripts/quarry-crew.mjs",
+    "test:quarry": "node scripts/quarry.mjs",
     "test:garden": "node scripts/garden.mjs",
     "test:turnip": "node scripts/turnip.mjs",
     "test:garden-crew": "node scripts/garden-crew.mjs",

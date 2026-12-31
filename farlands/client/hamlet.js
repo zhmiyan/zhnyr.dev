@@ -282,7 +282,7 @@ export function hamlet(scene, book) {
     pots = [];
   let host, clerk;
   for (const [i, site] of book.stations.entries()) {
-    if (site.kind === 'pier' || site.kind === 'garden') continue;
+    if (site.kind === 'pier' || site.kind === 'garden' || site.actions.includes('quarry')) continue;
     const b = new Shapes(),
       lit = new Shapes();
     if (site.kind === 'market') clerk = exchangeStall(b, lit, lantern);

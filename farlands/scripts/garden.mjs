@@ -203,7 +203,7 @@ try {
   } else await tap('#close');
   await p.reload();
   await ready();
-  assert.equal(await p.evaluate(() => snap.protocol), 9);
+  assert.equal(await p.evaluate(() => snap.protocol), 10);
   assert.equal(await p.evaluate(() => snap.me.bag.radish), 2);
   assert.equal(await p.evaluate(() => snap.me.farm.picked.radish), app ? 2 : 1);
   if (app)

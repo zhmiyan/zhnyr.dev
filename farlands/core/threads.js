@@ -29,6 +29,7 @@ export function validateThreads(book) {
         has(book.market.shop, r.purchase) ||
           r.angler === true ||
           r.harvest === true ||
+          r.star === true ||
           r.collection === true ||
           (has(book.skills, r.skill) &&
             Number.isInteger(r.level) &&
@@ -87,6 +88,7 @@ export function lock(book, p, option) {
     return p.ledger?.bought.includes(rule.purchase)
       ? ''
       : `Nell · ${book.market.shop[rule.purchase].cost} copper`;
+  if (rule.star) return p.minerals?.wings ? '' : 'Set three gems at Facet House';
   if (rule.harvest) return complete(book, p) ? '' : 'Grow all four crops';
   if (rule.angler)
     return book.fishing.album.every((k) => p.angles?.[k]?.count > 0) ? '' : 'Catch all four fish';

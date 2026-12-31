@@ -59,7 +59,7 @@ test('the fixed garden camera sees all three beds without looking through a tree
 });
 test('only a present, consenting owner can receive one pollination; visits expose no inventory, identity keys, timers or rewards', (t) => {
   const { room, a, b, send, view, join, db, advance } = setup(t);
-  assert.equal(view(a).protocol, 9);
+  assert.equal(view(a).protocol, 10);
   assert.equal(send(a, 'sow', 0, { ms: 1, xp: 9999 }).type, 'notice');
   const visit = (rev = 1) => send(b, 'pollinate', rev, { host: a.number });
   assert.deepEqual(view(b).gardeners, []);

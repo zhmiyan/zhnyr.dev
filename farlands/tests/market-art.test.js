@@ -24,6 +24,13 @@ test('the parcel pack, copper coronet and earned plume have distinct wearable ge
     assert.ok(part.length > plain.length);
   assert.notDeepEqual(pattern('coronet'), pattern('plume'));
 });
+test('quarry rewards have distinct cut glass wings, lamp and circlet models', () => {
+  const novice = pattern();
+  for (const p of [pattern('headlamp'), pattern('halo'), pattern('bare', 'starwings')])
+    assert.ok(p.length > novice.length);
+  assert.notDeepEqual(pattern('headlamp'), pattern('halo'));
+  assert.notDeepEqual(pattern('bare', 'starwings'), pattern('bare', 'wings'));
+});
 test('flower bonnet and the harvest basket have their own visible geometry', () => {
   assert.ok(pattern('bloom').length > pattern('straw').length);
   assert.ok(pattern('bare', 'bushel').length > pattern('bare', 'pack').length);

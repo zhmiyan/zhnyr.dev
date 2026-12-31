@@ -3,7 +3,7 @@ import { roomAt } from '../world/village.js';
 import { doorLabel } from './cottage.js';
 import { project, forageState } from './chart.js';
 
-export const tabs = ['all', 'village', 'fish', 'homes', 'forage', 'pins'];
+export const tabs = ['all', 'village', 'fish', 'homes', 'quarry', 'forage', 'pins'];
 const features = {
   market: [
     'Shop, bank & market orders',
@@ -32,6 +32,19 @@ export function places(book, index, notes, state) {
       rank = 0;
     }
     if (s.kind === 'market' || s.kind === 'keeper') rank = 1;
+    if (s.kind === 'vein' || s.kind === 'lapidary') {
+      tab = 'quarry';
+      rank = 2;
+      if (s.kind === 'vein') {
+        const ore = book.quarry.seams[s.id];
+        type = `Mining ${ore.level}`;
+        detail = `Starfall Quarry · Guide light through the seam for ${book.items[ore.rough].name}. Cut at Facet House for ${book.items[ore.gem].name}.`;
+      } else {
+        type = 'Refining & setting';
+        detail =
+          'Starfall Quarry · Cut ore into gems or set three different stones for Starfall wings.';
+      }
+    }
     if (s.kind === 'garden') {
       icon = 'garden';
       rank = 2;

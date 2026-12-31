@@ -30,6 +30,17 @@ export function openStore(file) {
   }
   return {
     save,
+    // One final turn can earn ore for several present players. Commit the whole crew or none.
+    saveCrew(receipts) {
+      db.exec('BEGIN IMMEDIATE');
+      try {
+        for (const [id, player] of receipts) save(id, player);
+        db.exec('COMMIT');
+      } catch (error) {
+        db.exec('ROLLBACK');
+        throw error;
+      }
+    },
     plots() {
       return Object.fromEntries(
         land.all().map((r) => [r.lot, { ...JSON.parse(r.state), owner: r.owner, rev: r.rev }]),

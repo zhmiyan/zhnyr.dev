@@ -2,6 +2,10 @@
 
 An original classless fantasy life sandbox. A trade, a journey or making a home should be as legitimate a career as fighting. Discover the people who live down the street.
 
+## v0.11.0 · Starfall Quarry
+
+Give two travelers a reason to stop at the same rock without racing for a single pickup. Light travels down a visible channel. Each turn can help; golden sections stay locked, so a newcomer cannot undo them. There is no countdown to beat and no pickaxe to buy. Solo miners can earn everything. Co-op adds ore, not an exclusive reward. Mining and Refining are independent. Keep gems as ingredients for wearable wings or sell them to Nell. This is an open quarry, not underground exploration or combat. A cosmetic lamp is not a new equipment effect.
+
 ## v0.10.0 · Honeyfield
 
 A traveler can plant breakfast, spend the wait fishing and return to a ripe bed. Start with three personal beds on a shared lane so an early landowner cannot reserve the only garden. A friend can add one vegetable, never take the harvest. Watering saves time; missing a day costs nothing. Two picks unlock a tomato vine and a flowered bonnet. The full harvest album earns a basket to wear. A home planter saves a walk without buying more production. The field does not simulate seasons, soil exhaustion or unattended repeat harvests.
@@ -40,7 +44,7 @@ Walk into a blue-zone meadow in third person, zoom to your eyes, and forage a sm
 
 ## Design targets, not shipped features
 
-- Independent masteries up to 100: refining, crafting, hunting and PvP to join gathering, cooking, fishing, farming, commerce and construction, with milestone cosmetics, techniques and emotes. Classless builds; equipment and named loadouts instead of a locked profession.
+- Independent masteries up to 100: crafting, hunting and PvP to join gathering, cooking, fishing, farming, mining, refining, commerce and construction, with milestone cosmetics, techniques and emotes. Classless builds; equipment and named loadouts instead of a locked profession.
 - Add combat and spell uses for HP and MP later. Keep recovery gentle and preserve offline protection.
 - Stream chunks independently of blue/yellow/red/black zone policy. Detailed risk and loss rules are undecided. Permanent repeatable encounters including non-combat challenges before seasonal events.
 - More bank branches, tabs, favorites, presets, warehouses, guild and property storage. Consider local bulk receipts, player commissions and variable demand.

@@ -7,6 +7,9 @@ import { atlas } from './atlas.js';
 import { chart, notebook } from './chart.js';
 import { guide, length } from './course.js';
 import { labelFor } from './landmarks.js';
+import { quarryUI, jewel } from './quarry.js';
+import { byItem } from '../core/quarry.js';
+import { radiusAt } from '../world/starfall.js';
 import { gardenUI } from './garden.js';
 import { fishingUI } from './fishing.js';
 import { shore } from '../world/pond.js';
@@ -22,6 +25,7 @@ function node(tag, text, css) {
 }
 function fruit(item, known, seed) {
   const f = node('span', undefined, `fruit ${item.shape}${known ? '' : ' unknown'}`);
+  if (item.shape === 'mineral') jewel(f, item);
   if (seed) {
     f.classList.add('seed-art');
     f.style.setProperty('--crop', `${(seed.art * 100) / 3}%`);
@@ -54,6 +58,7 @@ export function interfaceFor(book, send, world, preview, sketch) {
   const row = workshops(book, send, open, hearth, sketch, announce);
   const market = marketUI(book, send, open, hearth, announce, sites, fruit);
   const fishing = fishingUI(book, send, open, hearth, market);
+  const quarry = quarryUI(book, send, open, hearth, market, announce);
   const garden = gardenUI(book, send, open, hearth, market, row, announce);
   const map = atlas(book, world, index, notes, hearth, market, open, () => row.directory());
   let nearby = [],
@@ -65,7 +70,7 @@ export function interfaceFor(book, send, world, preview, sketch) {
     snapshot;
   $('location').textContent = book.region.name;
   for (const [id, s] of Object.entries(book.skills)) {
-    if (id === 'construction' || id === 'fishing' || id === 'farming') continue;
+    if (['construction', 'fishing', 'farming', 'mining', 'refining'].includes(id)) continue;
     const line = node('b'),
       label = node('span'),
       xp = track();
@@ -101,6 +106,7 @@ export function interfaceFor(book, send, world, preview, sketch) {
     $('wear').textContent = command?.type === 'dress' ? 'Saving…' : command ? 'Waiting…' : 'Wear';
     fishing.waiting(command);
     garden.waiting(command);
+    quarry.waiting(command);
     row.busy(command);
     market.waiting(command);
     if (command?.type === 'pick') reachStart = performance.now();
@@ -117,6 +123,7 @@ export function interfaceFor(book, send, world, preview, sketch) {
   }
   function event(m, request) {
     style.receipt(m, request);
+    if (request?.type === 'quarry') return quarry.receipt(m);
     if (request?.type === 'farm') return garden.receipt(m);
     if (request?.type === 'build') return row.receipt(m);
     if (request?.type === 'trade') return market.receipt(m, request);
@@ -140,6 +147,29 @@ export function interfaceFor(book, send, world, preview, sketch) {
     else if (m.prize) announce(`Collection complete! ${book.collection.prize} earned.`);
     else announce(`+1 ${book.items[m.item].name}  ·  +${m.xp} ${book.skills[m.skill].label} XP`);
   }
+  let filter = 'all';
+  function filterBag() {
+    for (const b of $('stack-sort').children)
+      b.setAttribute('aria-pressed', String(b.dataset.sort === filter));
+    let shown = 0;
+    for (const row of $('contents').children) {
+      row.hidden = filter !== 'all' && (row.dataset.group !== filter || row.dataset.amount === '0');
+      if (!row.hidden) shown++;
+    }
+    $('no-stack').hidden = !!shown;
+    $('no-stack').textContent =
+      {
+        food: 'No food packed. Pick a fruit or cook a meal.',
+        fish: 'No fresh catch. Cast at Stillwater.',
+        stone: 'No stones yet. Visit Starfall Quarry.',
+      }[filter] ?? '';
+    $('reward').hidden = filter !== 'all';
+  }
+  for (const b of $('stack-sort').children)
+    b.onclick = () => {
+      filter = b.dataset.sort;
+      filterBag();
+    };
   function renderBag(me) {
     const earned = crowned(book, me);
     const goal = book.collection.goal;
@@ -159,13 +189,21 @@ export function interfaceFor(book, send, world, preview, sketch) {
       const line = node('div', undefined, 'fruit-line'),
         info = node('div');
       const amount = me.bag[id] || 0;
+      const mineral = byItem(book, id);
+      line.dataset.stack = id;
+      line.dataset.amount = String(amount);
+      line.dataset.group = mineral ? 'stone' : item.raw ? 'fish' : 'food';
       info.append(
         node('strong', `${item.name} × ${amount}`),
         node(
           'small',
-          item.raw
-            ? 'Fresh catch · cook or deliver'
-            : item.effects.map((e) => `+${e.amount} ${book.stats[e.stat].label}`).join(' · '),
+          mineral
+            ? id === mineral[1].rough
+              ? 'Ore · Cut at Facet House'
+              : 'Gem · Set into wings or deliver'
+            : item.raw
+              ? 'Fresh catch · cook or deliver'
+              : item.effects.map((e) => `+${e.amount} ${book.stats[e.stat].label}`).join(' · '),
         ),
       );
       line.append(fruit(item, me.found.includes(id), book.garden.seeds[id]), info);
@@ -178,7 +216,9 @@ export function interfaceFor(book, send, world, preview, sketch) {
       }
       lines.push(line);
     }
+    lines.sort((a, b) => Number(b.dataset.amount > 0) - Number(a.dataset.amount > 0));
     $('contents').replaceChildren(...lines);
+    filterBag();
     $('reward').textContent = earned
       ? `${book.collection.prize} ${wreath(book, me) ? 'equipped' : 'hidden'}. Change it in Wardrobe.`
       : `Find every fruit to wear the ${book.collection.prize.toLowerCase()}. Eating one still counts.`;
@@ -227,12 +267,14 @@ export function interfaceFor(book, send, world, preview, sketch) {
     // Walking can end a waiting cast without any receipt to reset the shared button.
     $('pick').disabled = false;
     $('pick').dataset.target = id || '';
+    $('pick').dataset.kind = selected?.kind ?? '';
     $('pick').hidden = !id;
     if (activity) $('pick').lastElementChild.textContent = 'Stop';
     else if (selected) {
       const action = selected.actions?.[0];
       $('pick').lastElementChild.textContent = action
         ? {
+            quarry: selected.kind === 'vein' ? `Mine · ${selected.name}` : 'Cut gems · Facet House',
             farm: `Tend · ${selected.name}`,
             fish: `Fish · ${selected.name}`,
             workshop: `Build · ${selected.name}`,
@@ -260,6 +302,7 @@ export function interfaceFor(book, send, world, preview, sketch) {
     map.update(state);
     row.sync(state);
     garden.sync(state);
+    quarry.sync(state);
     interaction(state, pos);
     snapshot = state;
     const { me, others } = state;
@@ -275,7 +318,7 @@ export function interfaceFor(book, send, world, preview, sketch) {
       stats[id].meter.set(me.stats[id] / s.max);
     }
     for (const [id, s] of Object.entries(book.skills)) {
-      if (id === 'construction' || id === 'fishing' || id === 'farming') continue;
+      if (['construction', 'fishing', 'farming', 'mining', 'refining'].includes(id)) continue;
       const { level, points, need, max } = progress(s, me.xp[id]);
       const row = skillRows[id];
       row.label.textContent = `Lv. ${level}`;
@@ -292,6 +335,10 @@ export function interfaceFor(book, send, world, preview, sketch) {
     }
     if (selected?.actions) {
       clear();
+      if (selected.actions.includes('quarry')) {
+        quarry.show();
+        return;
+      }
       if (selected.actions.includes('farm')) {
         garden.show(selected);
         return;
@@ -317,6 +364,12 @@ export function interfaceFor(book, send, world, preview, sketch) {
   }
   function open(page) {
     clear();
+    if (page === 'items') {
+      filter = 'all';
+      filterBag();
+      $('items').scrollTop = 0;
+    }
+    dialog.classList.toggle('delving', page === 'quarry');
     dialog.classList.toggle('growing', page === 'garden');
     dialog.classList.toggle('mapping', page === 'atlas');
     dialog.classList.toggle('fishing', page === 'creel');
@@ -332,6 +385,7 @@ export function interfaceFor(book, send, world, preview, sketch) {
       'exchange',
       'shop-plan',
       'garden',
+      'quarry',
       'creel',
       'atlas',
     ])
@@ -348,7 +402,8 @@ export function interfaceFor(book, send, world, preview, sketch) {
       dialog.close();
       return;
     }
-    if (page === 'garden') garden.show();
+    if (page === 'quarry') quarry.show();
+    else if (page === 'garden') garden.show();
     else if (page === 'creel') fishing.show();
     else if (page === 'street') row.directory();
     else if (page === 'places') map.show();
@@ -383,7 +438,12 @@ export function interfaceFor(book, send, world, preview, sketch) {
     const home = inside(book.workshop.lots, snapshot.plots, me.pos);
     const location = home
       ? `${home.name} · ${section(home, me.pos) === 'front' ? 'Front room' : 'Bedroom'}`
-      : roomAt(me.pos)?.name || (shore(me.pos.x, me.pos.z) < 2 ? 'Stillwater' : book.region.name);
+      : roomAt(me.pos)?.name ||
+        (radiusAt(me.pos.x, me.pos.z) < 1.3
+          ? 'Starfall Quarry'
+          : shore(me.pos.x, me.pos.z) < 2
+            ? 'Stillwater'
+            : book.region.name);
     if ($('location').textContent !== location) $('location').textContent = location;
     $('aim').hidden = !first;
     const d = (s) => distance(me.pos, s);
@@ -407,15 +467,19 @@ export function interfaceFor(book, send, world, preview, sketch) {
       const label = labelFor(book, goal);
       const pos = project(
         dest,
-        goal.kind === 'plot' && snapshot.plots[goal.id].cottage
-          ? 4.7
-          : goal.kind === 'market'
-            ? 3.55
-            : goal.kind === 'keeper'
-              ? 2.25
-              : goal.kind === 'well'
-                ? 2.87
-                : 1.72,
+        goal.kind === 'lapidary'
+          ? 4.25
+          : goal.kind === 'vein'
+            ? 3.45
+            : goal.kind === 'plot' && snapshot.plots[goal.id].cottage
+              ? 4.7
+              : goal.kind === 'market'
+                ? 3.55
+                : goal.kind === 'keeper'
+                  ? 2.25
+                  : goal.kind === 'well'
+                    ? 2.87
+                    : 1.72,
       );
       if (!selected || ((hearth.pinned() || market.tracked()) && goal !== selected)) {
         const bearing = Math.atan2(me.pos.x - dest.x, me.pos.z - dest.z) - yaw;
@@ -428,7 +492,12 @@ export function interfaceFor(book, send, world, preview, sketch) {
               ? `Arrived · ${label}`
               : `${arrow} ${label} · ${Math.ceil(pin ? length(path) : d(goal))} m`;
       }
-      if (!(home && goal.id === home.id) && d(dest) < 26 && pos && pos.top < 76)
+      // The gold interaction prompt already identifies a close seam. Avoid cutting
+      // off its duplicate marker above the ridge or covering the Online badge.
+      const mineral = goal.kind === 'vein' || goal.kind === 'lapidary';
+      const clearLabel =
+        !mineral || (selected !== goal && pos && pos.top > 16 && pos.left > 16 && pos.left < 84);
+      if (clearLabel && !(home && goal.id === home.id) && d(dest) < 26 && pos && pos.top < 76)
         marker(
           'plant',
           pin

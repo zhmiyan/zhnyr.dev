@@ -1,6 +1,7 @@
 import { ledgerOf, vault } from '../core/market.js';
 import { level } from '../core/mastery.js';
 import { reachable } from '../world/village.js';
+import { byItem } from '../core/quarry.js';
 import { errand } from './errands.js';
 
 const $ = (id) => document.getElementById(id);
@@ -176,35 +177,44 @@ export function marketUI(book, send, open, hearth, announce, sites, fruit) {
       const spec = market.orders[key],
         r = orders[key];
       const recipe = Object.values(book.recipes).find((c) => c.output === key);
-      const plant = book.garden.seeds[key],
+      const mineral = byItem(book, key),
+        plant = book.garden.seeds[key],
         catchInfo = book.fishing.species[key];
       text(
         'stationery',
-        `${plant ? 'Farm stand' : catchInfo ? 'Fishmonger' : 'Vale bakery'}  /  Lot ${r.lot}`,
+        `${mineral ? 'Gem counter' : plant ? 'Farm stand' : catchInfo ? 'Fishmonger' : 'Vale bakery'}  /  Lot ${r.lot}`,
       );
       text('pitch', spec.note);
       line(
         'Shared order',
         r.left ? `${r.left} of ${spec.target} still needed` : `New lot in ${seconds(r)}s`,
       );
-      line('Bakery funds', `${r.funds} copper`);
+      line('Order funds', `${r.funds} copper`);
       line('Satchel  /  Bank', `${have}  /  ${held}`);
       maximum = Math.min(have, r.left);
       const locked =
         recipe && level(book.skills[recipe.skill], me.xp[recipe.skill]).level < recipe.level;
-      source = recipe
-        ? `${recipe.stations.includes('fire') ? 'Fire or stove' : 'Stove'} · ${Object.entries(
-            recipe.needs,
-          )
-            .map(([id, n]) => `${n > 1 ? n + ' × ' : ''}${items[id].name}`)
-            .join(
-              ' + ',
-            )}${locked ? ` · Requires ${book.skills[recipe.skill].label} ${recipe.level}` : ''}`
-        : plant
-          ? `Honeyfield · Farming ${plant.level} · ${plant.ms / 1000}s · ${plant.yield} per harvest`
-          : catchInfo
-            ? `${book.stations.find((s) => s.id === catchInfo.pier).name} · ${catchInfo.fly} · Fishing ${catchInfo.level}`
-            : 'Pick in the vale or withdraw from your bank.';
+      if (mineral) {
+        const [id, s] = mineral,
+          site = book.stations.find((p) => p.id === id);
+        source =
+          key === s.rough
+            ? `Starfall · ${site.name} · Mining ${s.level}`
+            : `Facet House · ${s.cost} × ${items[s.rough].name} · Refining ${s.tier}`;
+      } else
+        source = recipe
+          ? `${recipe.stations.includes('fire') ? 'Fire or stove' : 'Stove'} · ${Object.entries(
+              recipe.needs,
+            )
+              .map(([id, n]) => `${n > 1 ? n + ' × ' : ''}${items[id].name}`)
+              .join(
+                ' + ',
+              )}${locked ? ` · Requires ${book.skills[recipe.skill].label} ${recipe.level}` : ''}`
+          : plant
+            ? `Honeyfield · Farming ${plant.level} · ${plant.ms / 1000}s · ${plant.yield} per harvest`
+            : catchInfo
+              ? `${book.stations.find((s) => s.id === catchInfo.pier).name} · ${catchInfo.fly} · Fishing ${catchInfo.level}`
+              : 'Pick in the vale or withdraw from your bank.';
       disabled = maximum < 1;
       quantity = Math.min(quantity, maximum || 1);
       line(`${quantity} × ${spec.price} copper`, `+${quantity * spec.xp} Commerce XP`);

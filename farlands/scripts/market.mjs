@@ -87,9 +87,9 @@ try {
     await tap('#close');
     await p.reload();
     await ready();
-    assert.equal(await p.evaluate(() => snap.protocol), 9);
+    assert.equal(await p.evaluate(() => snap.protocol), 10);
     console.log(
-      'LIVE: shelf, v0.10.0, remote preview, guided walk, bank and shop, protocol 9 reload.',
+      'LIVE: shelf, v0.11.0, remote preview, guided walk, bank and shop, protocol 10 reload.',
     );
   } else {
     await tap('#track-order');

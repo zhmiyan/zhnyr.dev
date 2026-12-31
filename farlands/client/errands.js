@@ -1,4 +1,5 @@
 import { distance, progress } from '../core/harvest.js';
+import { byItem } from '../core/quarry.js';
 import { vault } from '../core/market.js';
 // Directions for one serving. No reservation: the board stays shared during the trip.
 export function errand(book, me, key, sites, delays, now = 0) {
@@ -8,6 +9,29 @@ export function errand(book, me, key, sites, delays, now = 0) {
   if (bag[key]) return { target: stall, step: 'Deliver' };
   const fetch = (id) => ({ target: stall, withdraw: id, step: 'Withdraw ' + book.items[id].name });
   if (bank[key]) return fetch(key);
+  const mineral = byItem(book, key);
+  if (mineral) {
+    const [seam, s] = mineral,
+      face = book.stations.find((p) => p.id === seam),
+      wheel = book.stations.find((p) => p.id === book.quarry.wheel);
+    if (key === s.gem) {
+      if ((bag[s.rough] ?? 0) >= s.cost) {
+        const low = progress(book.skills.refining, me.xp.refining).level < s.tier;
+        return {
+          target: wheel,
+          seam,
+          step: low ? `Needs Refining ${s.tier}` : `Cut ${book.items[s.gem].name}`,
+        };
+      }
+      if (bank[s.rough]) return fetch(s.rough);
+    }
+    const low = progress(book.skills.mining, me.xp.mining).level < s.level;
+    return {
+      target: face,
+      seam,
+      step: low ? `Needs Mining ${s.level}` : `Mine ${book.items[s.rough].name}`,
+    };
+  }
   const recipe = Object.entries(book.recipes).find(([, r]) => r.output === key);
   const r = recipe?.[1];
   if (r && progress(book.skills[r.skill], me.xp[r.skill]).level < r.level)

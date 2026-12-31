@@ -69,7 +69,8 @@ export function validateFishing(book) {
       key,
     );
   }
-  for (const [key, item] of Object.entries(book.items)) if (item.raw) ok(species(book, key), key);
+  for (const [key, item] of Object.entries(book.items))
+    if (item.raw && item.shape !== 'mineral') ok(species(book, key), key);
   for (const s of book.stations)
     if (s.kind === 'pier')
       ok(

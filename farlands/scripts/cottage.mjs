@@ -36,10 +36,10 @@ export async function cottageRoute({
     await tap('#close');
     await p.reload();
     await ready();
-    assert.equal(await p.evaluate(() => snap.protocol), 9);
+    assert.equal(await p.evaluate(() => snap.protocol), 10);
     assert.ok(!(await p.evaluate(() => Object.values(snap.plots).some((l) => l.mine))));
     console.log(
-      'Public shelf, v0.10.0, street, cottage exterior and cutaway, protocol 9 reload without acquiring land.',
+      'Public shelf, v0.11.0, street, cottage exterior and cutaway, protocol 10 reload without acquiring land.',
     );
     return;
   }

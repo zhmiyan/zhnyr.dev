@@ -1,3 +1,4 @@
+import { bedrock, radiusAt, obstructed } from './starfall.js';
 import { field } from '../content/garden.js';
 import { bank, flooded, shore } from './pond.js';
 import { refused } from './cottage.js';
@@ -22,6 +23,7 @@ const hill = (x, z) =>
 // Feather the mill square into the meadow. Floors and their approaches share an elevation.
 export function height(x, z) {
   const natural = hill(x, z);
+  if (radiusAt(x, z) < 1.33) return bedrock(x, z, natural);
   const edge = Math.max(Math.abs(x - field.x) - field.w / 2, Math.abs(z - field.z) - field.d / 2);
   if (edge < 2) {
     const t = Math.max(0, (edge - 0.38) / 1.62),
@@ -130,6 +132,7 @@ export function makeWorld(book) {
         // Keep the garden lens clear without rerolling any resource slots.
         !(Math.abs(t.x - field.x) < 5.5 && t.z > field.z && t.z < field.z + 10.5) &&
         distance(t, field) > 5.2 &&
+        radiusAt(t.x, t.z) > 1.38 &&
         shore(t.x, t.z) > 2 &&
         !nearLot(t.x, t.z, 4.1) &&
         !street(t.x, t.z) &&
@@ -160,7 +163,7 @@ export function makeWorld(book) {
   }
   const obstructs = (x, z, pad) => solid.some((s) => fit(s, { x, z }, pad));
   function canStand(x, z, id) {
-    if (flooded(x, z)) return false;
+    if (flooded(x, z) || obstructed(x, z)) return false;
     if (houses.some(([l, r]) => refused(l, r, { x, z }, id))) return false;
     if (obstructs(x, z)) return false;
     if (blocked(x, z, book)) return false;

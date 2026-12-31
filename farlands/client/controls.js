@@ -141,6 +141,10 @@ export function bind(canvas, { drive, pick, toggle, announce }) {
       toggle('items');
       return;
     }
+    if (e.code === 'KeyK') {
+      toggle('quarry');
+      return;
+    }
     if (e.code === 'KeyJ') {
       toggle('garden');
       return;

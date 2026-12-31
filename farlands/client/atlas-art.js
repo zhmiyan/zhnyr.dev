@@ -2,6 +2,8 @@ import { project } from './chart.js';
 import { compass, people, ribbon } from './relief.js';
 const ns = 'http://www.w3.org/2000/svg';
 export const paints = {
+  vein: '#524584',
+  lapidary: '#963c29',
   garden: '#486b30',
   market: '#af542a',
   pier: '#0e647e',
@@ -72,6 +74,7 @@ export function captions(c, v, groups, me) {
   }
   if (k > 3.4 && k < 21) {
     for (const [name, x, z] of [
+      ['Starfall Quarry', -8, 23],
       ['Stillwater', -21, -6.7],
       ['Workshop Row', 30, -8.5],
       ['Mill Hill', 6, -30],

@@ -113,6 +113,42 @@ function head(s, { face, hair }, { skin, shade, trim }) {
     );
 }
 function headwear(s, { hat }, { shade, coat, trim }) {
+  if (hat === 'headlamp') {
+    s.add('oval', '#e9782c', 0, 1.618, 0, 0.371, 0.246, 0.354)
+      .add('disc', '#ffbf4c', 0, 1.58, -0.043, 0.419, 0.076, 0.434)
+      .add('pole', '#483347', 0, 1.643, 0, 0.379, 0.075, 0.363);
+    for (const k of sides) s.add('box', gold, k * 0.133, 1.797, 0, 0.042, 0.052, 0.317);
+    s.add('pole', leather, 0, 1.671, -0.37, 0.129, 0.106, 0.129, Math.PI / 2)
+      .add('pole', gold, 0, 1.671, -0.438, 0.111, 0.036, 0.111, Math.PI / 2)
+      .add('oval', '#ffffcf', 0, 1.671, -0.457, 0.088, 0.089, 0.049);
+  }
+  if (hat === 'halo') {
+    s.add('pole', gold, 0, 1.602, 0, 0.361, 0.038, 0.35);
+    for (let i = -3; i <= 3; i++) {
+      const a = i * 0.47,
+        x = 0.358 * Math.sin(a),
+        z = -0.35 * Math.cos(a),
+        h = i === 0 ? 0.221 : 0.118;
+      s.add('cone', gold, x, 1.625 + 0.25 * h, z, 0.076, h, 0.075, 0, 0, -a * 0.4).add(
+        'bud',
+        i % 2 ? milk : '#67dbff',
+        x,
+        1.613,
+        z * 1.06,
+        0.048,
+        0.075,
+        0.046,
+      );
+    }
+    s.add('bud', '#ff8c2e', 0, 1.669, -0.405, 0.074, 0.109, 0.057).add(
+      'bud',
+      milk,
+      -0.018,
+      1.696,
+      -0.454,
+      0.017,
+    );
+  }
   if (hat === 'bloom') {
     s.add('disc', '#fdc674', 0, 1.567, 0, 0.51, 0.055, 0.47)
       .add('oval', '#e69d48', 0, 1.61, 0, 0.361, 0.204, 0.346)
@@ -358,6 +394,45 @@ function clothes(s, { cut }, { coat, trim, boots }) {
     );
 }
 function pack(s, { back }, { trim, coat, boots }) {
+  if (back === 'starwings') {
+    for (const k of sides) {
+      s.add('box', leather, k * 0.165, 0.882, 0.292, 0.075, 0.55, 0.074, 0, 0, k * 0.46);
+      for (let i = 0; i < 5; i++) {
+        const a = 0.57 + i * 0.54,
+          len = [0.82, 0.88, 0.76, 0.63, 0.45][i],
+          col = ['#ffbf49', '#70deff', '#aa80ff', '#6b8df9', '#efe1ff'][i];
+        const x = 0.15 + Math.sin(a) * len * 0.42,
+          y = 0.929 + Math.cos(a) * len * 0.42,
+          z = 0.395 + i * 0.027;
+        s.add('cone', gold, x * k, y, z, 0.131, len + 0.07, 0.077, 0, 0, -k * a).add(
+          'cone',
+          col,
+          x * k,
+          y,
+          z + 0.048,
+          0.109,
+          len,
+          0.09,
+          0,
+          0,
+          -k * a,
+        );
+        s.add(
+          'bud',
+          milk,
+          k * (0.15 + 0.87 * len * Math.sin(a)),
+          0.929 + 0.87 * len * Math.cos(a),
+          z + 0.066,
+          0.034,
+          0.055,
+          0.032,
+        );
+      }
+    }
+    s.add('bud', gold, 0, 0.939, 0.481, 0.227, 0.214, 0.094)
+      .add('bud', '#48daff', 0, 0.94, 0.541, 0.132, 0.17, 0.065)
+      .add('bud', milk, 0, 0.975, 0.61, 0.036);
+  }
   if (back === 'bushel') {
     s.add('box', '#b76930', 0, 0.77, 0.383, 0.61, 0.45, 0.32);
     for (let i = 0; i < 5; i++)

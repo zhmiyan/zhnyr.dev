@@ -109,6 +109,8 @@ export const threads = {
     }),
     hat: field('Headwear', 'straw', {
       straw: { label: 'Straw hat' },
+      headlamp: { label: 'Miner’s lamp', requires: { skill: 'mining', level: 2 } },
+      halo: { label: 'Sun circlet', requires: { skill: 'refining', level: 2 } },
       bloom: { label: 'Bloom bonnet', requires: { skill: 'farming', level: 2 } },
       angler: { label: 'Reed hat', requires: { skill: 'fishing', level: 2 } },
       bare: { label: 'None' },
@@ -124,6 +126,7 @@ export const threads = {
       pack: { label: 'Rucksack' },
       parcel: { label: 'Parcel pack', requires: { purchase: 'parcel' } },
       cape: { label: 'Cape' },
+      starwings: { label: 'Starfall wings', requires: { star: true } },
       bushel: { label: 'Harvest basket', requires: { harvest: true } },
       fin: { label: 'Moonfin cape', requires: { angler: true } },
       ribbon: { label: 'Ribbon' },

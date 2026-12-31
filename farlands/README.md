@@ -1,6 +1,17 @@
-# Farlands · v0.10.0
+# Farlands · v0.11.0
 
 [Play Windmill Vale](https://zhnyr.dev/farlands/) — an original browser sandbox for shared walks and foraging. A small bounded meadow, not the entire planned world. Walk the path toward the moving sails. Pick a sunberry, dewplum and bellpear in any order for a flower wreath. The hat remembers discoveries even if you eat the fruit. A bush is shared and grows back; a bag and its Gathering XP are personal.
+
+## v0.11.0 · Starfall Quarry
+
+**K** or **Satchel → Starfall Quarry** opens the field book. Pick **Amber → Pin Amber seam**, follow the trail south beyond Honeyfield and use **E** or the gold prompt. You can also use **M → Quarry**, search for a gem or ask Mara. The quarry is a sunken part of the same Blue zone, not a separate dungeon.
+
+1. **Light the seam.** Turn the pale channels clockwise to connect the lamp on the left to the jewel on the right. Gold sections lock. Show a hint outlines the next tile and tells you how many turns it needs. There’s no time limit. Light the last channel to collect ore. The next puzzle appears after ten seconds.
+2. **Mine together.** Everyone at that seam sees the same board. Align at least one tile each and stay in reach through the last turn for a team bonus. Each contributor normally earns two ore, plus one more with a partner if there’s space. A full stack blocks a turn. Leaving the seam or disconnecting gives up your place; a spectator cannot take a share.
+3. **Cut and set.** Amber and Sapphire are open at Mining 1. Cut two matching ore at **Facet House** to make one Sunstone or Sapphire drop. Mining 2 unlocks the Amethyst seam and a **Miner’s lamp**; Refining 2 unlocks the Amethyst star cut and a **Sun circlet**. Each mastery goes to 100. Spend one of each cut gem on **Starfall wings** at Facet House. **Try on wings** opens a private fitting; **Wear** applies the look.
+4. **Keep or sell.** B → Stones shows your mineral stacks. Food and Fish separate meals from raw catches. All puts carried items ahead of empty discoveries. Nell accepts ore and gems in the bank and has six new orders. Track a gem to follow its ore, cutter and delivery. Selling a stone doesn’t remove an earned outfit or mastery.
+
+Refresh older tabs for room protocol 10. Existing browser journals are still format 1. The pit, crystal faces, mine cart, cutter, outfits and light puzzle are original geometry and controls. New illustrations: the quarry panorama, illustrated pit relief, three ores and three cut gems.
 
 ## v0.10.0 · Honeyfield
 
@@ -96,6 +107,8 @@ Node 24+, npm, WebGL 2. In `farlands/` run `npm ci` and `npm start`. Open **http
 
 ## Verification
 
+- `npm run test:quarry` — atlas to the seams, a hint, closed-loop turns, reload, satchel filters, tracked order, refining, setting, private fitting and wear. Desktop loopback adds a second socket at Sapphire and delivers the bonus ore. `TOUCH=1` taps and rotates with keyboard walking. With `BASE=https://zhnyr.dev/farlands/`, enter through the game shelf and check a fresh Amber seam and saved ore only. Do not run that path over another miner’s board.
+- `npm run test:quarry-crew` — two live profiles, stale-turn rejection, credit to both, private ore, cuts, visible wings and two cold restarts. `npm run test:agate` — a catalog-only Rust seam on an old profile with a new gem, bank, reload, withdrawal and paid sale. Never run the extension on production.
 - `npm run test:garden` — follow the map, tend the field, reload during growth, pick, wear the bonnet, cook and sell. Local desktop also exchanges visits with a second connected traveler. `TOUCH=1` tests touch interactions and phone/tablet rotations with keyboard walking. `BASE=https://zhnyr.dev/farlands/` enters via the public shelf and checks a private planting, actual harvest and reload only, with no land claims or shared order spending.
 - `npm run test:garden-crew` — two independent sessions, consent, concurrent gardens, actual elapsed growth, no duplicate payout across two cold restarts. `npm run test:turnip` adds a seed, item and order in a private catalog after earning an existing home planter, harvests in town and checks the journal on reload.
 - `npm run test:map` — Playwright with a single WebGL player and a separate local socket visitor. Checks the actual water pixels and pier positions, group-free zoom, player heading, the hidden renderer, landing a pin, persistence, search and a walk to the fishing journal. `TOUCH=1` checks native touch and pinch in emulation plus six phone/tablet rotations, with keyboard walking. `BASE=https://zhnyr.dev/farlands/` enters through the live game shelf without harvesting, buying or claiming land. On a software renderer, `QA_CPU=1` allows Chromium to composite 2D separately; it does not disable WebGL. Use the shared-host limits below and run one trip at a time.

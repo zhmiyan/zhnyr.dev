@@ -9,6 +9,7 @@ import { inside, room } from '../world/cottage.js';
 import { fixtures } from '../world/street.js';
 import { streetView } from './worksite.js';
 import { waylights } from './waylights.js';
+import { mineView } from './mine.js';
 import { honeyfield } from './honeyfield.js';
 import { stillwater } from './pond.js';
 import { hamlet } from './hamlet.js';
@@ -29,7 +30,8 @@ export function createView(host, book) {
   const mirror = fittingMirror(book, renderer);
   const scene = new T.Scene(),
     cam = new T.PerspectiveCamera(60, 1, 0.055, 420);
-  const farm = honeyfield(book, scene);
+  const farm = honeyfield(book, scene),
+    mine = mineView(book, scene);
   const pond = stillwater(scene),
     trail = waylights(scene);
   const street = streetView(book, scene, renderer);
@@ -72,13 +74,17 @@ export function createView(host, book) {
       spark.position.set(
         spot.x,
         height(spot.x, spot.z) +
-          (spot.kind === 'market'
-            ? 3.73
-            : spot.kind === 'well'
-              ? 2.95
-              : spot.kind === 'keeper'
-                ? 2.28
-                : 1.61),
+          (spot.kind === 'vein'
+            ? 3.42
+            : spot.kind === 'lapidary'
+              ? 4.32
+              : spot.kind === 'market'
+                ? 3.73
+                : spot.kind === 'well'
+                  ? 2.95
+                  : spot.kind === 'keeper'
+                    ? 2.28
+                    : 1.61),
         spot.z,
       );
       return;
@@ -247,6 +253,7 @@ export function createView(host, book) {
         if (
           roomAt({ x, z }) ||
           world.obstructs(x, z, 0.1) ||
+          mine.blocks(x, z) ||
           (stall &&
             Math.abs(x - stall.x) < stall.w / 2 + 0.1 &&
             Math.abs(z - stall.z) < stall.d / 2 + 0.14)
@@ -273,6 +280,7 @@ export function createView(host, book) {
     if (host.dataset.workshops !== homes) host.dataset.workshops = homes;
     const lines = String(pond(state, now, reduce));
     if (host.dataset.lines !== lines) host.dataset.lines = lines;
+    mine.draw(state, now, reduce);
     farm.draw(state, now, reduce, gardening);
     mirror.paint();
     if (gardening) farm.render(renderer);

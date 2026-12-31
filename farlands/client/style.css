@@ -5,6 +5,7 @@
 @import url('./fishing.css');
 @import url('./atlas.css');
 @import url('./garden.css');
+@import url('./quarry.css');
 #decision #wear:disabled{background:#826742;color:#fff9e8;cursor:wait}
 @font-face {
   font-family: Field;
@@ -1207,6 +1208,9 @@ dd {
   .recipe-card .needs div { padding-block: 2px; font-size: 14px; }
   .servings .quantity { margin-top: 5px; }
   #panel #make { padding: 4px; font-size: 13px; }
+}
+@media(min-width:721px) and (pointer:fine){
+  #prompt:has(#pick:is([data-kind="vein"],[data-kind="lapidary"])) {bottom:8%}
 }
 @media (prefers-reduced-motion: reduce) {
   button {

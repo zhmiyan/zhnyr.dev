@@ -246,12 +246,13 @@
   outline: 2px solid #b04a2b;
   outline-offset: -2px;
 }
-#options button:not(:disabled):hover,
+#options button:not(:disabled):not([aria-pressed='true']):not(.solid):not(.dye):hover,
 #social button:not(:disabled):hover,
 #decision button:hover {
   border-color: #306959;
   background: #e4eacb;
 }
+#options button[data-choice]{transition:none}
 #options button[aria-pressed='true'],
 #social button.solid,
 #options button.solid,

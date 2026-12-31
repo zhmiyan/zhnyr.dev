@@ -1,3 +1,4 @@
+import { mines } from './quarry.js';
 import { gardens } from './garden.js';
 import { angling } from './angling.js';
 import { distance, drain, eat, forage } from '../core/harvest.js';
@@ -18,6 +19,7 @@ export function realm(book, store, clock = () => performance.now(), skyClock) {
   const rods = angling(book, store, clock);
   const land = deeds(book, store, players, map);
   const market = counter(book, store);
+  const quarry = mines(book, store, players);
   const garden = gardens(book, store, players, land.station);
   const jobs = activities(book, store, players, clock, land.station);
   const social = gestures(book, players, clock, land.section);
@@ -52,6 +54,7 @@ export function realm(book, store, clock = () => performance.now(), skyClock) {
     if (players.get(actor.id) !== actor) return;
     social.clear(actor);
     land.leave(actor);
+    quarry.depart(actor, true);
     players.delete(actor.id);
     store.save(actor.id, actor.player);
   }
@@ -63,6 +66,7 @@ export function realm(book, store, clock = () => performance.now(), skyClock) {
       if (at >= actor.stride.until) actor.moving = false;
       if (advance) actor.player = drain(book, actor.player, 1);
       garden.depart(actor);
+      quarry.depart(actor);
       social.settle(actor);
       jobs.settle(actor, at);
       if (save) store.save(actor.id, actor.player);
@@ -77,6 +81,7 @@ export function realm(book, store, clock = () => performance.now(), skyClock) {
       if (!walk(map.forTraveler(actor.id), actor, command, clock())) return { type: 'resync' };
       if (command.spans.some(([x, z]) => x || z)) {
         garden.depart(actor);
+        quarry.depart(actor);
         jobs.cancel(actor);
         social.clear(actor);
       }
@@ -84,6 +89,11 @@ export function realm(book, store, clock = () => performance.now(), skyClock) {
     }
     if (['emote', 'invite', 'accept', 'decline', 'stopGesture'].includes(type))
       return social.act(actor, command, now);
+    if (type === 'quarry') {
+      const event = quarry.act(actor, command, now);
+      if (event.type === 'notice') social.clear(actor);
+      return event;
+    }
     if (type === 'farm') {
       const event = garden.act(actor, command, now);
       if (event.type === 'notice') social.clear(actor);
@@ -193,7 +203,8 @@ export function realm(book, store, clock = () => performance.now(), skyClock) {
       type: 'state',
       ack: actor.stride.ack,
       skyTime: skyClock ? skyClock() : now,
-      protocol: 9,
+      protocol: 10,
+      quarry: quarry.view(actor, now),
       ...garden.view(actor, now),
       plots: land.view(actor),
       orders: market.orders(now),

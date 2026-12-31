@@ -1,5 +1,6 @@
 import * as T from '../vendor/three.module.js';
 import { size, height, lane, random, mill } from '../world/terrain.js';
+import { radiusAt } from '../world/starfall.js';
 import { field } from '../content/garden.js';
 import { nearLot, street } from '../world/street.js';
 import { ground as bedHeight, shore } from '../world/pond.js';
@@ -73,8 +74,25 @@ function ground(b, chunk, rnd) {
       path = v < 1.02 + rnd() * 0.45 || street(x, z);
     const shade =
       sin(x * 0.4 + cos(z * 0.42)) * 0.1 + sin(z * 0.42) * 0.09 + cos(x * 0.18 + z * 0.13) * 0.09;
+    const depth = radiusAt(x, z);
     const color = tint(
-      path ? '#e3bb79' : v < 1.85 ? '#bbc260' : shade > 0.055 ? '#9dc657' : '#83b655',
+      depth < 1.13
+        ? path
+          ? '#d1a97d'
+          : depth < 0.81
+            ? shade > 0.07
+              ? '#8983a3'
+              : '#747392'
+            : depth < 0.98
+              ? '#575474'
+              : '#a79082'
+        : path
+          ? '#e3bb79'
+          : v < 1.85
+            ? '#bbc260'
+            : shade > 0.055
+              ? '#9dc657'
+              : '#83b655',
       0.91 + shade + rnd() * 0.11,
     );
     return [
@@ -102,6 +120,7 @@ function ground(b, chunk, rnd) {
       y = height(x, z),
       d = abs(x - lane(z));
     if (
+      radiusAt(x, z) < 1.15 ||
       (Math.abs(x - field.x) < 4 && Math.abs(z - field.z) < 2.2) ||
       shore(x, z) < 0.88 ||
       roomAt({ x, z }) ||

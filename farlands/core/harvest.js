@@ -1,3 +1,4 @@
+import { validateQuarry } from './quarry.js';
 import { validateGarden } from './garden.js';
 import { validateFishing } from './fishing.js';
 import { validateRow } from '../world/street.js';
@@ -52,6 +53,7 @@ export function validate(book) {
   }
   for (const id of book.collection.goal)
     require(Object.values(book.plants).some((p) => p.item === id), id);
+  validateQuarry(book);
   return validateGarden(
     validateFishing(validateRow(validateThreads(validateMarket(validateHearth(book))))),
   );
@@ -72,6 +74,7 @@ export function drain(book, player, seconds) {
 export function eat(book, player, id) {
   if (typeof id !== 'string' || !Object.hasOwn(book.items, id) || !player.bag[id])
     return { error: 'Not in your satchel.' };
+  if (book.items[id].shape === 'mineral') return { error: 'Take stones to Facet House or Nell.' };
   if (book.items[id].raw) return { error: 'Cook your catch before eating.' };
   const bag = { ...player.bag };
   const { stats } = restore(book, player, book.items[id].effects);

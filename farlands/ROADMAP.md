@@ -1,5 +1,11 @@
 # Farlands · release ledger
 
+## v0.11.0 · Starfall Quarry
+
+- Follow a course south from the village to three shared crystal seams. Route light through a live puzzle alone or with a neighbor. Only contributors still in reach earn ore and Mining XP. Test duplicate turns, departure, full bags, failed writes and restart before publishing.
+- Cut ore at Facet House to earn Refining XP, unlock the lamp and circlet, then set three different cut gems into wearable Starfall wings. Test mineral deposits, guided orders, sales, reload and a different data-only stone without changing the original setting.
+- Revisit the crowded satchel. Check discovery and inventory filters, map framing and order guidance on desktop and touch. Preserve earlier plant sites, street rights and journals. Use personal progression only in the public smoke test; do not spend a shared market order.
+
 ## v0.10.0 · Honeyfield
 
 Make farming playable without buying a deed. Give each traveler three personal beds on the south lane, four illustrated crops, a water action, an offline growth clock and room for help from another gardener. Connect the harvest to recipes, Nell, Wayfinder, a home planter and milestone clothing. Verify real timing, stale actions, consent, first harvest, restart, touch, bedroom privacy and the public route. No crop decay, paid seeds, idle auto-harvest or land claims in live QA.

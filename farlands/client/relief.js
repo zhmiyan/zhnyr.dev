@@ -1,5 +1,6 @@
 // One north-up survey, shared by the field compass and the full-screen chart.
 // All marks, from the wild trees to the planks at Stillwater, use world metres.
+import { basin, walls } from '../world/starfall.js';
 import { height, lane, random, mill } from '../world/terrain.js';
 import { pond, piers } from '../content/stillwater.js';
 import { project, facing } from './chart.js';
@@ -269,6 +270,66 @@ function house(c, x, z, w, d, roof) {
   rect(c, a * 0.42, -b * 0.82, 0.74, 0.66, '#ffebbc');
   c.restore();
 }
+// Paint the inset directly at the current zoom so the stepped cut remains crisp.
+function quarryRelief(c, pit) {
+  const q = basin;
+  if (pit) c.drawImage(pit, q.x - 1.28 * q.w, q.z - 1.28 * q.d, q.w * 2.56, q.d * 2.56);
+  else
+    for (const [r, color] of [
+      [1.13, '#ad8c82'],
+      [1, '#746487'],
+      [0.84, '#b5a1b2'],
+    ])
+      dot(c, q.x, q.z, q.w * r, color, q.d * r);
+  for (const [x, z, r] of walls.slice(0, 6)) {
+    dot(c, x, z, r, '#554665', r * 0.82);
+    dot(c, x - 0.21, z - 0.26, r * 0.79, '#9285a3', r * 0.56);
+  }
+  for (let i = 0; i < 14; i++)
+    line(
+      c,
+      [
+        [-7.85, 26 + i * 0.64],
+        [-6.55, 26 + i * 0.64],
+      ],
+      '#886245',
+      0.24,
+    );
+  for (const x of [-7.6, -6.8])
+    line(
+      c,
+      [
+        [x, 26],
+        [x, 34.4],
+      ],
+      '#504059',
+      0.13,
+    );
+  area(
+    c,
+    [
+      [-9.35, 27.2],
+      [-8.95, 25.33],
+      [-7.45, 24.93],
+      [-5.98, 25.53],
+      [-5.62, 27.2],
+    ],
+    '#594761',
+  );
+  rect(c, -8.54, 25.94, 2.15, 1.28, '#252342');
+  line(
+    c,
+    [
+      [-8.6, 27.3],
+      [-8.6, 25.89],
+      [-6.3, 25.89],
+      [-6.3, 27.3],
+    ],
+    '#d39154',
+    0.25,
+  );
+  for (const x of [-8.6, -6.3]) dot(c, x, 26.18, 0.19, '#ffe295');
+}
 function details(c, book, plots, art) {
   for (const s of piers) {
     c.save();
@@ -337,6 +398,34 @@ function details(c, book, plots, art) {
     } else house(c, b.x, b.z, b.w, b.d, b.roof);
   }
   for (const s of book.stations) {
+    if (s.kind === 'vein') {
+      const rock = book.items[book.quarry.seams[s.id].rough];
+      dot(c, s.x, s.z, 1.65, '#594766', 1.2);
+      for (const i of [-1, 1, 0]) {
+        const x = s.x + i * 0.87,
+          z = s.z + Math.abs(i) * 0.4;
+        area(
+          c,
+          [
+            [x - 0.59, z - 0.3],
+            [x, z - 2.1],
+            [x + 0.58, z - 0.3],
+            [x, z + 0.76],
+          ],
+          rock.color,
+        );
+        area(
+          c,
+          [
+            [x - 0.59, z - 0.3],
+            [x, z - 2.1],
+            [x, z + 0.76],
+          ],
+          '#ffffff8c',
+        );
+      }
+    }
+    if (s.kind === 'lapidary') house(c, s.x, s.z, s.w, s.d, '#435274');
     if (s.kind === 'garden') {
       rect(c, s.x - s.w / 2, s.z - s.d / 2, s.w, s.d, '#f6c479');
       for (let i = -1; i <= 1; i++) {
@@ -401,13 +490,19 @@ function details(c, book, plots, art) {
   dot(c, x, z, 0.31, '#f6ce72');
 }
 export function relief(book, world, changed) {
-  let page, grass, art, water;
+  let page, grass, art, water, pit;
   const load = async (file) => {
     const img = new Image();
     img.src = new URL(file, import.meta.url).href;
     await img.decode();
     return img;
   };
+  load('./pit.webp')
+    .then((tile) => {
+      pit = tile;
+      changed();
+    })
+    .catch(() => {});
   Promise.all([load('./meadow.webp'), load('./woodcuts.webp'), load('./shallows.webp')])
     .then(([tile, sheet, lake]) => {
       grass = tile;
@@ -488,6 +583,7 @@ export function relief(book, world, changed) {
       const a = pond.r * 1.27;
       c.drawImage(water, pond.x - a, pond.z - a, 2 * a, 2 * a);
     }
+    quarryRelief(c, pit);
     details(c, book, state.plots, art);
     c.restore();
     return c;

@@ -668,6 +668,11 @@
   color: var(--sea);
   background: #ffe099;
 }
+@media(max-width:355px){
+ #bag.mapping #atlas #layers{width:calc(100% - 4px);padding:2px;gap:0}
+ #bag.mapping #atlas #layers button{min-width:44px;font-size:10px}
+}
+@media(min-width:701px) and (max-width:910px){#bag.mapping #atlas #layers button{padding-inline:8px;font-size:13px;gap:4px}}
 #atlas #layers button:hover:not([aria-pressed='true']) {
   background: #396358;
 }

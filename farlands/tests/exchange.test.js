@@ -50,7 +50,7 @@ function setup(t) {
 }
 test('one paid last unit survives a restart, bank and wallet stay private and an old command cannot be replayed', (t) => {
   const { db, file, room, a, b, book, trade } = setup(t);
-  assert.equal(room.snapshot(a, 800).protocol, 9);
+  assert.equal(room.snapshot(a, 800).protocol, 10);
   assert.equal(trade(a).type, 'notice');
   assert.equal(trade(b).type, 'error');
   assert.equal(trade(a).type, 'error');

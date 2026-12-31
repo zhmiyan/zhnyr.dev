@@ -28,6 +28,7 @@ const layers = [
   ['village', 'Village', 'market'],
   ['fish', 'Fishing', 'pier'],
   ['homes', 'Homes', 'plot'],
+  ['quarry', 'Quarry', 'vein'],
   ['forage', 'Forage', 'leaf'],
   ['pins', 'My pins', 'mark'],
 ];
@@ -445,9 +446,12 @@ export function atlas(book, world, index, notes, hearth, market, open, street) {
     for (const b of layerBar.children)
       b.setAttribute('aria-pressed', String(b.dataset.layer === tab));
     if (!locate) return;
-    const center = { village: [0, -1, 41, 62], homes: [29, 2.5, 49, 28], fish: [-20, 5, 32, 32] }[
-      id
-    ];
+    const center = {
+      quarry: [-8, 34.5, 25, 26],
+      village: [0, -1, 41, 62],
+      homes: [29, 2.5, 49, 28],
+      fish: [-20, 5, 32, 32],
+    }[id];
     if (center) {
       const [x, z, w, h] = center;
       set({

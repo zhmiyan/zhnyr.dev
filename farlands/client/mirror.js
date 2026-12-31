@@ -24,6 +24,12 @@ export function fittingMirror(book, renderer) {
     if (!canvas.isConnected || !canvas.offsetWidth) return;
     const avatar = traveler(book, look);
     avatar.portrait(angle, earned);
+    // Fit the actual rotated geometry, including the tips of wide back pieces.
+    // This runs on a fitting edit, never during an ordinary world frame.
+    const extent = new T.Box3().setFromObject(avatar.model, true);
+    const halfWidth = Math.max(Math.abs(extent.min.x), Math.abs(extent.max.x));
+    camera.zoom = Math.min(1, 0.83 / Math.max(0.01, halfWidth));
+    camera.updateProjectionMatrix();
     stage.add(avatar.model);
     const source = renderer.domElement,
       prev = renderer.getViewport(new T.Vector4());

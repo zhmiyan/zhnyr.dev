@@ -138,6 +138,13 @@ async function start() {
         moving: pose.moving,
         others: remote.sample(time),
       };
+      // The instrument has its own backdrop and is driven by live snapshots.
+      // No world frames while turning a channel; do not pause the room clock.
+      if ($('bag').open && !$('quarry').hidden) {
+        connection.painted();
+        frameID = requestAnimationFrame(frame);
+        return;
+      }
       // A full-screen chart needs position, time and nearby peers, not the 3D framebuffer.
       // Leave input, prediction, heartbeat and room snapshots alive while it is open.
       if ($('bag').open && !$('atlas').hidden) {

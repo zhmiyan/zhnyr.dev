@@ -1,4 +1,5 @@
 // IDs are durable save keys. New fruit can reuse every rule below.
+import { outcrops, quarry, stones, jewelOrders } from './quarry.js';
 import { field, garden, harvest, gardenRecipes, produceOrders } from './garden.js';
 import { hearth, dishes } from './hearth.js';
 import { threads } from './threads.js';
@@ -8,16 +9,18 @@ import { workshop } from './workshop.js';
 import { fishing, catches, piers } from './stillwater.js';
 export const vale = {
   workshop,
-  market: { ...market, orders: { ...market.orders, ...produceOrders } },
+  market: { ...market, orders: { ...market.orders, ...produceOrders, ...jewelOrders } },
   gestures,
   threads,
   ...hearth,
   fishing,
   garden,
+  quarry,
   recipes: { ...hearth.recipes, ...gardenRecipes },
-  stations: [...hearth.stations, ...piers, field],
+  stations: [...hearth.stations, ...piers, field, ...outcrops],
   activities: {
     ...hearth.activities,
+    quarry: { label: 'Starfall' },
     farm: { label: 'Garden' },
     fish: { label: 'Fishing', doing: 'Fishing' },
   },
@@ -46,6 +49,8 @@ export const vale = {
     thirst: { label: 'Thirst', start: 54, max: 100, drain: 0.06, color: '#77dcec' },
   },
   skills: {
+    mining: { label: 'Mining', cap: 100, first: 30, increment: 10 },
+    refining: { label: 'Refining', cap: 100, first: 30, increment: 10 },
     farming: { label: 'Farming', cap: 100, first: 30, increment: 10 },
     fishing: { label: 'Fishing', cap: 100, first: 30, increment: 10 },
     construction: { label: 'Construction', cap: 100, first: 30, increment: 10 },
@@ -57,6 +62,7 @@ export const vale = {
     ...dishes,
     ...catches,
     ...harvest,
+    ...stones,
     sunberry: {
       name: 'Sunberry',
       color: '#ff4557',

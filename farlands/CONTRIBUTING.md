@@ -8,6 +8,10 @@ Run `npm version <version> --no-git-tag-version --ignore-scripts`, update the lo
 
 Browser journeys should call `checkRelease(page, tap)` from `scripts/trip.mjs` to check the loading label and the visible guide footer against `package.json`. Keep the protocol check separate: client-only patches need not change the room protocol.
 
+## Adding a seam
+
+Add two stable mineral items, a matching vein station, and one `quarry.seams` entry. Reuse an illustration slot or extend the art contract explicitly. Do not expand the original three-gem setting when adding optional minerals. See `scripts/agate.mjs` for a data-only example. Check terrain, marker spacing, camera clearance and an unobstructed route. Run `test:quarry-crew` before changing credit rules. Verify that a failed second journal write leaves both miners unpaid and the board retryable. In browser tests wait for the wardrobe canvas’s `data-painted` to match the draft, not just a pressed swatch. Check the rotated back piece at its real pixel edges and selected-label contrast under hover.
+
 ## Growing the catalog
 
 A crop needs a stable edible item in `harvest` and an entry in `garden.seeds` (`content/garden.js`). Use an existing 3D form (`root`, `taper`, `vine`, `gourd`) and illustration slot. Optional recipes and orders use that same key. Do not expand the original four-crop reward album automatically; it is an earned wardrobe entitlement. See `scripts/turnip.mjs` for an isolated, content-only addition on a saved profile. Run `test:garden-crew` on a disposable room before changing deadlines, visit permissions or payouts.

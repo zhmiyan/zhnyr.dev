@@ -220,7 +220,7 @@ try {
   assert.equal(await p.evaluate(() => window.glCount), 1);
   assert.deepEqual(errors, []);
   console.log(
-    'v0.10.0',
+    'v0.11.0',
     touch ? 'touch + rotation' : 'desktop',
     app ? 'loopback + guest dance' : 'public shelf',
     'preview, saved look, recall, gear, discard, reload, wave, one WebGL context, clean console',

@@ -12,6 +12,13 @@ Farlands has one playable path through a shared world. Native JavaScript modules
 
 Use named messages with a `type`. A single server process serializes commands, then broadcasts nearby snapshots. A missing or duplicate session cannot take over a live character. Saves are versioned independently of the release. Never silently replace an incompatible save. Player identity is a same-site, path-scoped browser cookie; there are no accounts in this version. Do not put it in a URL, UI or log.
 
+## Starfall Quarry · protocol 10 · save format 1
+
+- The stationary seams and Facet House use the existing station reach rules. `world/starfall.js` supplies the hollow, solid outcrops and cart to both prediction and the room. The relief and scene reuse these positions. Clear scenery after seeding: the harvest slots and IDs do not move. The world continues to use one WebGL renderer; the opaque field book stops background draws while keeping room snapshots live.
+- Each channel uses four port bits (N, E, S, W). The authored paths have no side contacts. `trace` walks contiguous sockets from the left edge and locks only a correct prefix. A `quarry` turn carries a seam ID, round ID, board revision and tile index, never a solution or loot count. Active boards live in memory. Only travelers in reach receive the board. Editors are connection numbers, never saved account keys. Leave or disconnect to relinquish credit. A finished board rests for ten seconds. A restart discards boards, not completed rewards.
+- At the last turn, collect distinct editors of aligned segments still present, eligible and within reach. Prepare one updated journal per miner. Commit them in one SQLite transaction; update in-memory actors, messages and the board only after success. On failure the same turn remains available. Clicking an old revision cannot grant ore twice.
+- `minerals` defaults to an empty log, with its own revision, ore harvest and gem-cut counts, and a permanent wings entitlement. Cuts and settings require the current journal revision, actual satchel stock and proximity to the wheel. Setting spends all three stones at once. Bank transactions and orders retain the existing ledger revision. A stone is a non-edible material, not a fish; validate each material against its seam and do not assume every raw stack is a catch.
+
 ## Honeyfield · protocol 9 · save format 1
 
 - `farm` is an optional field on the existing private player record. Without it, `gardenOf` returns revision 0, three empty beds and an empty harvest ledger. A bed holds a stable seed key, server start and due times, round number, and watered/helped flags. There is no planting scheduler, inventory of seeds or new database table. The field and personal planters are two entrances to one journal.
